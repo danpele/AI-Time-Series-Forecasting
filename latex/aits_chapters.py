@@ -33,7 +33,7 @@ PRESET_MARK = r'\input{../../latex/preamble}'
 
 # N -> title, exactly as in SYLLABUS.md and assets/course-data.js
 TITLES = {
-    1: 'Forecasting as a learning problem: workflow, baselines and leakage-free validation',
+    1: 'Forecasting workflow, baselines and validation',
     2: 'Statistical benchmarks at scale and the M competitions',
     3: 'Machine learning for forecasting: global models, features and gradient boosting',
     4: 'Probabilistic forecasting: quantiles, distributions and proper scoring rules',

@@ -53,7 +53,7 @@ To list them all, run `python3 latex/aits_chapters.py`.
 
 | N | id | Title | Status |
 |---|---|---|---|
-| 1 | workflow | Forecasting as a learning problem: workflow, baselines and leakage-free validation | in preparation |
+| 1 | workflow | Forecasting workflow, baselines and validation | in preparation |
 | 2 | stat-benchmarks | Statistical benchmarks at scale and the M competitions | in preparation |
 | 3 | ml-global | Machine learning for forecasting: global models, features and gradient boosting | in preparation |
 | 4 | probabilistic | Probabilistic forecasting: quantiles, distributions and proper scoring rules | in preparation |

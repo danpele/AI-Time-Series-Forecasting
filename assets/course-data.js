@@ -144,7 +144,7 @@
         chapters: [
             {
                 id: 'workflow', num: 1,
-                title: { en: 'Forecasting as a learning problem: workflow, baselines and leakage-free validation' },
+                title: { en: 'Forecasting workflow, baselines and validation' },
                 topics: { en: ['Forecasting tasks and horizons; local and global models; naive, seasonal naive and drift baselines', 'MAE, RMSE, MASE, RMSSE and the pitfalls of sMAPE', 'Rolling-origin cross-validation, purging and embargo; look-ahead and target leakage'] },
                 links: SOON()
             },
