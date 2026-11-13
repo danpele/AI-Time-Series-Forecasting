@@ -15,7 +15,15 @@ One access point for every chapter, Quantlet and notebook:
   * read_fred(ids)        -- macro series from FRED (St. Louis Fed), public CSV, online, no key;
   * read_eurostat(...)    -- Eurostat series (e.g. Romanian GDP, HICP, unemployment), public SDMX-CSV, online, no key;
   * read_ecb(flow, key)   -- ECB Data Portal series (exchange rates, interest rates, euro-area HICP), CSV, online, no key;
-  * load_statsmodels(name)-- classic textbook data sets shipped with statsmodels (sunspots, co2, macrodata, ...).
+  * load_statsmodels(name)-- classic textbook data sets shipped with statsmodels (sunspots, co2, macrodata, ...);
+  * ro_load_hourly()      -- Romanian hourly electricity load (GW), local time, days x 24 table, from 1 January 2023
+                             (Energy-Charts API of Fraunhofer ISE, ENTSO-E transparency data); downloaded once and
+                             saved in data/energy/ro_load_hourly.csv, then read locally (or from the raw GitHub URL);
+  * ro_load_series()      -- the same load as one hourly series (24 values per local calendar day);
+  * ro_holidays(years)    -- Romanian public holidays (fixed dates, Orthodox Good Friday, Easter, Pentecost);
+  * fredmd()              -- FRED-MD monthly panel (McCracken and Ng 2016) with its transformation codes, saved once
+                             in data/fredmd/; fredmd_transform() applies the codes;
+  * read_alfred(id, date) -- one real-time vintage of a FRED series (ALFRED, St. Louis Fed), online, no key.
 
 Sources: daily market data from EODHD (EOD Historical Data), saved once in data/market (list in data/manifest.csv;
 the 91 series of the ATS course, ending 18.09.2026, are to be copied there when a chapter needs them). Public macro
@@ -35,6 +43,7 @@ Conventions (the same as in the MFM and SFM courses):
 AI for Time Series Forecasting - Daniel Traian PELE
 """
 
+import io
 import os
 import re
 import urllib.request
@@ -281,3 +290,256 @@ def load_statsmodels(name):
         return s.rename('nile')
     raise KeyError(f'unknown statsmodels data set: {name}')
 
+
+
+# =============================================================================
+# ROMANIAN ELECTRICITY LOAD (Energy-Charts, ENTSO-E transparency data): downloaded once, saved in data/energy
+# =============================================================================
+LOAD_API = 'https://api.energy-charts.info/public_power?country=ro&start={a}&end={b}'
+LOAD_START = '2023-01-01'
+DATA_RAW = 'https://raw.githubusercontent.com/danpele/AI-Time-Series-Forecasting/main/data/'
+DATA_DIR = os.path.normpath(os.path.join(_HERE, '..', '..', 'data'))
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; course-data-download)'}
+
+
+def _get(url, tries=6, timeout=180, headers=None):
+    """A public file (no key); retries when the server limits the request rate (HTTP 429)."""
+    import time
+    import urllib.error
+    for k in range(tries):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA if headers is None else headers),
+                                          timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or k == tries - 1:
+                raise
+            time.sleep(15 * (k + 1))
+        except (TimeoutError, urllib.error.URLError):
+            if k == tries - 1:
+                raise
+            time.sleep(10 * (k + 1))
+
+
+def download_ro_load(start=LOAD_START, end=None, path=None):
+    """Download the Romanian load from Energy-Charts (15-minute values, UTC) up to the last complete day `end`
+    (default: yesterday), convert to local time (Europe/Bucharest) and average within each hour. Each local day
+    becomes one row of 24 values: on the spring DST day the missing hour is interpolated from its neighbours, on the
+    autumn DST day the repeated hour is the mean of its two occurrences. Saves the days x 24 table (MW) as CSV."""
+    import json
+    end = end or str((pd.Timestamp.now(tz='Europe/Bucharest').normalize() - pd.Timedelta(days=1)).date())
+    parts = []
+    for m in pd.date_range(pd.Timestamp(start).replace(day=1), end, freq='MS'):      # one request per month
+        a = max(start, str(m.date()))
+        b = min(end, str((m + pd.offsets.MonthEnd(0)).date()))
+        # request one extra day on each side: the API works in UTC, the table in local time
+        a0 = str((pd.Timestamp(a) - pd.Timedelta(days=1)).date())
+        b0 = str((pd.Timestamp(b) + pd.Timedelta(days=1)).date())
+        cache = os.path.join(DATA_DIR, 'energy', '_parts', f'ro_load_{a0}_{b0}.json')   # resumable download
+        if os.path.exists(cache):
+            raw = open(cache, 'rb').read()
+        else:
+            raw = _get(LOAD_API.format(a=a0, b=b0))
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            open(cache, 'wb').write(raw)
+        d = json.loads(raw)
+        load = [x for x in d['production_types'] if x['name'] == 'Load'][0]['data']
+        parts.append(pd.Series(load, index=pd.to_datetime(d['unix_seconds'], unit='s', utc=True), dtype=float))
+    s = pd.concat(parts).sort_index()
+    s = s[~s.index.duplicated()].tz_convert('Europe/Bucharest')
+    df = pd.DataFrame({'y': s.values, 'day': s.index.tz_localize(None).normalize(), 'hour': s.index.hour})
+    tab = df.groupby(['day', 'hour'])['y'].mean().unstack('hour').loc[start:end]
+    tab = tab.interpolate(axis=1, limit_direction='both')
+    tab.index.name = 'date'
+    tab.columns = [f'h{h:02d}' for h in tab.columns]
+    path = path or os.path.join(DATA_DIR, 'energy', 'ro_load_hourly.csv')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tab.round(2).to_csv(path)
+    return tab
+
+
+def ro_load_hourly(unit='GW'):
+    """Romanian hourly electricity load, local time: a days x 24 table (columns 0..23), from data/energy (downloaded
+    once with download_ro_load if missing), otherwise from the raw GitHub URL of the AITS repository."""
+    key = ('ro_load', unit)
+    if key in _CACHE:
+        return _CACHE[key]
+    path = os.path.join(DATA_DIR, 'energy', 'ro_load_hourly.csv')
+    if os.path.exists(path):
+        tab = pd.read_csv(path, index_col='date', parse_dates=True)
+    else:
+        try:
+            tab = pd.read_csv(DATA_RAW + 'energy/ro_load_hourly.csv', index_col='date', parse_dates=True)
+        except Exception:                                   # noqa: BLE001
+            tab = download_ro_load(path=path)
+    tab.columns = range(24)
+    if tab.isna().any().any():                             # a gap inside a day: interpolate along the day, then days
+        tab = tab.interpolate(axis=1, limit_direction='both').interpolate(axis=0, limit_direction='both')
+    _CACHE[key] = tab / (1000.0 if unit == 'GW' else 1.0)
+    return _CACHE[key]
+
+
+def ro_load_series(unit='GW'):
+    """The load as one hourly series (index: local day + hour; 24 values per day, DST days included)."""
+    tab = ro_load_hourly(unit)
+    s = tab.stack()
+    s.index = [d + pd.Timedelta(hours=int(h)) for d, h in s.index]
+    return pd.Series(s.values, index=pd.DatetimeIndex(s.index, name='time'), name='load')
+
+
+def orthodox_easter(y):
+    """Orthodox Easter (Gregorian date): Meeus' Julian algorithm plus 13 days (valid 1900-2099)."""
+    a, b, c = y % 4, y % 7, y % 19
+    d = (19 * c + 15) % 30
+    e = (2 * a + 4 * b - d + 34) % 7
+    mo, da = divmod(d + e + 114, 31)
+    return pd.Timestamp(y, mo, da + 1) + pd.Timedelta(days=13)
+
+
+def ro_holidays(years):
+    """Romanian public holidays: fixed dates, Orthodox Good Friday, Easter and Pentecost (Sunday and Monday)."""
+    out = []
+    for y in years:
+        fixed = ['01-01', '01-02', '01-24', '05-01', '06-01', '08-15', '11-30', '12-01', '12-25', '12-26']
+        fixed += ['01-06', '01-07'] if y >= 2024 else []
+        out += [pd.Timestamp(f'{y}-{m}') for m in fixed]
+        e = orthodox_easter(y)
+        out += [e + pd.Timedelta(days=k) for k in (-2, 0, 1, 49, 50)]
+    return pd.DatetimeIndex(sorted(set(out)))
+
+
+# =============================================================================
+# FRED-MD (McCracken and Ng 2016) and ALFRED real-time vintages
+# =============================================================================
+FREDMD_PAGE = 'https://www.stlouisfed.org/research/economists/mccracken/fred-databases'
+FREDMD_URL = 'https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/monthly/{v}-md.csv'
+# FRED-MD series that are published on FRED under the same mnemonic, with the transformation code of McCracken and
+# Ng (2016, Appendix): 1 level, 2 first difference, 4 log, 5 first difference of the log, 6 second difference of the
+# log, 7 first difference of the growth rate. Used only when the official file of the vintage is not in data/fredmd.
+FREDMD_ON_FRED = {
+    # output and income
+    'RPI': 5, 'W875RX1': 5, 'INDPRO': 5, 'IPFPNSS': 5, 'IPFINAL': 5, 'IPCONGD': 5, 'IPDCONGD': 5, 'IPNCONGD': 5,
+    'IPBUSEQ': 5, 'IPMAT': 5, 'IPDMAT': 5, 'IPNMAT': 5, 'IPMANSICS': 5, 'IPB51222S': 5, 'IPFUELS': 5, 'CUMFNS': 2,
+    # labour market
+    'CLF16OV': 5, 'CE16OV': 5, 'UNRATE': 2, 'UEMPMEAN': 2, 'UEMPLT5': 5, 'UEMP5TO14': 5, 'UEMP15OV': 5,
+    'UEMP15T26': 5, 'UEMP27OV': 5, 'PAYEMS': 5, 'USGOOD': 5, 'CES1021000001': 5, 'USCONS': 5, 'MANEMP': 5,
+    'DMANEMP': 5, 'NDMANEMP': 5, 'SRVPRD': 5, 'USTPU': 5, 'USWTRADE': 5, 'USTRADE': 5, 'USFIRE': 5, 'USGOVT': 5,
+    'CES0600000007': 1, 'AWOTMAN': 2, 'AWHMAN': 1, 'CES0600000008': 6, 'CES2000000008': 6, 'CES3000000008': 6,
+    # housing
+    'HOUST': 4, 'HOUSTNE': 4, 'HOUSTMW': 4, 'HOUSTS': 4, 'HOUSTW': 4, 'PERMIT': 4, 'PERMITNE': 4, 'PERMITMW': 4,
+    'PERMITS': 4, 'PERMITW': 4,
+    # consumption, orders, inventories
+    'DPCERA3M086SBEA': 5, 'UMCSENT': 2,
+    # money and credit
+    'M1SL': 6, 'M2SL': 6, 'M2REAL': 5, 'BOGMBASE': 6, 'TOTRESNS': 6, 'BUSLOANS': 6, 'REALLN': 6, 'NONREVSL': 6,
+    'DTCOLNVHFNM': 6, 'DTCTHFNM': 6, 'INVEST': 6,
+    # interest rates and spreads (spreads built below)
+    'FEDFUNDS': 2, 'TB3MS': 2, 'TB6MS': 2, 'GS1': 2, 'GS5': 2, 'GS10': 2, 'AAA': 2, 'BAA': 2,
+    # exchange rates
+    'EXSZUS': 5, 'EXJPUS': 5, 'EXUSUK': 5, 'EXCAUS': 5,
+    # prices
+    'WPSFD49207': 6, 'WPSFD49502': 6, 'WPSID61': 6, 'WPSID62': 6, 'PPICMM': 6, 'CPIAUCSL': 6, 'CPIAPPSL': 6,
+    'CPITRNSL': 6, 'CPIMEDSL': 6, 'CUSR0000SAC': 6, 'CUSR0000SAD': 6, 'CUSR0000SAS': 6, 'CPIULFSL': 6,
+    'CUSR0000SA0L2': 6, 'CUSR0000SA0L5': 6, 'PCEPI': 6, 'DDURRG3M086SBEA': 6, 'DNDGRG3M086SBEA': 6,
+    'DSERRG3M086SBEA': 6,
+}
+FREDMD_SPREADS = {'TB3SMFFM': ('TB3MS', 'FEDFUNDS'), 'TB6SMFFM': ('TB6MS', 'FEDFUNDS'), 'T1YFFM': ('GS1', 'FEDFUNDS'),
+                  'T5YFFM': ('GS5', 'FEDFUNDS'), 'T10YFFM': ('GS10', 'FEDFUNDS'), 'AAAFFM': ('AAA', 'FEDFUNDS'),
+                  'BAAFFM': ('BAA', 'FEDFUNDS')}                 # spreads: code 1
+
+
+def _read_fredmd_csv(path):
+    """The official FRED-MD layout: first column sasdate, second row 'Transform:' with the codes."""
+    raw = pd.read_csv(path)
+    codes = raw.iloc[0, 1:].astype(float).astype(int)
+    df = raw.iloc[1:].copy()
+    df = df[df['sasdate'].notna()]
+    df.index = pd.to_datetime(df.pop('sasdate'), format='%m/%d/%Y')
+    df.index.name = 'date'
+    return df.apply(pd.to_numeric, errors='coerce').dropna(how='all'), codes
+
+
+def fredmd(vintage=None):
+    """FRED-MD monthly panel and its transformation codes: (levels DataFrame, codes Series).
+    Looks for data/fredmd/<vintage>-md.csv (the official file of the St. Louis Fed, FREDMD_PAGE); without a vintage, the
+    newest file there. If none is saved it downloads the vintage (copy in this repository, else the official URL,
+    saved once); if both downloads fail, it assembles the
+    FRED-MD series published on FRED under the same mnemonic (FREDMD_ON_FRED, with the McCracken-Ng codes) and saves
+    them in the same layout as data/fredmd/fred-md-from-fred.csv."""
+    import glob
+    key = ('fredmd', vintage)
+    if key in _CACHE:
+        return _CACHE[key]
+    d = os.path.join(DATA_DIR, 'fredmd')
+    os.makedirs(d, exist_ok=True)
+    files = sorted(glob.glob(os.path.join(d, f'{vintage}-md.csv' if vintage else '*-md.csv')))
+    if not files and vintage:                         # the saved copy of this repository, then the official file
+        for u in (DATA_RAW + f'fredmd/{vintage}-md.csv', FREDMD_URL.format(v=vintage)):
+            try:
+                open(os.path.join(d, f'{vintage}-md.csv'), 'wb').write(_get(u, tries=1, timeout=90, headers={}))
+                files = [os.path.join(d, f'{vintage}-md.csv')]
+                break
+            except Exception:                               # noqa: BLE001
+                files = []
+    if not files:
+        path = os.path.join(d, 'fred-md-from-fred.csv')
+        if not os.path.exists(path):
+            _fredmd_from_fred(path)
+        files = [path]
+    _CACHE[key] = _read_fredmd_csv(files[-1])
+    return _CACHE[key]
+
+
+def _fredmd_from_fred(path, start='1959-01-01'):
+    cols, missing = [], []
+    for sid in FREDMD_ON_FRED:
+        part = os.path.join(os.path.dirname(path), '_parts', f'{sid}.csv')     # resumable download
+        if not os.path.exists(part):
+            try:
+                t = pd.read_csv(io.BytesIO(_get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}',
+                                                tries=4, timeout=60, headers={})))
+            except Exception as e:                             # noqa: BLE001
+                missing.append(f'{sid} ({e})')
+                continue
+            os.makedirs(os.path.dirname(part), exist_ok=True)
+            t.to_csv(part, index=False)
+        t = pd.read_csv(part, index_col=0, parse_dates=True, na_values='.')
+        cols.append(pd.to_numeric(t.iloc[:, 0], errors='coerce').rename(sid))
+    if missing:
+        raise RuntimeError('FRED-MD series not downloaded (run again): ' + ', '.join(missing))
+    X = pd.concat(cols, axis=1)
+    X.index = pd.DatetimeIndex(X.index)
+    X = X.resample('MS').mean().loc[start:]               # weekly or daily FRED series -> monthly means
+    for k, (a, b) in FREDMD_SPREADS.items():
+        if a in X.columns and b in X.columns:
+            X[k] = X[a] - X[b]
+    codes = {**{k: v for k, v in FREDMD_ON_FRED.items() if k in X.columns}, **{k: 1 for k in FREDMD_SPREADS}}
+    out = X.copy()
+    out.index = out.index.strftime('%-m/%-d/%Y')
+    out.index.name = 'sasdate'
+    codes = {k: v for k, v in codes.items() if k in out.columns}
+    head = pd.DataFrame([codes], index=['Transform:'])[out.columns]
+    pd.concat([head, out]).to_csv(path, index_label='sasdate')
+
+
+def fredmd_transform(X, codes):
+    """Stationarity transformations of McCracken and Ng (2016): 1 x, 2 dx, 3 d2x, 4 log x, 5 dlog x, 6 d2log x,
+    7 d(x_t / x_{t-1} - 1)."""
+    out = {}
+    for c in X.columns:
+        x, k = X[c].astype(float), int(codes[c])
+        if k in (4, 5, 6):
+            x = np.log(x.where(x > 0))
+        out[c] = {1: x, 2: x.diff(), 3: x.diff().diff(), 4: x, 5: x.diff(), 6: x.diff().diff(),
+                  7: (x / x.shift(1) - 1).diff()}[k]
+    return pd.DataFrame(out, index=X.index)
+
+
+def read_alfred(sid, vintage_date):
+    """One real-time vintage of a FRED series: the values as published on `vintage_date` (ALFRED, St. Louis Fed)."""
+    key = ('alfred', sid, vintage_date)
+    if key not in _CACHE:
+        url = f'https://alfred.stlouisfed.org/graph/alfredgraph.csv?id={sid}&vintage_date={vintage_date}'
+        t = pd.read_csv(io.BytesIO(_get(url, tries=4, timeout=60, headers={})), index_col=0, parse_dates=True,
+                        na_values='.')
+        _CACHE[key] = pd.to_numeric(t.iloc[:, 0], errors='coerce').dropna().rename(sid)
+    return _CACHE[key]

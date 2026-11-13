@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch1_error_measures'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Error measures and their pathologies (Hyndman and Koehler 2006): APE and sAPE as functions of the forecast; rankings of four one-step forecasters of the FRED-MD series under ten summaries (scale-dependent, percentage, scaled, relative); arithmetic and geometric means of relative MAE (Davydenko and Fildes 2013); mean, median and 0.9-quantile corrections of the seasonal naive load forecast under three losses (Gneiting 2011).'
+
+Keywords: 'MAPE, sMAPE, MASE, RMSSE, relative MAE, geometric mean, consistent scoring function, FRED-MD'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 14 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data; saved once in data/energy of the AITS repository); FRED-MD monthly database, vintage 2026-10 (McCracken and Ng 2016, Federal Reserve Bank of St. Louis; saved in data/fredmd); real-time vintages of US industrial production (ALFRED)'
+
+Output: 'aits_ch1_smape.pdf, aits_ch1_metric_ranks.pdf, aits_ch1_relmae.pdf, aits_ch1_elicit.pdf'

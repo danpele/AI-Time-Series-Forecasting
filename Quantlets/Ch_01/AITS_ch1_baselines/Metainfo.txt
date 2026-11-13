@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch1_baselines'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Baselines as the null hypothesis: day-ahead mean, naive, drift and seasonal naive (lag 24 and lag 168) forecasts of the Romanian hourly load, with MAE, RMSE, MAPE, sMAPE, MASE and RMSSE by hour and weekday; daily load: a rolling 7-day mean against the seasonal naive (lag 7) and a calendar regression.'
+
+Keywords: 'baseline, seasonal naive, drift, MASE, RMSSE, rolling origin, weak benchmark, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 14 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch1_baselines_hour.pdf, aits_ch1_baselines_dow.pdf, aits_ch1_daily_baselines.pdf'

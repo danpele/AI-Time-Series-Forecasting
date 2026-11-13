@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch1_bhk_replication'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of the Monte Carlo study of Bergmeir, Hyndman and Koo (2018, Section 4): series of length 200 from AR(3), MA(1) and a seasonal AR(12) fitted to US accidental deaths; 5-fold CV, LOOCV, non-dependent CV and OOS evaluation of AR(1)-AR(5) and MLP models; MAPAE and MPAE of the RMSE estimate against the paper's Table 1. The full run takes several minutes (set BHK_REPS_LIN, BHK_REPS_MLP lower for a quick run).'
+
+Keywords: 'cross-validation, autoregression, Monte Carlo, out-of-sample evaluation, MAPAE, replication'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 14 November 2026'
+
+Datafile: 'Simulated data (design of Bergmeir, Hyndman and Koo 2018, Section 4); US accidental deaths 1973-1978 (R data set USAccDeaths)'
+
+Output: 'aits_ch1_bhk.pdf'

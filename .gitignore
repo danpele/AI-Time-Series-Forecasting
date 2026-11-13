@@ -116,3 +116,9 @@ Exemplu_*
 *.ppt
 *.pptx
 # Named private files are listed in .git/info/exclude (local only)
+
+# Download caches of the data loaders (resumable downloads; the saved tables in data/ are committed)
+data/energy/_parts/
+data/fredmd/_parts/
+data/fredmd/_alfred/
+data/fredmd/fred-md-from-fred.csv

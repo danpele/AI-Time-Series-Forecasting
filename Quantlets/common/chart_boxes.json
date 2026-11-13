@@ -1,1 +1,66 @@
-{}
+{
+"aits_ch0_smoketest": [
+5.463,
+1.79
+],
+"aits_ch1_baselines_dow": [
+5.52,
+1.671
+],
+"aits_ch1_baselines_hour": [
+5.52,
+1.671
+],
+"aits_ch1_bhk": [
+5.52,
+1.79
+],
+"aits_ch1_daily_baselines": [
+5.52,
+1.671
+],
+"aits_ch1_elicit": [
+5.52,
+1.671
+],
+"aits_ch1_holdout": [
+5.52,
+1.671
+],
+"aits_ch1_leak_fredmd": [
+5.52,
+1.671
+],
+"aits_ch1_leak_load": [
+5.52,
+1.671
+],
+"aits_ch1_load_overview": [
+5.52,
+1.79
+],
+"aits_ch1_metric_ranks": [
+5.52,
+1.79
+],
+"aits_ch1_purge": [
+5.52,
+1.492
+],
+"aits_ch1_realtime": [
+5.52,
+1.671
+],
+"aits_ch1_rec_direct": [
+5.52,
+1.671
+],
+"aits_ch1_relmae": [
+5.52,
+1.671
+],
+"aits_ch1_smape": [
+5.52,
+1.671
+]
+}
