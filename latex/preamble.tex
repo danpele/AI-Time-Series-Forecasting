@@ -114,8 +114,17 @@
         \textcolor{FooterGray}{\small\coursename}%
         \hfill%
         \raisebox{-0.1em}{%
-            \begin{tikzpicture}[x=0.08em, y=0.08em, line width=0.4pt]
-                \draw[FooterGray] (0,3) -- (1,4) -- (2,3.5) -- (3,5) -- (4,4) -- (5,6) -- (6,5.5) -- (7,4) -- (8,5) -- (9,7) -- (10,6) -- (11,5) -- (12,6.5) -- (13,8) -- (14,7) -- (15,6) -- (16,7.5) -- (17,9) -- (18,8) -- (19,7) -- (20,8.5) -- (21,10) -- (22,9) -- (23,8) -- (24,9.5);
+            % AI for time series: seasonal history | forecast origin | forecast with a widening prediction band | a small neural network
+            \begin{tikzpicture}[x=0.1em, y=0.1em, line width=0.45pt]
+                \fill[IDAred!28] plot[domain=16:28, samples=25] (\x, {6+3*sin(45*\x)+0.45*(\x-16)}) -- plot[domain=28:16, samples=25] (\x, {6+3*sin(45*\x)-0.45*(\x-16)}) -- cycle;
+                \draw[FooterGray] plot[domain=0:16, samples=49] (\x, {6+3*sin(45*\x)});
+                \draw[FooterGray, densely dotted, line width=0.3pt] (16,0) -- (16,12.5);
+                \draw[IDAred, dashed] plot[domain=16:28, samples=25] (\x, {6+3*sin(45*\x)});
+                \foreach \a in {1.5,6,10.5} {\foreach \b in {3.5,8.5} {\draw[MainBlue!55, line width=0.2pt] (33,\a) -- (38,\b);}}
+                \foreach \b in {3.5,8.5} {\draw[MainBlue!55, line width=0.2pt] (38,\b) -- (43,6);}
+                \foreach \y in {1.5,6,10.5} {\fill[MainBlue] (33,\y) circle (0.9);}
+                \foreach \y in {3.5,8.5} {\fill[MainBlue] (38,\y) circle (0.9);}
+                \fill[IDAred] (43,6) circle (0.9);
             \end{tikzpicture}%
         }%
         \hskip0.5cm%
