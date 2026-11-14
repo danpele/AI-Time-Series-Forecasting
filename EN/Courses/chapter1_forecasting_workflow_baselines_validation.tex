@@ -552,9 +552,11 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item Recursive: forecasts fed back as inputs (red arrows)
+    \item Reading the diagram
     \begin{itemize}
-        \item direct: $H$ separate models on the same inputs; MIMO: one model with $H$ outputs
+        \item recursive: one model $g$; its forecasts are fed back as inputs (red arrows)
+        \item direct: $H$ separate models $g_1, \dots, g_H$ on the same inputs
+        \item MIMO: one model $G$ with $H$ outputs
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1977,9 +1979,18 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item Rows within $g$ days before the fold are purged; rows within $g$ days after it are embargoed
+    \item Training set of a contiguous test fold
+\[
+\mathcal{T}_k = \left\{t : t < \min \mathcal{V}_k - g\right\} \cup \left\{t : t > \max \mathcal{V}_k + g\right\}
+\]
     \begin{itemize}
-        \item the remaining rows train the model that is scored on $\mathcal{V}_k$
+        \item $\mathcal{V}_k$: rows (origins) of test fold $k$; $\min\mathcal{V}_k$, $\max\mathcal{V}_k$: its first and last row
+        \item $g$: gap in rows; the $g$ rows before the fold are purged, the $g$ rows after it are embargoed
+    \end{itemize}
+    \item Choice of the gap
+    \begin{itemize}
+        \item $g \ge h$ for $h$-step targets: no training target overlaps a test target
+        \item add the length of the longest input window when inputs are moving averages
     \end{itemize}
 \end{itemize}
 \end{frame}

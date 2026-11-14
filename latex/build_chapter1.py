@@ -529,8 +529,10 @@ STRAT = r'''
 \end{center}
 '''
 F('Recursive, direct and MIMO strategies', STRAT + L(
-    ('Recursive: forecasts fed back as inputs (red arrows)',
-     ['direct: $H$ separate models on the same inputs; MIMO: one model with $H$ outputs'])), 'footnotesize')
+    ('Reading the diagram',
+     ['recursive: one model $g$; its forecasts are fed back as inputs (red arrows)',
+      'direct: $H$ separate models $g_1, \\dots, g_H$ on the same inputs',
+      'MIMO: one model $G$ with $H$ outputs'])), 'footnotesize')
 
 F('Recursive and direct estimation: theory (1/2)', L(
     ('Correct one-step model: the recursive forecast is efficient',
@@ -1171,8 +1173,13 @@ PURGE = r'''
 \end{center}
 '''
 F('Purging and embargo around one test fold', PURGE + L(
-    ('Rows within $g$ days before the fold are purged; rows within $g$ days after it are embargoed',
-     ['the remaining rows train the model that is scored on $\\mathcal{V}_k$'])), 'footnotesize')
+    ('Training set of a contiguous test fold',
+     [Eq('\\mathcal{T}_k = \\left\\{t : t < \\min \\mathcal{V}_k - g\\right\\} \\cup \\left\\{t : t > \\max \\mathcal{V}_k + g\\right\\}'),
+      '$\\mathcal{V}_k$: rows (origins) of test fold $k$; $\\min\\mathcal{V}_k$, $\\max\\mathcal{V}_k$: its first and last row',
+      '$g$: gap in rows; the $g$ rows before the fold are purged, the $g$ rows after it are embargoed']),
+    ('Choice of the gap',
+     ['$g \\ge h$ for $h$-step targets: no training target overlaps a test target',
+      'add the length of the longest input window when inputs are moving averages'])), 'footnotesize')
 
 chart('Cross-validation of a 7-day-ahead model with overlapping targets', 'aits_ch1_purge', 'AITS_ch1_validation', [
     ('Daily mean load, development sample @{pu.first} to @{pu.last} (@{pu.nin} rows); target: mean load of the next 7 days',
