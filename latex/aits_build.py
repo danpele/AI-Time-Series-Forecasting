@@ -317,8 +317,8 @@ class Deck:
         ttl = lambda i: f"Today's question and seminar structure ({i}/{total})"   # noqa: E731
         out = [f'\\begin{{frame}}{{{ttl(1)}}}\n\\itemsize{{\\small}}\n' + items(
             ('The question of the seminar', [f'\\textbf{{{r["question"]}}}']),
-            (before, [f'this is why it begins with {primer} ``Prerequisites for Today\'\' slides', note]),
-            ('Three types of exercises', [ty['A'], ty['B'], ty['C']]),
+            (before, [f'{primer} ``Prerequisites for Today\'\' slides: the definitions and formulas used in the exercises', note]),
+            ('Types of exercises', [ty['A'], ty['B'], ty['C']]),
             ('Each exercise is marked',
              ['\\textbf{[Solved]}: the full solution is presented in the seminar, in the slides and in the notebook; it is the model to follow',
               '\\textbf{[Proposed]}: you solve it yourselves, following the model; the solution is discussed in the seminar'])) + '\n\\end{frame}\n']
