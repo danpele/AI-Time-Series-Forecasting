@@ -42,6 +42,18 @@ _backup_*/
 EN/Courses/_smoketest*
 EN/Seminars/_smoketest*
 charts/aits_ch0_*
+# web lecture and interactive page of the smoke test (latex/build_interactive_ch0.py, latex/build_web_lecture.py 0)
+web/ch0*
+web/slides/ch0_*
+web/img/aits_ch0_*
+interactive/ch0*
+interactive/slides/aits_ch0_*
+latex/web_text/ch0.md
+# temporary files of latex/check_web_page.sh and latex/check_interactive_page.sh
+web/_check_*.html
+web/_wrap_*.html
+interactive/_check_*.html
+interactive/_wrap_*.html
 
 # =====================================================================================================
 # AITS BUILD PIPELINE (README_BUILD.md): INSTRUCTOR-ONLY MATERIAL

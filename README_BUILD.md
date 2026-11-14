@@ -36,6 +36,9 @@ This repository is local only (branch `main`, no remote). The future public repo
 | `photos/`, `photos/CREDITS.md` | Images with verified free licences and their credits. |
 | `logos/`, `pdfjs/` | Logos and the bundled PDF.js viewer (copied from ATS). |
 | `tools/HOUSE_RULES.md` | Rules for every chapter (level, slides, data, charts, seminars, quizzes, evaluation, private material). |
+| `latex/build_web_lecture.py`, `latex/web_text/chN.md`, `web/` | Web lecture `web/chN.html` generated from the lecture deck, with the course text of `chN.md` (textbook prose per frame, the slide bullets in an "In brief" box); `web/web.css`, `web/web.js`; guide `latex/WEB_GUIDE.md`. |
+| `latex/build_interactive_chN.py`, `latex/interactive_common.py`, `interactive/` | Interactive page `interactive/chN.html`: one live block per data chart (slide on the left, the same chart computed in the browser on the right, ▶ button, question for the room); `interactive/common.js` (`window.AITSI`), `interactive.css`, `chN.js`, `chN_data.js` (from `Quantlets/Ch_NN/export_interactive.py`); guide `latex/INTERACTIVE_GUIDE.md`. |
+| `latex/check_web_page.sh`, `latex/check_interactive_page.sh` | Headless Chrome checks of the pages (JS errors, MathJax, empty readouts, plots, page width at 1440 or 390 px). |
 
 ### File names
 
@@ -92,11 +95,23 @@ python3 notebooks/add_colab_banner.py
 python3 notebooks/split_seminar_notebooks.py N         # also runs split_quantlet_seminars.py N
 python3 notebooks/split_quantlet_seminars.py --write-gitignore   # private answer charts -> .gitignore block
 python3 notebooks/split_quantlet_seminars.py --check   # nothing private in public folders or in git
+# 8. interactive page (latex/INTERACTIVE_GUIDE.md): data from the chapter's own code, then the page and its slide images
+python3 Quantlets/Ch_NN/export_interactive.py          # writes interactive/chN_data.js
+python3 latex/build_interactive_chN.py                 # writes interactive/chN.html, chN_text.js, interactive/slides/
+# 9. web lecture (latex/WEB_GUIDE.md): needs the compiled deck (step 4); picks up the interactive spec and latex/web_text/chN.md
+python3 latex/build_web_lecture.py N                   # writes web/chN.html and web/chN_log.txt (no "text out of date")
+python3 latex/refresh_web_text_keys.py N               # only after deck edits that need no new prose, then step 9 again
+# 10. checks: serve the repository root, then run the checks one after the other (not in parallel)
+python3 -m http.server 8797 &
+(cd interactive && ../latex/check_interactive_page.sh chN.html && ../latex/check_interactive_page.sh chN.html 390)
+(cd web && ../latex/check_web_page.sh chN.html && ../latex/check_web_page.sh chN.html 390)
 ```
+
+Step 10 must print `[]` (no JS errors), no empty readouts, plots > 0, `mj=done`, `merror=0`, `w=1440/1440` and `w=390/390`, and an empty `wide=`.
 
 Re-run step 7 after **any** `build_quantlets.py`, because that script rewrites the full seminar notebooks.
 
-Before publishing a chapter, in `assets/course-data.js` replace `SOON()` by the real links (`{ en: [pdf('slides', ...), pdf('seminar', ...), nb(..., NB_LECT), nb(..., NB_SEM), ql('Quantlets/Ch_NN')] }`), create `assets/quizzes/<id>.js` (24 questions) and add its `<script>` to `index.html`, then bump the `?v=` cache keys.
+Before publishing a chapter, in `assets/course-data.js` replace `SOON()` by the real links (`{ en: [pdf('slides', ...), pdf('seminar', ...), nb(..., NB_LECT), nb(..., NB_SEM), ql('Quantlets/Ch_NN')] }`), create `assets/quizzes/<id>.js` (24 questions) and add its `<script>` to `index.html`, add N to `webReady` and `interactiveReady` in `assets/course-data.js` once the web lecture and the interactive page are built and checked (the "Web page" and "Interactive" buttons appear after the lecture slides only for the chapters listed there; both lists are empty for now), then bump the `?v=` cache keys.
 
 ## Writing a generator
 
@@ -132,6 +147,16 @@ python3 latex/build_chapter0_smoketest.py && python3 latex/build_seminar0_smoket
 ```
 
 Writes and compiles `EN/Courses/_smoketest.tex`, `EN/Seminars/_smoketest_seminar.tex` and `_smoketest_seminar_solutions.tex` (all git-ignored); expected: 0 errors, 0 overfull vbox.
+
+Web lecture and interactive page of the smoke test (after the commands above; output `web/ch0*`, `interactive/ch0*`, `latex/web_text/ch0.md`, all git-ignored):
+
+```bash
+python3 latex/build_interactive_ch0.py && python3 latex/build_web_lecture.py 0
+python3 -m http.server 8797 &
+(cd interactive && ../latex/check_interactive_page.sh ch0.html 390) && (cd web && ../latex/check_web_page.sh ch0.html 390)
+```
+
+Expected: one live block (seasonal naive forecast, initial MAE 0.584 as on the slide), 0 fallback frames, one numbered equation, one citation, no JS errors, no horizontal overflow at 390 px.
 
 ## Note for chapter authors
 

@@ -101,7 +101,7 @@
     // ------------------------------------------------------------
     // CHAPTER CARDS
     // ------------------------------------------------------------
-    const LINK_CLASS = { slides: 'btn-primary', slidesExtra: 'btn-primary', seminar: 'btn-secondary', seminarExtra: 'btn-secondary', notebook: 'btn-outline', quantlets: 'btn-outline' };
+    const LINK_CLASS = { slides: 'btn-primary', web: 'btn-outline', interactive: 'btn-outline', slidesExtra: 'btn-primary', seminar: 'btn-secondary', seminarExtra: 'btn-secondary', notebook: 'btn-outline', quantlets: 'btn-outline' };
 
     // A link is { type, href[, colab][, label: {en, ro}] } or { type, soon: true[, label] } for an item still in preparation
     const linkLabel = l => (l.label && l.label[LANG]) || T.links[l.type];
@@ -116,9 +116,20 @@
         return `<span class="link-group">${main}<a href="${l.colab}" class="btn btn-colab" target="_blank" rel="noopener" title="${T.links.colab}">Colab</a></span>`;
     }
 
+    // web lecture (web/chN.html) and interactive page (interactive/chN.html), right after the slides, only for the chapters
+    // listed in AITS_DATA.webReady / AITS_DATA.interactiveReady (course-data.js; chapter numbers)
+    const WEB_READY = D.webReady || [], INTERACTIVE_READY = D.interactiveReady || [];
+    function withWeb(links, n) {
+        const extra = (WEB_READY.includes(n) ? [{ type: 'web', href: `web/ch${n}.html` }] : [])
+            .concat(INTERACTIVE_READY.includes(n) ? [{ type: 'interactive', href: `interactive/ch${n}.html` }] : []);
+        if (!extra.length) return links;
+        const i = links.findIndex(l => l.type === 'slides');
+        return [...links.slice(0, i + 1), ...extra, ...links.slice(i + 1)];
+    }
+
     function renderChapters() {
         $('chapters-grid').innerHTML = D.chapters.map(ch => {
-            const all = (ch.links && ch.links[LANG]) || [];
+            const all = withWeb((ch.links && ch.links[LANG]) || [], ch.num);
             const available = all.some(l => !l.soon);
             const badge = (available ? '' : `<span class="badge badge-soon">${T.comingSoon}</span>`) +
                 (ch.selfStudy ? `<span class="badge badge-self">${T.selfStudy}</span>` : '');

@@ -33,6 +33,12 @@
     window.AITS_DATA = {
         repo: REPO,
 
+        // Chapters (num) whose web lecture (web/chN.html) and interactive page (interactive/chN.html) are published:
+        // site.js shows the "Web page" and "Interactive" buttons after the slides only for these. Add N when the page is
+        // built and checked (latex/WEB_GUIDE.md, latex/INTERACTIVE_GUIDE.md), then bump the ?v= keys in index.html.
+        webReady: [],
+        interactiveReady: [],
+
         // ---------------------------------------------------------------
         // UI strings
         // ---------------------------------------------------------------
@@ -66,7 +72,7 @@
                 selfStudy: 'Self-study',
                 quantinar: 'Related courses on Quantinar',
                 links: {
-                    slides: 'Lecture Slides', slidesExtra: 'Additional Slides', seminar: 'Seminar', seminarExtra: 'Additional Seminar',
+                    slides: 'Lecture Slides', web: 'Web page', interactive: 'Interactive', slidesExtra: 'Additional Slides', seminar: 'Seminar', seminarExtra: 'Additional Seminar',
                     notebook: 'Notebook', quantlets: 'Quantlets', colab: 'Open in Colab'
                 },
                 projectTitle: 'Team Project',
