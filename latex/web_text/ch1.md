@@ -7,6 +7,10 @@ Current hashes: python3 latex/build_web_lecture.py 1 --hashes
 
 ## @intro
 
+@epigraph Box1979
+All models are wrong but some are useful.
+@portrait photos/ch1_box.jpg | George E. P. Box | Photo: DavidMCEddy (2011), CC BY-SA 3.0, Wikimedia Commons | https://commons.wikimedia.org/wiki/File:GeorgeEPBox_(cropped).jpg
+
 @text
 An accuracy number is a claim about a method, and a claim can be checked only if the conditions under which it was produced are stated: what was forecast, from which information, against which alternative, with which loss and on which observations. When any of these is chosen after the results are seen, the number describes the analyst's choices as much as the method. This chapter fixes the four elements once, for the whole course, and studies how each of them fails in practice.
 
@@ -33,7 +37,7 @@ Day-ahead MAE of the seasonal naive forecast (lag 168 hours), a clean ridge pipe
 - The AITS backtest protocol | The rules registered before fitting, decided on training data and reported in every chapter.
 - AI for scientific discovery | Re-evaluation of published forecasting gains under the protocol, with an AI assistant and a human audit.
 
-## Today's question {h=4cc3e4b3}
+## Today's question {h=55df49b4}
 The question of the chapter is when a forecasting result counts as evidence. A table of accuracy numbers becomes evidence about a method only when four elements are fixed before the model is fitted: the task, which states what is forecast from which information and for which horizons; the baseline, the simple forecast the method must beat; the loss, which states how an error is measured and aggregated; and the validation design, which states on which observations the loss is computed. If any of the four is chosen after the results are seen, the reported number is conditional on that choice and its sampling properties are unknown.
 
 The answer the chapter develops is a backtest protocol. Origins, horizons, baselines and error measures are registered in advance; every other choice, from the features to the hyper-parameters, is made on training data only. The protocol does not by itself decide whether one forecaster is significantly better than another. That question, which needs the Diebold–Mariano test and the model confidence set, is treated in ATS, Chapter 1 and in Chapter 13 of this course; here the concern is that the numbers entering such a test are valid in the first place.
@@ -68,10 +72,15 @@ Two surveys frame the chapter. @PetropoulosEtAl2022 review the forecasting proce
 
 Chapter 5 of @HyndmanAthanasopoulos2021, the forecaster's toolbox, covers the baselines and accuracy measures at textbook level. The code of the chapter is in the Quantlets folder Ch_01, and the lecture notebook runs the same computations in Google Colab.
 
-## Forecasting and its verification in history {h=0dddc15b}
-Two episodes from the history of weather forecasting show why verification belongs to the method. In 1861 Robert FitzRoy, head of the Meteorological Office, began publishing daily storm warnings in *The Times*. The forecasts were frequently wrong and publicly criticised; the criticism was possible because the forecasts were published before the outcome and could be compared with it.
+## Forecasting and its verification in history (1/2) {h=562c2602}
+Public forecasting began as a response to a loss. In October 1859 a gale off Anglesey sank the steam clipper *Royal Charter* together with many other ships, and the disaster led Robert FitzRoy, head of the Meteorological Department of the Board of Trade, to organise a storm-warning service based on observations sent by telegraph. The warnings started in February 1861, and from 1 August 1861 FitzRoy's daily forecasts were printed in *The Times*.
 
-In 1922 Lewis Fry Richardson computed a weather forecast by integrating the equations of motion by hand. The predicted pressure change was far too large. Both episodes carry the lesson of this chapter: a forecast is judged by a stated loss against a stated alternative, and the design of that judgement is part of the method.
+The forecasts were judged by their errors. Wrong forecasts were criticised in the press and in Parliament, and the public forecasts ended in May 1866, a year after FitzRoy's death. The episode shows the point of view of this chapter: a forecasting service is judged by its record rather than by its method, and a record is informative only when it is compared with a stated alternative, such as the forecast that tomorrow resembles today.
+
+## Forecasting and its verification in history (2/2) {h=d600c7f6}
+In 1922 @Richardson1922 computed a forecast by integrating the equations of motion by hand for a single six-hour step. The predicted change in surface pressure was far larger than any change ever observed. The diagnosis came later: the initial data were not balanced, so errors in the observed winds dominated the computed tendency. The method was sound; the inputs and the verification of the output exposed the problem.
+
+The first forecast computed by a machine followed in 1950, when @CharneyFjortoftVonNeumann1950 integrated a filtered barotropic model on the ENIAC computer. In the preface to his book Richardson had already anticipated this development, writing that one day it might be possible to advance the computations faster than the weather advances, "But that is a dream."
 
 # The forecasting task
 The first section defines what is being forecast. A task consists of a target variable at a given frequency, a set of horizons, the information available at each forecast origin and the form of the forecast. Everything that follows in the chapter, from the baselines to the leakage audit, refers back to these elements, so they are fixed first.
@@ -190,10 +199,12 @@ where $L$ is the loss. @MonteroMansoHyndman2021 show that, for any collection of
 
 Pooling has a consequence for evaluation. If the train–test cut-off differs across series, a global model can learn, from the training part of one series, a period that is in the test part of another; information from the test period then enters the parameters. The cut-off must therefore be one calendar date for all series.
 
-## Model building as an iterative workflow {h=51a22b02}
+## Model building as an iterative workflow {h=5a8d3ddf}
 The Box–Jenkins cycle of TSA, Chapter 5 iterates identification, estimation, diagnostic checking and forecasting until the residuals pass the checks. @PetropoulosEtAl2022 describe the wider forecasting process: problem definition, data, model, evaluation, deployment and monitoring. Both are iterative, and iteration is where evaluation can go wrong, because every pass through the cycle can use the test data a little.
 
 The chapter separates the decisions into two groups. The target, horizons, origins, information set, baselines, error measures and test period are fixed before any model is fitted. Features, transformations, scaling, imputation, hyper-parameters and the choice of model are made on training data only. Iterating on the second group is legitimate; iterating on the first after seeing test results turns the test period into a validation period.
+
+@Box1976 states the same principle for model building in general: "Since all models are wrong the scientist cannot obtain a 'correct' one by excessive elaboration" (p. 792). A model is improved by asking where it is importantly wrong, not by adding parameters until it fits the sample at hand.
 
 ## Recap: the forecasting task {h=0d4b112c}
 A forecast is a function of the information set at the origin, @eq:task, and that set is defined by publication dates, not by time stamps. The recursive, direct and MIMO strategies differ in whether forecasts are fed back and whether horizons share parameters, and hence in bias and variance; on the day-ahead load the direct models are more accurate at 19 of 24 horizons. MIMO coincides with direct for linear least squares.

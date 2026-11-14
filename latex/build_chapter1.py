@@ -312,15 +312,17 @@ TB = '>{\\raggedright\\arraybackslash}'
 # =============================================================================
 # OPENING
 # =============================================================================
+_bf, _bu, _bc = PH['box']
 EPI = (r'\begin{columns}[T,onlytextwidth]' '\n'
-       r'\begin{column}{0.16\textwidth}\centering' '\n'
-       + ph('box', 'George E.\\ P.\\ Box', h='0.2\\textheight') + '\n'
+       r'\begin{column}{0.14\textwidth}\centering' '\n'
+       r'\includegraphics[height=0.2\textheight]{' + _bf + '}\n'
        r'\end{column}' '\n'
-       r'\begin{column}{0.8\textwidth}' '\n'
+       r'\begin{column}{0.82\textwidth}' '\n'
        r'\begin{quote}' '\n'
        r"{\small\itshape ``All models are wrong but some are useful.''\par}" '\n'
-       r'{\footnotesize\hfill --- \refBoxA, p.\ 202\par}' '\n'
+       r'{\footnotesize\hfill --- \refBoxA, section heading\par}' '\n'
        r'\end{quote}' '\n'
+       r'\vspace{1mm}{\tiny\color{FooterGray}George E.\ P.\ Box (1919--2013). \imgcredit{' + _bu + '}{' + _bc + r'}\par}' '\n'
        r'\end{column}' '\n'
        r'\end{columns}' '\n')
 D.frame("Today's question", EPI + L(
@@ -415,10 +417,10 @@ D.frame('Forecasting and its verification in history (1/2)', cols(
         'it motivates a public storm-warning service based on telegraphed observations']),
       ('1861: the first public weather forecasts',
        ['Robert FitzRoy, head of the Meteorological Department of the Board of Trade',
-        'daily forecasts printed in \\textit{The Times} from 1 August 1861']),
+        'storm warnings by telegraph from February 1861; daily forecasts in \\textit{The Times} from 1 August 1861']),
       ('Forecasts judged by their errors',
        ['wrong forecasts are criticised in the press and in Parliament',
-        'the forecasts are stopped after FitzRoy\'s death in 1865']),
+        'the public forecasts end in May 1866, a year after FitzRoy\'s death']),
       ('Relevance for this chapter',
        ['a forecast service is judged by its record, not by its method',
         'the record is meaningful only against a stated alternative'])),
@@ -433,7 +435,7 @@ D.frame('Forecasting and its verification in history (2/2)', cols(
         'the method was sound; the inputs and the verification exposed the problem']),
       ('1950: the first computer forecast',
        ['\\refCFN{} on the ENIAC computer, with a filtered (barotropic) model']),
-      ('Richardson\'s own outlook (Preface)',
+      ('Richardson\'s own outlook (Preface, p.\\ vii)',
        ['{\\itshape ``Perhaps some day in the dim future it will be possible to advance the computations faster than the weather advances \\ldots{} But that is a dream.\'\'}'])),
     ph('richardson', 'Lewis Fry Richardson (1881--1953)', h='0.5\\textheight'), '0.62', '0.34'), 'small')
 

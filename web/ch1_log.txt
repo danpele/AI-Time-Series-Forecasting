@@ -1,7 +1,7 @@
-[ch1] {'frames': 126, 'converted': 122, 'fallback': 4, 'text': 117, 'equations': 31, 'citations': 27, 'pdf_pages': 126, 'nav_frames': 126, 'live_blocks': 15}
+[ch1] {'frames': 128, 'converted': 124, 'fallback': 4, 'text': 118, 'equations': 31, 'citations': 31, 'pdf_pages': 128, 'nav_frames': 128, 'live_blocks': 15}
   fallback p. 5 (Roadmap of the chapter): environment tikzpicture
-  fallback p. 22 (Recursive, direct and MIMO strategies): environment tikzpicture
-  fallback p. 81 (Expanding and sliding training windows): environment tikzpicture
-  fallback p. 92 (Purging and embargo around one test fold): environment tikzpicture
+  fallback p. 23 (Recursive, direct and MIMO strategies): environment tikzpicture
+  fallback p. 82 (Expanding and sliding training windows): environment tikzpicture
+  fallback p. 93 (Purging and embargo around one test fold): environment tikzpicture
 equations: (1.1) task, (1.2) predictive, (1.3) recursive, (1.4) direct, (1.5) mimo, (1.6) local, (1.7) global, (1.8) mean, (1.9) snaive, (1.10) drift, (1.11) origins, (1.12) maeday, (1.13) calendar, (1.14) maermse, (1.15) mape, (1.16) smape, (1.17) mase, (1.18) rmsse, (1.19) gm, (1.20) amhm, (1.21) consistency, (1.22) pinball, (1.23) rolling, (1.24) mds, (1.25) mapae, (1.26) overlap, (1.27) purge, (1.28) leak, (1.29) centred, (1.30) di, (1.31) vintage
-cited: AksuEtAl2024, BenTaiebEtAl2012, BergmeirBenitez2012, BergmeirHyndmanKoo2018, BurmanEtAl1994, CerqueiraEtAl2020, Chevillon2007, CroushoreStark2001, DavydenkoFildes2013, Gneiting2011, GoodwinLawton1999, HewamalageAckermannBergmeir2023, HyndmanAthanasopoulos2021, HyndmanKoehler2006, KapoorNarayanan2023, KaufmanEtAl2012, LopezDePrado2018, MakridakisEtAl2020, MakridakisEtAl2022, MakridakisSpiliotisAssimakopoulos2018, MarcellinoStockWatson2006, McCrackenNg2016, MonteroMansoHyndman2021, PetropoulosEtAl2022, Racine2000, StockWatson2002, Tashman2000
+cited: AksuEtAl2024, BenTaiebEtAl2012, BergmeirBenitez2012, BergmeirHyndmanKoo2018, Box1976, Box1979, BurmanEtAl1994, CerqueiraEtAl2020, CharneyFjortoftVonNeumann1950, Chevillon2007, CroushoreStark2001, DavydenkoFildes2013, Gneiting2011, GoodwinLawton1999, HewamalageAckermannBergmeir2023, HyndmanAthanasopoulos2021, HyndmanKoehler2006, KapoorNarayanan2023, KaufmanEtAl2012, LopezDePrado2018, MakridakisEtAl2020, MakridakisEtAl2022, MakridakisSpiliotisAssimakopoulos2018, MarcellinoStockWatson2006, McCrackenNg2016, MonteroMansoHyndman2021, PetropoulosEtAl2022, Racine2000, Richardson1922, StockWatson2002, Tashman2000
