@@ -153,8 +153,10 @@
                 title: { en: 'Forecasting workflow, baselines and validation' },
                 topics: { en: ['Forecasting tasks and horizons; local and global models; naive, seasonal naive and drift baselines', 'MAE, RMSE, MASE, RMSSE and the pitfalls of sMAPE', 'Rolling-origin cross-validation, purging and embargo; look-ahead and target leakage'] },
                 links: {
-                    en: [pdf('slides', 'EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf'), soon('seminar'),
-                        Object.assign(soon('notebook'), { label: NB_LECT }), Object.assign(soon('notebook'), { label: NB_SEM }), soon('quantlets')]
+                    en: [pdf('slides', 'EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar1_forecasting_workflow_baselines_validation.pdf'),
+                        nb('notebooks/EN/chapter1_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter1_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_01')]
                 }
             },
             {
