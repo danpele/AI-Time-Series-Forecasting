@@ -38,6 +38,14 @@ def load():
 D_ = 'https://doi.org/'
 # key: (doi or url, label in the text, bibliography entry)
 R = {
+    'BoxA': ('10.1016/B978-0-12-438150-6.50018-2', 'Box (1979)',
+             r'Box, G. E. P. (1979). Robustness in the strategy of scientific model building. In R. L. Launer \& G. N. Wilkinson (Eds.), \textit{Robustness in Statistics} (pp. 201--236). Academic Press.'),
+    'BoxB': ('10.1080/01621459.1976.10480949', 'Box (1976)',
+             r'Box, G. E. P. (1976). Science and statistics. \textit{Journal of the American Statistical Association}, 71(356), 791--799.'),
+    'CFN': ('10.3402/tellusa.v2i4.8607', 'Charney, Fjørtoft and von Neumann (1950)',
+            r'Charney, J. G., Fjørtoft, R., \& von Neumann, J. (1950). Numerical integration of the barotropic vorticity equation. \textit{Tellus}, 2(4), 237--254.'),
+    'Rich': ('10.1017/CBO9780511618291', 'Richardson (1922)',
+             r'Richardson, L. F. (1922). \textit{Weather Prediction by Numerical Process}. Cambridge University Press.'),
     'BTBAS': ('10.1016/j.eswa.2012.01.039', 'Ben Taieb et al.\\ (2012)',
               r'Ben Taieb, S., Bontempi, G., Atiya, A. F., \& Sorjamaa, A. (2012). A review and comparison of strategies for multi-step ahead time series forecasting based on the NN5 forecasting competition. \textit{Expert Systems with Applications}, 39(8), 7067--7083.'),
     'BB': ('10.1016/j.ins.2011.12.028', 'Bergmeir and Benítez (2012)',

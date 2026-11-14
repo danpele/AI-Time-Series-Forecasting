@@ -312,7 +312,18 @@ TB = '>{\\raggedright\\arraybackslash}'
 # =============================================================================
 # OPENING
 # =============================================================================
-F("Today's question", L(
+EPI = (r'\begin{columns}[T,onlytextwidth]' '\n'
+       r'\begin{column}{0.16\textwidth}\centering' '\n'
+       + ph('box', 'George E.\\ P.\\ Box', h='0.2\\textheight') + '\n'
+       r'\end{column}' '\n'
+       r'\begin{column}{0.8\textwidth}' '\n'
+       r'\begin{quote}' '\n'
+       r"{\small\itshape ``All models are wrong but some are useful.''\par}" '\n'
+       r'{\footnotesize\hfill --- \refBoxA, p.\ 202\par}' '\n'
+       r'\end{quote}' '\n'
+       r'\end{column}' '\n'
+       r'\end{columns}' '\n')
+D.frame("Today's question", EPI + L(
     ('\\textbf{Question}: when does a forecasting result count as evidence?',
      ['an accuracy number is a claim about a method',
       'it needs a task, a baseline, a loss and a validation design',
@@ -321,7 +332,7 @@ F("Today's question", L(
      ['origins, horizons, baselines and error measures registered in advance',
       'every other choice made on training data only']),
     ('Statistical comparison of forecasters is not covered here',
-     ['Diebold--Mariano (DM) tests and the model confidence set (MCS): ATS, Chapter 1 and Chapter 13 of this course'])))
+     ['Diebold--Mariano (DM) tests and the model confidence set (MCS): ATS, Chapter 1 and Chapter 13 of this course'])), 'footnotesize')
 
 ROAD = r'''
 \begin{center}
@@ -398,18 +409,33 @@ F('Reading and tools', L(
      ['Python Quantlets: \\href{' + QLURL + '}{Quantlets/Ch\\_01}',
       'lecture notebook: \\href{\\colaburl{notebooks/EN/chapter1_lecture_notebook.ipynb}}{open in Google Colab}'])))
 
-D.frame('Forecasting and its verification in history', cols(
-    L(('1861: daily storm warnings in Britain',
-       ['Robert FitzRoy, head of the Meteorological Office, publishes forecasts in \\textit{The Times}',
-        'the forecasts are frequently wrong and publicly criticised']),
-      ('1922: numerical weather prediction',
-       ['Lewis Fry Richardson computes a forecast by integrating the equations of motion by hand',
-        'the predicted pressure change was far too large']),
-      ('The lesson for this chapter',
-       ['a forecast is judged by a stated loss against a stated alternative',
-        'the evaluation design is part of the method'])),
-    ph('fitzroy', 'Robert FitzRoy (1805--1865)', h='0.27\\textheight') + '\\par\\vspace{1mm}' +
-    ph('richardson', 'Lewis Fry Richardson (1881--1953)', h='0.20\\textheight'), '0.62', '0.34'), 'small')
+D.frame('Forecasting and its verification in history (1/2)', cols(
+    L(('1859: the Royal Charter storm',
+       ['a gale off Anglesey sinks the steam clipper \\textit{Royal Charter} and many other ships',
+        'it motivates a public storm-warning service based on telegraphed observations']),
+      ('1861: the first public weather forecasts',
+       ['Robert FitzRoy, head of the Meteorological Department of the Board of Trade',
+        'daily forecasts printed in \\textit{The Times} from 1 August 1861']),
+      ('Forecasts judged by their errors',
+       ['wrong forecasts are criticised in the press and in Parliament',
+        'the forecasts are stopped after FitzRoy\'s death in 1865']),
+      ('Relevance for this chapter',
+       ['a forecast service is judged by its record, not by its method',
+        'the record is meaningful only against a stated alternative'])),
+    ph('fitzroy', 'Robert FitzRoy (1805--1865)', h='0.5\\textheight'), '0.62', '0.34'), 'small')
+
+D.frame('Forecasting and its verification in history (2/2)', cols(
+    L(('1922: numerical weather prediction',
+       ['\\refRich{} integrates the equations of motion by hand for a single six-hour step',
+        'the predicted surface-pressure change is far larger than any observed change']),
+      ('Diagnosis of the failure',
+       ['the initial data were not balanced: errors in the observed winds dominate the tendency',
+        'the method was sound; the inputs and the verification exposed the problem']),
+      ('1950: the first computer forecast',
+       ['\\refCFN{} on the ENIAC computer, with a filtered (barotropic) model']),
+      ('Richardson\'s own outlook (Preface)',
+       ['{\\itshape ``Perhaps some day in the dim future it will be possible to advance the computations faster than the weather advances \\ldots{} But that is a dream.\'\'}'])),
+    ph('richardson', 'Lewis Fry Richardson (1881--1953)', h='0.5\\textheight'), '0.62', '0.34'), 'small')
 
 # =============================================================================
 # 1. THE FORECASTING TASK
@@ -584,7 +610,9 @@ D.frame('Model building as an iterative workflow', cols(
       ('Decisions fixed before any fit',
        ['target, horizons, origins, information set, baselines, error measures, test period']),
       ('Decisions made on training data only',
-       ['features, transformations, scaling, imputation, hyper-parameters, model choice'])),
+       ['features, transformations, scaling, imputation, hyper-parameters, model choice']),
+      ('Box on model elaboration',
+       [r"{\itshape ``Since all models are wrong the scientist cannot obtain a `correct' one by excessive elaboration.''} \refBoxB, p.\ 792"])),
     ph('box', 'George E.\\ P.\\ Box (1919--2013)', h='0.48\\textheight'), '0.62', '0.34'))
 
 recap('the forecasting task', [
@@ -1460,5 +1488,5 @@ F('Key takeaways', L(
     ('Leakage is a bias of unknown sign',
      ['a centred feature produced a @{ll.gc3}\\% false gain; audit every time stamp'])))
 
-D.references(bib())
+D.references(bib(), per=13)
 D.write(V)
