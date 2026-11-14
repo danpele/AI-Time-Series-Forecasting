@@ -270,7 +270,20 @@ def fig_baselines(save_it=True):
     hol = res[res.model == 'Seasonal naive (168)'].groupby('hol').apply(bt.mae, include_groups=False)
     days = res[(res.model == 'Seasonal naive (24)')].groupby('origin').apply(bt.mae, include_groups=False)
     days7 = res[(res.model == 'Seasonal naive (168)')].groupby('origin').apply(bt.mae, include_groups=False)
+    # worked example: one working day, the evening hour 18:00
+    days_ = df.index[org + 1]
+    ex = [i for i, d in enumerate(days_) if d >= pd.Timestamp('2025-03-01') and d.dayofweek == 2
+          and df['hol'].values[org[i] + 1] == 0][0]
+    t0 = org[ex]
+    r24 = res[(res.model == 'Seasonal naive (24)') & (res.origin == t0)]
+    r168 = res[(res.model == 'Seasonal naive (168)') & (res.origin == t0)]
+    T18 = t0 + 19
+    example = {'day': day_str(df.index[t0 + 1]), 'y18': float(df['y'].values[T18]), 'f24': float(df['y'].values[T18 - 24]),
+               'f168': float(df['y'].values[T18 - 168]), 'mae24': bt.mae(r24), 'mae168': bt.mae(r168),
+               'scale': float(r24['scale_mae'].iloc[0]), 'mase24': bt.mae(r24) / float(r24['scale_mae'].iloc[0]),
+               'mase168': bt.mae(r168) / float(r168['scale_mae'].iloc[0])}
     return {'n_origins': int(len(org)), 'first': day_str(df.index[org[0] + 1]), 'last': day_str(df.index[org[-1] + 1]),
+            'example': example,
             'table': {k: {m: float(S.loc[k, m]) for m in S.columns} for k in S.index},
             'mae_mw': {k: 1000 * float(S.loc[k, 'MAE']) for k in S.index},
             'dow': {k: [1000 * float(v) for v in byd.loc[k].values] for k in byd.index},
@@ -526,12 +539,17 @@ def fig_holdout(save_it=True):
     starts = [df.index[org[0] + 1 + 24 * 28 * int(b)] for b in ratio.index]
     full = bt.mae(r[r.model == 'Seasonal naive (168)']) / bt.mae(r[r.model == 'Seasonal naive (24)'])
     fig, ax = plt.subplots(figsize=(9, 3.6))
-    ax.bar(starts, ratio.values, width=20, color=[st.Forest if v < 1 else st.IDAred for v in ratio.values],
-           label='One 4-week holdout')
+    ax.bar(starts, ratio.values, width=20, color=[st.Forest if v < 1 else st.IDAred for v in ratio.values])
+
     ax.axhline(1, color=st.DarkText, lw=0.8)
-    ax.axhline(full, color=st.MainBlue, ls='--', lw=1.4, label='Rolling origin over the whole period')
+    ax.axhline(full, color=st.MainBlue, ls='--', lw=1.4)
     ax.set_ylabel('MAE ratio, lag 168 / lag 24')
-    st.legend_outside_bottom(ax, ncol=2)
+    from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
+    st.legend_outside_bottom(ax, ncol=3, handles=[
+        Patch(color=st.Forest, label='4-week holdout, lag 168 better'),
+        Patch(color=st.IDAred, label='4-week holdout, lag 24 better'),
+        Line2D([], [], color=st.MainBlue, ls='--', label='Rolling origin over the whole period')])
     plt.tight_layout()
     save('aits_ch1_holdout', save_it)
     return {'n_blocks': int(len(ratio)), 'share_168_wins': float(np.mean(ratio < 1)), 'min': float(ratio.min()),

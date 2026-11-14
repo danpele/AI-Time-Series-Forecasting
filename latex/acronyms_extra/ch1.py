@@ -11,5 +11,6 @@ EXTRA = {
     'APE': ('Absolute Percentage Error', 'en', None, None),
     'IP': ('Industrial Production (index)', 'en', None, None),
     'DI': ('Diffusion Index (factor forecast)', 'en', None, None),
+    'GM': ('Geometric Mean (of relative errors)', 'en', None, None),
     'MPAE': ('Mean Predictive Accuracy Error', 'en', None, None),
 }

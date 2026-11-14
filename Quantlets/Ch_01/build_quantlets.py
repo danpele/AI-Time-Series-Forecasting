@@ -127,5 +127,6 @@ QUANTLETS = [
 ]
 
 if __name__ == '__main__':
-    build_all(QUANTLETS, 1, 'Forecasting as a learning problem: workflow, baselines and leakage-free validation', HERE,
-              data=DATA, submitted=SUBMITTED)
+    sys.path.insert(0, os.path.join(HERE, '..', '..', 'latex'))
+    from aits_chapters import title                                 # noqa: E402
+    build_all(QUANTLETS, 1, title(1), HERE, data=DATA, submitted=SUBMITTED)
