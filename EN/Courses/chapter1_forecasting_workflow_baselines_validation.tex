@@ -8,6 +8,10 @@
 \newcommand{\qlurl}[1]{https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_01/#1}
 
 % Clickable citations (DOIs verified via Crossref, or arXiv)
+\newcommand{\refBoxA}{\href{https://doi.org/10.1016/B978-0-12-438150-6.50018-2}{Box (1979)}}
+\newcommand{\refBoxB}{\href{https://doi.org/10.1080/01621459.1976.10480949}{Box (1976)}}
+\newcommand{\refCFN}{\href{https://doi.org/10.3402/tellusa.v2i4.8607}{Charney, Fjørtoft and von Neumann (1950)}}
+\newcommand{\refRich}{\href{https://doi.org/10.1017/CBO9780511618291}{Richardson (1922)}}
 \newcommand{\refBTBAS}{\href{https://doi.org/10.1016/j.eswa.2012.01.039}{Ben Taieb et al.\ (2012)}}
 \newcommand{\refBB}{\href{https://doi.org/10.1016/j.ins.2011.12.028}{Bergmeir and Benítez (2012)}}
 \newcommand{\refBCB}{\href{https://doi.org/10.1016/j.csda.2014.02.001}{Bergmeir et al.\ (2014)}}
@@ -78,14 +82,13 @@ MSCA Digital Finance}
     \item \textbf{ATS}: Advanced Time Series Analysis and Forecasting
     \item \textbf{CRPS}: Continuous Ranked Probability Score
     \item \textbf{CV}: Cross-Validation
-    \item \textbf{DGP}: Data-Generating Process
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
+    \item \textbf{DGP}: Data-Generating Process
     \item \textbf{DIRMO}: DIRect Multiple-Output (multi-step forecast strategy)
     \item \textbf{DM}: Diebold–Mariano (test)
-    \item \textbf{ENTSO-E}: European Network of Transmission System Operators for Electricity
     \item \textbf{ETS}: Error, Trend, Seasonality (exponential smoothing state space models)
     \item \textbf{FRED-MD}: FRED monthly database for macroeconomic research (McCracken and Ng 2016)
     \item \textbf{GIFT}: General Time Series Forecasting Model Evaluation (the GIFT-Eval benchmark)
@@ -100,7 +103,6 @@ MSCA Digital Finance}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
     \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
     \item \textbf{MA}: Moving Average
     \item \textbf{MAE}: Mean Absolute Error
@@ -132,7 +134,21 @@ MSCA Digital Finance}
 % END-ACRONYMS
 
 \begin{frame}{Today's question}
-\itemsize{\small}
+\itemsize{\footnotesize}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.16\textwidth}\centering
+\centering
+\includegraphics[height=0.2\textheight]{ch1_box.jpg}\\[1mm]
+\imgcap{George E.\ P.\ Box}
+\imgcredit{https://commons.wikimedia.org/wiki/File:GeorgeEPBox_(cropped).jpg}{Photo: DavidMCEddy (2011); CC BY-SA 3.0; Wikimedia Commons}
+\end{column}
+\begin{column}{0.8\textwidth}
+\begin{quote}
+{\small\itshape ``All models are wrong but some are useful.''\par}
+{\footnotesize\hfill --- \refBoxA, p.\ 202\par}
+\end{quote}
+\end{column}
+\end{columns}
 \begin{itemize}
     \item \textbf{Question}: when does a forecasting result count as evidence?
     \begin{itemize}
@@ -288,34 +304,70 @@ Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Forecasting and its verification in history}
+\begin{frame}{Forecasting and its verification in history (1/2)}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.62\textwidth}
 \begin{itemize}
-    \item 1861: daily storm warnings in Britain
+    \item 1859: the Royal Charter storm
     \begin{itemize}
-        \item Robert FitzRoy, head of the Meteorological Office, publishes forecasts in \textit{The Times}
-        \item the forecasts are frequently wrong and publicly criticised
+        \item a gale off Anglesey sinks the steam clipper \textit{Royal Charter} and many other ships
+        \item it motivates a public storm-warning service based on telegraphed observations
     \end{itemize}
-    \item 1922: numerical weather prediction
+    \item 1861: the first public weather forecasts
     \begin{itemize}
-        \item Lewis Fry Richardson computes a forecast by integrating the equations of motion by hand
-        \item the predicted pressure change was far too large
+        \item Robert FitzRoy, head of the Meteorological Department of the Board of Trade
+        \item daily forecasts printed in \textit{The Times} from 1 August 1861
     \end{itemize}
-    \item The lesson for this chapter
+    \item Forecasts judged by their errors
     \begin{itemize}
-        \item a forecast is judged by a stated loss against a stated alternative
-        \item the evaluation design is part of the method
+        \item wrong forecasts are criticised in the press and in Parliament
+        \item the forecasts are stopped after FitzRoy's death in 1865
+    \end{itemize}
+    \item Relevance for this chapter
+    \begin{itemize}
+        \item a forecast service is judged by its record, not by its method
+        \item the record is meaningful only against a stated alternative
     \end{itemize}
 \end{itemize}
 \end{column}
 \begin{column}{0.34\textwidth}
 \centering
-\includegraphics[height=0.27\textheight]{ch1_fitzroy.jpg}\\[1mm]
+\includegraphics[height=0.5\textheight]{ch1_fitzroy.jpg}\\[1mm]
 \imgcap{Robert FitzRoy (1805--1865)}
-\imgcredit{https://commons.wikimedia.org/wiki/File:Robert_Fitzroy.jpg}{Photo: Charles Hemus (c.\ 1910); public domain; Wikimedia Commons}\par\vspace{1mm}\centering
-\includegraphics[height=0.20\textheight]{ch1_richardson.png}\\[1mm]
+\imgcredit{https://commons.wikimedia.org/wiki/File:Robert_Fitzroy.jpg}{Photo: Charles Hemus (c.\ 1910); public domain; Wikimedia Commons}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Forecasting and its verification in history (2/2)}
+\itemsize{\small}
+\begin{columns}[T]
+\begin{column}{0.62\textwidth}
+\begin{itemize}
+    \item 1922: numerical weather prediction
+    \begin{itemize}
+        \item \refRich{} integrates the equations of motion by hand for a single six-hour step
+        \item the predicted surface-pressure change is far larger than any observed change
+    \end{itemize}
+    \item Diagnosis of the failure
+    \begin{itemize}
+        \item the initial data were not balanced: errors in the observed winds dominate the tendency
+        \item the method was sound; the inputs and the verification exposed the problem
+    \end{itemize}
+    \item 1950: the first computer forecast
+    \begin{itemize}
+        \item \refCFN{} on the ENIAC computer, with a filtered (barotropic) model
+    \end{itemize}
+    \item Richardson's own outlook (Preface)
+    \begin{itemize}
+        \item {\itshape ``Perhaps some day in the dim future it will be possible to advance the computations faster than the weather advances \ldots{} But that is a dream.''}
+    \end{itemize}
+\end{itemize}
+\end{column}
+\begin{column}{0.34\textwidth}
+\centering
+\includegraphics[height=0.5\textheight]{ch1_richardson.png}\\[1mm]
 \imgcap{Lewis Fry Richardson (1881--1953)}
 \imgcredit{https://commons.wikimedia.org/wiki/File:Lewis_Fry_Richardson.png}{Photo: NOAA; public domain; Wikimedia Commons}
 \end{column}
@@ -676,6 +728,10 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
     \item Decisions made on training data only
     \begin{itemize}
         \item features, transformations, scaling, imputation, hyper-parameters, model choice
+    \end{itemize}
+    \item Box on model elaboration
+    \begin{itemize}
+        \item {\itshape ``Since all models are wrong the scientist cannot obtain a `correct' one by excessive elaboration.''} \refBoxB, p.\ 792
     \end{itemize}
 \end{itemize}
 \end{column}
@@ -2607,7 +2663,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \section{References}
 %=============================================================================
 
-\begin{frame}{References (1/2)}
+\begin{frame}{References (1/3)}
 \itemsize{\tiny}
 \begin{itemize}
     \item Aksu, T., Woo, G., Liu, J., Liu, X., Liu, C., Savarese, S., Xiong, C., \& Sahoo, D. (2024). GIFT-Eval: A benchmark for general time series forecasting model evaluation. arXiv:2410.10393. \href{https://arxiv.org/abs/2410.10393}{link}
@@ -2615,26 +2671,35 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Bergmeir, C., \& Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. \textit{Information Sciences}, 191, 192--213. \href{https://doi.org/10.1016/j.ins.2011.12.028}{doi:10.1016/j.ins.2011.12.028}
     \item Bergmeir, C., Costantini, M., \& Benítez, J. M. (2014). On the usefulness of cross-validation for directional forecast evaluation. \textit{Computational Statistics \& Data Analysis}, 76, 132--143. \href{https://doi.org/10.1016/j.csda.2014.02.001}{doi:10.1016/j.csda.2014.02.001}
     \item Bergmeir, C., Hyndman, R. J., \& Koo, B. (2018). A note on the validity of cross-validation for evaluating autoregressive time series prediction. \textit{Computational Statistics \& Data Analysis}, 120, 70--83. \href{https://doi.org/10.1016/j.csda.2017.11.003}{doi:10.1016/j.csda.2017.11.003}
+    \item Box, G. E. P. (1976). Science and statistics. \textit{Journal of the American Statistical Association}, 71(356), 791--799. \href{https://doi.org/10.1080/01621459.1976.10480949}{doi:10.1080/01621459.1976.10480949}
+    \item Box, G. E. P. (1979). Robustness in the strategy of scientific model building. In R. L. Launer \& G. N. Wilkinson (Eds.), \textit{Robustness in Statistics} (pp. 201--236). Academic Press. \href{https://doi.org/10.1016/B978-0-12-438150-6.50018-2}{doi:10.1016/B978-0-12-438150-6.50018-2}
     \item Burman, P., Chow, E., \& Nolan, D. (1994). A cross-validatory method for dependent data. \textit{Biometrika}, 81(2), 351--358. \href{https://doi.org/10.1093/biomet/81.2.351}{doi:10.1093/biomet/81.2.351}
     \item Cerqueira, V., Torgo, L., \& Mozetič, I. (2020). Evaluating time series forecasting models: An empirical study on performance estimation methods. \textit{Machine Learning}, 109(11), 1997--2028. \href{https://doi.org/10.1007/s10994-020-05910-7}{doi:10.1007/s10994-020-05910-7}
+    \item Charney, J. G., Fjørtoft, R., \& von Neumann, J. (1950). Numerical integration of the barotropic vorticity equation. \textit{Tellus}, 2(4), 237--254. \href{https://doi.org/10.3402/tellusa.v2i4.8607}{doi:10.3402/tellusa.v2i4.8607}
     \item Chevillon, G. (2007). Direct multi-step estimation and forecasting. \textit{Journal of Economic Surveys}, 21(4), 746--785. \href{https://doi.org/10.1111/j.1467-6419.2007.00518.x}{doi:10.1111/j.1467-6419.2007.00518.x}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{References (2/3)}
+\itemsize{\tiny}
+\begin{itemize}
     \item Croushore, D., \& Stark, T. (2001). A real-time data set for macroeconomists. \textit{Journal of Econometrics}, 105(1), 111--130. \href{https://doi.org/10.1016/S0304-4076(01)00072-0}{doi:10.1016/S0304-4076(01)00072-0}
     \item Davydenko, A., \& Fildes, R. (2013). Measuring forecasting accuracy: The case of judgmental adjustments to SKU-level demand forecasts. \textit{International Journal of Forecasting}, 29(3), 510--522. \href{https://doi.org/10.1016/j.ijforecast.2012.09.002}{doi:10.1016/j.ijforecast.2012.09.002}
     \item Gneiting, T. (2011). Making and evaluating point forecasts. \textit{Journal of the American Statistical Association}, 106(494), 746--762. \href{https://doi.org/10.1198/jasa.2011.r10138}{doi:10.1198/jasa.2011.r10138}
     \item Goodwin, P., \& Lawton, R. (1999). On the asymmetry of the symmetric MAPE. \textit{International Journal of Forecasting}, 15(4), 405--408. \href{https://doi.org/10.1016/S0169-2070(99)00007-2}{doi:10.1016/S0169-2070(99)00007-2}
     \item Hewamalage, H., Ackermann, K., \& Bergmeir, C. (2023). Forecast evaluation for data scientists: Common pitfalls and best practices. \textit{Data Mining and Knowledge Discovery}, 37(2), 788--832. \href{https://doi.org/10.1007/s10618-022-00894-5}{doi:10.1007/s10618-022-00894-5}
     \item Hyndman, R. J., \& Athanasopoulos, G. (2021). \textit{Forecasting: Principles and Practice} (3rd ed.). OTexts, Melbourne. Online at otexts.com/fpp3. \href{https://otexts.com/fpp3/}{link}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{References (2/2)}
-\itemsize{\tiny}
-\begin{itemize}
     \item Hyndman, R. J., \& Koehler, A. B. (2006). Another look at measures of forecast accuracy. \textit{International Journal of Forecasting}, 22(4), 679--688. \href{https://doi.org/10.1016/j.ijforecast.2006.03.001}{doi:10.1016/j.ijforecast.2006.03.001}
     \item Kapoor, S., \& Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. \textit{Patterns}, 4(9), 100804. \href{https://doi.org/10.1016/j.patter.2023.100804}{doi:10.1016/j.patter.2023.100804}
     \item Kaufman, S., Rosset, S., Perlich, C., \& Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. \textit{ACM Transactions on Knowledge Discovery from Data}, 6(4), 1--21. \href{https://doi.org/10.1145/2382577.2382579}{doi:10.1145/2382577.2382579}
     \item López de Prado, M. (2018). \textit{Advances in Financial Machine Learning}. Wiley, Hoboken (Chapter 7: cross-validation in finance). \href{https://www.wiley.com/en-us/Advances+in+Financial+Machine+Learning-p-9781119482086}{link}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2018). Statistical and machine learning forecasting methods: Concerns and ways forward. \textit{PLOS ONE}, 13(3), e0194889. \href{https://doi.org/10.1371/journal.pone.0194889}{doi:10.1371/journal.pone.0194889}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{References (3/3)}
+\itemsize{\tiny}
+\begin{itemize}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2020). The M4 Competition: 100,000 time series and 61 forecasting methods. \textit{International Journal of Forecasting}, 36(1), 54--74. \href{https://doi.org/10.1016/j.ijforecast.2019.04.014}{doi:10.1016/j.ijforecast.2019.04.014}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. \textit{International Journal of Forecasting}, 38(4), 1346--1364. \href{https://doi.org/10.1016/j.ijforecast.2021.11.013}{doi:10.1016/j.ijforecast.2021.11.013}
     \item Marcellino, M., Stock, J. H., \& Watson, M. W. (2006). A comparison of direct and iterated multistep AR methods for forecasting macroeconomic time series. \textit{Journal of Econometrics}, 135(1--2), 499--526. \href{https://doi.org/10.1016/j.jeconom.2005.07.020}{doi:10.1016/j.jeconom.2005.07.020}
@@ -2642,6 +2707,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Montero-Manso, P., \& Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. \textit{International Journal of Forecasting}, 37(4), 1632--1653. \href{https://doi.org/10.1016/j.ijforecast.2021.03.004}{doi:10.1016/j.ijforecast.2021.03.004}
     \item Petropoulos, F., Apiletti, D., Assimakopoulos, V., et al.\ (2022). Forecasting: Theory and practice. \textit{International Journal of Forecasting}, 38(3), 705--871. \href{https://doi.org/10.1016/j.ijforecast.2021.11.001}{doi:10.1016/j.ijforecast.2021.11.001}
     \item Racine, J. (2000). Consistent cross-validatory model-selection for dependent data: hv-block cross-validation. \textit{Journal of Econometrics}, 99(1), 39--61. \href{https://doi.org/10.1016/S0304-4076(00)00030-0}{doi:10.1016/S0304-4076(00)00030-0}
+    \item Richardson, L. F. (1922). \textit{Weather Prediction by Numerical Process}. Cambridge University Press. \href{https://doi.org/10.1017/CBO9780511618291}{doi:10.1017/CBO9780511618291}
     \item Stock, J. H., \& Watson, M. W. (2002). Macroeconomic forecasting using diffusion indexes. \textit{Journal of Business \& Economic Statistics}, 20(2), 147--162. \href{https://doi.org/10.1198/073500102317351921}{doi:10.1198/073500102317351921}
     \item Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: An analysis and review. \textit{International Journal of Forecasting}, 16(4), 437--450. \href{https://doi.org/10.1016/S0169-2070(00)00065-0}{doi:10.1016/S0169-2070(00)00065-0}
 \end{itemize}
