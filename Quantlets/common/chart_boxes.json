@@ -59,6 +59,34 @@
 5.52,
 1.671
 ],
+"aits_ch1_sem_b1": [
+5.52,
+1.641
+],
+"aits_ch1_sem_b2": [
+5.52,
+1.641
+],
+"aits_ch1_sem_b3": [
+5.52,
+1.492
+],
+"aits_ch1_sem_b5": [
+5.52,
+1.641
+],
+"aits_ch1_sem_primer_holdout": [
+5.52,
+1.492
+],
+"aits_ch1_sem_primer_losses": [
+5.52,
+1.492
+],
+"aits_ch1_sem_primer_overlap": [
+5.52,
+1.492
+],
 "aits_ch1_smape": [
 5.52,
 1.671
