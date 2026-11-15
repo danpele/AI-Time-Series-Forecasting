@@ -2,7 +2,7 @@ Name of QuantLet: 'AITS_ch1_baselines'
 
 Published in: 'AI for Time Series Forecasting (AITS)'
 
-Description: 'Baselines as the null hypothesis: day-ahead mean, naive, drift and seasonal naive (lag 24 and lag 168) forecasts of the Romanian hourly load, with MAE, RMSE, MAPE, sMAPE, MASE and RMSSE by hour and weekday; daily load: a rolling 7-day mean against the seasonal naive (lag 7) and a calendar regression.'
+Description: 'Baselines as the null hypothesis: day-ahead mean, naive, drift and seasonal naive (lag 24 and lag 168) forecasts of the Romanian hourly load issued at 12:00 of the previous day, with MAE, RMSE, MAPE, sMAPE, MASE and RMSSE by hour and weekday; daily load: a rolling 7-day mean against the seasonal naive (lag 7) and a calendar regression.'
 
 Keywords: 'baseline, seasonal naive, drift, MASE, RMSSE, rolling origin, weak benchmark, electricity load'
 

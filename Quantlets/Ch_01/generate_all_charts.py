@@ -52,7 +52,8 @@ LOAD_EVAL = '2025-01-01'               # first forecast day of every day-ahead b
 MEAN_WIN = 28                          # days in the sliding window of the mean and drift baselines
 REFIT_DAYS = 28                        # refit frequency (days) of the estimated load models
 TRAIN_DAYS = 364                       # sliding estimation window of the load models (days)
-ISSUE_GAP = 11                         # forecasts for day d are issued at 12:00 of d-1: 11 hours before 23:00 of d-1
+ISSUE_GAP = 12                         # forecasts for day d are issued at 12:00 of d-1; the last complete hour is
+                                       # 11:00-12:00 (stamped 11:00), 12 hours before 23:00 of d-1
 SCALE_H = 24 * TRAIN_DAYS              # common window (hours) of the MASE / RMSSE scale in all day-ahead backtests
 MD_EVAL = '2000-01-01'                 # first target month of the FRED-MD backtests
 FREDMD_VINTAGE = '2026-10'             # FRED-MD vintage used in the chapter (St. Louis Fed, saved in data/fredmd)
@@ -217,7 +218,7 @@ def fig_acf(save_it=True):
 
 def day_ahead_origins(df, first=LOAD_EVAL):
     """Day-ahead origins, indexed by 23:00 of day d-1; the backtests use gap = ISSUE_GAP, so the last observation seen
-    is 12:00 of d-1 (the issue time) and the targets are the 24 hours of day d (horizons 13 to 36 from the issue)."""
+    is the hour 11:00-12:00 of d-1 (complete at the 12:00 issue time) and the targets are the 24 hours of day d (horizons 13 to 36 from the issue)."""
     pos = np.where((df['hour'].values == 23) & (df.index >= pd.Timestamp(first) - pd.Timedelta(hours=1)))[0]
     return pos[pos + 24 <= len(df) - 1]
 
@@ -255,7 +256,7 @@ class RecursiveAR:
 
 class DirectAR:
     """One linear regression per horizon h: y[t+h] on y[t], ..., y[t-23] and y[t+h-168], fitted on the daily origins
-    (hour 12) of the training window only (the forecasts are always issued at 12:00); H counts hours from 12:00."""
+    (hour 11, the last complete hour at the 12:00 issue time) of the training window only; H counts hours from it."""
     name = 'Direct'
 
     def __init__(self, H=24):
@@ -937,14 +938,14 @@ def fig_purge(save_it=True):
 # =============================================================================
 def load_features(df, leak_centred=None):
     """Inputs of the day-ahead ridge model for each target hour T, issued at 12:00 of the previous day: the latest
-    observed load at the same hour (24 hours earlier for hours 0-12, 48 hours for 13-23), the load 48 and 168 hours
-    earlier, the last observed load (12:00 of the day before), hour and weekday dummies, holiday flag. The leaky variants
+    observed load at the same hour (24 hours earlier for hours 0-11, 48 hours for 12-23), the load 48 and 168 hours
+    earlier, the last observed load (hour 11:00 of the day before), hour and weekday dummies, holiday flag. The leaky variants
     add a moving average of `leak_centred` hours CENTRED on T (it contains the target and the hours after it)."""
     y = df['y']
     hr = df['hour'].values
-    last = pd.Series(y.values[np.clip(np.arange(len(y)) - hr - 12, 0, None)], index=y.index)   # 12:00 of day d-1
-    last[np.arange(len(y)) - hr - 12 < 0] = np.nan
-    lagd = y.shift(24).where(hr <= 12, y.shift(48))                # latest observed load at the same hour
+    last = pd.Series(y.values[np.clip(np.arange(len(y)) - hr - 13, 0, None)], index=y.index)   # 11:00 of day d-1
+    last[np.arange(len(y)) - hr - 13 < 0] = np.nan
+    lagd = y.shift(24).where(hr <= 11, y.shift(48))                # latest observed load at the same hour
     F = pd.DataFrame({'lagd': lagd, 'lag48': y.shift(48), 'lag168': y.shift(168), 'last': last,
                       'hol': df['hol']}, index=df.index)
     F = F.join(pd.get_dummies(df['hour'], prefix='h', dtype=float)).join(pd.get_dummies(df['dow'], prefix='d', dtype=float))
@@ -965,7 +966,7 @@ def ridge_backtest(df, F, full_scale=False, alpha=1.0):
     pred = pd.Series(np.nan, index=df.index)
     for k in range(0, len(days), REFIT_DAYS):
         d0 = days[k]
-        issue = d0 - pd.Timedelta(hours=ISSUE_GAP)                 # 13:00 of d0-1: first hour not yet observed
+        issue = d0 - pd.Timedelta(hours=ISSUE_GAP)                 # 12:00 of d0-1: first hour not yet complete
         tr = ok & (df.index < issue) & (df.index >= d0 - pd.Timedelta(days=TRAIN_DAYS))
         te = ok & (df.index >= d0) & (df.index < d0 + pd.Timedelta(days=REFIT_DAYS))
         if not full_scale:                                         # clean: training-window statistics only

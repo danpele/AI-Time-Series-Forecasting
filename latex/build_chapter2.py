@@ -263,7 +263,8 @@ for k, t in LT.items():
     P(f'l.{t}.gm', LD['gm_rel'][k], 3)
     P(f'l.{t}.h24', LD['h24'][k], 0)
     P(f'l.{t}.h1', LD['h1'][k], 0)
-P('l.gain', 100 * (1 - LD['gm_rel']['Theta (m = 168)']), 1)
+P('l.chg11', LD['chg11'], 1)
+P('l.chg23', LD['chg23'], 1)
 
 ML = N['ml']
 MS = ML['scores']
@@ -1365,8 +1366,9 @@ interp('the replication (2/2)', [
 
 F('The same benchmarks on the Romanian load', L(
     ('Protocol of Chapter 1',
-     ['24 hourly forecasts from 23:00, one origin every fifth day',
-      '@{l.n} origins, @{l.first} to @{l.last}',
+     ['issued at 12:00 for the 24 hours of the next day',
+      'horizons of 13 to 36 hours after the last observation',
+      '@{l.n} forecast days, one in five, @{l.first} to @{l.last}',
       'window: the last 28 days (672 hours), refitted every time']),
     ('Methods',
      ['baselines: seasonal naive with lags 24 and 168',
@@ -1374,37 +1376,38 @@ F('The same benchmarks on the Romanian load', L(
       'M4 benchmarks with $m = 168$, one week',
       'automatic ETS and ARIMA with $m = 24$']),
     ('Measures',
-     ['MAE, sMAPE, MASE (in-sample seasonal naive, $m = 24$)',
+     ['MAE, sMAPE, MASE (seasonal naive, $m = 24$, 364 days before issue)',
       'geometric mean of relative MAE against lag 168'])), 'small')
 
 chart('M4 benchmarks on the Romanian hourly load', 'aits_ch2_load_bench', 'AITS_ch2_load', [
-    ('MASE of day-ahead forecasts', ['@{l.n} origins, @{l.first} to @{l.last}'])], h='0.62\\textheight')
+    ('MASE of day-ahead forecasts', ['@{l.n} forecast days, @{l.first} to @{l.last}'])], h='0.62\\textheight')
 
 interp('the load benchmarks', [
-    ('With $m = 24$: worse than the weekly naive',
-     ['MASE: Theta @{l.tha.mase}, Comb @{l.coa.mase}, ARIMA @{l.arima.mase}',
-      'seasonal naive (168): @{l.sn168.mase}']),
-    ('With $m = 168$: clearly better',
-     ['Theta: MASE @{l.thb.mase}, MAE @{l.thb.mae} MW against @{l.sn168.mae} MW',
-      'geometric mean of relative MAE: @{l.thb.gm}',
-      '@{l.gain}\\% less error than the seasonal naive']),
+    ('No M4 benchmark beats the weekly naive',
+     ['seasonal naive (168): MASE @{l.sn168.mase}, MAE @{l.sn168.mae} MW',
+      'closest: ARIMA, MASE @{l.arima.mase}, MAE @{l.arima.mae} MW',
+      'Theta: MASE @{l.tha.mase} with $m = 24$, @{l.thb.mase} with $m = 168$']),
+    ('The level comes from the 11:00 value',
+     ['Naive2, SES and Theta start from the last deseasonalised value',
+      'mean day-to-day change at 11:00: @{l.chg11}\\%',
+      'at 23:00: @{l.chg23}\\%']),
     ('Automatic ETS fails here',
      ['MASE @{l.ets.mase}',
       'AICc chooses non-seasonal forms, as on M4 Hourly'])], size='footnotesize')
 
-chart('Day-ahead errors by horizon on the Romanian load', 'aits_ch2_load_horizon', 'AITS_ch2_load', [
-    ('MAE by hour after the 23:00 origin', ['@{l.n} origins'])])
+chart('Day-ahead errors by hour on the Romanian load', 'aits_ch2_load_horizon', 'AITS_ch2_load', [
+    ('MAE by hour of the target day', ['issued at 12:00 of the previous day, @{l.n} forecast days'])])
 
 interp('the load horizons', [
-    ('The weekly profile matters at every hour',
-     ['$h = 24$, Theta, $m = 168$: @{l.thb.h24} MW',
-      '$h = 24$, Theta, $m = 24$: @{l.tha.h24} MW',
-      '$h = 24$, seasonal naive (168): @{l.sn168.h24} MW']),
-    ('First hours favour level methods',
-     ['$h = 1$: Theta ($m = 168$) @{l.thb.h1} MW',
-      '$h = 1$: seasonal naive (168) @{l.sn168.h1} MW']),
-    ('The period belongs to the specification',
-     ['M4 fixed it at 24 for all hourly series'])])
+    ('The level methods are poor at every hour',
+     ['00:00: Theta ($m = 168$) @{l.thb.h1} MW, seasonal naive (168) @{l.sn168.h1} MW',
+      '23:00: Theta ($m = 168$) @{l.thb.h24} MW, seasonal naive (168) @{l.sn168.h24} MW']),
+    ('Copies of observed hours do best early',
+     ['00:00: seasonal naive (24) @{l.sn24.h1} MW, ARIMA @{l.arima.h1} MW',
+      'the hours before noon of day $d-1$ are already observed']),
+    ('The issue time belongs to the specification',
+     ['M4 forecasts start right after the last observation',
+      'day-ahead bids are due around noon of the previous day'])])
 
 recap('the case study', [
     ('The M4 row is reproducible',
@@ -1412,7 +1415,7 @@ recap('the case study', [
       'series by series for SES and Theta']),
     ('Trend estimation is fragile',
      ['Holt and Damped depend on the optimiser']),
-    ('Romanian load: the weekly period is needed', []),
+    ('Romanian load: the weekly naive is not beaten', []),
     ('Next: why the ML benchmarks lost', [])])
 
 # =============================================================================
@@ -1522,7 +1525,7 @@ F('The open question of the chapter', L(
     ('When does a benchmark row transfer?',
      ['the M4 row depends on the seasonal period',
       'it also depends on the optimiser and the measure',
-      'Romanian load: $m = 24$ loses to the weekly seasonal naive']),
+      'Romanian load: no M4 benchmark beats the weekly seasonal naive']),
     ('What an answer requires',
      ['the exact specification, re-run under a fixed protocol',
       'an AI assistant speeds up the coding',
@@ -1583,7 +1586,7 @@ F('Key takeaways', L(
     ('Theta and combinations need no selection', []),
     ('Equal weights are hard to beat', []),
     ('A benchmark transfers with its specification',
-     ['weekly period on the Romanian load: Theta @{l.gain}\\% better than the seasonal naive']),
+     ['Romanian load, issued at 12:00: the weekly naive stays the best']),
     ('Local ML lacked data per series',
      ['global models are the subject of Chapter 3'])))
 

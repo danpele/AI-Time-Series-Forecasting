@@ -239,11 +239,6 @@ MSCA Digital Finance}
         \item the model is fitted on $K - 1$ folds and scored on the left-out fold
         \item leave-one-out CV (LOOCV): $K$ equals the number of rows
     \end{itemize}
-    \item Principal components
-    \begin{itemize}
-        \item factors: projections of a standardised panel on its first eigenvectors
-        \item the eigenvectors are those of the correlation matrix of the panel
-    \end{itemize}
 \end{itemize}
 \end{frame}
 
@@ -662,7 +657,7 @@ Sunday & 5.28 & \ensuremath{-}16.4 \\
     \item Data enter $\mathcal{F}_t$ when published
     \begin{itemize}
         \item a day-ahead load forecast is issued at 12:00 of the previous day
-        \item the load of the afternoon and evening of that day is not yet observed
+        \item last complete hour: 11:00--12:00, the afternoon is not yet observed
         \item the 24 target hours are 13 to 36 hours ahead
         \item macroeconomic data appear with lags and are revised (Section 5)
     \end{itemize}
@@ -835,14 +830,14 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \begin{itemize}
     \item Direct is more accurate on average
     \begin{itemize}
-        \item MAE: direct 340 MW, recursive 397 MW
+        \item MAE: direct 340 MW, recursive 402 MW
         \item seasonal naive (lag 168): 414 MW
     \end{itemize}
     \item The gap depends on the hour
     \begin{itemize}
-        \item midnight, 13 hours ahead: 106, 187 and 230 MW
+        \item midnight, 13 hours ahead: 107, 187 and 230 MW
         \item 23:00, 36 hours ahead: 222, 277 and 253 MW
-        \item direct is better at 21 of the 24 hours
+        \item direct is better at 22 of the 24 hours
     \end{itemize}
     \item Hour-specific dynamics
     \begin{itemize}
@@ -958,7 +953,8 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \]
     \begin{itemize}
         \item targets: the 24 hours of day $d$, horizons $h = 13, \dots, 36$
-        \item lag 24 for the hours 13--23: the value 48 hours earlier
+        \item last observation: the hour 11:00--12:00 of day $d - 1$
+        \item lag 24 for the hours 12--23: the value 48 hours earlier
     \end{itemize}
     \item Training windows
     \begin{itemize}
@@ -988,7 +984,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \mathrm{MAE}_d = \frac{1}{24}\sum_{h=13}^{36}\left|y_{t+h} - \hat y_{t+h|t}\right|
 \]
     \begin{itemize}
-        \item lag 24: 328 MW
+        \item lag 24: 373 MW
         \item lag 168: 646 MW
     \end{itemize}
     \item A single day can mislead
@@ -1006,10 +1002,10 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \toprule
 \textbf{Baseline} & \textbf{MAE (MW)} & \textbf{RMSE (MW)} \\
 \midrule
-Mean (28 days) & 765 & 942 \\
-Naive & 949 & 1203 \\
-Drift (28 days) & 962 & 1219 \\
-Seasonal naive, lag 24 & 528 & 733 \\
+Mean (28 days) & 766 & 943 \\
+Naive & 924 & 1175 \\
+Drift (28 days) & 935 & 1188 \\
+Seasonal naive, lag 24 & 537 & 746 \\
 Seasonal naive, lag 168 & 414 & 599 \\
 \bottomrule
 \end{tabular}
@@ -1022,7 +1018,7 @@ Seasonal naive, lag 168 & 414 & 599 \\
     \end{itemize}
     \item Naive and drift are the worst
     \begin{itemize}
-        \item the load at 12:00 is a poor forecast of the night hours
+        \item one value, the load at 11:00, for all 24 hours
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1049,8 +1045,9 @@ Seasonal naive, lag 168 & 414 & 599 \\
     \item Non-seasonal: one level for the day
     \begin{itemize}
         \item the non-seasonal baselines copy one level into the whole day
-        \item naive and drift copy the load at 12:00 into the night hours
-        \item the 28-day mean is closer to the night load: 765 against 949 MW
+        \item naive and drift: the load at 11:00 of $d - 1$ for every hour
+        \item their error is largest where the load is far from that level
+        \item the 28-day mean is closer to the night load: 766 against 924 MW
     \end{itemize}
     \item Seasonal baselines follow the profile
     \begin{itemize}
@@ -1086,12 +1083,12 @@ Seasonal naive, lag 168 & 414 & 599 \\
 \begin{itemize}
     \item Lag 24 wins from Wednesday to Friday
     \begin{itemize}
-        \item 267 MW on Wednesdays, against 386 MW for lag 168
+        \item 273 MW on Wednesdays, against 386 MW for lag 168
     \end{itemize}
     \item Lag 24 fails after a change of day type
     \begin{itemize}
-        \item Mondays: 764 MW, it copies Sunday and Saturday
-        \item Tuesdays: 744 MW, the afternoon is copied from Sunday
+        \item Mondays: 741 MW, it copies Sunday and Saturday
+        \item Tuesdays: 785 MW, the afternoon is copied from Sunday
         \item Saturdays and Sundays are also worse
     \end{itemize}
     \item Lag 168 fails on holidays
@@ -1101,7 +1098,7 @@ Seasonal naive, lag 168 & 414 & 599 \\
     \end{itemize}
     \item The issue time shapes the result
     \begin{itemize}
-        \item lag 24 is more accurate on 41.1\% of the days
+        \item lag 24 is more accurate on 40.2\% of the days
         \item the afternoon hours of the previous day are not yet observed
     \end{itemize}
 \end{itemize}
@@ -1135,13 +1132,14 @@ Seasonal naive, lag 168 & 414 & 599 \\
 \begin{itemize}
     \item The question
     \begin{itemize}
-        \item a foundation model beats a rolling weekly average on daily site load
+        \item a foundation model beats a rolling weekly average on one site
         \item what does that tell us?
     \end{itemize}
     \item The post
     \begin{itemize}
         \item \href{https://www.linkedin.com/posts/arnaud-verstraeten-is-awesome_time-series-foundation-models-tsfms-have-share-7527001718425915392-mlt7/}{LinkedIn, November 2026}
-        \item claim: foundation models have ``solved'' local load forecasting
+        \item claim: foundation models ``have solved local load forecasting''
+        \item evidence: one industrial site, four days, one chart
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1149,20 +1147,21 @@ Seasonal naive, lag 168 & 414 & 599 \\
 \begin{frame}{Answer}
 \itemsize{\small}
 \begin{itemize}
-    \item The comparator is weak
+    \item The comparator is not defined
     \begin{itemize}
-        \item a rolling 7-day mean ignores the weekly cycle
-        \item null for daily load: seasonal naive with lag 7, calendar regression
+        \item ``rolling weekly average'': the averaging rule is not stated
+        \item on the chart it overshoots both weekday peaks by about 20 kW
+        \item null for this task: seasonal naive with lag 168 hours
     \end{itemize}
     \item One site, no measure, no test period
     \begin{itemize}
         \item no error measure, no origins, no test period are reported
-        \item not enough to support the claim
+        \item four days cannot support a claim about all sites
         \item Section 6 lists what a comparison must report
     \end{itemize}
-    \item Next slides: the gap on Romanian load
+    \item Next slides: the comparator decides the gain
     \begin{itemize}
-        \item daily totals, three baselines, rolling origin
+        \item Romanian daily load, a weak and two strong baselines
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1473,7 +1472,7 @@ Scaled & $q_t = e_t/s$ & MASE, RMSSE & needs a non-constant training window \\
     \item Wednesday 5 March 2025, seasonal naive
     \begin{itemize}
         \item forecasts of the 24 hours of the day
-        \item MAE of the day: lag 24 328 MW, lag 168 646 MW
+        \item MAE of the day: lag 24 373 MW, lag 168 646 MW
     \end{itemize}
     \item Scale: in-sample seasonal naive
 \[
@@ -1484,7 +1483,7 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 422\ \text{MW}
     \end{itemize}
     \item MASE of the day
 \[
-\mathrm{MASE}_{24} = \frac{328}{422} = 0.779, \qquad \mathrm{MASE}_{168} = \frac{646}{422} = 1.532
+\mathrm{MASE}_{24} = \frac{373}{422} = 0.884, \qquad \mathrm{MASE}_{168} = \frac{646}{422} = 1.532
 \]
     \begin{itemize}
         \item averages over all 681 days: later in this section
@@ -1530,10 +1529,10 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 422\ \text{MW}
 \toprule
 \textbf{Baseline} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE} & \textbf{sMAPE} & \textbf{MASE} & \textbf{RMSSE} \\
 \midrule
-Mean (28 days) & 765 & 942 & 13.36 & 12.89 & 1.793 & 1.504 \\
-Naive & 949 & 1203 & 15.84 & 17.12 & 2.220 & 1.917 \\
-Drift (28 days) & 962 & 1219 & 16.07 & 17.39 & 2.250 & 1.942 \\
-Seasonal naive, lag 24 & 528 & 733 & 9.26 & 9.21 & 1.238 & 1.171 \\
+Mean (28 days) & 766 & 943 & 13.37 & 12.90 & 1.794 & 1.505 \\
+Naive & 924 & 1175 & 15.50 & 16.50 & 2.161 & 1.873 \\
+Drift (28 days) & 935 & 1188 & 15.70 & 16.72 & 2.187 & 1.894 \\
+Seasonal naive, lag 24 & 537 & 746 & 9.45 & 9.38 & 1.260 & 1.192 \\
 Seasonal naive, lag 168 & 414 & 599 & 7.23 & 7.14 & 0.969 & 0.956 \\
 \bottomrule
 \end{tabular}
@@ -2026,9 +2025,9 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
     \begin{itemize}
         \item lag 168 wins on 88\% of the blocks
         \item lowest ratio 0.53, block starting 9 September 2026
-        \item highest ratio 1.05, block starting 26 March 2025
+        \item highest ratio 1.03, block starting 26 March 2025
     \end{itemize}
-    \item Rolling origin over the period: 0.783
+    \item Rolling origin over the period: 0.770
     \begin{itemize}
         \item the average over many origins
         \item far less sensitive to one unusual month
@@ -2442,7 +2441,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
         \item 16\,333 target hours, 1 January 2025 to 12 November 2026
         \item issued at 12:00 of the previous day
         \item inputs: latest load at the same hour, load 48 and 168 hours earlier
-        \item load at 12:00 of the previous day
+        \item load at 11:00, the last complete hour
         \item calendar inputs: hour and weekday dummies, holiday flag
         \item leaky variants: full-sample scaling, centred moving averages of 24 or 3 hours
     \end{itemize}
@@ -2455,16 +2454,16 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
 \begin{itemize}
     \item The clean pipeline improves
     \begin{itemize}
-        \item MAE 309 MW against 414 MW for the seasonal naive
-        \item 25.4\% lower
+        \item MAE 311 MW against 414 MW for the seasonal naive
+        \item 24.9\% lower
     \end{itemize}
     \item Centred averages: false gains
     \begin{itemize}
-        \item 24 hours: 266 MW
+        \item 24 hours: 267 MW
         \item 3 hours: 34 MW, 91.8\% below the seasonal naive
         \item the 3-hour window contains the target itself
     \end{itemize}
-    \item Full-sample scaling: 0.0002\%
+    \item Full-sample scaling: 0.0001\%
     \begin{itemize}
         \item almost no effect for a linear model with stable inputs
         \item under drift the effect can be large
@@ -2635,7 +2634,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \end{itemize}
     \item Centred features: false gains
     \begin{itemize}
-        \item a 25.4\% gain becomes 91.8\% with a centred 3-hour mean
+        \item a 24.9\% gain becomes 91.8\% with a centred 3-hour mean
     \end{itemize}
     \item Other leaks move results either way
     \begin{itemize}

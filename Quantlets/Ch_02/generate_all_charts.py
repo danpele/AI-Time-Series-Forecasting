@@ -54,7 +54,10 @@ CACHE = os.path.join(M4_DIR, '_cache')  # forecasts of the slow models (git-igno
 N_JOBS = max(1, (os.cpu_count() or 2) - 2)
 LOAD_EVAL = '2025-01-01'               # first forecast day of the load backtest (as in Chapter 1)
 LOAD_WIN = 24 * 28                     # sliding window: the last 28 days (672 hours, the length of a short M4 series)
-LOAD_STEP = 5                          # one origin (23:00) every fifth day: every weekday is covered
+LOAD_STEP = 5                          # one forecast day in five: every weekday is covered
+ISSUE_GAP = 12                         # forecasts for day d are issued at 12:00 of d-1 (as in Chapter 1): origins are
+                                       # indexed by 23:00 of d-1; the last complete hour is 11:00-12:00 (stamped 11:00)
+SCALE_H = 24 * 364                     # MASE / RMSSE scale: the 364 days before the issue time (as in Chapter 1)
 LOAD_H = 24                            # day-ahead: the 24 hours of the next day
 ML_L = 168                             # input window of the neural networks (one week of hours)
 ML_STRIDE = 4                          # stride between training windows of the global network
@@ -825,8 +828,10 @@ def _load_ets_arima(y, org):
     from joblib import Parallel, delayed
 
     def one(t):
-        tr = y[max(0, t + 1 - LOAD_WIN):t + 1]
-        return {'ETS': auto_ets(tr, LOAD_H, 24)[0].tolist(), 'ARIMA': auto_arima(tr, LOAD_H, 24)[0].tolist()}
+        end = t + 1 - ISSUE_GAP                                    # last observation: hour 11:00 of d-1
+        tr = y[max(0, end - LOAD_WIN):end]
+        H = LOAD_H + ISSUE_GAP
+        return {'ETS': auto_ets(tr, H, 24)[0].tolist(), 'ARIMA': auto_arima(tr, H, 24)[0].tolist()}
     return Parallel(n_jobs=N_JOBS)(delayed(one)(int(t)) for t in org)
 
 
@@ -834,8 +839,8 @@ def fig_load(save_it=True):
     df = load_frame()
     y = df['y'].values
     org = load_origins(df)
-    EA = _cached(f'load_ets_arima_{len(org)}_{int(org[-1])}', _load_ets_arima, y, org)
-    look = {int(t): r for t, r in zip(org, EA)}
+    EA = _cached(f'load_ets_arima_gap{ISSUE_GAP}_{len(org)}_{int(org[-1])}', _load_ets_arima, y, org)
+    look = {int(t) - ISSUE_GAP: r for t, r in zip(org, EA)}
     models = {}
     for k, m in LOAD_MODELS:
         nm = _load_name(k, m)
@@ -845,7 +850,7 @@ def fig_load(save_it=True):
             models[nm] = bt.FunctionModel(f=lambda h, H, k=k: np.array(look[len(h) - 1][k]), name=nm)
         else:
             models[nm] = M4Method(k, m, nm)
-    res = bt.backtest(y, models, org, H=LOAD_H, window='sliding', size=LOAD_WIN, m=24)
+    res = bt.backtest(y, models, org, H=LOAD_H, window='sliding', size=LOAD_WIN, m=24, gap=ISSUE_GAP, scale_size=SCALE_H)
     S = bt.summary(res, ['MAE', 'RMSE', 'sMAPE', 'MASE', 'RMSSE'])
     rel = bt.relative(res, 'MAE', ref='Seasonal naive (168)')
     fig, ax = plt.subplots(figsize=(9, 3.9))
@@ -856,7 +861,7 @@ def fig_load(save_it=True):
         ax.text(v + 0.01, yi, f'{v:.3f}', va='center', fontsize=9.5)
     ax.set_yticks(np.arange(len(names))[::-1])
     ax.set_yticklabels(names)
-    ax.set_xlabel('MASE (scale: in-sample seasonal naive, m = 24)')
+    ax.set_xlabel('MASE (scale: seasonal naive, m = 24, 364 days before the issue time)')
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(color=st.MainBlue, label='Baselines of Chapter 1'),
                        Patch(color=st.Amber, label='M4 benchmarks, m = 24'),
@@ -870,14 +875,17 @@ def fig_load(save_it=True):
     for nm, c, ls in [('Seasonal naive (168)', st.MainBlue, '--'), ('Theta (m = 24)', st.Amber, '-'),
                       ('Theta (m = 168)', st.IDAred, '-'), ('Comb (m = 168)', st.Crimson, '-'),
                       ('ETS (m = 24)', st.Forest, '-'), ('ARIMA (m = 24)', st.Purple, '-')]:
-        ax.plot(ph.columns, ph.loc[nm].values, color=c, ls=ls, marker='o', ms=2.5, label=nm)
-    ax.set_xlabel('Horizon h (hours after the 23:00 origin)')
+        ax.plot(ph.columns - 1, ph.loc[nm].values, color=c, ls=ls, marker='o', ms=2.5, label=nm)
+    ax.set_xlabel('Hour of the target day (forecasts issued at 12:00 of the previous day)')
     ax.set_ylabel('MAE (MW)')
-    ax.set_xticks([1, 4, 8, 12, 16, 20, 24])
+    ax.set_xticks([0, 4, 8, 12, 16, 20, 23])
     st.legend_outside_bottom(ax, ncol=3)
     plt.tight_layout()
     save('aits_ch2_load_horizon', save_it)
+    ev = df[df.index >= pd.Timestamp(LOAD_EVAL)].pivot_table(index='day', columns='hour', values='y')
+    chg = 100 * (ev / ev.shift(1) - 1).abs().mean()                 # mean absolute day-to-day change by hour (%)
     return {'n_origins': int(len(org)), 'first': day_str(df.index[org[0] + 1]), 'last': day_str(df.index[org[-1] + 1]),
+            'chg11': float(chg[11]), 'chg23': float(chg[23]),
             'table': {k: {mm: float(S.loc[k, mm]) for mm in S.columns} for k in S.index},
             'gm_rel': rel['gmean'].to_dict(), 'mae_mw': {k: 1000 * float(S.loc[k, 'MAE']) for k in S.index},
             'h24': {k: float(ph.loc[k, 24]) for k in ph.index}, 'h1': {k: float(ph.loc[k, 1]) for k in ph.index}}

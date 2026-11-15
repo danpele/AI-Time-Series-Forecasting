@@ -2370,8 +2370,9 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
 \begin{itemize}
     \item Protocol of \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf}{Chapter 1}
     \begin{itemize}
-        \item 24 hourly forecasts from 23:00, one origin every fifth day
-        \item 137 origins, 1 January 2025 to 12 November 2026
+        \item issued at 12:00 for the 24 hours of the next day
+        \item horizons of 13 to 36 hours after the last observation
+        \item 137 forecast days, one in five, 1 January 2025 to 12 November 2026
         \item window: the last 28 days (672 hours), refitted every time
     \end{itemize}
     \item Methods
@@ -2383,7 +2384,7 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
     \end{itemize}
     \item Measures
     \begin{itemize}
-        \item MAE, sMAPE, MASE (in-sample seasonal naive, $m = 24$)
+        \item MAE, sMAPE, MASE (seasonal naive, $m = 24$, 364 days before issue)
         \item geometric mean of relative MAE against lag 168
     \end{itemize}
 \end{itemize}
@@ -2398,7 +2399,7 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
 \begin{itemize}
     \item MASE of day-ahead forecasts
     \begin{itemize}
-        \item 137 origins, 1 January 2025 to 12 November 2026
+        \item 137 forecast days, 1 January 2025 to 12 November 2026
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch2\_load}{\qlurl{AITS_ch2_load}}
@@ -2407,35 +2408,36 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
 \begin{frame}{Interpretation of the load benchmarks}
 \itemsize{\footnotesize}
 \begin{itemize}
-    \item With $m = 24$: worse than the weekly naive
+    \item No M4 benchmark beats the weekly naive
     \begin{itemize}
-        \item MASE: Theta 0.985, Comb 0.994, ARIMA 0.992
-        \item seasonal naive (168): 0.914
+        \item seasonal naive (168): MASE 0.933, MAE 399 MW
+        \item closest: ARIMA, MASE 1.141, MAE 486 MW
+        \item Theta: MASE 1.616 with $m = 24$, 1.402 with $m = 168$
     \end{itemize}
-    \item With $m = 168$: clearly better
+    \item The level comes from the 11:00 value
     \begin{itemize}
-        \item Theta: MASE 0.698, MAE 303 MW against 399 MW
-        \item geometric mean of relative MAE: 0.727
-        \item 27.3\% less error than the seasonal naive
+        \item Naive2, SES and Theta start from the last deseasonalised value
+        \item mean day-to-day change at 11:00: 13.7\%
+        \item at 23:00: 4.0\%
     \end{itemize}
     \item Automatic ETS fails here
     \begin{itemize}
-        \item MASE 1.845
+        \item MASE 2.162
         \item AICc chooses non-seasonal forms, as on M4 Hourly
     \end{itemize}
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Day-ahead errors by horizon on the Romanian load}
+\begin{frame}{Day-ahead errors by hour on the Romanian load}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.56\textheight,keepaspectratio]{aits_ch2_load_horizon.pdf}
 \end{center}
 \vspace{-0.25cm}
 \begin{itemize}
-    \item MAE by hour after the 23:00 origin
+    \item MAE by hour of the target day
     \begin{itemize}
-        \item 137 origins
+        \item issued at 12:00 of the previous day, 137 forecast days
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch2\_load}{\qlurl{AITS_ch2_load}}
@@ -2444,20 +2446,20 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
 \begin{frame}{Interpretation of the load horizons}
 \itemsize{\small}
 \begin{itemize}
-    \item The weekly profile matters at every hour
+    \item The level methods are poor at every hour
     \begin{itemize}
-        \item $h = 24$, Theta, $m = 168$: 142 MW
-        \item $h = 24$, Theta, $m = 24$: 236 MW
-        \item $h = 24$, seasonal naive (168): 245 MW
+        \item 00:00: Theta ($m = 168$) 585 MW, seasonal naive (168) 220 MW
+        \item 23:00: Theta ($m = 168$) 642 MW, seasonal naive (168) 245 MW
     \end{itemize}
-    \item First hours favour level methods
+    \item Copies of observed hours do best early
     \begin{itemize}
-        \item $h = 1$: Theta ($m = 168$) 53 MW
-        \item $h = 1$: seasonal naive (168) 220 MW
+        \item 00:00: seasonal naive (24) 194 MW, ARIMA 208 MW
+        \item the hours before noon of day $d-1$ are already observed
     \end{itemize}
-    \item The period belongs to the specification
+    \item The issue time belongs to the specification
     \begin{itemize}
-        \item M4 fixed it at 24 for all hourly series
+        \item M4 forecasts start right after the last observation
+        \item day-ahead bids are due around noon of the previous day
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2474,7 +2476,7 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
     \begin{itemize}
         \item Holt and Damped depend on the optimiser
     \end{itemize}
-    \item Romanian load: the weekly period is needed
+    \item Romanian load: the weekly naive is not beaten
     \item Next: why the ML benchmarks lost
 \end{itemize}
 \end{frame}
@@ -2682,7 +2684,7 @@ k = (L + 1)\,u + (u + 1)\,H
     \begin{itemize}
         \item the M4 row depends on the seasonal period
         \item it also depends on the optimiser and the measure
-        \item Romanian load: $m = 24$ loses to the weekly seasonal naive
+        \item Romanian load: no M4 benchmark beats the weekly seasonal naive
     \end{itemize}
     \item What an answer requires
     \begin{itemize}
@@ -2795,7 +2797,7 @@ k = (L + 1)\,u + (u + 1)\,H
     \item Equal weights are hard to beat
     \item A benchmark transfers with its specification
     \begin{itemize}
-        \item weekly period on the Romanian load: Theta 27.3\% better than the seasonal naive
+        \item Romanian load, issued at 12:00: the weekly naive stays the best
     \end{itemize}
     \item Local ML lacked data per series
     \begin{itemize}

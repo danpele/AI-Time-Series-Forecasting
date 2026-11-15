@@ -56,8 +56,8 @@ DATAF = [dmod._get, dmod.download_ro_load, dmod.ro_load_hourly, dmod.ro_load_ser
 CONSTS = DATA_CONSTS + [
     'import json, warnings, matplotlib', src(*DATAF), harness(),
     f'SEED = {g.SEED!r}', f'LOAD_EVAL = {g.LOAD_EVAL!r}', f'MEAN_WIN = {g.MEAN_WIN!r}', f'REFIT_DAYS = {g.REFIT_DAYS!r}',
-    f'TRAIN_DAYS = {g.TRAIN_DAYS!r}', f'MD_EVAL = {g.MD_EVAL!r}', f'FREDMD_VINTAGE = {g.FREDMD_VINTAGE!r}',
-    f'DI_K, DI_P = {g.DI_K!r}, {g.DI_P!r}', f'DI_H = {g.DI_H!r}', f'RT_FIRST, RT_LAST = {g.RT_FIRST!r}, {g.RT_LAST!r}',
+    f'TRAIN_DAYS = {g.TRAIN_DAYS!r}', f'ISSUE_GAP = {g.ISSUE_GAP!r}', 'SCALE_H = 24 * TRAIN_DAYS', f'MD_EVAL = {g.MD_EVAL!r}', f'FREDMD_VINTAGE = {g.FREDMD_VINTAGE!r}',
+    f'RT_FIRST, RT_LAST = {g.RT_FIRST!r}, {g.RT_LAST!r}',
     f'BHK_N, BHK_IN = {g.BHK_N!r}, {g.BHK_IN!r}', f'BHK_PMAX = {g.BHK_PMAX!r}',
     f'BHK_REPS_LIN, BHK_REPS_MLP = {g.BHK_REPS_LIN!r}, {g.BHK_REPS_MLP!r}', f'PURGE_H, PURGE_L = {g.PURGE_H!r}, {g.PURGE_L!r}',
     f'DAILY_H = {g.DAILY_H!r}', f'REC_LAGS = {g.REC_LAGS!r}', f'BASE = {g.BASE!r}', f'PROCS = {g.PROCS!r}',
@@ -74,20 +74,21 @@ METR = [g.fig_smape, g.fredmd_panel, g.ar1_fit, g.ar1_pred, g.md_models, g.md_ba
 VALID = [g.baseline_backtest, g.fig_holdout, g.purge_data, g.knn, g.cv_mae, g.fig_purge]
 BHK = [g.usaccdeaths, g.random_roots, g.bhk_series, g.sar_params, g.embed, g.LinAR, g.MLP, g.errs, g.bhk_trial,
        g.bhk_run, g.fig_bhk]
-LEAK = [g.load_features, g.ridge_backtest, g.fig_leak_load, g.fredmd_panel, g.pca_factors, g.di_forecasts,
-        g.fig_leak_fredmd, g.alfred_vintage, g.ar_next, g.fig_realtime]
+LEAK = [g.load_features, g.ridge_backtest, g.fig_leak_load, g.alfred_vintage, g.ar_next, g.fig_realtime]
 
 QUANTLETS = [
     dict(name='AITS_ch1_task_multistep',
          desc='The forecasting task on the Romanian hourly electricity load: daily mean load with public holidays and '
               'the average hourly profile by type of day; recursive and direct linear autoregressions for the day-ahead '
-              'load (24 horizons from a 23:00 origin) against the seasonal naive forecast, in a rolling-origin backtest.',
+              'load (issued at 12:00 for the 24 hours of the next day) against the seasonal naive forecast, in a rolling-origin '
+              'backtest; weekly pattern and sample autocorrelation of the load.',
          keywords='forecasting task, information set, multi-step forecasting, recursive, direct, MIMO, electricity load, Romania',
          consts=CONSTS, funcs=CORE + LOAD, run='print(fig_overview())\nprint(fig_week())\nprint(fig_acf())\nprint(fig_multistep())',
          charts=['aits_ch1_load_overview', 'aits_ch1_load_week', 'aits_ch1_load_acf', 'aits_ch1_rec_direct'], data=LOADDATA),
     dict(name='AITS_ch1_baselines',
          desc='Baselines as the null hypothesis: day-ahead mean, naive, drift and seasonal naive (lag 24 and lag 168) '
-              'forecasts of the Romanian hourly load, with MAE, RMSE, MAPE, sMAPE, MASE and RMSSE by hour and weekday; '
+              'forecasts of the Romanian hourly load issued at 12:00 of the previous day, with MAE, RMSE, MAPE, sMAPE, MASE and '
+              'RMSSE by hour and weekday; '
               'daily load: a rolling 7-day mean against the seasonal naive (lag 7) and a calendar regression.',
          keywords='baseline, seasonal naive, drift, MASE, RMSSE, rolling origin, weak benchmark, electricity load',
          consts=CONSTS, funcs=CORE + BASEL, run='print(fig_baselines())\nprint(fig_daily())',
@@ -96,10 +97,12 @@ QUANTLETS = [
          desc='Error measures and their pathologies (Hyndman and Koehler 2006): APE and sAPE as functions of the '
               'forecast; rankings of four one-step forecasters of the FRED-MD series under ten summaries (scale-dependent, '
               'percentage, scaled, relative); arithmetic and geometric means of relative MAE (Davydenko and Fildes 2013); '
-              'mean, median and 0.9-quantile corrections of the seasonal naive load forecast under three losses (Gneiting 2011).',
+              'squared, absolute and pinball losses with the normal and Laplace laws of errors; mean, median and 0.9-quantile '
+              'corrections of the seasonal naive load forecast under three losses (Gneiting 2011).',
          keywords='MAPE, sMAPE, MASE, RMSSE, relative MAE, geometric mean, consistent scoring function, FRED-MD',
-         consts=CONSTS, funcs=CORE + METR, run='print(fig_smape())\nprint(fig_metrics())\nprint(fig_elicit())',
-         charts=['aits_ch1_smape', 'aits_ch1_metric_ranks', 'aits_ch1_relmae', 'aits_ch1_elicit'], data=DATA),
+         consts=CONSTS, funcs=CORE + METR, run='print(fig_smape())\nprint(fig_metrics())\nprint(fig_error_laws())\nprint(fig_elicit())',
+         charts=['aits_ch1_smape', 'aits_ch1_metric_ranks', 'aits_ch1_relmae', 'aits_ch1_losses', 'aits_ch1_law_normal',
+                 'aits_ch1_law_laplace', 'aits_ch1_elicit'], data=DATA),
     dict(name='AITS_ch1_validation',
          desc='Validation for dependent data: single 4-week holdouts against the rolling-origin estimate (Tashman 2000); '
               'shuffled and blocked 5-fold cross-validation of a 7-day-ahead random forest with overlapping targets, '
@@ -117,13 +120,12 @@ QUANTLETS = [
          charts=['aits_ch1_bhk'], data=NODATA),
     dict(name='AITS_ch1_leakage',
          desc='Leakage: clean and leaky day-ahead ridge pipelines for the Romanian load (full-sample scaling, centred '
-              '24-hour and 3-hour moving averages); diffusion-index forecasts of US industrial production with recursive '
-              'and full-sample principal components of FRED-MD (Stock and Watson 2002); real-time (ALFRED vintages) and '
+              '24-hour and 3-hour moving averages), issued at 12:00 of the previous day; real-time (ALFRED vintages) and '
               'pseudo-out-of-sample errors of an AR(3) forecast of industrial production growth.',
-         keywords='data leakage, centred moving average, full-sample scaling, diffusion index, real-time data, ALFRED',
+         keywords='data leakage, centred moving average, full-sample scaling, real-time data, ALFRED',
          consts=CONSTS, funcs=CORE + LEAK,
-         run='print(fig_leak_load())\nprint(fig_leak_fredmd())\nprint(fig_realtime())',
-         charts=['aits_ch1_leak_load', 'aits_ch1_leak_fredmd', 'aits_ch1_realtime'], data=DATA),
+         run='print(fig_leak_load())\nprint(fig_realtime())',
+         charts=['aits_ch1_leak_load', 'aits_ch1_realtime'], data=DATA),
 ]
 
 if __name__ == '__main__':

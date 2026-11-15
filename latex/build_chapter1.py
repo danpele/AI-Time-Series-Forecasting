@@ -407,10 +407,7 @@ F('Prerequisites for Today (2/2)', L(
     ('Cross-validation (CV)',
      ['$K$-fold CV: the rows are split into $K$ folds',
       'the model is fitted on $K - 1$ folds and scored on the left-out fold',
-      'leave-one-out CV (LOOCV): $K$ equals the number of rows']),
-    ('Principal components',
-     ['factors: projections of a standardised panel on its first eigenvectors',
-      'the eigenvectors are those of the correlation matrix of the panel'])))
+      'leave-one-out CV (LOOCV): $K$ equals the number of rows'])))
 
 F('Learning outcomes', L(
     ('Specify a forecasting task completely',
@@ -610,7 +607,7 @@ F('Information set, origin and horizon', L(
       '$f$: the forecasting rule']),
     ('Data enter $\\mathcal{F}_t$ when published',
      ['a day-ahead load forecast is issued at 12:00 of the previous day',
-      'the load of the afternoon and evening of that day is not yet observed',
+      'last complete hour: 11:00--12:00, the afternoon is not yet observed',
       'the 24 target hours are 13 to 36 hours ahead',
       'macroeconomic data appear with lags and are revised (Section 5)'])), 'small')
 
@@ -773,7 +770,8 @@ F('Day-ahead backtest design', L(
     ('Issue time: 12:00 of the previous day',
      [Eq('\\mathcal{O} = \\left\\{t : t \\text{ is 12:00 of day } d - 1,\\; d \\ge \\text{1 January 2025}\\right\\}, \\qquad |\\mathcal{O}| = @{b.n}'),
       'targets: the 24 hours of day $d$, horizons $h = 13, \\dots, 36$',
-      'lag 24 for the hours 13--23: the value 48 hours earlier']),
+      'last observation: the hour 11:00--12:00 of day $d - 1$',
+      'lag 24 for the hours 12--23: the value 48 hours earlier']),
     ('Training windows',
      ['mean and drift: the last 28 days before the origin (sliding window)',
       'seasonal naive: no estimation']),
@@ -806,7 +804,7 @@ F('Day-ahead baseline accuracy on the Romanian load', table(
      ['@{b.n} forecast days of 24 hours',
       'about half the error of the naive forecast']),
     ('Naive and drift are the worst',
-     ['the load at 12:00 is a poor forecast of the night hours'])), 'small')
+     ['one value, the load at 11:00, for all 24 hours'])), 'small')
 
 chart('Baseline errors by hour of the day', 'aits_ch1_baselines_hour', 'AITS_ch1_baselines', [
     ('Romanian load, day-ahead, 2025--2026',
@@ -816,7 +814,8 @@ chart('Baseline errors by hour of the day', 'aits_ch1_baselines_hour', 'AITS_ch1
 interp('the error by hour', [
     ('Non-seasonal: one level for the day',
      ['the non-seasonal baselines copy one level into the whole day',
-      'naive and drift copy the load at 12:00 into the night hours',
+      'naive and drift: the load at 11:00 of $d - 1$ for every hour',
+      'their error is largest where the load is far from that level',
       'the 28-day mean is closer to the night load: @{b.mean.mae} against @{b.naive.mae} MW']),
     ('Seasonal baselines follow the profile',
      ['lag 168 is most accurate at hour @{b.hbest}',
@@ -858,20 +857,22 @@ F('Baselines as the null hypothesis', L(
       'a first attempt far better than every baseline calls for a leakage audit'])), 'small')
 
 qa([('The question',
-     ['a foundation model beats a rolling weekly average on daily site load',
+     ['a foundation model beats a rolling weekly average on one site',
       'what does that tell us?']),
     ('The post',
      ['\\href{https://www.linkedin.com/posts/arnaud-verstraeten-is-awesome_time-series-foundation-models-tsfms-have-share-7527001718425915392-mlt7/}{LinkedIn, November 2026}',
-      'claim: foundation models have ``solved\'\' local load forecasting'])],
-   [('The comparator is weak',
-     ['a rolling 7-day mean ignores the weekly cycle',
-      'null for daily load: seasonal naive with lag 7, calendar regression']),
+      'claim: foundation models ``have solved local load forecasting\'\'',
+      'evidence: one industrial site, four days, one chart'])],
+   [('The comparator is not defined',
+     ['``rolling weekly average\'\': the averaging rule is not stated',
+      'on the chart it overshoots both weekday peaks by about 20 kW',
+      'null for this task: seasonal naive with lag 168 hours']),
     ('One site, no measure, no test period',
      ['no error measure, no origins, no test period are reported',
-      'not enough to support the claim',
+      'four days cannot support a claim about all sites',
       'Section 6 lists what a comparison must report']),
-    ('Next slides: the gap on Romanian load',
-     ['daily totals, three baselines, rolling origin'])])
+    ('Next slides: the comparator decides the gain',
+     ['Romanian daily load, a weak and two strong baselines'])])
 
 F('Calendar regression for daily load', L(
     ('Least squares on calendar variables',
@@ -1514,7 +1515,7 @@ chart('Clean and leaky day-ahead pipelines', 'aits_ch1_leak_load', 'AITS_ch1_lea
      ['@{ll.n} target hours, @{b.first} to @{b.last}',
       'issued at 12:00 of the previous day',
       'inputs: latest load at the same hour, load 48 and 168 hours earlier',
-      'load at 12:00 of the previous day',
+      'load at 11:00, the last complete hour',
       'calendar inputs: hour and weekday dummies, holiday flag',
       'leaky variants: full-sample scaling, centred moving averages of 24 or 3 hours'])], h='0.44\\textheight')
 

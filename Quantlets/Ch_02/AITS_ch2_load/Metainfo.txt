@@ -2,7 +2,7 @@ Name of QuantLet: 'AITS_ch2_load'
 
 Published in: 'AI for Time Series Forecasting (AITS)'
 
-Description: 'The M4 benchmarks on the Romanian hourly load under the AITS backtest protocol of Chapter 1: day-ahead forecasts from 23:00, a 28-day sliding window, seasonal naive baselines, the M4 benchmarks with seasonal period 24 and 168, automatic ETS and ARIMA; MASE, sMAPE and geometric-mean relative MAE.'
+Description: 'The M4 benchmarks on the Romanian hourly load under the AITS backtest protocol of Chapter 1: day-ahead forecasts issued at 12:00 of the previous day, a 28-day sliding window, seasonal naive baselines, the M4 benchmarks with seasonal period 24 and 168, automatic ETS and ARIMA; MASE, sMAPE and geometric-mean relative MAE.'
 
 Keywords: 'electricity load, day-ahead forecast, Theta, seasonal period, rolling origin, MASE, Romania'
 

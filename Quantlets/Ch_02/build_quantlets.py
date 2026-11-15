@@ -61,6 +61,7 @@ CONSTS = DATA_CONSTS + [
     "CACHE = os.path.join(M4_DIR, '_cache')",
     f'N_JOBS = {g.N_JOBS!r}' if False else 'N_JOBS = max(1, (os.cpu_count() or 2) - 1)',
     f'LOAD_EVAL = {g.LOAD_EVAL!r}', f'LOAD_WIN = {g.LOAD_WIN!r}', f'LOAD_STEP = {g.LOAD_STEP!r}', f'LOAD_H = {g.LOAD_H!r}',
+    f'ISSUE_GAP = {g.ISSUE_GAP!r}', f'SCALE_H = {g.SCALE_H!r}',
     f'ML_L = {g.ML_L!r}', f'ML_STRIDE = {g.ML_STRIDE!r}', f'GLOBAL_SIZES = {g.GLOBAL_SIZES!r}', f'ML_SEEDS = {g.ML_SEEDS!r}',
     f'PUZZLE_T = {g.PUZZLE_T!r}', f'PUZZLE_REPS = {g.PUZZLE_REPS!r}', f'PUZZLE = {g.PUZZLE!r}',
     'PUBLISHED = ' + repr({k: {f: dict(v) for f, v in d.items()} for k, d in g.PUBLISHED.items()
@@ -129,7 +130,7 @@ QUANTLETS = [
          charts=['aits_ch2_comb_size', 'aits_ch2_puzzle'], data=M4DATA),
     dict(name='AITS_ch2_load',
          desc='The M4 benchmarks on the Romanian hourly load under the AITS backtest protocol of Chapter 1: day-ahead '
-              'forecasts from 23:00, a 28-day sliding window, seasonal naive baselines, the M4 benchmarks with seasonal '
+              'forecasts issued at 12:00 of the previous day, a 28-day sliding window, seasonal naive baselines, the M4 benchmarks with seasonal '
               'period 24 and 168, automatic ETS and ARIMA; MASE, sMAPE and geometric-mean relative MAE.',
          keywords='electricity load, day-ahead forecast, Theta, seasonal period, rolling origin, MASE, Romania',
          consts=CONSTS, funcs=CORE + LOAD, run='print(fig_load())',

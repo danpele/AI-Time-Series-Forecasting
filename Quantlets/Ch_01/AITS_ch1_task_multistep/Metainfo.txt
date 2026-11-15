@@ -2,7 +2,7 @@ Name of QuantLet: 'AITS_ch1_task_multistep'
 
 Published in: 'AI for Time Series Forecasting (AITS)'
 
-Description: 'The forecasting task on the Romanian hourly electricity load: daily mean load with public holidays and the average hourly profile by type of day; recursive and direct linear autoregressions for the day-ahead load (24 horizons from a 23:00 origin) against the seasonal naive forecast, in a rolling-origin backtest.'
+Description: 'The forecasting task on the Romanian hourly electricity load: daily mean load with public holidays and the average hourly profile by type of day; recursive and direct linear autoregressions for the day-ahead load (issued at 12:00 for the 24 hours of the next day) against the seasonal naive forecast, in a rolling-origin backtest; weekly pattern and sample autocorrelation of the load.'
 
 Keywords: 'forecasting task, information set, multi-step forecasting, recursive, direct, MIMO, electricity load, Romania'
 
