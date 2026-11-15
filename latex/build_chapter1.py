@@ -136,6 +136,14 @@ V.raw('w.maxat', W['how_max_at'])
 P('w.min', W['how_min'], 2)
 V.raw('w.minat', W['how_min_at'])
 
+LW = N['laws']
+P('lw.pn', LW['peak_normal'], 3)
+P('lw.pl', LW['peak_laplace'], 3)
+P('lw.tn', 100 * LW['tail3_normal'], 2)
+P('lw.tl', 100 * LW['tail3_laplace'], 2)
+P('lw.ratio', LW['tail3_laplace'] / LW['tail3_normal'], 1)
+P('lw.mn', LW['var_median_normal'], 2)
+P('lw.ml', LW['var_median_laplace'], 2)
 A = N['acf']
 V.int('a.n', A['n'])
 P('a.ybar', A['ybar'], 3)
@@ -483,7 +491,7 @@ D.frame('Forecasting and its verification in history (2/2)', cols(
 # =============================================================================
 D.section('The forecasting task')
 
-F('Motivation and scope of the forecasting task', L(
+F('Elements of a forecasting task', L(
     ('Question: what exactly is forecast?',
      ['the target variable, its frequency and the horizons',
       'the information available when the forecast is made',
@@ -501,7 +509,7 @@ chart('Romanian hourly electricity load', 'aits_ch1_load_overview', 'AITS_ch1_ta
       'left: daily mean load, public holidays as red dots',
       'right: average hourly profile by type of day'])], h='0.52\\textheight')
 
-interp('the load data (1/2)', [
+interp('the load data', [
     ('Level and range of the series',
      ['mean @{o.mean} GW',
       'maximum @{o.max} GW (@{o.maxt})',
@@ -568,7 +576,7 @@ interp('the autocorrelations', [
     ('The weekly lag is the highest daily peak',
      ['$r_{168} = $ @{a.r168}, above $r_{167} = $ @{a.r167} and $r_{169} = $ @{a.r169}',
       'it decays slowly: $r_{336} = $ @{a.r336}, $r_{504} = $ @{a.r504}']),
-    ('After the weekly difference',
+    ('After the weekly difference $d_t = y_t - y_{t-168}$',
      ['short-lag dependence remains: $r_1 = $ @{a.d1}, $r_{24} = $ @{a.d24}',
       'negative at lag 168: $r_{168} = $ @{a.d168}',
       'a shock at $t$ enters $d_t$ and, with opposite sign, $d_{t+168}$'])])
@@ -655,7 +663,7 @@ F('Multiple-output strategy (MIMO)', L(
      ['with the same inputs the least-squares problem separates by column',
       'each column of $\\hat\\Theta$ is the direct estimate $\\hat\\theta_h$']),
     ('Neural networks: shared hidden layers',
-     ['DirRec: direct with recursive inputs',
+     ['DirRec: one model per horizon, with earlier forecasts as inputs',
       'DIRMO: direct models for blocks of horizons \\refBTBAS'])), 'small')
 
 STRAT = r'''
@@ -733,7 +741,7 @@ recap('the forecasting task', [
 # =============================================================================
 D.section('Baselines as the null hypothesis')
 
-F('Motivation and scope of the baselines', L(
+F('Role of baselines in forecast evaluation', L(
     ('Question: which forecast must a model beat?',
      ['a claim ``model A forecasts well\'\' is a comparison with an alternative',
       'the alternative must be strong, cheap and fixed in advance']),
@@ -858,6 +866,7 @@ F('Baselines as the null hypothesis', L(
 
 qa([('The question',
      ['a foundation model beats a rolling weekly average on one site',
+      'foundation model: a network pretrained on many series',
       'what does that tell us?']),
     ('The post',
      ['\\href{https://www.linkedin.com/posts/arnaud-verstraeten-is-awesome_time-series-foundation-models-tsfms-have-share-7527001718425915392-mlt7/}{LinkedIn, November 2026}',
@@ -924,7 +933,7 @@ recap('baselines', [
 # =============================================================================
 D.section('Error measures and their pathologies')
 
-F('Motivation and scope of the error measures', L(
+F('Role of error measures in forecast evaluation', L(
     ('Question: how are errors measured?',
      ['how forecast errors are measured and aggregated',
       'across hours, origins and series with different scales and units']),
@@ -1183,6 +1192,19 @@ chart('Laplace law of errors', 'aits_ch1_law_laplace', 'AITS_ch1_error_measures'
      ['the likelihood of $n$ errors is maximised by minimising $\\sum_i |e_i|$',
       'Laplace errors lead to least absolute deviations and to the median'])], h='0.5\\textheight')
 
+interp('the two laws of errors', [
+    ('Same variance, different shape',
+     ['density at zero: @{lw.pn} (normal), @{lw.pl} (Laplace)',
+      'probability of an error beyond 3 standard deviations: @{lw.tn}\\% and @{lw.tl}\\%',
+      'the Laplace law has @{lw.ratio} times more mass in that tail']),
+    ('The law decides the efficient estimator',
+     ['variance of the sample median, relative to the sample mean',
+      'normal errors: @{lw.mn}, the mean is more precise',
+      'Laplace errors: @{lw.ml}, the median is more precise']),
+    ('Implication for the loss',
+     ['with heavy-tailed errors, absolute loss is the more robust choice',
+      'the loss must match the functional to be forecast'])])
+
 D.frame('Absolute loss and the median', cols(
     L(('Absolute error: the median',
        [Eq('\\frac{d}{dx}\\,\\mathbb{E}|Y - x| = F(x) - \\left(1 - F(x)\\right) = 0 \\;\\Rightarrow\\; F(x^*) = \\tfrac12'),
@@ -1258,7 +1280,7 @@ recap('error measures', [
 # =============================================================================
 D.section('Validation for dependent data')
 
-F('Motivation and scope of validation for dependent data', L(('Question: out-of-sample error',
+F('Out-of-sample error from one dependent series', L(('Question: out-of-sample error',
        ['how is it estimated from one dependent series?',
         'observations are autocorrelated',
         'the future is not exchangeable with the past']),
@@ -1270,6 +1292,19 @@ F('Motivation and scope of validation for dependent data', L(('Question: out-of-
         'when $K$-fold CV is valid: \\refBHK',
         'a replication of their Monte Carlo study',
         'overlapping targets: purging and embargo'])))
+
+F('Holdout and rolling-origin designs', L(
+    ('Holdout: one origin, one test block',
+     [Eq('\\mathcal{T}_{\\mathrm{train}} = \\{1, \\dots, t_0\\}, \\qquad \\mathcal{T}_{\\mathrm{test}} = \\{t_0 + 1, \\dots, t_0 + P\\}'),
+      '$t_0$: origin, $P$: length of the test block',
+      'repeated use turns it into a validation block \\refTash']),
+    ('Rolling origin: $t_1 < \\dots < t_J$',
+     [Eq('\\widehat{\\mathrm{MAE}}(h) = \\frac{1}{J}\\sum_{j=1}^{J}\\left|y_{t_j+h} - \\hat y_{t_j+h|t_j}\\right|'),
+      'origins fixed in advance',
+      '$J$: number of origins',
+      'one error per origin and horizon',
+      'TSA, Chapter 4 calls it time-series cross-validation',
+      'comparison of estimation schemes on real series: \\refCTM'])), 'small')
 
 chart('Single holdouts and the rolling origin', 'aits_ch1_holdout', 'AITS_ch1_validation', [
     ('Ratio of MAE: lag 168 over lag 24',
@@ -1288,19 +1323,6 @@ interp('the holdout blocks', [
     ('A single holdout picks one ratio',
      ['the block starting @{ho.maxb} contains Easter (20--21 April 2025)',
       'used alone, it reverses the ranking'])])
-
-F('Holdout and rolling origin', L(
-    ('Holdout: one origin, one test block',
-     [Eq('\\mathcal{T}_{\\mathrm{train}} = \\{1, \\dots, t_0\\}, \\qquad \\mathcal{T}_{\\mathrm{test}} = \\{t_0 + 1, \\dots, t_0 + P\\}'),
-      '$t_0$: origin, $P$: length of the test block',
-      'repeated use turns it into a validation block \\refTash']),
-    ('Rolling origin: $t_1 < \\dots < t_J$',
-     [Eq('\\widehat{\\mathrm{MAE}}(h) = \\frac{1}{J}\\sum_{j=1}^{J}\\left|y_{t_j+h} - \\hat y_{t_j+h|t_j}\\right|'),
-      'origins fixed in advance',
-      '$J$: number of origins',
-      'one error per origin and horizon',
-      'TSA, Chapter 4 calls it time-series cross-validation',
-      'comparison of estimation schemes on real series: \\refCTM'])), 'small')
 
 WIN = r'''
 \begin{center}
@@ -1443,7 +1465,9 @@ F('Purging and embargo around one test fold', PURGE + L(
      [Eq('\\mathcal{T}_k = \\left\\{t : t < \\min \\mathcal{V}_k - g\\right\\} \\cup \\left\\{t : t > \\max \\mathcal{V}_k + g\\right\\}'),
       '$\\mathcal{V}_k$: rows (origins) of test fold $k$',
       '$\\min\\mathcal{V}_k$, $\\max\\mathcal{V}_k$: its first and last row',
-      '$g$: gap in rows, purged before the fold and embargoed after it',
+      '$g$: gap in rows around the fold',
+      'purging: training rows within $g$ before the fold are removed',
+      'embargo: training rows within $g$ after the fold are removed',
       'rows after the fold: their inputs contain test-period data']),
     ('Choice of the gap',
      ['$g \\ge h$ for $h$-step targets: no training target overlaps a test target',
@@ -1498,7 +1522,7 @@ recap('validation for dependent data', [
 # =============================================================================
 D.section('Leakage')
 
-F('Motivation and scope of the leakage analysis', L(
+F('Channels of leakage into a forecast', L(
     ('Question: how does the future leak in?',
      ['how information from after the origin enters a forecast',
       'through features, pre-processing, model selection or the data themselves']),
@@ -1573,7 +1597,8 @@ F('Leakage as an information-set violation (2/2)', L(
       'the minimum over many candidates is optimistic']),
     ('Revised data',
      ['$y_s^{(v)}$: value of period $s$ published at date $v$',
-      'real time uses $v \\le t$, the latest vintage $v = T$']),
+      'real time uses $v \\le t$',
+      'the final data use the latest vintage']),
     ('Pretraining overlap',
      ['foundation models: benchmark series inside the pretraining corpus',
       'GIFT-Eval has a pretraining set without its test series \\refGIFT',
@@ -1622,7 +1647,7 @@ recap('leakage', [
 # =============================================================================
 D.section('The AITS backtest protocol')
 
-F('Motivation and scope of the backtest protocol', L(
+F('Purpose of the backtest protocol', L(
     ('Question: what makes a claim checkable?',
      ['the answers of Sections 1--5, written as a protocol']),
     ('Use in the course',

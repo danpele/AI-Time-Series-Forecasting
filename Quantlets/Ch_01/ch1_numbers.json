@@ -1556,6 +1556,13 @@
  },
  "laws": {
   "peak_normal": 0.3989422804014327,
-  "peak_laplace": 0.7071067811865476
+  "peak_laplace": 0.7071067811865476,
+  "tail3_normal": 0.002699796063260186,
+  "tail3_laplace": 0.014369596090439076,
+  "kurt_normal": 3.0,
+  "kurt_laplace": 6.0,
+  "var_median_normal": 1.5707963267948966,
+  "var_median_laplace": 0.4999999999999999,
+  "var_mean": 1.0
  }
 }

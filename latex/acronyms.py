@@ -29,7 +29,16 @@ A = {
     'ACF': ('Autocorrelation Function', 'en', 'funcția de autocorelație', None),
     'ADF': ('Augmented Dickey–Fuller (test)', 'en', 'testul Dickey–Fuller augmentat', None),
     'VAR': ('Vector AutoRegression', 'en', 'model vector autoregresiv', None),
-    'AR': ('AutoRegressive (model); in event studies: Abnormal Return', 'en', 'model autoregresiv; în studiile de eveniment: randament anormal', None),
+    'AR': ('AutoRegressive (model)', 'en', 'model autoregresiv', None),
+    'sAPE': ('symmetric Absolute Percentage Error', 'en', 'eroarea procentuală absolută simetrică', None),
+    'APE': ('Absolute Percentage Error', 'en', 'eroarea procentuală absolută', None),
+    'PE': ('Percentage Error', 'en', 'eroarea procentuală', None),
+    'nonDepCV': ('non-dependent Cross-Validation', 'en', None, None),
+    'GWh': ('Gigawatt-hour', 'en', 'gigawatt-oră', None),
+    'GW': ('Gigawatt', 'en', 'gigawatt', None),
+    'MW': ('Megawatt', 'en', 'megawatt', None),
+    'ENIAC': ('Electronic Numerical Integrator and Computer', 'en', None, None),
+    'DOI': ('Digital Object Identifier', 'en', 'identificator digital al unui obiect', None),
     'ARCH': ('AutoRegressive Conditional Heteroskedasticity', 'en', 'heteroscedasticitate condiționată autoregresivă', None),
     'ARCH-LM': ('ARCH Lagrange Multiplier (test)', 'en', 'testul multiplicatorului Lagrange pentru efecte ARCH', None),
     'BDS': ('Brock–Dechert–Scheinkman (test)', 'en', 'testul Brock–Dechert–Scheinkman de independență', None),
@@ -394,7 +403,12 @@ def found_in(tex_path):
     import importlib.util
     spec = importlib.util.spec_from_file_location('scan', os.path.join(HERE, '_acr_scan.py'))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    return [a for a in m.scan(tex_path) if a not in IGNORE]
+    out = [a for a in m.scan(tex_path) if a not in IGNORE]
+    body = m.body(tex_path)
+    for k in A:                        # mixed-case acronyms (sMAPE, nonDepCV, GWh) and those the scanner skips (PE, DOI)
+        if k not in out and (k != k.upper() or k in ('PE', 'DOI')) and re.search(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', body):
+            out.append(k)
+    return out
 
 
 def glossary_frames(keys, lang, chap=None):

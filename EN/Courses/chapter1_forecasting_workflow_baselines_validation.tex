@@ -78,22 +78,25 @@ MSCA Digital Finance}
     \item \textbf{AITS}: AI for Time Series Forecasting
     \item \textbf{ALFRED}: ArchivaL Federal Reserve Economic Data (real-time vintages, St. Louis Fed)
     \item \textbf{APE}: Absolute Percentage Error
-    \item \textbf{AR}: AutoRegressive (model); in event studies: Abnormal Return
+    \item \textbf{AR}: AutoRegressive (model)
     \item \textbf{ATS}: Advanced Time Series Analysis and Forecasting
     \item \textbf{CRPS}: Continuous Ranked Probability Score
     \item \textbf{CV}: Cross-Validation
     \item \textbf{DGP}: Data-Generating Process
     \item \textbf{DIRMO}: DIRect Multiple-Output (multi-step forecast strategy)
+    \item \textbf{DM}: Diebold–Mariano (test)
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{DM}: Diebold–Mariano (test)
+    \item \textbf{DOI}: Digital Object Identifier
+    \item \textbf{ENIAC}: Electronic Numerical Integrator and Computer
     \item \textbf{ENTSO-E}: European Network of Transmission System Operators for Electricity
     \item \textbf{FRED-MD}: FRED monthly database for macroeconomic research (McCracken and Ng 2016)
     \item \textbf{GIFT}: General Time Series Forecasting Model Evaluation (the GIFT-Eval benchmark)
     \item \textbf{GM}: Geometric Mean (of relative errors)
-    \item \textbf{GW}: GigaWatt
+    \item \textbf{GW}: Gigawatt
+    \item \textbf{GWh}: Gigawatt-hour
     \item \textbf{IP}: Industrial Production (index)
     \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
 \end{itemize}
@@ -116,17 +119,20 @@ MSCA Digital Finance}
     \item \textbf{ML}: Machine Learning
     \item \textbf{MLP}: MultiLayer Perceptron
     \item \textbf{MPAE}: Mean Predictive Accuracy Error
+    \item \textbf{MSE}: Mean Squared Error
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{MSE}: Mean Squared Error
-    \item \textbf{MW}: MegaWatt
+    \item \textbf{MW}: Megawatt
     \item \textbf{NN5}: the NN5 forecasting competition for neural networks and computational intelligence (daily cash withdrawals)
+    \item \textbf{nonDepCV}: non-dependent Cross-Validation
     \item \textbf{OOS}: Out-Of-Sample
     \item \textbf{OWA}: Overall Weighted Average (of sMAPE and MASE relative to Naive 2)
     \item \textbf{RMSE}: Root Mean Squared Error
     \item \textbf{RMSSE}: Root Mean Squared Scaled Error
+    \item \textbf{sAPE}: symmetric Absolute Percentage Error
+    \item \textbf{sMAPE}: symmetric Mean Absolute Percentage Error
     \item \textbf{TSA}: Time Series Analysis (the prerequisite course)
     \item \textbf{US}: United States
 \end{itemize}
@@ -395,7 +401,7 @@ Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4
 \section{The forecasting task}
 %=============================================================================
 
-\begin{frame}{Motivation and scope of the forecasting task}
+\begin{frame}{Elements of a forecasting task}
 \itemsize{\small}
 \begin{itemize}
     \item Question: what exactly is forecast?
@@ -434,7 +440,7 @@ Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4
 \quantlet{AITS\_ch1\_task\_multistep}{\qlurl{AITS_ch1_task_multistep}}
 \end{frame}
 
-\begin{frame}{Interpretation of the load data (1/2)}
+\begin{frame}{Interpretation of the load data}
 \itemsize{\small}
 \begin{itemize}
     \item Level and range of the series
@@ -578,7 +584,7 @@ Sunday & 5.28 & \ensuremath{-}16.4 \\
         \item $r_{168} = $ 0.85, above $r_{167} = $ 0.81 and $r_{169} = $ 0.81
         \item it decays slowly: $r_{336} = $ 0.77, $r_{504} = $ 0.74
     \end{itemize}
-    \item After the weekly difference
+    \item After the weekly difference $d_t = y_t - y_{t-168}$
     \begin{itemize}
         \item short-lag dependence remains: $r_1 = $ +0.97, $r_{24} = $ +0.65
         \item negative at lag 168: $r_{168} = $ \ensuremath{-}0.24
@@ -749,7 +755,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
     \end{itemize}
     \item Neural networks: shared hidden layers
     \begin{itemize}
-        \item DirRec: direct with recursive inputs
+        \item DirRec: one model per horizon, with earlier forecasts as inputs
         \item DIRMO: direct models for blocks of horizons \refBTBAS
     \end{itemize}
 \end{itemize}
@@ -877,7 +883,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \section{Baselines as the null hypothesis}
 %=============================================================================
 
-\begin{frame}{Motivation and scope of the baselines}
+\begin{frame}{Role of baselines in forecast evaluation}
 \itemsize{\small}
 \begin{itemize}
     \item Question: which forecast must a model beat?
@@ -1133,6 +1139,7 @@ Seasonal naive, lag 168 & 414 & 599 \\
     \item The question
     \begin{itemize}
         \item a foundation model beats a rolling weekly average on one site
+        \item foundation model: a network pretrained on many series
         \item what does that tell us?
     \end{itemize}
     \item The post
@@ -1261,7 +1268,7 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
 \section{Error measures and their pathologies}
 %=============================================================================
 
-\begin{frame}{Motivation and scope of the error measures}
+\begin{frame}{Role of error measures in forecast evaluation}
 \itemsize{\small}
 \begin{itemize}
     \item Question: how are errors measured?
@@ -1815,6 +1822,29 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
 \quantlet{AITS\_ch1\_error\_measures}{\qlurl{AITS_ch1_error_measures}}
 \end{frame}
 
+\begin{frame}{Interpretation of the two laws of errors}
+\itemsize{\small}
+\begin{itemize}
+    \item Same variance, different shape
+    \begin{itemize}
+        \item density at zero: 0.399 (normal), 0.707 (Laplace)
+        \item probability of an error beyond 3 standard deviations: 0.27\% and 1.44\%
+        \item the Laplace law has 5.3 times more mass in that tail
+    \end{itemize}
+    \item The law decides the efficient estimator
+    \begin{itemize}
+        \item variance of the sample median, relative to the sample mean
+        \item normal errors: 1.57, the mean is more precise
+        \item Laplace errors: 0.50, the median is more precise
+    \end{itemize}
+    \item Implication for the loss
+    \begin{itemize}
+        \item with heavy-tailed errors, absolute loss is the more robust choice
+        \item the loss must match the functional to be forecast
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Absolute loss and the median}
 \itemsize{\small}
 \begin{columns}[T]
@@ -1977,7 +2007,7 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
 \section{Validation for dependent data}
 %=============================================================================
 
-\begin{frame}{Motivation and scope of validation for dependent data}
+\begin{frame}{Out-of-sample error from one dependent series}
 \itemsize{\small}
 \begin{itemize}
     \item Question: out-of-sample error
@@ -1997,6 +2027,31 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
         \item when $K$-fold CV is valid: \refBHK
         \item a replication of their Monte Carlo study
         \item overlapping targets: purging and embargo
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Holdout and rolling-origin designs}
+\itemsize{\small}
+\begin{itemize}
+    \item Holdout: one origin, one test block
+\[
+\mathcal{T}_{\mathrm{train}} = \{1, \dots, t_0\}, \qquad \mathcal{T}_{\mathrm{test}} = \{t_0 + 1, \dots, t_0 + P\}
+\]
+    \begin{itemize}
+        \item $t_0$: origin, $P$: length of the test block
+        \item repeated use turns it into a validation block \refTash
+    \end{itemize}
+    \item Rolling origin: $t_1 < \dots < t_J$
+\[
+\widehat{\mathrm{MAE}}(h) = \frac{1}{J}\sum_{j=1}^{J}\left|y_{t_j+h} - \hat y_{t_j+h|t_j}\right|
+\]
+    \begin{itemize}
+        \item origins fixed in advance
+        \item $J$: number of origins
+        \item one error per origin and horizon
+        \item \aitschlink{https://danpele.github.io/Time-Series-Analysis/EN/Courses/chapter4_seasonality_forecasting.pdf}{TSA, Chapter 4} calls it time-series cross-validation
+        \item comparison of estimation schemes on real series: \refCTM
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2036,31 +2091,6 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
     \begin{itemize}
         \item the block starting 26 March 2025 contains Easter (20--21 April 2025)
         \item used alone, it reverses the ranking
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Holdout and rolling origin}
-\itemsize{\small}
-\begin{itemize}
-    \item Holdout: one origin, one test block
-\[
-\mathcal{T}_{\mathrm{train}} = \{1, \dots, t_0\}, \qquad \mathcal{T}_{\mathrm{test}} = \{t_0 + 1, \dots, t_0 + P\}
-\]
-    \begin{itemize}
-        \item $t_0$: origin, $P$: length of the test block
-        \item repeated use turns it into a validation block \refTash
-    \end{itemize}
-    \item Rolling origin: $t_1 < \dots < t_J$
-\[
-\widehat{\mathrm{MAE}}(h) = \frac{1}{J}\sum_{j=1}^{J}\left|y_{t_j+h} - \hat y_{t_j+h|t_j}\right|
-\]
-    \begin{itemize}
-        \item origins fixed in advance
-        \item $J$: number of origins
-        \item one error per origin and horizon
-        \item \aitschlink{https://danpele.github.io/Time-Series-Analysis/EN/Courses/chapter4_seasonality_forecasting.pdf}{TSA, Chapter 4} calls it time-series cross-validation
-        \item comparison of estimation schemes on real series: \refCTM
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2293,7 +2323,9 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
     \begin{itemize}
         \item $\mathcal{V}_k$: rows (origins) of test fold $k$
         \item $\min\mathcal{V}_k$, $\max\mathcal{V}_k$: its first and last row
-        \item $g$: gap in rows, purged before the fold and embargoed after it
+        \item $g$: gap in rows around the fold
+        \item purging: training rows within $g$ before the fold are removed
+        \item embargo: training rows within $g$ after the fold are removed
         \item rows after the fold: their inputs contain test-period data
     \end{itemize}
     \item Choice of the gap
@@ -2407,7 +2439,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
 \section{Leakage}
 %=============================================================================
 
-\begin{frame}{Motivation and scope of the leakage analysis}
+\begin{frame}{Channels of leakage into a forecast}
 \itemsize{\small}
 \begin{itemize}
     \item Question: how does the future leak in?
@@ -2553,7 +2585,8 @@ Sampling bias in the test set & test period chosen after seeing results \\
     \item Revised data
     \begin{itemize}
         \item $y_s^{(v)}$: value of period $s$ published at date $v$
-        \item real time uses $v \le t$, the latest vintage $v = T$
+        \item real time uses $v \le t$
+        \item the final data use the latest vintage
     \end{itemize}
     \item Pretraining overlap
     \begin{itemize}
@@ -2652,7 +2685,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \section{The AITS backtest protocol}
 %=============================================================================
 
-\begin{frame}{Motivation and scope of the backtest protocol}
+\begin{frame}{Purpose of the backtest protocol}
 \itemsize{\small}
 \begin{itemize}
     \item Question: what makes a claim checkable?

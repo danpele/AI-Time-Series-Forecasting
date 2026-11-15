@@ -605,7 +605,14 @@ def fig_error_laws(save_it=True):
     st.legend_outside_bottom(ax, ncol=3)
     plt.tight_layout()
     save('aits_ch1_losses', save_it)
-    return {'peak_normal': float(nrm.max()), 'peak_laplace': float(lap.max())}
+    from scipy import stats
+    # unit variance: tail mass beyond 3, excess kurtosis, and the asymptotic variance (times n) of the sample mean and median
+    # (median: 1 / (4 f(0)^2)); the efficient location estimator is the mean for normal errors, the median for Laplace errors
+    return {'peak_normal': float(nrm.max()), 'peak_laplace': float(lap.max()),
+            'tail3_normal': float(2 * stats.norm.sf(3)), 'tail3_laplace': float(np.exp(-3 / b)),
+            'kurt_normal': 3.0, 'kurt_laplace': 6.0,
+            'var_median_normal': float(1 / (4 * stats.norm.pdf(0) ** 2)), 'var_median_laplace': float(1 / (4 * (1 / (2 * b)) ** 2)),
+            'var_mean': 1.0}
 
 
 def pinball(y, f, tau):
