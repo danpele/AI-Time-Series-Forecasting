@@ -85,7 +85,7 @@ The first forecast computed by a machine followed in 1950, when @CharneyFjortoft
 # The forecasting task
 The first section defines what is being forecast. A task consists of a target variable at a given frequency, a set of horizons, the information available at each forecast origin and the form of the forecast. Everything that follows in the chapter, from the baselines to the leakage audit, refers back to these elements, so they are fixed first.
 
-## Motivation and scope of the forecasting task {h=47828638}
+## Elements of a forecasting task {h=4533decb}
 A forecasting task answers three questions: which variable is forecast, at which frequency and for which horizons; what information is available at the moment the forecast is made; and whether the forecast is a single number, a quantile or a whole distribution. A claim that a method "forecasts load well" is untestable until all three are stated, because the same method can be excellent one hour ahead and poor one day ahead, or accurate for the median and poorly calibrated for the upper quantiles.
 
 The running example of the chapter is the day-ahead forecast of the Romanian hourly load: 24 hourly values of the next day, produced once a day. This is the standard task of transmission system operators and of participants in the day-ahead electricity market, and its errors have a direct economic cost.
@@ -98,7 +98,7 @@ Three features are visible before any model is fitted: an annual cycle with wint
 @after
 Moving the year changes the profiles only slightly: the shape of the working-day profile, with a morning rise and an evening peak, is stable, while the level follows the annual means. The autocorrelations in the readout are computed on the whole hourly sample and do not depend on the selected year.
 
-## Interpretation of the load data (1/2) {h=842c4186}
+## Interpretation of the load data {h=e67024b7}
 The mean load over the sample is 6.06 GW. The maximum, 9.21 GW, occurred on 21 January 2026 at 09:00, and the minimum, 2.55 GW, on 20 April 2025 at 14:00. The annual means fall from 6.09 GW in 2023 to 5.82 GW in 2026 so far, so the level is not constant and a training window that is too long carries an outdated level into the forecast.
 
 Three seasonal cycles overlap. The daily cycle of working days has two peaks, the evening peak reaching 7.37 GW on average. The weekly cycle separates working days from the weekend: Sunday and holiday load is 16% below working-day load. The annual cycle has a winter maximum and minima in spring and autumn. A baseline that ignores any of these cycles leaves a predictable part of the variation in its errors.
@@ -138,7 +138,7 @@ The left panel is a wave with peaks at every multiple of 24 hours and higher pea
 @after
 Switching to the daily difference $y_t - y_{t-24}$ shows the complementary picture: the daily copy leaves a strong weekly structure in its errors, because it copies Sunday into Monday and Friday into Saturday.
 
-## Interpretation of the autocorrelations {h=c846cca7}
+## Interpretation of the autocorrelations {h=7c5059b8}
 The load is strongly persistent from one hour to the next, $r_1 = 0.96$, and the dependence oscillates with the day: $r_{24} = 0.82$ and $r_{48} = 0.67$ at the daily peaks, $r_6 = 0.37$ and $r_{12} = 0.42$ in the troughs between them, where the hours compared lie in different parts of the daily cycle.
 
 Among the daily peaks the weekly lag is the highest: $r_{168} = 0.85$, above its neighbours $r_{167} = r_{169} = 0.81$. The value one week earlier comes from the same hour and from the same type of day, while the value one day earlier comes from a different type of day on Mondays and Saturdays. The weekly peaks decay slowly, $r_{336} = 0.77$ and $r_{504} = 0.74$, following the drift of the level over the year.
@@ -191,14 +191,14 @@ Each $g_h$ is estimated by minimising $h$-step errors on the training sample, an
 
 The direct forecast is the best $h$-step predictor within the model class, whatever the one-step dynamics; no forecast is fed back, so a misspecified one-step model does not propagate its bias. The cost is $H$ separate estimations, each of which ignores the restrictions that a correct dynamic model would impose across horizons; with a correct model these restrictions carry information, and ignoring them raises the variance of the forecasts.
 
-## Multiple-output strategy (MIMO) {h=ad10979c}
+## Multiple-output strategy (MIMO) {h=da837de1}
 A multiple-input multiple-output (MIMO) model returns the whole vector of horizons at once:
 
 $$ \left(\hat y_{t+1|t}, \dots, \hat y_{t+H|t}\right) = G\left(y_t, \dots, y_{t-p+1}; \Theta\right). $$ {#eq:mimo}
 
 The map $G$ takes $p$ lags to $H$ outputs with a shared parameter set $\Theta$. For linear least squares with the same inputs at every horizon, the multivariate least-squares problem separates by column: each column of $\hat\Theta$ is the direct estimate $\hat\theta_h$ of @eq:direct, and MIMO coincides with the direct strategy.
 
-The distinction matters for nonlinear models. In a neural network the horizons share hidden layers, so the output at one horizon is estimated jointly with the others and the shared representation acts as a restriction across horizons. @BenTaiebEtAl2012 also describe hybrids: DirRec, a direct model at each horizon that receives the forecasts of the earlier horizons as inputs, and DIRMO, which fits multiple-output models to blocks of horizons.
+The distinction matters for nonlinear models. In a neural network the horizons share hidden layers, so the output at one horizon is estimated jointly with the others and the shared representation acts as a restriction across horizons. @BenTaiebEtAl2012 also describe hybrids: DirRec, which fits one model per horizon and gives the model of horizon $h$ the forecasts of horizons $1, \dots, h-1$ as additional inputs, and DIRMO, which fits multiple-output models to blocks of horizons.
 
 ## Recursive, direct and MIMO strategies {h=abeb9083}
 The diagram puts the three strategies on the same inputs $y_t, \dots, y_{t-p+1}$. In the recursive row a single model $g$ is applied three times, and the red arrows carry each forecast into the next application; this feedback is the channel through which a misspecification bias accumulates. In the direct row three separate models $g_1, g_2, g_3$ receive the same observed inputs and never see each other's output.
@@ -238,7 +238,7 @@ The task fixes the target, the horizons, the origins and the information set; th
 # Baselines as the null hypothesis
 A forecasting claim is a comparison. The second section defines the simple forecasts against which every method of the course is compared, shows how they perform on the hourly and the daily load, and states the comparison as a null hypothesis.
 
-## Motivation and scope of the baselines {h=d4b3614d}
+## Role of baselines in forecast evaluation {h=fdf613f3}
 The statement "model A forecasts well" has content only as a comparison with an alternative. The alternative must be strong enough that beating it is informative, cheap enough that it can always be computed, and fixed before the results are seen, so that it cannot be chosen to flatter the model.
 
 The baselines are computed on the issue times and horizons defined by the task of Section 1. The section first defines them and the processes for which they are optimal, then measures their day-ahead accuracy on the load, on average, by hour and by weekday, and finally uses the evidence of the literature and a claim about foundation models on daily load to show what a weak comparator does to a result.
@@ -323,8 +323,8 @@ Large-scale evidence shows why the baselines matter. @MakridakisSpiliotisAssimak
 
 A baseline also tests the pipeline. A model that is less accurate than the seasonal naive forecast on a strongly seasonal series usually has an error in its pipeline: misaligned targets, a wrong time zone, features shifted in the wrong direction. A model that is far better than every baseline at the first attempt calls for a leakage audit, as in Section 5.
 
-## Question for the room {h=7c7d1c4a}
-A practitioner post on LinkedIn, from November 2026, shows a time series foundation model that beats a rolling weekly average on the load of one industrial site and concludes that foundation models "have solved local load forecasting". The evidence is one chart covering four days.
+## Question for the room {h=772da948}
+A practitioner post on LinkedIn, from November 2026, shows a time series foundation model, a neural network pretrained on many series and applied to new ones without re-estimation, that beats a rolling weekly average on the load of one industrial site and concludes that foundation models "have solved local load forecasting". The evidence is one chart covering four days.
 
 The elements of the previous frames apply directly: which baseline was used, whether it is a strong null for this task, and whether the comparison has the task, origins, error measure and test period that make a claim checkable.
 
@@ -366,7 +366,7 @@ The baselines turn an accuracy number into a comparison, and a strong seasonal b
 # Error measures and their pathologies
 The third section turns to the loss. It classifies the error measures by their unit of error, gives their formulas and failure modes, shows on the load and on a macroeconomic panel how far the rankings of the same forecasts depend on the measure and its aggregation, and states which point forecast each loss rewards.
 
-## Motivation and scope of the error measures {h=bcb23cf0}
+## Role of error measures in forecast evaluation {h=6e220190}
 Errors have to be summarised across hours, origins and series, often with different scales and units. A summary that is meaningful for one series can be meaningless across many: an average of errors in megawatts and in percentage points has no unit. The choice of measure and of aggregation is therefore part of the claim, not a reporting detail.
 
 The section first gives the four classes of measures with their formulas and failure modes. It then scores the day-ahead load baselines and four one-step forecasters of the FRED-MD panel under several measures, which shows when the choice of measure changes the ranking and when it does not, and it ends with the link between a loss and the functional of the predictive distribution that it rewards.
@@ -535,6 +535,13 @@ The figure shows the density of Laplace errors, $f(e) = \frac{1}{2b}e^{-|e|/b}$,
 
 Laplace errors therefore lead to least absolute deviations, and least absolute deviations to the median: the value that minimises the sum of absolute deviations from a sample is its median. The absolute loss and the Laplace law correspond in the same way as the squared loss and the normal law.
 
+## Interpretation of the two laws of errors {h=99c12310}
+The two laws are compared at the same variance. The Laplace density is more concentrated: its value at zero is 0.707 against 0.399 for the normal density. It also has heavier tails. The probability of an error beyond three standard deviations is 0.27% under the normal law and 1.44% under the Laplace law, 5.3 times as much.
+
+The law determines which estimator of the centre is efficient. For normal errors the variance of the sample median is 1.57 times that of the sample mean in large samples, so the mean is the more precise estimate. For Laplace errors the ratio is 0.50, and the median is twice as precise. Least squares is optimal under the first law and least absolute deviations under the second.
+
+For forecasting, the implication concerns the loss. With heavy-tailed errors a few large errors dominate the squared loss, and the absolute loss is the more robust choice. The loss must still match the functional to be forecast: the squared loss is consistent for the mean and the absolute loss for the median, as the next frames show.
+
 ## Absolute loss and the median {h=b2246b4e}
 The absolute error is consistent for the median:
 
@@ -587,10 +594,23 @@ On the load, where the data are positive and far from zero, the six measures giv
 # Validation for dependent data
 With the task, the baseline and the loss fixed, the unknown is the expected loss of a forecaster on data it has not seen. The fourth section asks how that expectation is estimated from one autocorrelated series: by a single holdout, by a rolling origin, or by cross-validation, and with which corrections when the targets overlap.
 
-## Motivation and scope of validation for dependent data {h=7babb8be}
+## Out-of-sample error from one dependent series {h=da350caa}
 Cross-validation was developed for exchangeable observations, where any subset of rows is as good a test set as any other. A time series violates both premises behind that practice: neighbouring observations are correlated, so a test row is partly predictable from its training neighbours, and the future is not exchangeable with the past, so a model validated on a random subset of rows is not validated on what comes next.
 
 The quantity to estimate is the expected value of the fixed error measure on new data. The section compares a single holdout with the rolling origin on the load, then states when $K$-fold CV is nevertheless valid, following @BergmeirHyndmanKoo2018, replicates their Monte Carlo study, and finally treats overlapping targets, for which purging and embargo are needed.
+
+## Holdout and rolling-origin designs {h=1eb9a39a}
+A holdout uses one origin $t_0$ and one test block of length $P$:
+
+$$ \mathcal{T}_{\mathrm{train}} = \{1, \dots, t_0\}, \qquad \mathcal{T}_{\mathrm{test}} = \{t_0+1, \dots, t_0+P\}. $$
+
+@Tashman2000 points out a second weakness besides its variance: if the block is used repeatedly while the model is developed, it turns into a validation block, and the final accuracy on it is no longer out of sample.
+
+The rolling origin fixes origins $t_1 < \dots < t_J$ in advance and averages the errors over them, horizon by horizon:
+
+$$ \widehat{\mathrm{MAE}}(h) = \frac{1}{J}\sum_{j=1}^{J}\left|y_{t_j+h} - \hat y_{t_j+h|t_j}\right|. $$ {#eq:rolling}
+
+There is one error per origin and horizon; TSA, Chapter 4 calls the procedure time-series cross-validation. @CerqueiraEtAl2020 compare such estimation schemes empirically on real series. The rolling origin is the default of the course, and @eq:rolling is the quantity reported per horizon.
 
 ## Single holdouts and the rolling origin {h=7b88c351}
 The figure divides the 681 forecast days into 24 consecutive holdout blocks of four weeks and computes, on each block, the ratio of the MAE of the seasonal naive forecast with lag 168 to that with lag 24. A ratio below 1, in green, means that lag 168 wins on that block; above 1, in red, that lag 24 wins. The dashed line is the same ratio over all origins of the period.
@@ -604,19 +624,6 @@ Lengthening the blocks narrows the spread of the ratios around the rolling-origi
 The ranking depends on the block. Lag 168 wins on 88% of the four-week blocks, and the MAE ratio ranges from 0.53, on the block starting 9 September 2026, to 1.03, on the block starting 26 March 2025. Over the whole period the rolling origin gives 0.770: the average over 681 forecast days is far less sensitive to one unusual month, because each month enters with its share of the days.
 
 The block starting 26 March 2025 contains Easter, 20 and 21 April 2025. On the holidays and in the week after them the weekly copy carries a holiday into an ordinary day or an ordinary day into a holiday, and on this block the previous-day forecast is more accurate. A researcher who happened to hold out this block alone would reverse the ranking of the whole period. A single holdout is one draw from the distribution shown in the figure.
-
-## Holdout and rolling origin {h=6e081d8a}
-A holdout uses one origin $t_0$ and one test block of length $P$:
-
-$$ \mathcal{T}_{\mathrm{train}} = \{1, \dots, t_0\}, \qquad \mathcal{T}_{\mathrm{test}} = \{t_0+1, \dots, t_0+P\}. $$
-
-@Tashman2000 points out a second weakness besides its variance: if the block is used repeatedly while the model is developed, it turns into a validation block, and the final accuracy on it is no longer out of sample.
-
-The rolling origin fixes origins $t_1 < \dots < t_J$ in advance and averages the errors over them, horizon by horizon:
-
-$$ \widehat{\mathrm{MAE}}(h) = \frac{1}{J}\sum_{j=1}^{J}\left|y_{t_j+h} - \hat y_{t_j+h|t_j}\right|. $$ {#eq:rolling}
-
-There is one error per origin and horizon; TSA, Chapter 4 calls the procedure time-series cross-validation. @CerqueiraEtAl2020 compare such estimation schemes empirically on real series. The rolling origin is the default of the course, and @eq:rolling is the quantity reported per horizon.
 
 ## Expanding and sliding training windows {h=b47608a8}
 At each origin the model is estimated on a training window. An expanding window uses all observations up to the origin, $\mathcal{T}_j = \{1, \dots, t_j\}$; a sliding window uses the last $n$ of them, $\mathcal{T}_j = \{t_j - n + 1, \dots, t_j\}$. The diagram shows three consecutive origins of each type, with the training window in blue and the test block of horizons $1, \dots, H$ in red. The choice is a bias–variance trade-off of its own: a sliding window adapts to structural change, because old observations leave the window, at the cost of a higher variance of the estimates, because fewer observations remain. The day-ahead models of this chapter use a sliding window of 364 days; the daily calendar regression uses an expanding one.
@@ -677,12 +684,12 @@ Neighbouring rows share $h - 1$ of their $h$ target days, so their targets are s
 
 Under random $K$-fold CV a test row then has training neighbours with almost the same target and almost the same inputs. The model can score well on the test row by reproducing its neighbours, and the CV error underestimates the error on genuinely new data.
 
-## Purging and embargo around one test fold {h=548eb3d6}
+## Purging and embargo around one test fold {h=329c829b}
 Purging, as described by @LopezDePrado2018, Chapter 7, removes from the training set every row whose target overlaps a test target. For a contiguous test fold $\mathcal{V}_k$, with first row $\min\mathcal{V}_k$ and last row $\max\mathcal{V}_k$, the training set is
 
 $$ \mathcal{T}_k = \left\{ t : t < \min\mathcal{V}_k - g \right\} \cup \left\{ t : t > \max\mathcal{V}_k + g \right\}, $$ {#eq:purge}
 
-where $g$ is the gap in rows. The $g$ rows before the fold are purged and the $g$ rows after it are embargoed; the diagram shows the training rows in blue on both sides, the purged and embargoed rows in amber and the test fold in red.
+where $g$ is the gap in rows around the fold. Purging removes the training rows within $g$ rows before the fold; the embargo removes the training rows within $g$ rows after it. The diagram shows the training rows in blue on both sides, the purged and embargoed rows in amber and the test fold in red.
 
 The embargo is needed because the rows right after a test fold have inputs computed from observations inside the test period, so they carry test information into training even when their targets do not overlap. The gap is chosen from the construction of the data: for $h$-step targets, $g \ge h$ ensures that no training target overlaps a test target, and when the inputs are moving averages the length of the longest input window is added, so that no training input contains an observation of the test period.
 
@@ -720,7 +727,7 @@ The validation design determines which rows train the model and which rows score
 # Leakage
 A correct validation design controls which rows train the model; it does not control what those rows contain. The fifth section defines leakage as the use of information that is not available at the forecast origin, shows a leaky pipeline on the load, classifies the forms leakage takes in time series, and examines a subtler case on macroeconomic data: revised data and real-time vintages.
 
-## Motivation and scope of the leakage analysis {h=4ef4a012}
+## Channels of leakage into a forecast {h=adab9e1c}
 Information from after the origin can enter a forecast through four channels: the features, which may be computed from future observations; the pre-processing, which may be fitted on the whole sample; the modelling choices, which may be made on the test results; and the data themselves, which may be revised after the origin. Each channel bypasses the validation design of Section 4, because the rows used for training are correct while their content is not.
 
 The section starts with a leaky version of a day-ahead load pipeline, then gives the definition and the taxonomy of leakage, and ends with real-time vintages of US industrial production, a case in which the leak is hard to see and its effect has no predictable sign.
@@ -765,14 +772,14 @@ $$ \bar y^{c}_t = \frac{1}{w}\sum_{j=-\lfloor w/2\rfloor}^{\lceil w/2\rceil - 1}
 
 uses $y_{t+1}, \dots$, values after the time to which it is attached. Used as a feature for the target at $t$, it contains the target and its successors. The trailing average $\frac{1}{w}\sum_{j=0}^{w-1} y_{t-j}$ smooths the same series with legitimate information only; in pandas the difference is the argument `center=True`.
 
-## Leakage as an information-set violation (2/2) {h=97e5389b}
+## Leakage as an information-set violation (2/2) {h=2ffa0ea3}
 Model selection on the test set is a leak of choices rather than of data:
 
 $$ \hat m = \arg\min_m \mathrm{MAE}_{\mathrm{test}}(m) \;\Rightarrow\; \mathrm{MAE}_{\mathrm{test}}(\hat m) \text{ is biased downwards}, $$
 
 where $m$ ranges over candidate models or hyper-parameters. The minimum of many noisy test errors is smaller than the expected error of the selected model, and the bias grows with the number of candidates.
 
-Revised data leak through the vintage. With $y_s^{(v)}$ the value of period $s$ as published at date $v$, a real-time forecast uses $v \le t$, while a pseudo-out-of-sample forecast on today's database uses the latest vintage $v = T$. Foundation models add a further channel: benchmark series may be part of the pretraining corpus. GIFT-Eval provides a pretraining set from which its test series are excluded [@AksuEtAl2024]; contamination checks of this kind are the subject of Chapters 10 and 13.
+Revised data leak through the vintage. With $y_s^{(v)}$ the value of period $s$ as published at date $v$, a real-time forecast uses $v \le t$, while a pseudo-out-of-sample forecast on today's database uses the latest vintage, which contains revisions published after $t$. Foundation models add a further channel: benchmark series may be part of the pretraining corpus. GIFT-Eval provides a pretraining set from which its test series are excluded [@AksuEtAl2024]; contamination checks of this kind are the subject of Chapters 10 and 13.
 
 ## Revised data and real-time vintages {h=63f5859a}
 Macroeconomic data are published with a lag and revised later. @CroushoreStark2001 organise them as a real-time data set,
@@ -805,7 +812,7 @@ Every leak in this section is a violation of @eq:task: a feature, a scaling cons
 # The AITS backtest protocol
 The sixth section writes the answers of the previous sections as a protocol. It lists what is registered before any model is fitted, what is decided on training data only, and what is reported; every chapter, seminar and project of the course follows it.
 
-## Motivation and scope of the backtest protocol {h=2d52e328}
+## Purpose of the backtest protocol {h=21ea9cdd}
 A forecasting claim is checkable when another researcher can reproduce the comparison and verify that no choice depended on the test results. The protocol collects the conditions that make this possible: the task of Section 1, the baselines of Section 2, the measures of Section 3, the validation design of Section 4 and the leakage rules of Section 5.
 
 The protocol is applied throughout the course. Every chapter reports its results under it, every seminar exercise that evaluates a forecaster uses it, and the projects are pre-registered with it.
