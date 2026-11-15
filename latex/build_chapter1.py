@@ -332,8 +332,8 @@ V.raw('ex.day', date(EX['day']))
 P('ex.y', 1000 * EX['y18'], 0)
 P('ex.f24', 1000 * EX['f24'], 0)
 P('ex.f168', 1000 * EX['f168'], 0)
-P('ex.e24', 1000 * (EX['y18'] - EX['f24']), 0)
-P('ex.e168', 1000 * (EX['y18'] - EX['f168']), 0)
+P('ex.e24', round(1000 * EX['y18']) - round(1000 * EX['f24']), 0)          # from the rounded values shown
+P('ex.e168', round(1000 * EX['y18']) - round(1000 * EX['f168']), 0)
 P('ex.mae24', 1000 * EX['mae24'], 0)
 P('ex.mae168', 1000 * EX['mae168'], 0)
 P('ex.scale', 1000 * EX['scale'], 0)
@@ -437,7 +437,7 @@ F('Data used in this chapter', table(
     TB + 'p{4.1cm}' + TB + 'p{4.9cm}' + TB + 'p{2.6cm}',
     '\\textbf{Series} & \\textbf{Source} & \\textbf{Use}',
     ['Electricity load, Romania (hourly), @{o.first} to @{o.last} & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & baselines, leakage',
-     'FRED-MD, US monthly macro panel (vintage of October 2026) & Federal Reserve Bank of St.\\ Louis, \\refMN & error measures, factors',
+     'FRED-MD, US monthly macro panel (vintage of October 2026) & Federal Reserve Bank of St.\\ Louis, \\refMN & error measures',
      'US industrial production, real-time vintages & ALFRED (St.\\ Louis Fed) & revisions',
      'Simulated AR(3), MA(1) and seasonal AR(12) series & design of \\refBHK, Section 4 & CV validity'],
     size='scriptsize') + L(
@@ -650,7 +650,8 @@ F('Direct multi-step strategy', L(
      [Eq('y_{t+h} = g_h\\left(y_t, \\dots, y_{t-p+1}; \\theta_h\\right) + u_{t+h}, \\qquad h = 1, \\dots, H'),
       '$g_h$, $\\theta_h$: model and parameters of horizon $h$',
       'each $\\theta_h$ is estimated by minimising $h$-step errors',
-      '$u_{t+h}$: $h$-step error, MA($h - 1$) even for a correct model']),
+      '$u_{t+h}$: $h$-step error, MA($h - 1$) even for a correct model',
+      'consecutive $h$-step targets share $h - 1$ future shocks']),
     ('No feedback, one fit per horizon',
      ['the best $h$-step predictor within the model class',
       'cost: $H$ estimations',
@@ -664,8 +665,9 @@ F('Multiple-output strategy (MIMO)', L(
     ('Linear least squares: MIMO = direct',
      ['with the same inputs the least-squares problem separates by column',
       'each column of $\\hat\\Theta$ is the direct estimate $\\hat\\theta_h$']),
-    ('Neural networks: shared hidden layers',
-     ['DirRec: one model per horizon, with earlier forecasts as inputs',
+    ('Mixed strategies and neural networks',
+     ['neural MIMO: hidden layers shared by all horizons',
+      'DirRec: one model per horizon, with earlier forecasts as inputs',
       'DIRMO: direct models for blocks of horizons \\refBTBAS'])), 'small')
 
 STRAT = r'''
@@ -717,7 +719,7 @@ chart('Recursive, direct and MIMO forecasts of the day-ahead load', 'aits_ch1_re
 interp('the multi-step comparison', [
     ('Direct beats recursive on average',
      ['MAE: direct @{ms.dir.mae} MW, recursive @{ms.rec.mae} MW',
-      'seasonal naive (lag 168): @{ms.sn.mae} MW',
+      'seasonal naive, the load a week earlier: @{ms.sn.mae} MW',
       'direct is better at @{ms.nb} of the 24 hours']),
     ('The gap depends on the hour',
      ['midnight, 13 hours ahead: direct @{ms.dir.h1}, recursive @{ms.rec.h1} MW',
@@ -734,7 +736,7 @@ recap('the forecasting task', [
       'data enter $\\mathcal{F}_t$ on their publication date']),
     ('Strategies differ in bias and variance',
      ['recursive, direct and MIMO',
-      'MIMO equals direct for linear least squares']),
+      'MIMO equals direct for linear least squares with the same inputs']),
     ('The issue time defines the horizons',
      ['day-ahead load: issued at 12:00, targets 13 to 36 hours ahead']),
     ('Next: baselines',
@@ -794,7 +796,7 @@ F('Day-ahead backtest design', L(
 
 F('Worked example: one forecast day', L(
     ('Wednesday @{ex.day}, 18:00',
-     ['observed load $y = $ @{ex.y} MW',
+     ['observed load $y = $ @{ex.y} MW, target hour $T$',
       'lag 24: 18:00 of Tuesday is unknown at the issue time',
       'it uses Monday: $\\hat y = y_{T-48} = $ @{ex.f24} MW, error @{ex.e24} MW',
       'lag 168: $\\hat y = y_{T-168} = $ @{ex.f168} MW, error @{ex.e168} MW']),
@@ -845,11 +847,12 @@ chart('Seasonal naive errors by day of the week', 'aits_ch1_baselines_dow', 'AIT
 
 interp('the weekday pattern', [
     ('Lag 24 wins from Wednesday to Friday',
-     ['@{b.sn24.wed} MW on Wednesdays, against @{b.sn168.wed} MW for lag 168']),
+     ['@{b.sn24.wed} MW on Wednesdays, against @{b.sn168.wed} MW for lag 168',
+      'it copies a working day of the same type, one week more recent']),
     ('Lag 24 fails after a change of day type',
      ['Mondays: @{b.sn24.mon} MW, it copies Sunday and Saturday',
       'Tuesdays: @{b.sn24.tue} MW, the afternoon is copied from Sunday',
-      'Saturdays and Sundays are also worse']),
+      'Saturdays and Sundays are also worse: the day type changes']),
     ('Both fail on public holidays',
      ['lag 168: MAE @{b.hol} MW on holidays, @{b.nonhol} MW on other days',
       'lag 24: @{b.hol24} MW on holidays',
@@ -909,7 +912,8 @@ F('Calendar regression for daily load', L(
 chart('Rolling-mean, seasonal naive and calendar baselines for daily load', 'aits_ch1_daily_baselines', 'AITS_ch1_baselines', [
     ('Romanian daily load (GWh), 1--7 days ahead',
      ['@{dy.n} origins, @{dy.first} to @{dy.last}',
-      'expanding window, refit every 28 days'])], h='0.5\\textheight')
+      'expanding window, refit every 28 days',
+      'MASE scale: in-sample MAE of the weekly naive ($m = 7$)'])], h='0.5\\textheight')
 
 interp('the daily baselines', [
     ('The rolling mean is the weakest',
@@ -1083,7 +1087,8 @@ F('Day-ahead baselines under six measures', table(
       'MASE and RMSSE: scale of the 364 days before the issue time']),
     ('One ranking under all six measures',
      ['the load is positive and far from zero',
-      'lag 168 is the only baseline with MASE below 1'])), 'small')
+      'lag 168 is the only baseline with MASE below 1',
+      'lag 24 must use values 48 hours old for the hours 12--23'])), 'small')
 
 F('One-step forecasters of the FRED-MD series', L(
     ('Data',
@@ -1175,7 +1180,8 @@ chart('Squared, absolute and pinball losses', 'aits_ch1_losses', 'AITS_ch1_error
     ('Loss as a function of the error $e = y - x$',
      ['squared error: symmetric, grows fast with large errors',
       'absolute error: symmetric, linear',
-      'pinball loss ($\\tau = 0.9$): under-forecasts cost nine times more'])], h='0.5\\textheight')
+      'pinball loss ($\\tau = 0.9$): the loss of a 0.9-quantile forecast',
+      'under-forecasts cost nine times more than over-forecasts'])], h='0.5\\textheight')
 
 chart('Normal law of errors', 'aits_ch1_law_normal', 'AITS_ch1_error_measures', [
     ('Gauss (1809): errors with density $\\varphi(e) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\, e^{-e^2/(2\\sigma^2)}$',
@@ -1276,6 +1282,8 @@ recap('error measures', [
      ['fail near zero',
       'the sMAPE is bounded and asymmetric']),
     ('Relative errors: geometric mean \\refDF',
+     ['MAE relative to a benchmark, averaged across series']),
+    ('Scaled errors: MASE and RMSSE',
      ['scales computed on training data only']),
     ('The loss defines the functional \\refGn', []),
     ('Next: validation',
@@ -1434,7 +1442,7 @@ interp('the replication', [
      ['seasonal AR(12), replication: MPAE @{bh.ar12.5foldcv.3.b} (CV), @{bh.ar12.oos.3.b} (OOS)',
       'the paper: larger negative bias of CV, @{bp.ar12.5foldcv.3.b} against @{bp.ar12.oos.3.b}',
       'our AR(12) coefficients are re-estimated, so levels differ from the paper',
-      'the ordering of the procedures is the same']),
+      'the bias ordering is reversed: here CV is the less biased']),
     ('Nonlinear model, @{bh.mlp} trials',
      ['MLP with 3 lags on the AR(3) process (one of the orders 1 to 5)',
       'MAPAE @{bhm.ar3.5foldcv.3} (CV) against @{bhm.ar3.oos.3} (OOS)',
@@ -1489,6 +1497,7 @@ chart('Cross-validation of a 7-day-ahead model with overlapping targets', 'aits_
 interp('purging and embargo', [
     ('Shuffled CV without gap: too optimistic',
      ['MAE @{pu.s0} MW, @{pu.r0}\\% below the rolling-origin error (@{pu.roll} MW)',
+      'neighbouring rows share target days, so the test rows are seen in training',
       'rolling origin on the last in-set year',
       'a 1-day gap gives @{pu.s1} MW, a 3-day gap @{pu.s3} MW']),
     ('Purged shuffled CV: few rows left',
@@ -1517,7 +1526,7 @@ recap('validation for dependent data', [
      ['a rolling origin with origins fixed in advance averages over many']),
     ('When $K$-fold CV is valid \\refBHK',
      ['autoregressions with uncorrelated errors',
-      'the replication reproduces the ordering of their Table 1']),
+      'the replication reproduces the MAPAE ordering of their Table 1']),
     ('Overlapping targets \\refLdP',
      ['purging and embargo of at least the horizon']),
     ('Next: leakage',
@@ -1548,7 +1557,8 @@ chart('Clean and leaky day-ahead pipelines', 'aits_ch1_leak_load', 'AITS_ch1_lea
       'inputs: latest load at the same hour, load 48 and 168 hours earlier',
       'load at 11:00, the last complete hour',
       'calendar inputs: hour and weekday dummies, holiday flag',
-      'leaky variants: full-sample scaling, centred moving averages of 24 or 3 hours'])], h='0.44\\textheight')
+      'leaky variants: full-sample scaling, centred moving averages of 24 or 3 hours',
+      'the last 11 hours lack a centred 24-hour mean and are dropped'])], h='0.44\\textheight')
 
 interp('the load pipelines', [
     ('The clean pipeline improves',
@@ -1644,8 +1654,9 @@ recap('leakage', [
       'in features, training rows, pre-processing, choices or data vintages']),
     ('Centred features: false gains',
      ['a @{ll.gclean}\\% gain becomes @{ll.gc3}\\% with a centred 3-hour mean']),
-    ('Other leaks move results either way',
-     ['full-sample scaling, revised data']),
+    ('Other leaks: small or optimistic',
+     ['full-sample scaling: a change of @{ll.gscale}\\% in the MAE here',
+      'revised data: real-time errors are larger']),
     ('Next: the course protocol',
      ['Sections 1--5 become rules applied in every chapter'])])
 
@@ -1780,7 +1791,8 @@ F('Conclusions (2/2)', L(
       'overlapping targets need purging and embargo']),
     ('Leakage',
      ['a centred 3-hour mean produced a @{ll.gc3}\\% false gain',
-      'other leaks move results in either direction']),
+      'full-sample scaling changed the MAE very little',
+      'revised data make the errors look smaller than in real time']),
     ('Protocol',
      ['task, origins, baselines and measures fixed before any fit',
       'every other choice made on training data',

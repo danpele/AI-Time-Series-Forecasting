@@ -3,6 +3,8 @@ EXTRA = {
     'ISE': ('Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)', 'en', None, None),
     'FRED-MD': ('FRED monthly database for macroeconomic research (McCracken and Ng 2016)', 'en', None, None),
     'ALFRED': ('ArchivaL Federal Reserve Economic Data (real-time vintages, St. Louis Fed)', 'en', None, None),
+    'DirRec': ('DIRect-RECursive (multi-step forecast strategy)', 'en', None, None),
+    'M3': ('the third Makridakis forecasting competition (3003 series, 2000)', 'en', None, None),
     'DIRMO': ('DIRect Multiple-Output (multi-step forecast strategy)', 'en', None, None),
     'NN5': ('the NN5 forecasting competition for neural networks and computational intelligence (daily cash withdrawals)', 'en', None, None),
     'MW': ('MegaWatt', 'en', None, None),

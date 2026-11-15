@@ -406,7 +406,7 @@ def found_in(tex_path):
     out = [a for a in m.scan(tex_path) if a not in IGNORE]
     body = m.body(tex_path)
     for k in A:                        # mixed-case acronyms (sMAPE, nonDepCV, GWh) and those the scanner skips (PE, DOI)
-        if k not in out and (k != k.upper() or k in ('PE', 'DOI')) and re.search(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', body):
+        if k not in out and (k != k.upper() or k in ('PE', 'DOI') or any(c.isdigit() for c in k)) and re.search(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', body):
             out.append(k)
     return out
 

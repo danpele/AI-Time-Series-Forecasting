@@ -84,6 +84,7 @@ MSCA Digital Finance}
     \item \textbf{CV}: Cross-Validation
     \item \textbf{DGP}: Data-Generating Process
     \item \textbf{DIRMO}: DIRect Multiple-Output (multi-step forecast strategy)
+    \item \textbf{DirRec}: DIRect-RECursive (multi-step forecast strategy)
     \item \textbf{DM}: Diebold–Mariano (test)
 \end{itemize}
 \end{column}
@@ -99,6 +100,7 @@ MSCA Digital Finance}
     \item \textbf{GWh}: Gigawatt-hour
     \item \textbf{IP}: Industrial Production (index)
     \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
+    \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
 \end{itemize}
 \end{column}
 \end{columns}
@@ -108,7 +110,7 @@ MSCA Digital Finance}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
+    \item \textbf{M3}: the third Makridakis forecasting competition (3003 series, 2000)
     \item \textbf{MA}: Moving Average
     \item \textbf{MAE}: Mean Absolute Error
     \item \textbf{MAPAE}: Mean Absolute Predictive Accuracy Error
@@ -285,7 +287,7 @@ MSCA Digital Finance}
 \textbf{Series} & \textbf{Source} & \textbf{Use} \\
 \midrule
 Electricity load, Romania (hourly), 1 January 2023 to 12 November 2026 & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & baselines, leakage \\
-FRED-MD, US monthly macro panel (vintage of October 2026) & Federal Reserve Bank of St.\ Louis, \refMN{} & error measures, factors \\
+FRED-MD, US monthly macro panel (vintage of October 2026) & Federal Reserve Bank of St.\ Louis, \refMN{} & error measures \\
 US industrial production, real-time vintages & ALFRED (St.\ Louis Fed) & revisions \\
 Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4 & CV validity \\
 \bottomrule
@@ -727,6 +729,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
         \item $g_h$, $\theta_h$: model and parameters of horizon $h$
         \item each $\theta_h$ is estimated by minimising $h$-step errors
         \item $u_{t+h}$: $h$-step error, MA($h - 1$) even for a correct model
+        \item consecutive $h$-step targets share $h - 1$ future shocks
     \end{itemize}
     \item No feedback, one fit per horizon
     \begin{itemize}
@@ -753,8 +756,9 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
         \item with the same inputs the least-squares problem separates by column
         \item each column of $\hat\Theta$ is the direct estimate $\hat\theta_h$
     \end{itemize}
-    \item Neural networks: shared hidden layers
+    \item Mixed strategies and neural networks
     \begin{itemize}
+        \item neural MIMO: hidden layers shared by all horizons
         \item DirRec: one model per horizon, with earlier forecasts as inputs
         \item DIRMO: direct models for blocks of horizons \refBTBAS
     \end{itemize}
@@ -838,7 +842,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
     \item Direct beats recursive on average
     \begin{itemize}
         \item MAE: direct 340 MW, recursive 402 MW
-        \item seasonal naive (lag 168): 414 MW
+        \item seasonal naive, the load a week earlier: 414 MW
         \item direct is better at 22 of the 24 hours
     \end{itemize}
     \item The gap depends on the hour
@@ -867,7 +871,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
     \item Strategies differ in bias and variance
     \begin{itemize}
         \item recursive, direct and MIMO
-        \item MIMO equals direct for linear least squares
+        \item MIMO equals direct for linear least squares with the same inputs
     \end{itemize}
     \item The issue time defines the horizons
     \begin{itemize}
@@ -983,10 +987,10 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \begin{itemize}
     \item Wednesday 5 March 2025, 18:00
     \begin{itemize}
-        \item observed load $y = $ 7748 MW
+        \item observed load $y = $ 7748 MW, target hour $T$
         \item lag 24: 18:00 of Tuesday is unknown at the issue time
         \item it uses Monday: $\hat y = y_{T-48} = $ 8062 MW, error \ensuremath{-}314 MW
-        \item lag 168: $\hat y = y_{T-168} = $ 8333 MW, error \ensuremath{-}586 MW
+        \item lag 168: $\hat y = y_{T-168} = $ 8333 MW, error \ensuremath{-}585 MW
     \end{itemize}
     \item MAE over the 24 hours of that day
 \[
@@ -1094,12 +1098,13 @@ Seasonal naive, lag 168 & 414 & 599 \\
     \item Lag 24 wins from Wednesday to Friday
     \begin{itemize}
         \item 273 MW on Wednesdays, against 386 MW for lag 168
+        \item it copies a working day of the same type, one week more recent
     \end{itemize}
     \item Lag 24 fails after a change of day type
     \begin{itemize}
         \item Mondays: 741 MW, it copies Sunday and Saturday
         \item Tuesdays: 785 MW, the afternoon is copied from Sunday
-        \item Saturdays and Sundays are also worse
+        \item Saturdays and Sundays are also worse: the day type changes
     \end{itemize}
     \item Both fail on public holidays
     \begin{itemize}
@@ -1217,6 +1222,7 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
     \begin{itemize}
         \item 675 origins, 1 January 2025 to 6 November 2026
         \item expanding window, refit every 28 days
+        \item MASE scale: in-sample MAE of the weekly naive ($m = 7$)
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch1\_baselines}{\qlurl{AITS_ch1_baselines}}
@@ -1559,6 +1565,7 @@ Seasonal naive, lag 168 & 414 & 599 & 7.23 & 7.14 & 0.969 & 0.956 \\
     \begin{itemize}
         \item the load is positive and far from zero
         \item lag 168 is the only baseline with MASE below 1
+        \item lag 24 must use values 48 hours old for the hours 12--23
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1756,7 +1763,8 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
     \begin{itemize}
         \item squared error: symmetric, grows fast with large errors
         \item absolute error: symmetric, linear
-        \item pinball loss ($\tau = 0.9$): under-forecasts cost nine times more
+        \item pinball loss ($\tau = 0.9$): the loss of a 0.9-quantile forecast
+        \item under-forecasts cost nine times more than over-forecasts
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch1\_error\_measures}{\qlurl{AITS_ch1_error_measures}}
@@ -1995,6 +2003,10 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
         \item the sMAPE is bounded and asymmetric
     \end{itemize}
     \item Relative errors: geometric mean \refDF
+    \begin{itemize}
+        \item MAE relative to a benchmark, averaged across series
+    \end{itemize}
+    \item Scaled errors: MASE and RMSSE
     \begin{itemize}
         \item scales computed on training data only
     \end{itemize}
@@ -2270,7 +2282,7 @@ AR(12) & OOS & 105 & 165 & \ensuremath{-}4 & \ensuremath{-}34 \\
         \item seasonal AR(12), replication: MPAE \ensuremath{-}3 (CV), \ensuremath{-}4 (OOS)
         \item the paper: larger negative bias of CV, \ensuremath{-}60 against \ensuremath{-}34
         \item our AR(12) coefficients are re-estimated, so levels differ from the paper
-        \item the ordering of the procedures is the same
+        \item the bias ordering is reversed: here CV is the less biased
     \end{itemize}
     \item Nonlinear model, 100 trials
     \begin{itemize}
@@ -2364,6 +2376,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
     \item Shuffled CV without gap: too optimistic
     \begin{itemize}
         \item MAE 122 MW, 59\% below the rolling-origin error (299 MW)
+        \item neighbouring rows share target days, so the test rows are seen in training
         \item rolling origin on the last in-set year
         \item a 1-day gap gives 191 MW, a 3-day gap 273 MW
     \end{itemize}
@@ -2425,7 +2438,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
     \item When $K$-fold CV is valid \refBHK
     \begin{itemize}
         \item autoregressions with uncorrelated errors
-        \item the replication reproduces the ordering of their Table 1
+        \item the replication reproduces the MAPAE ordering of their Table 1
     \end{itemize}
     \item Overlapping targets \refLdP
     \begin{itemize}
@@ -2481,6 +2494,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
         \item load at 11:00, the last complete hour
         \item calendar inputs: hour and weekday dummies, holiday flag
         \item leaky variants: full-sample scaling, centred moving averages of 24 or 3 hours
+        \item the last 11 hours lack a centred 24-hour mean and are dropped
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch1\_leakage}{\qlurl{AITS_ch1_leakage}}
@@ -2674,9 +2688,10 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \begin{itemize}
         \item a 24.9\% gain becomes 91.8\% with a centred 3-hour mean
     \end{itemize}
-    \item Other leaks move results either way
+    \item Other leaks: small or optimistic
     \begin{itemize}
-        \item full-sample scaling, revised data
+        \item full-sample scaling: a change of 0.0001\% in the MAE here
+        \item revised data: real-time errors are larger
     \end{itemize}
     \item Next: the course protocol
     \begin{itemize}
@@ -2914,7 +2929,8 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Leakage
     \begin{itemize}
         \item a centred 3-hour mean produced a 91.8\% false gain
-        \item other leaks move results in either direction
+        \item full-sample scaling changed the MAE very little
+        \item revised data make the errors look smaller than in real time
     \end{itemize}
     \item Protocol
     \begin{itemize}

@@ -62,7 +62,7 @@ The outcomes are operational. A reader who has worked through the chapter can wr
 
 On the validation side, the reader can design a rolling-origin evaluation, state the condition under which $K$-fold CV is valid for an autoregression, and choose a purge and embargo gap for overlapping targets. Finally, the reader can audit a pipeline for leakage by checking the time stamp of every input, every pre-processing step, every model choice and every data vintage against the forecast origin.
 
-## Data used in this chapter {h=126c4701}
+## Data used in this chapter {h=4bece7e4}
 The main series is the hourly electricity load of Romania from 1 January 2023 to 12 November 2026, published on the ENTSO-E transparency platform and redistributed by Energy-Charts (Fraunhofer ISE). The source reports quarter-hour values; they are averaged within each local hour, and the days of the daylight-saving changes are mapped to 24 hours, so that every day has exactly 24 values. The load is used for the baselines, the multi-step strategies, the validation designs and the leakage experiments.
 
 The macroeconomic examples use FRED-MD, the monthly US panel of @McCrackenNg2016, in its vintage of October 2026, and the real-time vintages of US industrial production from ALFRED. The Monte Carlo study of Section 4 simulates AR(3), MA(1) and seasonal AR(12) series with the design of @BergmeirHyndmanKoo2018. All sources are public and need no account or key.
@@ -182,7 +182,7 @@ The model $g$ has $p$ lags and parameters $\theta$ estimated by minimising one-s
 
 Its weakness follows from the construction. If $g$ is misspecified, its one-step error is not only noise but also a systematic component, and that component is fed back as an input at the next step. The bias can compound with the horizon, so that a model with a good one-step fit produces poor forecasts at the end of the day.
 
-## Direct multi-step strategy {h=b617d88a}
+## Direct multi-step strategy {h=065752df}
 The direct strategy fits a separate model to each horizon:
 
 $$ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 1, \dots, H. $$ {#eq:direct}
@@ -191,7 +191,7 @@ Each $g_h$ is estimated by minimising $h$-step errors on the training sample, an
 
 The direct forecast is the best $h$-step predictor within the model class, whatever the one-step dynamics; no forecast is fed back, so a misspecified one-step model does not propagate its bias. The cost is $H$ separate estimations, each of which ignores the restrictions that a correct dynamic model would impose across horizons; with a correct model these restrictions carry information, and ignoring them raises the variance of the forecasts.
 
-## Multiple-output strategy (MIMO) {h=da837de1}
+## Multiple-output strategy (MIMO) {h=b82909d3}
 A multiple-input multiple-output (MIMO) model returns the whole vector of horizons at once:
 
 $$ \left(\hat y_{t+1|t}, \dots, \hat y_{t+H|t}\right) = G\left(y_t, \dots, y_{t-p+1}; \Theta\right). $$ {#eq:mimo}
@@ -220,7 +220,7 @@ The curves show the MAE by hour of the forecast day, from midnight, the first ta
 @after
 Moving the forecast day shows individual days behind the averages. On some days the recursive forecast is closer to the load than the direct one, and on holidays both models and the seasonal naive miss by several hundred megawatts; the ranking in the readout is an average over 681 such days.
 
-## Interpretation of the multi-step comparison {h=bb923615}
+## Interpretation of the multi-step comparison {h=2563da59}
 The direct strategy is more accurate on average: MAE 340 MW against 402 MW for the recursive model and 414 MW for the seasonal naive forecast with lag 168. Both estimated models improve on the seasonal naive forecast, and the direct models also improve on the recursive one.
 
 The gap depends on the hour. At midnight, 13 hours ahead, the MAEs are 107, 187 and 230 MW for the direct, recursive and seasonal naive forecasts; at 23:00, 36 hours ahead, they are 222, 277 and 253 MW, so at the longest horizon the recursive forecast is worse than copying last week. The direct models are better at 22 of the 24 hours.
@@ -229,7 +229,7 @@ The interpretation follows the theory of the previous frame. A single linear one
 
 The MIMO model is the most accurate, with MAE 312 MW, and it beats the direct models at 21 of the 24 hours. With least squares this is not an effect of the joint estimation: the multivariate problem separates by column, so the MIMO forecast equals 24 direct regressions on the MIMO inputs. The gain comes from the inputs, the whole target day one week earlier instead of the single hour, which lets each regression use the shape of last week's profile around its target hour.
 
-## Recap: the forecasting task {h=6db8fc3d}
+## Recap: the forecasting task {h=2059b873}
 The load has a daily and a weekly cycle: its autocorrelation peaks at multiples of 24 hours, highest at the weekly lag, and the weekend and holidays form a regime of their own. A forecast is a function of the information set at the origin, @eq:task, and data enter that set on their publication dates; for the day-ahead load the origin is the issue time, 12:00 of the previous day, which places the targets 13 to 36 hours ahead.
 
 The recursive, direct and MIMO strategies differ in whether forecasts are fed back and whether horizons share parameters, and hence in bias and variance; MIMO coincides with direct for linear least squares with the same inputs; on the day-ahead load the direct models beat the recursive one at 22 of 24 hours, and MIMO, with the whole day a week earlier as input, is the most accurate. A well-specified task still lacks a reference point: an MAE of 340 MW is good or poor only relative to what a simple forecast achieves on the same forecast days. The next section supplies that reference.
@@ -276,8 +276,8 @@ Each issue time produces forecasts of the 24 hours of day $d$, at horizons $h = 
 
 The mean and drift baselines are estimated on a sliding window of the last 28 days before the issue time; the seasonal naive forecasts need no estimation. Accuracy is reported with the two measures of the prerequisites, the MAE and the root mean squared error (RMSE); the other measures are defined in Section 3, where the same forecasts are scored with them.
 
-## Worked example: one forecast day {h=663aefa5}
-On Wednesday 5 March 2025, at the target hour 18:00, the observed load was 7748 MW. At the issue time, 12:00 on Tuesday, the load of Tuesday at 18:00 was not yet known, so the seasonal naive forecast with lag 24 copies Monday at 18:00, $\hat y = y_{T-48} = 8062$ MW, and its error $e = y - \hat y$ is −314 MW. The forecast with lag 168 copies the previous Wednesday at 18:00, 8333 MW, with error −586 MW.
+## Worked example: one forecast day {h=33bc3508}
+On Wednesday 5 March 2025, at the target hour 18:00, the observed load was 7748 MW. At the issue time, 12:00 on Tuesday, the load of Tuesday at 18:00 was not yet known, so the seasonal naive forecast with lag 24 copies Monday at 18:00, $\hat y = y_{T-48} = 8062$ MW, and its error $e = y - \hat y$ is −314 MW. The forecast with lag 168 copies the previous Wednesday at 18:00, 8333 MW, with error −585 MW.
 
 Over the 24 hours of that day, the MAE of the day,
 
@@ -309,7 +309,7 @@ The figure splits the MAE of the two seasonal naive forecasts by weekday of the 
 @after
 Moving the lag through multiples of 24 hours shows that only multiples of 168 copy the same type of day. Lag 336, the same weekday two weeks earlier, is still worse than lag 168, because it carries two weeks of change in level; lags that are not multiples of 168 copy a different weekday and are worse than both.
 
-## Interpretation of the weekday pattern {h=fdd9b727}
+## Interpretation of the weekday pattern {h=617753cf}
 The previous-day forecast wins from Wednesday to Friday, when the days it copies, observed up to the issue time, are working days of the same type: on Wednesdays its MAE is 273 MW against 386 MW for lag 168. It fails after a change of day type. On Mondays it copies Sunday for the morning hours and Saturday for the afternoon, with an MAE of 741 MW; on Tuesdays the afternoon hours are copied from Sunday, because Monday afternoon is not yet observed at the issue time, and the MAE is 785 MW. On Saturdays and Sundays it also copies a different type of day.
 
 Both forecasts fail on public holidays. The weekly lag has an MAE of 700 MW on holidays against 401 MW on other days, because it copies an ordinary day into a holiday and a holiday into the following week; the previous-day forecast has 728 MW, because it copies a working day into a day whose load resembles a Sunday. Overall, lag 24 is more accurate on 40.2% of the days. The issue time shapes this result: with the afternoon of the previous day unobserved, the previous-day forecast reaches back two days for half of the hours, and a change of day type then affects two forecast days instead of one.
@@ -344,7 +344,7 @@ Here $y_d$ is the load of day $d$ in GWh, $D_{j,d}$ are weekday dummies with Mon
 
 Its competitors are the rolling 7-day mean, $\hat y_{d+h} = \frac{1}{7}\sum_{j=0}^{6} y_{d-j}$, and the seasonal naive forecast with period 7, $\hat y_{d+h} = y_{d+h-7\lceil h/7\rceil}$, the daily version of @eq:snaive.
 
-## Rolling-mean, seasonal naive and calendar baselines for daily load {h=e701e266}
+## Rolling-mean, seasonal naive and calendar baselines for daily load {h=5c0126e6}
 The figure compares the three baselines on the Romanian daily load in GWh, over 675 origins from 1 January 2025 to 6 November 2026, at horizons of one to seven days. The calendar regression is estimated on an expanding window and refitted every 28 days; the rolling mean and the seasonal naive forecast need no estimation.
 
 The rolling mean is the only baseline whose error grows with the horizon: its forecast is a level, and the further ahead the target, the more the weekly cycle and the change of level separate it from that level. The two seasonal baselines have errors that are almost flat in the horizon.
@@ -448,7 +448,7 @@ The M competitions, organised by Spyros Makridakis, are open forecasting competi
 
 The M3 competition [@MakridakisHibon2000] used 3003 yearly, quarterly, monthly and other series and measured accuracy mainly by the sMAPE. The M4 competition [@MakridakisEtAl2020] used 100 000 series from yearly to hourly and ranked the methods by the sMAPE, the MASE and their combination, the overall weighted average (OWA). The M5 competition [@MakridakisEtAl2022] used hierarchical daily unit sales of Walmart and measured accuracy by a weighted RMSSE. Chapter 2 treats the design, the results and the replication of the competitions.
 
-## Day-ahead baselines under six measures {h=f113f919}
+## Day-ahead baselines under six measures {h=1881cd4f}
 The table scores the five day-ahead baselines of Section 2 under all six measures: the MAE and RMSE in MW, the MAPE and sMAPE in per cent, and the MASE and RMSSE, scaled by the seasonal naive with $m = 24$ on the 364 days before each issue time. The ranking is the same under every measure: lag 168 first, then lag 24, the 28-day mean, the naive and the drift forecast.
 
 The agreement has a reason. The load is positive and far from zero, so the percentage measures do not explode, and the MAPE and sMAPE of lag 168, 7.23% and 7.14%, are close to each other. The scaled measures divide all five baselines by the same scale on each day, so they keep the order of the MAE and the RMSE. Lag 168 is the only baseline with a MASE below 1, 0.969: the only one more accurate out of sample than the in-sample one-step seasonal naive forecast with lag 24. The next frames show a panel on which the measures disagree.
@@ -513,7 +513,7 @@ where $Y \sim F$ and $T(F)$ is a property of the distribution such as its mean, 
 
 Consistency means that reporting $T(F)$ is optimal whatever the true distribution. The recommendation of @Gneiting2011 is to specify the scoring function ex ante, or to ask for a specific functional and evaluate it with a scoring function consistent for it. A forecast evaluated with a loss that is not consistent for the functional it reports is judged on the wrong target.
 
-## Squared, absolute and pinball losses {h=b603cb27}
+## Squared, absolute and pinball losses {h=7d58ba16}
 The figure draws three losses as functions of the error $e = y - x$, the outcome minus the point forecast. The squared error is symmetric and grows quadratically, so one large error weighs as much as many small ones. The absolute error is symmetric and grows linearly.
 
 The pinball loss at $\tau = 0.9$ is asymmetric: a unit of under-forecast, $e > 0$, costs 0.9, and a unit of over-forecast costs 0.1, nine times less. The next frames show that each of the three losses is minimised in expectation by a different property of the predictive distribution: the mean, the median and the 0.9-quantile.
@@ -585,7 +585,7 @@ The two measures answer different questions. The MASE scales absolute errors by 
 
 The decision that the forecast serves defines the loss. For a point forecast of the mean, a scaled squared-error measure such as the RMSSE is consistent. A ranking that changes with the measure is weak evidence in either direction; a credible comparison reports several measures, fixed in advance, together with a statistical comparison of the kind developed in Chapter 13.
 
-## Recap: error measures {h=44e622e0}
+## Recap: error measures {h=933d8cff}
 The measures fall into the four classes of @HyndmanKoehler2006: scale-dependent, percentage, relative and scaled, each with its own failure mode. Percentage measures fail near zero, and the sMAPE is bounded and asymmetric. Relative errors are aggregated with the geometric mean [@DavydenkoFildes2013], and the scales of MASE and RMSSE are computed on training data only.
 
 The loss defines the optimal functional [@Gneiting2011], so the loss is part of the claim. With the task, the baseline and the loss fixed, one question remains before a comparison can be made: how the expected loss on new data is estimated from one dependent series.
@@ -668,12 +668,12 @@ Raising the order of the fitted model shows the cost of nonDepCV in the readout:
 ## Replicated Table 1 of Bergmeir, Hyndman and Koo (2018) {h=dea81cbc}
 The table compares the replication with the paper for the AR(3) model in every row, using the RMSE columns. On the AR(3) DGP the replication gives MAPAE 0.094 for 5-fold CV and for LOOCV, against 0.090 in the paper; 0.441 for nonDepCV against 0.630; and 0.137 for OOS against 0.158. The biases are 0.010, 0.006, 0.435 and 0.001, against 0.006, 0.002, 0.628 and −0.002. On the MA(1) DGP, 5-fold CV gives 0.089 against 0.102 and OOS 0.131 against 0.173.
 
-The ordering of the procedures is reproduced in every panel: CV is more precise than OOS, and nonDepCV is the least precise and strongly biased upwards. The levels differ somewhat, as expected from independent simulations with randomly drawn coefficients. The conclusion of the paper (Section 7) is that CV is preferable to OOS when the models fit the data well.
+The ordering of the procedures by precision (MAPAE) is reproduced in every panel: CV is more precise than OOS, and nonDepCV is the least precise and strongly biased upwards. The levels differ somewhat, as expected from independent simulations with randomly drawn coefficients. The conclusion of the paper (Section 7) is that CV is preferable to OOS when the models fit the data well.
 
-## Interpretation of the replication {h=80de1df7}
+## Interpretation of the replication {h=98ef5054}
 For well-specified models, CV is more precise than OOS. On the AR(3) DGP with an AR(3) model, the MAPAE is 0.094 for 5-fold CV against 0.137 for OOS, and the bias of both is small. CV uses every in-set row both for estimation and for evaluation, whereas OOS evaluates on 20% of the in-set only, so its estimate has a larger variance. nonDepCV is the least precise procedure: removing the training rows within lag 5 of a test row leaves few rows, and with an AR(5) model its MAPAE reaches 0.838.
 
-Under misspecification the bias differs between the replication and the paper. On the seasonal AR(12) DGP the replication gives an MPAE of −3 for CV and −4 for OOS, both small relative to the level of about 100. The paper reports a larger negative bias for CV, −60 against −34. The AR(12) coefficients of the replication are re-estimated on the accidental-deaths series, so the levels differ from the paper; the ordering of the procedures is the same.
+Under misspecification the bias differs between the replication and the paper. On the seasonal AR(12) DGP the replication gives an MPAE of −3 for CV and −4 for OOS, both small relative to the level of about 100. The paper reports a larger negative bias for CV, −60 against −34. The AR(12) coefficients of the replication are re-estimated on the accidental-deaths series, so the levels differ from the paper. The ordering by bias is reversed: in the replication CV is the less biased procedure, in the paper the more biased one.
 
 A nonlinear model, estimated on 100 trials, gives the same ordering: an MLP with 3 lags on the AR(3) DGP has MAPAE 0.205 for CV against 0.230 for OOS, with biases 0.088 and 0.041. The practical rule is to use $K$-fold CV for autoregressions whose errors are uncorrelated, and to check that condition on the residuals.
 
@@ -703,7 +703,7 @@ The red curve is the MAE estimated by shuffled 5-fold CV and the blue curve by b
 @after
 The strip on the right shows the rows of the first fold. Under shuffled folds the test rows are scattered over the whole sample, so even a small gap purges most of the training data; under blocked folds the test rows form one block and the gap removes only its edges. The readout gives the training rows that remain in each case.
 
-## Interpretation of purging and embargo {h=63afc43a}
+## Interpretation of purging and embargo {h=37399485}
 Shuffled 5-fold CV without a gap is far too optimistic: its MAE is 122 MW, 59% below the rolling-origin error on the last in-set year, 299 MW. Purging corrects it partly: a 1-day gap gives 191 MW and a 3-day gap 273 MW. But purging a shuffled CV removes almost all training rows: 535 rows per fold remain without a gap, 135 with a 3-day gap and 16 in the first fold with a 7-day gap, too few to fit the forest.
 
 Blocked folds with a 7-day purge and embargo give an MAE of 253 MW with 524 training rows per fold. The remaining gap to the rolling-origin error, and the much larger error of the in-set model in 2025–2026, 358 MW, are not caused by overlap. They come from change over time, which no resampling of the development sample can reveal; only evaluation on later data does.
@@ -718,7 +718,7 @@ For one-step targets with uncorrelated errors, random 5-fold CV is legitimate: t
 
 In both cases tuning by CV is a model-selection step on the development sample. The final claim about the tuned model needs later test data: a rolling-origin evaluation on a period that played no role in tuning, as the 358 MW error of the in-set model on 2025–2026 illustrates.
 
-## Recap: validation for dependent data {h=d6718889}
+## Recap: validation for dependent data {h=4a6ead66}
 One holdout is one draw; on the load, four-week holdouts give MAE ratios from 0.53 to 1.03 around a rolling-origin value of 0.770, and the block with Easter reverses the ranking. A rolling origin with origins fixed in advance averages over many draws. $K$-fold CV is valid for autoregressions with uncorrelated errors [@BergmeirHyndmanKoo2018], and the replication reproduces the ordering of their Table 1.
 
 Overlapping targets require purging and embargo of at least the horizon [@LopezDePrado2018], preferably with blocked folds. A valid scheme still fails if information from after the origin enters the features, the pre-processing or the modelling choices; that is the subject of the next section.
@@ -734,8 +734,8 @@ Information from after the origin can enter a forecast through four channels: th
 
 The section starts with a leaky version of a day-ahead load pipeline, then gives the definition and the taxonomy of leakage, and ends with real-time vintages of US industrial production, a case in which the leak is hard to see and its effect has no predictable sign.
 
-## Clean and leaky day-ahead pipelines {h=a7b4d5a4}
-The figure compares five day-ahead forecasts of the load over 16 333 target hours from 1 January 2025 to 12 November 2026. The clean pipeline is a ridge regression for each target hour on inputs available at the issue time, 12:00 of the previous day: the latest observed load at the same hour, which is 24 hours before the target for the hours up to 11:00 and 48 hours before it for the later hours; the load 48 and 168 hours before the target; the load at 11:00 of the previous day, the last complete hour; hour and weekday dummies and a holiday flag. Its inputs are standardised with the mean and standard deviation of the training window.
+## Clean and leaky day-ahead pipelines {h=246ae15f}
+The figure compares five day-ahead forecasts of the load over 16 333 target hours from 1 January 2025 to 12 November 2026; the last 11 hours of the sample are dropped because their centred 24-hour mean would need hours that are not yet in the data. The clean pipeline is a ridge regression for each target hour on inputs available at the issue time, 12:00 of the previous day: the latest observed load at the same hour, which is 24 hours before the target for the hours up to 11:00 and 48 hours before it for the later hours; the load 48 and 168 hours before the target; the load at 11:00 of the previous day, the last complete hour; hour and weekday dummies and a holiday flag. Its inputs are standardised with the mean and standard deviation of the training window.
 
 The three leaky variants change one element each. The first standardises the inputs with the mean and standard deviation of the whole sample. The second and third add a moving average of 24 or 3 hours centred on the target hour, a feature that looks like smoothing but contains the target and the hours after it. The seasonal naive forecast with lag 168 is the reference.
 
@@ -803,10 +803,10 @@ The 2020 shock dominates both error series. Over all vintages the RMSE is 15.66 
 
 The revisions are large relative to the signal. The last published monthly growth rate is revised by 3.77 points on average, and by 13.1 points at most, for February 2021, while the standard deviation of monthly growth is 15.0. A model evaluated on revised data is evaluated on a cleaner series than the one it would have to forecast.
 
-## Recap: leakage {h=cf885c6b}
+## Recap: leakage {h=1c214bb9}
 Leakage, in the definition of @KaufmanEtAl2012 and the survey of @KapoorNarayanan2023, is the use of information not available at prediction time. It enters through features, training rows, pre-processing, modelling choices and data vintages. Centred features produce spectacular false gains: on the load, a real gain of 24.9% becomes 91.8% with a centred 3-hour mean.
 
-Other leaks move results in either direction and by small amounts, as full-sample scaling and revised data show; they cannot be detected from the results and must be prevented by construction. The protocol of the next section turns Sections 1 to 5 into rules that do this.
+Other leaks are small or hard to see: full-sample scaling changed the MAE very little here, and revised data make the errors look smaller than they are in real time. Such leaks cannot be detected from the results and must be prevented by construction. The protocol of the next section turns Sections 1 to 5 into rules that do this.
 
 ## @end
 Every leak in this section is a violation of @eq:task: a feature, a scaling constant, a model choice or a data value that depends on information after the origin. The audit that finds them is an audit of time stamps, carried out on the pipeline rather than on its results.
@@ -873,7 +873,7 @@ A forecast is a function of the information set at the origin, and data enter th
 
 The seasonal naive forecast with the right period is a strong null: on the Romanian load, lag 168 has a MASE of 0.969, and lag 24 wins only from Wednesday to Friday. A rolling weekly mean, by contrast, is a weak comparator for daily load. Among the error measures, the loss fixes the functional that is rewarded, the mean, the median or a quantile; percentage measures need positive data with a natural zero; and relative errors are aggregated with the geometric mean.
 
-## Conclusions (2/2) {h=ed31c72e}
+## Conclusions (2/2) {h=60e7de3b}
 On validation, a single holdout can reverse a ranking, as the Easter block of 2025 did on the load, while rolling origins average over many test periods. $K$-fold CV is valid for autoregressions with uncorrelated errors, and overlapping targets need purging and embargo. On leakage, a centred 3-hour mean turned a real gain of 24.9% into a false one of 91.8%, while other leaks, such as full-sample scaling and revised data, move results in either direction and cannot be detected from the results.
 
 The protocol fixes the task, the origins, the baselines and the measures before any fit and makes every other choice on training data; the same rules apply in every chapter. Chapter 2 applies them at scale: statistical benchmarks on the thousands of series of the M competitions.
