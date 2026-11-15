@@ -52,6 +52,8 @@ LOAD_EVAL = '2025-01-01'               # first forecast day of every day-ahead b
 MEAN_WIN = 28                          # days in the sliding window of the mean and drift baselines
 REFIT_DAYS = 28                        # refit frequency (days) of the estimated load models
 TRAIN_DAYS = 364                       # sliding estimation window of the load models (days)
+ISSUE_GAP = 11                         # forecasts for day d are issued at 12:00 of d-1: 11 hours before 23:00 of d-1
+SCALE_H = 24 * TRAIN_DAYS              # common window (hours) of the MASE / RMSSE scale in all day-ahead backtests
 MD_EVAL = '2000-01-01'                 # first target month of the FRED-MD backtests
 FREDMD_VINTAGE = '2026-10'             # FRED-MD vintage used in the chapter (St. Louis Fed, saved in data/fredmd)
 DI_K, DI_P = 3, 3                      # number of factors and of autoregressive lags (Stock and Watson 2002)
@@ -214,7 +216,8 @@ def fig_acf(save_it=True):
 
 
 def day_ahead_origins(df, first=LOAD_EVAL):
-    """Origins of the day-ahead backtests: the last hour (23:00) of each day before a forecast day."""
+    """Day-ahead origins, indexed by 23:00 of day d-1; the backtests use gap = ISSUE_GAP, so the last observation seen
+    is 12:00 of d-1 (the issue time) and the targets are the 24 hours of day d (horizons 13 to 36 from the issue)."""
     pos = np.where((df['hour'].values == 23) & (df.index >= pd.Timestamp(first) - pd.Timedelta(hours=1)))[0]
     return pos[pos + 24 <= len(df) - 1]
 
@@ -252,7 +255,7 @@ class RecursiveAR:
 
 class DirectAR:
     """One linear regression per horizon h: y[t+h] on y[t], ..., y[t-23] and y[t+h-168], fitted on the daily origins
-    (hour 23) of the training window only (the forecasts are always issued at 23:00)."""
+    (hour 12) of the training window only (the forecasts are always issued at 12:00); H counts hours from 12:00."""
     name = 'Direct'
 
     def __init__(self, H=24):
@@ -263,7 +266,8 @@ class DirectAR:
         return np.r_[y[t - 23:t + 1][::-1], y[t + h - 168]]
 
     def fit(self, y):
-        T = np.arange(len(y) - 1 - self.H, 167, -24)[::-1]       # origins (hour 23) with all H targets inside
+        k = -(-self.H // 24)                                       # whole days needed to hold the H targets
+        T = np.arange(len(y) - 1 - 24 * k, 167, -24)[::-1]        # origins at the hour of the last observation
         self.B = []
         for h in range(1, self.H + 1):
             X = np.array([self.feats(y, t, h) for t in T])
@@ -279,15 +283,16 @@ def fig_multistep(save_it=True):
     df = load_frame()
     y = df['y'].values
     org = day_ahead_origins(df)
-    models = {'Recursive': RecursiveAR(), 'Direct': DirectAR(24), 'Seasonal naive (168)': bt.SeasonalNaive(168)}
-    res = bt.backtest(y, models, org, H=24, window='sliding', size=24 * TRAIN_DAYS, refit_every=REFIT_DAYS, m=24)
+    models = {'Recursive': RecursiveAR(), 'Direct': DirectAR(24 + ISSUE_GAP), 'Seasonal naive (168)': bt.SeasonalNaive(168)}
+    res = bt.backtest(y, models, org, H=24, window='sliding', size=24 * TRAIN_DAYS, refit_every=REFIT_DAYS, m=24,
+                      gap=ISSUE_GAP, scale_size=SCALE_H)
     ph = bt.per_horizon(res, 'MAE')
     fig, ax = plt.subplots(figsize=(9, 3.6))
     for k, c in [('Recursive', st.Orange), ('Direct', st.Forest), ('Seasonal naive (168)', st.MainBlue)]:
-        ax.plot(ph.columns, 1000 * ph.loc[k].values, color=c, marker='o', ms=3, label=k)
-    ax.set_xlabel('Horizon h (hours after the 23:00 origin)')
+        ax.plot(ph.columns - 1, 1000 * ph.loc[k].values, color=c, marker='o', ms=3, label=k)
+    ax.set_xlabel('Hour of the forecast day (forecast issued at 12:00 of the previous day)')
     ax.set_ylabel('MAE (MW)')
-    ax.set_xticks([1, 4, 8, 12, 16, 20, 24])
+    ax.set_xticks([0, 3, 6, 9, 12, 15, 18, 21, 23])
     st.legend_outside_bottom(ax, ncol=3)
     plt.tight_layout()
     save('aits_ch1_rec_direct', save_it)
@@ -310,7 +315,7 @@ def baseline_backtest():
     org = day_ahead_origins(df)
     models = {'Mean': bt.Mean(), 'Naive': bt.Naive(), 'Drift': bt.Drift(),
               'Seasonal naive (24)': bt.SeasonalNaive(24), 'Seasonal naive (168)': bt.SeasonalNaive(168)}
-    res = bt.backtest(y, models, org, H=24, window='sliding', size=24 * MEAN_WIN, m=24)
+    res = bt.backtest(y, models, org, H=24, window='sliding', size=24 * MEAN_WIN, m=24, gap=ISSUE_GAP, scale_size=SCALE_H)
     res['hour'] = df['hour'].values[res['target'].values]
     res['dow'] = df['dow'].values[res['target'].values]
     res['hol'] = df['hol'].values[res['target'].values]
@@ -354,7 +359,8 @@ def fig_baselines(save_it=True):
     r24 = res[(res.model == 'Seasonal naive (24)') & (res.origin == t0)]
     r168 = res[(res.model == 'Seasonal naive (168)') & (res.origin == t0)]
     T18 = t0 + 19
-    example = {'day': day_str(df.index[t0 + 1]), 'y18': float(df['y'].values[T18]), 'f24': float(df['y'].values[T18 - 24]),
+    # at 12:00 of d-1 the hour 18:00 of d-1 is not yet observed: the lag-24 forecast uses 18:00 of d-2
+    example = {'day': day_str(df.index[t0 + 1]), 'y18': float(df['y'].values[T18]), 'f24': float(df['y'].values[T18 - 48]),
                'f168': float(df['y'].values[T18 - 168]), 'mae24': bt.mae(r24), 'mae168': bt.mae(r168),
                'scale': float(r24['scale_mae'].iloc[0]), 'mase24': bt.mae(r24) / float(r24['scale_mae'].iloc[0]),
                'mase168': bt.mae(r168) / float(r168['scale_mae'].iloc[0])}
@@ -930,13 +936,16 @@ def fig_purge(save_it=True):
 # 8. LEAKAGE: TWO "FIND THE LEAK" DEMONSTRATIONS
 # =============================================================================
 def load_features(df, leak_centred=None):
-    """Inputs of the day-ahead ridge model for each target hour T, issued at 23:00 of the previous day: the load 24, 48
-    and 168 hours earlier, the last observed load (23:00), hour and weekday dummies, holiday flag. The leaky variants
+    """Inputs of the day-ahead ridge model for each target hour T, issued at 12:00 of the previous day: the latest
+    observed load at the same hour (24 hours earlier for hours 0-12, 48 hours for 13-23), the load 48 and 168 hours
+    earlier, the last observed load (12:00 of the day before), hour and weekday dummies, holiday flag. The leaky variants
     add a moving average of `leak_centred` hours CENTRED on T (it contains the target and the hours after it)."""
     y = df['y']
-    last = y.where(df['hour'] == 23).ffill().shift(1)              # the load at 23:00 of the day before
-    last = last.where(df['hour'] != 0, y.shift(1))
-    F = pd.DataFrame({'lag24': y.shift(24), 'lag48': y.shift(48), 'lag168': y.shift(168), 'last': last,
+    hr = df['hour'].values
+    last = pd.Series(y.values[np.clip(np.arange(len(y)) - hr - 12, 0, None)], index=y.index)   # 12:00 of day d-1
+    last[np.arange(len(y)) - hr - 12 < 0] = np.nan
+    lagd = y.shift(24).where(hr <= 12, y.shift(48))                # latest observed load at the same hour
+    F = pd.DataFrame({'lagd': lagd, 'lag48': y.shift(48), 'lag168': y.shift(168), 'last': last,
                       'hol': df['hol']}, index=df.index)
     F = F.join(pd.get_dummies(df['hour'], prefix='h', dtype=float)).join(pd.get_dummies(df['dow'], prefix='d', dtype=float))
     if leak_centred:
@@ -956,7 +965,8 @@ def ridge_backtest(df, F, full_scale=False, alpha=1.0):
     pred = pd.Series(np.nan, index=df.index)
     for k in range(0, len(days), REFIT_DAYS):
         d0 = days[k]
-        tr = ok & (df.index < d0) & (df.index >= d0 - pd.Timedelta(days=TRAIN_DAYS))
+        issue = d0 - pd.Timedelta(hours=ISSUE_GAP)                 # 13:00 of d0-1: first hour not yet observed
+        tr = ok & (df.index < issue) & (df.index >= d0 - pd.Timedelta(days=TRAIN_DAYS))
         te = ok & (df.index >= d0) & (df.index < d0 + pd.Timedelta(days=REFIT_DAYS))
         if not full_scale:                                         # clean: training-window statistics only
             mu, sd = Fv[tr].mean(0), Fv[tr].std(0) + 1e-12

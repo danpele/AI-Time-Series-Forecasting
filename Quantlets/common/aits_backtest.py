@@ -26,7 +26,7 @@ Conventions
 A model is any object with fit(y_train) -> self and predict(history, H) -> array of length H. The baselines below
 (Mean, Naive, SeasonalNaive, Drift) follow this interface; wrap a function f(history, H) with FunctionModel.
 
-Metrics: MAE, RMSE, MAPE, sMAPE, MASE, RMSSE (per origin, then averaged), relative MAE with geometric-mean
+Metrics: MAE, RMSE, MAPE, sMAPE, MASE, RMSSE (scaled per origin; RMSSE pooled before the root), relative MAE with geometric-mean
 aggregation (Davydenko and Fildes 2013).
 
 AI for Time Series Forecasting - Daniel Traian PELE
@@ -126,9 +126,11 @@ def _scales(train, m):
     return float(np.mean(np.abs(d))), float(np.mean(d ** 2))
 
 
-def backtest(y, models, orig, H, window='expanding', size=None, refit_every=1, gap=0, m=1):
+def backtest(y, models, orig, H, window='expanding', size=None, refit_every=1, gap=0, m=1, scale_size=None):
     """Rolling-origin evaluation. Returns a long DataFrame with one row per (model, origin, h):
-    model, origin, h, target (index), y, yhat, scale_mae, scale_mse (training-window scales for MASE / RMSSE)."""
+    model, origin, h, target (index), y, yhat, scale_mae, scale_mse (training-window scales for MASE / RMSSE).
+    scale_size: if given, the scales use the last scale_size observations before the origin (the same for every
+    model and training window), so that MASE values of different backtests are comparable."""
     y = np.asarray(y, dtype=float)
     assert window in ('expanding', 'sliding')
     assert window == 'expanding' or size, 'a sliding window needs size'
@@ -144,7 +146,8 @@ def backtest(y, models, orig, H, window='expanding', size=None, refit_every=1, g
                 mod.fit(train)
             # with a gap the last observation seen is t-gap: forecast H+gap steps and keep the targets t+1..t+H
             yhat = np.asarray(mod.predict(y[:end], H + gap), dtype=float)[gap:]
-            s1, s2 = _scales(train, m) if len(train) > m else (np.nan, np.nan)
+            strain = y[max(0, end - scale_size):end] if scale_size else train
+            s1, s2 = _scales(strain, m) if len(strain) > m else (np.nan, np.nan)
             for h in range(1, H + 1):
                 rows.append((name, int(t), h, int(t + h), y[t + h], yhat[h - 1], s1, s2))
     return pd.DataFrame(rows, columns=['model', 'origin', 'h', 'target', 'y', 'yhat', 'scale_mae', 'scale_mse'])
@@ -183,9 +186,10 @@ def mase(df):
 
 
 def rmsse(df):
-    """Root mean squared scaled error (M5): mean over origins of sqrt(MSE(origin) / in-sample seasonal naive MSE)."""
-    g = df.assign(q=_e(df) ** 2).groupby('origin')
-    return float(np.mean(np.sqrt(g['q'].mean() / g['scale_mse'].first())))
+    """Root mean squared scaled error (M5 form): sqrt of the mean over all origins and horizons of e^2 / scale_mse,
+    where scale_mse is the in-sample seasonal naive MSE of each origin's window. The root is taken once, after
+    averaging, so RMSSE is a squared-error measure (it rewards the conditional mean)."""
+    return float(np.sqrt(np.mean(_e(df) ** 2 / df['scale_mse'].values)))
 
 
 METRICS = {'MAE': mae, 'RMSE': rmse, 'MAPE': mape, 'sMAPE': smape, 'MASE': mase, 'RMSSE': rmsse}

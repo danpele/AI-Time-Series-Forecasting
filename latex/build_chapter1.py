@@ -192,6 +192,7 @@ for k, t in [('Rolling 7-day mean', 'roll'), ('Seasonal naive (7)', 'sn7'), ('Ca
     P(f'dy.{t}.h1', DY['h1'][k], 2)
     P(f'dy.{t}.h7', DY['h7'][k], 2)
     P(f'dy.{t}.gain', 100 * (1 - DY['gmean_rel'][k]), 1)
+    P(f'dy.{t}.mgain', 100 * (1 - DY['mae'][k] / DY['mae']['Rolling 7-day mean']), 1)
 
 S = N['smape']
 P('s.over', S['over50'], 1)
@@ -362,15 +363,16 @@ D.frame("Today's question", EPI + L(
 
 ROAD = r'''
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=0.35cm,
-  box/.style={draw=MainBlue, fill=MainBlue!8, rounded corners, align=center, minimum width=1.75cm, minimum height=0.95cm}]
+\begin{tikzpicture}[font=\tiny, node distance=0.22cm,
+  box/.style={draw=MainBlue, fill=MainBlue!8, rounded corners, align=center, minimum width=1.45cm, minimum height=0.95cm}]
 \node[box] (a) {\textbf{1. Task}\\information set\\origin, horizon};
 \node[box, right=of a] (b) {\textbf{2. Null}\\baselines};
 \node[box, right=of b] (c) {\textbf{3. Loss}\\error measures};
 \node[box, right=of c] (d) {\textbf{4. Validation}\\rolling origin, CV};
 \node[box, right=of d] (e) {\textbf{5. Threats}\\leakage};
 \node[box, right=of e, fill=IDAred!10, draw=IDAred] (f) {\textbf{6. Protocol}\\AITS backtest};
-\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f} \draw[-{Latex}, thick, MainBlue] (\x) -- (\y);
+\node[box, right=of f] (g) {\textbf{7. AI}\\assistants\\in research};
+\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f, f/g} \draw[-{Latex}, thick, MainBlue] (\x) -- (\y);
 \end{tikzpicture}
 \end{center}
 '''
@@ -382,7 +384,10 @@ F('Roadmap of the chapter', ROAD + L(
     ('Protection of the comparison',
      ['validation: how out-of-sample error is estimated for dependent data',
       'threats: how information from the future enters a pipeline',
-      'protocol: the rules applied in every chapter of the course'])), 'footnotesize')
+      'protocol: the rules applied in every chapter of the course']),
+    ('AI for scientific discovery',
+     ['the protocol applied to pipelines written with an AI assistant',
+      'followed by the conclusions of the chapter'])), 'footnotesize')
 
 F('Prerequisites for Today (1/2)', L(
     ('Forecast errors (TSA, Chapter 4)',
@@ -391,7 +396,7 @@ F('Prerequisites for Today (1/2)', L(
       'RMSE: root mean squared error',
       'MAPE: mean absolute percentage error',
       'MASE (mean absolute scaled error): MAE relative to an in-sample naive forecast']),
-    ('AR and MA processes (TSA, Chapter 0)',
+    ('AR and MA processes (TSA, Chapter 2)',
      ['AR($p$): $y_t = c + \\phi_1 y_{t-1} + \\dots + \\phi_p y_{t-p} + \\varepsilon_t$, with $\\varepsilon_t$ white noise',
       'MA(1): $y_t = \\varepsilon_t + \\theta\\varepsilon_{t-1}$, invertible if $|\\theta| < 1$'])))
 
@@ -604,8 +609,9 @@ F('Information set, origin and horizon', L(
       '$\\mathcal{F}_t$: information set, all data \\emph{published} up to time $t$',
       '$f$: the forecasting rule']),
     ('Data enter $\\mathcal{F}_t$ when published',
-     ['a day-ahead load forecast is due around noon of the previous day',
-      'this chapter uses the end of that day as origin, a simplification',
+     ['a day-ahead load forecast is issued at 12:00 of the previous day',
+      'the load of the afternoon and evening of that day is not yet observed',
+      'the 24 target hours are 13 to 36 hours ahead',
       'macroeconomic data appear with lags and are revised (Section 5)'])), 'small')
 
 F('Forecast targets: point, quantile, density', L(
@@ -680,27 +686,22 @@ F('Recursive, direct and MIMO strategies', STRAT + L(
       'direct: $H$ separate models $g_1, \\dots, g_H$ on the same inputs',
       'MIMO: one model $G$ with $H$ outputs'])), 'footnotesize')
 
-F('Recursive and direct estimation: theory (1/2)', L(
+F('Recursive and direct estimation: theory and evidence', L(
     ('Correct model: recursive is efficient',
      ['the recursive forecast uses the restrictions that link the horizons',
       'direct estimation pays a variance cost for ignoring them \\refChev']),
     ('Misspecified model: direct is robust',
      ['the iterated forecast inherits a bias that can grow with $h$',
-      'the direct forecast estimates the best linear $h$-step predictor directly'])))
-
-F('Recursive and direct estimation: theory (2/2)', L(
-    ('170 US monthly macro series \\refMSW',
-     ['iterated AR forecasts tend to beat direct ones',
-      'the advantage grows with the horizon when long lags are allowed']),
-    ('NN5 competition \\refBTBAS',
-     ['daily cash withdrawals',
-      'multiple-output strategies performed best']),
-    ('No general winner',
-     ['the choice is made horizon by horizon in the backtest'])))
+      'the direct forecast estimates the best linear $h$-step predictor']),
+    ('Evidence',
+     ['170 US monthly macro series: iterated AR forecasts tend to win \\refMSW',
+      'NN5 daily cash withdrawals: multiple-output strategies best \\refBTBAS',
+      'no general winner: the choice is made in the backtest'])), 'small')
 
 chart('Recursive and direct autoregressions for the day-ahead load', 'aits_ch1_rec_direct', 'AITS_ch1_task_multistep', [
     ('Romanian load, day-ahead, 2025--2026',
-     ['@{ms.n} daily origins at 23:00, @{ms.first} to @{ms.last}',
+     ['@{ms.n} forecast days, @{ms.first} to @{ms.last}',
+      'issued at 12:00 of the previous day',
       'refit every 28 days on the last 364 days',
       'recursive: lags 1--24 and 168',
       'direct: last 24 hours and the same hour a week earlier'])], h='0.5\\textheight')
@@ -708,43 +709,14 @@ chart('Recursive and direct autoregressions for the day-ahead load', 'aits_ch1_r
 interp('the multi-step comparison', [
     ('Direct is more accurate on average',
      ['MAE: direct @{ms.dir.mae} MW, recursive @{ms.rec.mae} MW',
-      'seasonal naive (lag 168): @{ms.sn.mae} MW',
-      'MASE: @{ms.dir.mase} (direct), @{ms.rec.mase} (recursive), @{ms.sn.mase} (seasonal naive)']),
-    ('The gap depends on the horizon',
-     ['$h = 1$ (midnight): @{ms.dir.h1}, @{ms.rec.h1} and @{ms.sn.h1} MW',
-      '$h = 24$: @{ms.dir.h24}, @{ms.rec.h24} and @{ms.sn.h24} MW',
-      'direct is better at @{ms.nb} of 24 horizons']),
-    ('Why direct wins here',
+      'seasonal naive (lag 168): @{ms.sn.mae} MW']),
+    ('The gap depends on the hour',
+     ['midnight, 13 hours ahead: @{ms.dir.h1}, @{ms.rec.h1} and @{ms.sn.h1} MW',
+      '23:00, 36 hours ahead: @{ms.dir.h24}, @{ms.rec.h24} and @{ms.sn.h24} MW',
+      'direct is better at @{ms.nb} of the 24 hours']),
+    ('Hour-specific dynamics',
      ['the linear one-step model cannot represent hour-specific dynamics',
       'the direct models can, with one equation per hour'])])
-
-F('Local and global models', L(
-    ('Local: one model per series',
-     [Eq('\\hat y_{i, t+h|t} = f\\left(\\mathcal{F}_{i,t}; \\hat\\theta_i\\right), \\qquad \\hat\\theta_i \\text{ estimated on series } i \\text{ only}'),
-      '$i = 1, \\dots, N$: series index',
-      'ARIMA and ETS (exponential smoothing) are local (TSA, Chapters 3 and 4)']),
-    ('Global: one shared parameter vector',
-     [Eq('\\hat\\theta = \\arg\\min_\\theta \\sum_{i=1}^{N} \\sum_{t} L\\left(y_{i,t+h}, f(\\mathcal{F}_{i,t}; \\theta)\\right)'),
-      '$L$: loss function',
-      'a global model can reproduce local forecasts at higher complexity \\refMMH']),
-    ('Evaluation of global models',
-     ['the train--test cut-off must be one calendar date for all series'])), 'footnotesize')
-
-D.frame('Model building as an iterative workflow', cols(
-    L(('Box--Jenkins cycle (TSA, Chapter 3)',
-       ['identification, estimation, diagnostic checking, forecasting',
-        'repeated until the residuals pass the checks']),
-      ('Forecasting process \\refPetro',
-       ['problem, data, model, evaluation, deployment, monitoring']),
-      ('Fixed before any fit',
-       ['target, horizons, origins, information set',
-        'baselines, error measures, test period']),
-      ('Made on training data only',
-       ['features, transformations, scaling, imputation',
-        'hyper-parameters and model choice']),
-      ('Box on model elaboration',
-       [r"{\itshape ``Since all models are wrong the scientist cannot obtain a `correct' one by excessive elaboration.''} \refBoxB, p.\ 792"])),
-    ph('box', 'George E.\\ P.\\ Box (1919--2013)', h='0.48\\textheight'), '0.62', '0.34'), 'footnotesize')
 
 recap('the forecasting task', [
     ('A forecast uses $\\mathcal{F}_t$ only',
@@ -753,8 +725,8 @@ recap('the forecasting task', [
     ('Strategies differ in bias and variance',
      ['recursive, direct and MIMO',
       'MIMO equals direct for linear least squares']),
-    ('Global models pool series',
-     ['with them the train--test cut-off is one calendar date']),
+    ('The issue time defines the horizons',
+     ['day-ahead load: issued at 12:00, targets 13 to 36 hours ahead']),
     ('Next: baselines',
      ['a well-specified task still needs a reference',
       'which simple forecast must a model beat?'])])
@@ -771,35 +743,19 @@ F('Motivation and scope of the baselines', L(
     ('Origins and horizons come from the task',
      ['the baselines are computed on the origins and horizons of the task']),
     ('Outline',
-     ['baseline errors on the load by hour',
-      'definitions of the baselines',
-      'evidence from the literature and from the load'])))
-
-chart('Baseline errors by hour of the day', 'aits_ch1_baselines_hour', 'AITS_ch1_baselines', [
-    ('Romanian load, day-ahead, 2025--2026',
-     ['@{b.n} days, @{b.first} to @{b.last}',
-      'mean absolute error (MAE) by target hour, log scale',
-      'the five baselines are defined on the next slides'])], h='0.5\\textheight')
-
-interp('the error by hour', [
-    ('Non-seasonal: one level for the day',
-     ['the non-seasonal baselines copy one level into the whole day',
-      'small error at night, large at the morning and evening peaks',
-      '28-day mean barely better than naive: @{b.mean.mae} against @{b.naive.mae} MW']),
-    ('Seasonal baselines follow the profile',
-     ['lag 168 is most accurate at hour @{b.hbest}, least accurate at hour @{b.hworst}',
-      'midday is least stable: weather and solar generation behind the meter']),
-    ('Evaluation by hour',
-     ['a model for this load is compared with the seasonal naive hour by hour'])])
+     ['definitions of the baselines',
+      'their day-ahead accuracy on the load, by hour and by weekday',
+      'evidence from the literature and a weak comparator'])))
 
 F('Mean and naive baselines', L(
     ('Mean: average of the training window',
      [Eq('\\hat y_{t+h|t} = \\bar y_t = \\frac{1}{n}\\sum_{s=t-n+1}^{t} y_s'),
       '$n$: length of the training window',
-      'optimal for white noise around a constant mean']),
+      'optimal for white noise around a constant mean, $y_t = \\mu + \\varepsilon_t$']),
     ('Naive: the last observation',
      [Eq('\\hat y_{t+h|t} = y_t'),
-      'optimal for a random walk $y_t = y_{t-1} + \\varepsilon_t$ under squared loss'])))
+      'optimal for a random walk $y_t = y_{t-1} + \\varepsilon_t$ under squared loss',
+      'in weather forecasting: persistence, the reference missing in 1861'])))
 
 F('Seasonal naive and drift baselines', L(
     ('Seasonal naive with period $m$',
@@ -807,61 +763,66 @@ F('Seasonal naive and drift baselines', L(
       'the last observed value of the same season',
       '$m$: seasonal period (24 or 168 for hourly load)',
       '$\\lceil h/m \\rceil$: the smallest integer $\\ge h/m$',
-      'for $h \\le m$: the value $m$ steps before the target']),
+      'optimal for $y_t = y_{t-m} + \\varepsilon_t$']),
     ('Drift: naive plus the average change',
      [Eq('\\hat y_{t+h|t} = y_t + h\\,\\frac{y_t - y_{t-n+1}}{n - 1}'),
-      'the line through the first and last observation of the window',
-      'extrapolated to the horizon \\refFPP'])), 'small')
-
-F('Baselines as optimal forecasts of simple processes', table(
-    'lll', '\\textbf{Baseline} & \\textbf{Process for which it is optimal} & \\textbf{Typical use}',
-    ['Mean & $y_t = \\mu + \\varepsilon_t$ & stationary series without dynamics',
-     'Naive & $y_t = y_{t-1} + \\varepsilon_t$ & prices, exchange rates',
-     'Seasonal naive & $y_t = y_{t-m} + \\varepsilon_t$ & strongly seasonal series',
-     'Drift & $y_t = c + y_{t-1} + \\varepsilon_t$ & trending series'],
-    size='footnotesize') + L(
-    ('Optimal under squared loss',
-     ['$\\varepsilon_t$: white noise',
-      'optimal for every horizon',
-      'beating a baseline is the minimum evidence of learning more than this process'])), 'small')
+      'the line through the first and last observation of the window \\refFPP',
+      'optimal for $y_t = c + y_{t-1} + \\varepsilon_t$'])), 'small')
 
 F('Day-ahead backtest design', L(
-    ('Origins: last hour of each day',
-     [Eq('\\mathcal{O} = \\left\\{t : t \\text{ is 23:00 of day } d - 1,\\; d \\ge \\text{1 January 2025}\\right\\}, \\qquad |\\mathcal{O}| = @{b.n}'),
-      'targets: the 24 hours of day $d$, horizons $h = 1, \\dots, 24$']),
+    ('Issue time: 12:00 of the previous day',
+     [Eq('\\mathcal{O} = \\left\\{t : t \\text{ is 12:00 of day } d - 1,\\; d \\ge \\text{1 January 2025}\\right\\}, \\qquad |\\mathcal{O}| = @{b.n}'),
+      'targets: the 24 hours of day $d$, horizons $h = 13, \\dots, 36$',
+      'lag 24 for the hours 13--23: the value 48 hours earlier']),
     ('Training windows',
      ['mean and drift: the last 28 days before the origin (sliding window)',
       'seasonal naive: no estimation']),
     ('Accuracy measures',
-     ['MAE and RMSE: see the Prerequisites',
-      'MAPE, sMAPE, MASE and RMSSE: defined in Section 3'])), 'small')
+     ['MAE and RMSE (Prerequisites)',
+      'other measures: Section 3'])), 'small')
 
 F('Worked example: one forecast day', L(
     ('Wednesday @{ex.day}, 18:00',
      ['observed load $y = $ @{ex.y} MW',
-      'lag 24: $\\hat y = y_{T-24} = $ @{ex.f24} MW, error $e = y - \\hat y = $ @{ex.e24} MW',
+      'lag 24: 18:00 of Tuesday is unknown at the issue time',
+      'it uses Monday: $\\hat y = y_{T-48} = $ @{ex.f24} MW, error @{ex.e24} MW',
       'lag 168: $\\hat y = y_{T-168} = $ @{ex.f168} MW, error @{ex.e168} MW']),
     ('MAE over the 24 hours of that day',
-     [Eq('\\mathrm{MAE}_d = \\frac{1}{24}\\sum_{h=1}^{24}\\left|y_{t+h} - \\hat y_{t+h|t}\\right|'),
+     [Eq('\\mathrm{MAE}_d = \\frac{1}{24}\\sum_{h=13}^{36}\\left|y_{t+h} - \\hat y_{t+h|t}\\right|'),
       'lag 24: @{ex.mae24} MW',
       'lag 168: @{ex.mae168} MW']),
     ('A single day can mislead',
      ['on that Wednesday the ranking is the opposite of the average ranking (next slide)'])), 'small')
 
 F('Day-ahead baseline accuracy on the Romanian load', table(
-    'lrrrrrr', '\\textbf{Baseline} & \\textbf{MAE} & \\textbf{RMSE} & \\textbf{MAPE} & \\textbf{sMAPE} & \\textbf{MASE} & \\textbf{RMSSE}',
-    ['Mean (28 days) & @{b.mean.mae} & @{b.mean.rmse} & @{b.mean.mape} & @{b.mean.smape} & @{b.mean.mase} & @{b.mean.rmsse}',
-     'Naive & @{b.naive.mae} & @{b.naive.rmse} & @{b.naive.mape} & @{b.naive.smape} & @{b.naive.mase} & @{b.naive.rmsse}',
-     'Drift (28 days) & @{b.drift.mae} & @{b.drift.rmse} & @{b.drift.mape} & @{b.drift.smape} & @{b.drift.mase} & @{b.drift.rmsse}',
-     'Seasonal naive, lag 24 & @{b.sn24.mae} & @{b.sn24.rmse} & @{b.sn24.mape} & @{b.sn24.smape} & @{b.sn24.mase} & @{b.sn24.rmsse}',
-     'Seasonal naive, lag 168 & @{b.sn168.mae} & @{b.sn168.rmse} & @{b.sn168.mape} & @{b.sn168.smape} & @{b.sn168.mase} & @{b.sn168.rmsse}'],
+    'lrr', '\\textbf{Baseline} & \\textbf{MAE (MW)} & \\textbf{RMSE (MW)}',
+    ['Mean (28 days) & @{b.mean.mae} & @{b.mean.rmse}',
+     'Naive & @{b.naive.mae} & @{b.naive.rmse}',
+     'Drift (28 days) & @{b.drift.mae} & @{b.drift.rmse}',
+     'Seasonal naive, lag 24 & @{b.sn24.mae} & @{b.sn24.rmse}',
+     'Seasonal naive, lag 168 & @{b.sn168.mae} & @{b.sn168.rmse}'],
     size='footnotesize') + L(
-    ('Seasonal baselines halve the error',
-     ['MAE and RMSE in MW, MAPE and sMAPE in \\%',
-      '@{b.n} forecast days of 24 hours',
-      'lag 168 has the lowest MAE on average']),
-    ('Measures defined in Section 3',
-     ['percentage and scaled measures are listed here for completeness'])), 'small')
+    ('Lag 168 has the lowest error',
+     ['@{b.n} forecast days of 24 hours',
+      'about half the error of the naive forecast']),
+    ('Naive and drift are the worst',
+     ['the load at 12:00 is a poor forecast of the night hours'])), 'small')
+
+chart('Baseline errors by hour of the day', 'aits_ch1_baselines_hour', 'AITS_ch1_baselines', [
+    ('Romanian load, day-ahead, 2025--2026',
+     ['@{b.n} days, @{b.first} to @{b.last}',
+      'mean absolute error (MAE) by target hour, log scale'])], h='0.5\\textheight')
+
+interp('the error by hour', [
+    ('Non-seasonal: one level for the day',
+     ['the non-seasonal baselines copy one level into the whole day',
+      'naive and drift copy the load at 12:00 into the night hours',
+      'the 28-day mean is closer to the night load: @{b.mean.mae} against @{b.naive.mae} MW']),
+    ('Seasonal baselines follow the profile',
+     ['lag 168 is most accurate at hour @{b.hbest}',
+      'it is least accurate at hour @{b.hworst}']),
+    ('Evaluation by hour',
+     ['a model for this load is compared with the seasonal naive hour by hour'])])
 
 chart('Seasonal naive errors by day of the week', 'aits_ch1_baselines_dow', 'AITS_ch1_baselines', [
     ('MAE by weekday of the target day',
@@ -870,52 +831,31 @@ chart('Seasonal naive errors by day of the week', 'aits_ch1_baselines_dow', 'AIT
       'lag 168 copies the same day a week earlier'])], h='0.5\\textheight')
 
 interp('the weekday pattern', [
-    ('Lag 24 wins from Tuesday to Friday',
+    ('Lag 24 wins from Wednesday to Friday',
      ['@{b.sn24.wed} MW on Wednesdays, against @{b.sn168.wed} MW for lag 168']),
     ('Lag 24 fails after a change of day type',
-     ['Mondays: @{b.sn24.mon} MW, because it copies Sunday',
+     ['Mondays: @{b.sn24.mon} MW, it copies Sunday and Saturday',
+      'Tuesdays: @{b.sn24.tue} MW, the afternoon is copied from Sunday',
       'Saturdays and Sundays are also worse']),
     ('Lag 168 fails on holidays',
      ['MAE @{b.hol} MW on public holidays',
       '@{b.nonhol} MW on other days']),
-    ('Average and typical day differ',
+    ('The issue time shapes the result',
      ['lag 24 is more accurate on @{b.share24}\\% of the days',
-      'lag 168 still wins on average'])])
+      'the afternoon hours of the previous day are not yet observed'])])
 
-F('The M forecasting competitions', L(
-    ('Open competitions organised by Spyros Makridakis',
-     ['participants submit forecasts for a common set of series',
-      'accuracy is computed by the organisers on held-out data']),
-    ('M3 \\refMH',
-     ['3003 yearly, quarterly, monthly and other series',
-      'accuracy measured mainly by the sMAPE']),
-    ('M4 \\refMSAb',
-     ['100,000 series, from yearly to hourly',
-      'ranking by sMAPE, MASE and their combination (OWA)']),
-    ('M5 \\refMSAc',
-     ['hierarchical daily unit sales of Walmart',
-      'accuracy measured by a weighted RMSSE']),
-    ('Chapter 2',
-     ['design, results and replication of the M competitions'])), 'small')
-
-F('Baselines as the null hypothesis (1/2)', L(
+F('Baselines as the null hypothesis', L(
     ('A claim is a test against a baseline',
      ['$H_0$: the method is not more accurate than the baseline',
       'same origins and same loss for both',
-      'evidence: the out-of-sample loss difference and its test (ATS, Chapter 1)']),
+      'evidence: the loss difference and its test (ATS, Chapter 1)']),
     ('Large-scale evidence \\refMSAa',
      ['1045 monthly M3 series',
       'popular machine-learning (ML) methods against eight statistical methods',
-      'the statistical methods were more accurate'])))
-
-F('Baselines as the null hypothesis (2/2)', L(
+      'the statistical methods were more accurate']),
     ('A baseline also tests the pipeline',
      ['a model worse than the seasonal naive points to an error in the pipeline',
-      'a first attempt far better than every baseline is suspicious',
-      'it calls for a leakage audit (Section 5)']),
-    ('A baseline can itself be engineered',
-     ['example: lag 24 on Tuesday to Friday, lag 168 otherwise',
-      'such a rule must also be fixed before the test period'])))
+      'a first attempt far better than every baseline calls for a leakage audit'])), 'small')
 
 qa([('The question',
      ['a foundation model beats a rolling weekly average on daily site load',
@@ -952,21 +892,19 @@ F('Calendar regression for daily load', L(
 chart('Rolling-mean, seasonal naive and calendar baselines for daily load', 'aits_ch1_daily_baselines', 'AITS_ch1_baselines', [
     ('Romanian daily load (GWh), 1--7 days ahead',
      ['@{dy.n} origins, @{dy.first} to @{dy.last}',
-      'expanding window, refit every 28 days',
-      'MASE scaled by the in-sample seasonal naive with lag 7'])], h='0.5\\textheight')
+      'expanding window, refit every 28 days'])], h='0.5\\textheight')
 
 interp('the daily baselines', [
     ('The rolling mean is the weakest',
      ['MAE: rolling mean @{dy.roll.mae} GWh',
       'seasonal naive @{dy.sn7.mae} GWh, calendar regression @{dy.cal.mae} GWh',
-      'MASE: @{dy.roll.mase}, @{dy.sn7.mase} and @{dy.cal.mase}',
       'mean daily load: @{dy.level} GWh']),
     ('Gain from the weekly structure alone',
-     ['geometric mean of relative MAE against the rolling mean',
-      'seasonal naive @{dy.sn7.gain}\\% better, calendar regression @{dy.cal.gain}\\% better',
+     ['MAE relative to the rolling mean',
+      'seasonal naive @{dy.sn7.mgain}\\% lower, calendar regression @{dy.cal.mgain}\\% lower',
       'seven days ahead: @{dy.roll.h7} against @{dy.sn7.h7} and @{dy.cal.h7} GWh']),
     ('A weak comparator inflates the gain',
-     ['copying last week already beats the rolling weekly mean by @{dy.sn7.gain}\\%'])], size='footnotesize')
+     ['copying last week already reduces the MAE by @{dy.sn7.mgain}\\%'])], size='footnotesize')
 
 recap('baselines', [
     ('Baselines are optimal for simple processes',
@@ -974,7 +912,7 @@ recap('baselines', [
       'they form the null hypothesis of every forecasting claim']),
     ('For hourly load the period matters',
      ['lag 168 wins on average',
-      'lag 24 wins on most working days']),
+      'lag 24 wins from Wednesday to Friday']),
     ('Same origins, horizons and measures',
      ['baselines are reported exactly like the model']),
     ('Next: error measures',
@@ -989,64 +927,13 @@ F('Motivation and scope of the error measures', L(
     ('Question: how are errors measured?',
      ['how forecast errors are measured and aggregated',
       'across hours, origins and series with different scales and units']),
-    ('Six measures, different rankings',
-     ['the table of baselines already contained six measures',
-      'their rankings partly differ']),
+    ('Different measures, different rankings',
+     ['the same forecasts can be ranked differently by two measures',
+      'the measure is part of the claim']),
     ('Outline',
-     ['rankings on the FRED-MD panel',
-      'four classes of measures, their formulas and failure modes',
+     ['four classes of measures, their formulas and failure modes',
+      'rankings of the load baselines and of forecasts on the FRED-MD panel',
       'the loss and the functional it rewards'])))
-
-F('One-step forecasters of the FRED-MD series', L(
-    ('Data',
-     ['FRED-MD: monthly US macroeconomic panel of \\refMN',
-      'all series transformed to stationarity (growth rates, differences)']),
-    ('Historical mean and naive',
-     [Eq('\\hat y_{t+1|t} = \\bar y_t = \\frac{1}{t}\\sum_{s=1}^{t} y_s, \\qquad \\hat y_{t+1|t} = y_t')]),
-    ('AR(1) by least squares',
-     [Eq('y_s = c + \\phi\\, y_{s-1} + \\varepsilon_s, \\qquad \\hat y_{t+1|t} = \\hat c_t + \\hat\\phi_t\\, y_t'),
-      '$\\hat c_t, \\hat\\phi_t$: least-squares estimates on $y_1, \\dots, y_t$',
-      'nests the mean ($\\phi = 0$) and the naive ($c = 0$, $\\phi = 1$)']),
-    ('Mean of the last 12 months',
-     [Eq('\\hat y_{t+1|t} = \\frac{1}{12}\\sum_{j=0}^{11} y_{t-j}')])), 'small')
-
-F('Summaries in the ranking', L(
-    ('Seven summaries of the same forecasts',
-     ['scale-dependent: mean MAE and mean RMSE across series',
-      'scaled: mean MASE and mean RMSSE',
-      'relative MAE against the naive: arithmetic and geometric mean',
-      'share of series on which a forecaster is not the best']),
-    ('Definitions',
-     ['scaled and relative measures: following slides']),
-    ('Ranking within each row',
-     ['rank 1 is the best',
-      'the summary value is in brackets'])), 'small')
-
-chart('Rankings of one-step forecasters under alternative summaries', 'aits_ch1_metric_ranks', 'AITS_ch1_error_measures', [
-    ('FRED-MD, @{m.n} series without gaps',
-     ['all observed from 1960',
-      '@{m.months} monthly origins, @{m.first} to @{m.last}',
-      'expanding estimation window, one-step forecasts'])], h='0.54\\textheight')
-
-interp('the rankings (1/2)', [
-    ('No percentage measures in this ranking',
-     ['the transformed series are growth rates and differences',
-      'they have no natural zero and change sign',
-      '@{m.nzero} target values are exactly zero, in @{m.ninf} series']),
-    ('Where percentage measures apply',
-     ['positive data measured from a natural zero, such as the load',
-      'their failure modes: next slides']),
-    ('Scale-dependent: naive first',
-     ['the mean RMSE across series is dominated by the series with the largest scale'])])
-
-interp('the rankings (2/2)', [
-    ('Scaled and relative measures agree',
-     ['MASE, RMSSE and the geometric mean of relative MAE',
-      'AR(1) first (MASE @{m.ar.mase})',
-      'then the 12-month mean, then the naive forecast']),
-    ('Choose the measure in advance',
-     ['seven summaries and four forecasters leave room for choice',
-      'a favourable ranking can be found after the fact'])])
 
 F('Classes of error measures', table(
     'llll', '\\textbf{Class} & \\textbf{Unit of error} & \\textbf{Measures} & \\textbf{Failure mode}',
@@ -1106,18 +993,11 @@ F('Worked example: APE and sAPE for $y = 100$', L(
       'the sAPE gives the under-forecast a larger one'])), 'small')
 
 chart('Absolute and symmetric percentage errors', 'aits_ch1_smape', 'AITS_ch1_error_measures', [
-    ('Actual value $y = 100$',
-     ['each error as a function of the forecast $\\hat y$'])])
-
-interp('the two percentage errors', [
-    ('APE: linear, unbounded above',
-     ['for $\\hat y \\to 0$ it tends to 100']),
-    ('sAPE: bounded by 200',
-     ['steeper below the actual value',
-      'for $\\hat y = 300$ the APE is 200 and the sAPE @{s.x3}']),
-    ('sMAPE as a training loss',
-     ['large over-forecasts are penalised little',
-      'it is unsuitable for fitting models'])])
+    ('Actual value $y = 100$, error as a function of $\\hat y$',
+     ['APE: linear, unbounded above',
+      'sAPE: bounded by 200, steeper below the actual value',
+      'for $\\hat y = 300$: APE 200, sAPE @{s.x3}',
+      'large over-forecasts are cheap: the sMAPE is unsuitable for fitting models'])], h='0.46\\textheight')
 
 F('Scaled errors: MASE', L(
     ('Mean absolute scaled error \\refHK',
@@ -1131,14 +1011,16 @@ F('Scaled errors: MASE', L(
       'defined unless the training data are constant',
       'averaging across series is meaningful']),
     ('Scale from the training window',
-     ['the scale is computed on the training window of each origin',
+     ['computed on data before each origin',
+      'here: the 364 days before the issue time, the same for every model',
       'a scale computed on the test period puts test information into the measure'])), 'footnotesize')
 
 F('Scaled errors: RMSSE', L(
     ('Root mean squared scaled error',
-     [Eq('\\mathrm{RMSSE} = \\left(\\frac{\\frac{1}{T}\\sum_{t} e_t^2}{\\frac{1}{n-1}\\sum_{i=2}^{n}(y_i - y_{i-1})^2}\\right)^{1/2}'),
-      'the measure of the M5 competition \\refMSAc',
-      'denominator: in-sample mean squared error of the one-step naive forecast']),
+     [Eq('\\mathrm{RMSSE} = \\left(\\frac{\\frac{1}{T}\\sum_{t} e_t^2}{\\frac{1}{n-m}\\sum_{i=m+1}^{n}(y_i - y_{i-m})^2}\\right)^{1/2}'),
+      'the measure of the M5 competition \\refMSAc, with $m = 1$',
+      'denominator: in-sample MSE of the seasonal naive forecast',
+      'the root is taken after averaging the squared errors']),
     ('Squared errors and the mean',
      ['a squared-error measure: optimal for forecasts of the mean (later in this section)',
       'suited to intermittent sales with many zeros',
@@ -1150,10 +1032,78 @@ F('Worked example: MASE of one forecast day', L(
       'MAE of the day: lag 24 @{ex.mae24} MW, lag 168 @{ex.mae168} MW']),
     ('Scale: in-sample seasonal naive',
      [Eq('s = \\frac{1}{n - 24}\\sum_{i=25}^{n}|y_i - y_{i-24}| = @{ex.scale}\\ \\text{MW}'),
-      'one-step seasonal naive with $m = 24$ on the 28 training days']),
+      'seasonal naive with $m = 24$ on the 364 days before the issue time']),
     ('MASE of the day',
      [Eq('\\mathrm{MASE}_{24} = \\frac{@{ex.mae24}}{@{ex.scale}} = @{ex.mase24}, \\qquad \\mathrm{MASE}_{168} = \\frac{@{ex.mae168}}{@{ex.scale}} = @{ex.mase168}'),
-      'the averages over all @{b.n} days are in the baseline table'])), 'small')
+      'averages over all @{b.n} days: later in this section'])), 'small')
+
+F('The M forecasting competitions', L(
+    ('Open competitions organised by Spyros Makridakis',
+     ['participants submit forecasts for a common set of series',
+      'accuracy is computed by the organisers on held-out data']),
+    ('M3 \\refMH',
+     ['3003 yearly, quarterly, monthly and other series',
+      'accuracy measured mainly by the sMAPE']),
+    ('M4 \\refMSAb',
+     ['100,000 series, from yearly to hourly',
+      'ranking by sMAPE, MASE and their combination (OWA)']),
+    ('M5 \\refMSAc',
+     ['hierarchical daily unit sales of Walmart',
+      'accuracy measured by a weighted RMSSE']),
+    ('Chapter 2',
+     ['design, results and replication of the M competitions'])), 'small')
+
+F('Day-ahead baselines under six measures', table(
+    'lrrrrrr', '\\textbf{Baseline} & \\textbf{MAE} & \\textbf{RMSE} & \\textbf{MAPE} & \\textbf{sMAPE} & \\textbf{MASE} & \\textbf{RMSSE}',
+    ['Mean (28 days) & @{b.mean.mae} & @{b.mean.rmse} & @{b.mean.mape} & @{b.mean.smape} & @{b.mean.mase} & @{b.mean.rmsse}',
+     'Naive & @{b.naive.mae} & @{b.naive.rmse} & @{b.naive.mape} & @{b.naive.smape} & @{b.naive.mase} & @{b.naive.rmsse}',
+     'Drift (28 days) & @{b.drift.mae} & @{b.drift.rmse} & @{b.drift.mape} & @{b.drift.smape} & @{b.drift.mase} & @{b.drift.rmsse}',
+     'Seasonal naive, lag 24 & @{b.sn24.mae} & @{b.sn24.rmse} & @{b.sn24.mape} & @{b.sn24.smape} & @{b.sn24.mase} & @{b.sn24.rmsse}',
+     'Seasonal naive, lag 168 & @{b.sn168.mae} & @{b.sn168.rmse} & @{b.sn168.mape} & @{b.sn168.smape} & @{b.sn168.mase} & @{b.sn168.rmsse}'],
+    size='footnotesize') + L(
+    ('Units',
+     ['MAE and RMSE in MW, MAPE and sMAPE in \\%',
+      'MASE and RMSSE: scale of the 364 days before the issue time']),
+    ('One ranking under all six measures',
+     ['the load is positive and far from zero',
+      'lag 168 is the only baseline with MASE below 1'])), 'small')
+
+F('One-step forecasters of the FRED-MD series', L(
+    ('Data',
+     ['FRED-MD: monthly US macroeconomic panel of \\refMN',
+      'all series transformed to stationarity (growth rates, differences)']),
+    ('Historical mean and naive',
+     [Eq('\\hat y_{t+1|t} = \\bar y_t = \\frac{1}{t}\\sum_{s=1}^{t} y_s, \\qquad \\hat y_{t+1|t} = y_t')]),
+    ('AR(1) by least squares',
+     [Eq('y_s = c + \\phi\\, y_{s-1} + \\varepsilon_s, \\qquad \\hat y_{t+1|t} = \\hat c_t + \\hat\\phi_t\\, y_t'),
+      '$\\hat c_t, \\hat\\phi_t$: least-squares estimates on $y_1, \\dots, y_t$',
+      'nests the mean ($\\phi = 0$) and the naive ($c = 0$, $\\phi = 1$)']),
+    ('Mean of the last 12 months',
+     [Eq('\\hat y_{t+1|t} = \\frac{1}{12}\\sum_{j=0}^{11} y_{t-j}')])), 'small')
+
+chart('Rankings of one-step forecasters under alternative summaries', 'aits_ch1_metric_ranks', 'AITS_ch1_error_measures', [
+    ('FRED-MD, @{m.n} series without gaps',
+     ['all observed from 1960',
+      '@{m.months} monthly origins, @{m.first} to @{m.last}',
+      'expanding estimation window, one-step forecasts']),
+    ('Seven summaries, one per row',
+     ['mean MAE, RMSE, MASE and RMSSE across series',
+      'relative MAE against the naive, arithmetic and geometric mean',
+      'share of series on which the forecaster is not the best',
+      'rank 1 is the best, the value is in brackets'])], h='0.40\\textheight')
+
+interp('the rankings', [
+    ('Scale-dependent summaries disagree',
+     ['mean MAE: AR(1) first, mean RMSE: naive first and AR(1) third',
+      'both are dominated by the series with the largest scale']),
+    ('Scaled and relative summaries agree',
+     ['MASE, RMSSE and the geometric mean of relative MAE',
+      'AR(1) first (MASE @{m.ar.mase}), then the 12-month mean, then the naive']),
+    ('No percentage measures here',
+     ['growth rates and differences have no natural zero and change sign',
+      '@{m.nzero} target values are exactly zero, in @{m.ninf} series']),
+    ('Choose the summary in advance',
+     ['seven summaries and four forecasters leave room for choice after the fact'])], size='footnotesize')
 
 F('Relative measures and their aggregation', L(
     ('Relative MAE of A against B',
@@ -1263,7 +1213,7 @@ chart('Mean, median and quantile corrections of the seasonal naive forecast', 'a
       'errors of the previous 8 weeks'])], h='0.5\\textheight')
 
 interp('the corrections', [
-    ('Each loss rewards its functional',
+    ('Pinball loss favours the quantile correction',
      ['pinball loss ($\\tau = 0.9$): the quantile correction wins',
       'mean and median lose @{e.pin.mean}\\% and @{e.pin.med}\\%',
       'squared and absolute loss: the quantile correction loses @{e.sq.q9}\\% and @{e.abs.q9}\\%']),
@@ -1335,8 +1285,8 @@ interp('the holdout blocks', [
      ['the average over many origins',
       'far less sensitive to one unusual month']),
     ('A single holdout picks one ratio',
-     ['the January 2025 block contains the New Year holidays',
-      'it reverses the ranking'])])
+     ['the block starting @{ho.maxb} contains Easter (20--21 April 2025)',
+      'used alone, it reverses the ranking'])])
 
 F('Holdout and rolling origin', L(
     ('Holdout: one origin, one test block',
@@ -1373,17 +1323,11 @@ F('Expanding and sliding training windows', WIN + L(
     ('Two window types',
      ['expanding: $\\mathcal{T}_j = \\{1, \\dots, t_j\\}$',
       'sliding: $\\mathcal{T}_j = \\{t_j - n + 1, \\dots, t_j\\}$, with fixed length $n$',
-      'a sliding window adapts to structural change, at the cost of higher variance'])), 'footnotesize')
-
-F('Refit frequency and gap', L(
-    ('Refit every $k$-th origin',
-     [Eq('\\hat\\theta_{j} = \\hat\\theta\\left(\\mathcal{T}_{k\\lfloor (j-1)/k \\rfloor + 1}\\right), \\qquad \\hat y_{t_j+h|t_j} = f\\left(y_{1:t_j}; \\hat\\theta_j\\right)'),
-      '$k$: refit frequency, $\\lfloor \\cdot \\rfloor$: integer part',
-      'between refits the model is applied to new data with old parameters']),
-    ('Gap $g$ before the origin',
-     [Eq('\\mathcal{T}_j^{(g)} = \\{\\dots, t_j - g\\}'),
-      'the last $g$ observations before the origin are not used',
-      'it models a publication lag, or an embargo between training and test data'])), 'small')
+      'a sliding window adapts to structural change, at the cost of higher variance']),
+    ('Refit frequency $k$ and gap $g$',
+     ['refit every $k$-th origin, old parameters in between',
+      'gap: the last $g$ observations before the origin are not used',
+      'it models a publication lag or an embargo'])), 'footnotesize')
 
 F('Validity of $K$-fold CV for time series', L(
     ('Embedded series',
@@ -1415,12 +1359,14 @@ F('Case study: design of Bergmeir, Hyndman and Koo (2018) (1/2)', L(
       'MLP weight decay 0.00316'])), 'small')
 
 F('Case study: design of Bergmeir, Hyndman and Koo (2018) (2/2)', L(
-    ('Processes, 1000 trials each (Section 4.5)',
+    ('Processes (Section 4.5)',
      ['stationary AR(3) and invertible MA(1), new coefficients in every trial',
       'AR and MA roots real, modulus uniform on [1.1, 5], random sign',
       'Gaussian noise with unit variance',
       'seasonal AR(12) fitted to US accidental deaths 1973--1978',
-      'its noise: Gaussian with the residual standard deviation (@{bh.sd})']),
+      'its noise: Gaussian with the residual standard deviation (@{bh.sd})',
+      'linear models: 1000 trials, as in the paper',
+      'MLP: 100 trials']),
     ('Criterion: error of the error estimate',
      [Eq('\\mathrm{MAPAE} = \\frac{1}{M}\\sum_{j=1}^{M}\\left|\\widehat{PE}_j - PE_j\\right|, \\qquad \\mathrm{MPAE} = \\frac{1}{M}\\sum_{j=1}^{M}\\left(\\widehat{PE}_j - PE_j\\right)'),
       '$PE_j$: RMSE of the in-set model on the out-set of trial $j$',
@@ -1433,18 +1379,6 @@ chart('Precision of cross-validation and out-of-sample error estimates', 'aits_c
      ['by fitted AR order, linear AR models, series length 200',
       '@{bh.reps} trials per process',
       'solid: replication, dashed: \\refBHK, Table 1'])], h='0.56\\textheight')
-
-interp('the replication (1/2)', [
-    ('Correct models: CV beats OOS',
-     ['AR(3) process, AR(3) model',
-      'MAPAE @{bh.ar3.5foldcv.3} (5-fold CV) against @{bh.ar3.oos.3} (OOS)',
-      'the bias of both is small']),
-    ('nonDepCV is the least precise',
-     ['removing rows within lag 5 of a test row leaves few training rows',
-      'MAPAE @{bh.ar3.nondepcv.5} for AR(5)']),
-    ('Underfitting: the CV advantage vanishes',
-     ['seasonal AR(12) process, AR orders up to 5',
-      'MAPAE @{bh.ar12.5foldcv.3} (CV) against @{bh.ar12.oos.3} (OOS)'])])
 
 F('Replicated Table 1 of Bergmeir, Hyndman and Koo (2018)', table(
     'llrrrr', '\\textbf{DGP} & \\textbf{Procedure} & \\textbf{MAPAE, replication} & \\textbf{MAPAE, paper} & \\textbf{MPAE, replication} & \\textbf{MPAE, paper}',
@@ -1462,18 +1396,21 @@ F('Replicated Table 1 of Bergmeir, Hyndman and Koo (2018)', table(
       'conclusion of the paper (Section 7): CV is preferable to OOS',
       'provided the models fit the data well'])), 'footnotesize')
 
-interp('the replication (2/2)', [
+interp('the replication', [
+    ('Correct models: CV beats OOS',
+     ['AR(3): MAPAE @{bh.ar3.5foldcv.3} (5-fold CV) against @{bh.ar3.oos.3} (OOS)',
+      'nonDepCV is the least precise: @{bh.ar3.nondepcv.5} for AR(5)']),
     ('Bias under misspecification',
      ['seasonal AR(12), replication: MPAE @{bh.ar12.5foldcv.3.b} (CV), @{bh.ar12.oos.3.b} (OOS)',
       'the paper: larger negative bias of CV, @{bp.ar12.5foldcv.3.b} against @{bp.ar12.oos.3.b}',
-      'the paper describes its seasonal process only qualitatively']),
+      'our AR(12) coefficients are re-estimated, so levels differ from the paper',
+      'the ordering of the procedures is the same']),
     ('Nonlinear model, @{bh.mlp} trials',
-     ['MLP with 3 lags on the AR(3) process',
+     ['MLP with 3 lags on the AR(3) process (one of the orders 1 to 5)',
       'MAPAE @{bhm.ar3.5foldcv.3} (CV) against @{bhm.ar3.oos.3} (OOS)',
       'bias @{bhm.ar3.5foldcv.3.b} against @{bhm.ar3.oos.3.b}']),
     ('Recommendation',
-     ['$K$-fold CV for flexible autoregressions with uncorrelated errors',
-      'check the CV residuals'])], size='footnotesize')
+     ['$K$-fold CV for autoregressions with uncorrelated errors, check the residuals'])], size='scriptsize')
 
 F('Overlapping targets', L(
     ('Target: mean load of the next $h$ days',
@@ -1483,20 +1420,6 @@ F('Overlapping targets', L(
     ('Consequence for random $K$-fold CV',
      ['a test row has training neighbours with almost the same target and inputs',
       'the condition of \\refBHK\\ fails by construction'])))
-
-F('Purging and embargo', L(
-    ('Purging (\\refLdP, Chapter 7)',
-     [Eq('\\mathcal{T}^{(g)}_k = \\left\\{s \\notin \\mathcal{V}_k : \\min_{t \\in \\mathcal{V}_k}|s - t| > g\\right\\}'),
-      'remove training rows whose targets overlap a test target',
-      '$\\mathcal{V}_k$: rows of test fold $k$, $g$: gap in days',
-      '$g \\ge h$ removes all target overlap']),
-    ('Embargo after each test block',
-     ['remove also the rows right after the block',
-      'their inputs contain information from the test period',
-      'inputs built from moving averages need a larger gap']),
-    ('Blocked folds',
-     ['contiguous test blocks',
-      'purging then removes only rows at the block edges'])), 'small')
 
 PURGE = r'''
 \begin{center}
@@ -1515,11 +1438,12 @@ PURGE = r'''
 \end{center}
 '''
 F('Purging and embargo around one test fold', PURGE + L(
-    ('Training set of a contiguous test fold',
+    ('Purging and embargo (\\refLdP, Chapter 7)',
      [Eq('\\mathcal{T}_k = \\left\\{t : t < \\min \\mathcal{V}_k - g\\right\\} \\cup \\left\\{t : t > \\max \\mathcal{V}_k + g\\right\\}'),
       '$\\mathcal{V}_k$: rows (origins) of test fold $k$',
       '$\\min\\mathcal{V}_k$, $\\max\\mathcal{V}_k$: its first and last row',
-      '$g$: gap in rows, purged before the fold and embargoed after it']),
+      '$g$: gap in rows, purged before the fold and embargoed after it',
+      'rows after the fold: their inputs contain test-period data']),
     ('Choice of the gap',
      ['$g \\ge h$ for $h$-step targets: no training target overlaps a test target',
       'add the longest input window when inputs are moving averages'])), 'footnotesize')
@@ -1583,12 +1507,14 @@ F('Motivation and scope of the leakage analysis', L(
     ('Outline',
      ['a leaky load pipeline',
       'definition and taxonomy',
-      'two further cases on FRED-MD'])))
+      'revised data and real-time vintages'])))
 
 chart('Clean and leaky day-ahead pipelines', 'aits_ch1_leak_load', 'AITS_ch1_leakage', [
     ('Ridge regression for each target hour',
      ['@{ll.n} target hours, @{b.first} to @{b.last}',
-      'inputs: load 24, 48 and 168 hours earlier, last observed load',
+      'issued at 12:00 of the previous day',
+      'inputs: latest load at the same hour, load 48 and 168 hours earlier',
+      'load at 12:00 of the previous day',
       'calendar inputs: hour and weekday dummies, holiday flag',
       'leaky variants: full-sample scaling, centred moving averages of 24 or 3 hours'])], h='0.44\\textheight')
 
@@ -1652,48 +1578,6 @@ F('Leakage as an information-set violation (2/2)', L(
       'GIFT-Eval has a pretraining set without its test series \\refGIFT',
       'contamination checks: Chapters 10 and 13'])), 'small')
 
-D.frame('Diffusion indexes and industrial production', cols(
-    L(('Forecasting model of \\refSW',
-       [Eq('y^{h}_{t+h} = \\alpha_h + \\beta_h\' \\hat F_t + \\sum_{j=0}^{p-1}\\gamma_{hj}\\, \\Delta y_{t-j} + u_{t+h}'),
-        '$y^{h}_{t+h} = \\frac{1200}{h}\\ln(\\mathrm{IP}_{t+h}/\\mathrm{IP}_t)$, IP: industrial production',
-        'annualised IP growth over $h$ months',
-        '$\\hat F_t$: $k$ principal-component factors of a large panel',
-        '$\\Delta y_t$: monthly IP growth']),
-      ('Benchmark: AR without factors',
-       ['the same regression without $\\hat F_t$',
-        'here: FRED-MD, @{lf.n} series, $k = 3$, $p = 3$, expanding window'])),
-    ph('ford', 'Assembly line, Ford Highland Park plant (1913)', h='0.34\\textheight'), '0.64', '0.32'), 'footnotesize')
-
-F('Recursive and full-sample factors', L(
-    ('Clean: factors at each origin',
-     [Eq('\\hat F_s^{(t)} = \\hat\\Lambda_t\' \\tilde X_s, \\quad s \\le t, \\qquad \\hat\\Lambda_t = \\text{first } k \\text{ eigenvectors of } \\tfrac1t\\textstyle\\sum_{s \\le t}\\tilde X_s \\tilde X_s\''),
-      'estimated from data up to $t$ only',
-      '$\\tilde X_s$: panel standardised with means and variances up to $t$',
-      '$\\hat\\Lambda_t$: loadings']),
-    ('Leaky: one PCA on the full sample',
-     [Eq('\\hat F_s^{(T)} = \\hat\\Lambda_T\' \\tilde X_s^{(T)}'),
-      'the loadings and the standardisation use data up to 2026']),
-    ('Targets',
-     ['@{lf.first} to @{lf.last}',
-      'horizons $h = 1, 6, 12$ months'])), 'small')
-
-chart('Diffusion-index forecasts of industrial production', 'aits_ch1_leak_fredmd', 'AITS_ch1_leakage', [
-    ('MSE relative to the AR benchmark',
-     ['factor model against AR, @{lf.nobs} targets, @{lf.first} to @{lf.last}'])])
-
-interp('the diffusion indexes', [
-    ('Recursive and full-sample: similar',
-     ['relative MSE at $h = 1, 6, 12$',
-      'recursive factors: @{lf.1.0}, @{lf.6.0}, @{lf.12.0}',
-      'full-sample factors: @{lf.1.1}, @{lf.6.1}, @{lf.12.1}',
-      'targets up to 2019: @{lf.1.0.pre}, @{lf.6.0.pre}, @{lf.12.0.pre} and @{lf.1.1.pre}, @{lf.6.1.pre}, @{lf.12.1.pre}']),
-    ('Factors at best tie with the AR',
-     ['a tie at $h = 1$ up to 2019',
-      'worse at longer horizons and once the pandemic months enter']),
-    ('Leaks do not always flatter the model',
-     ['here the full-sample factors move the relative MSE by a few per cent',
-      'up or down'])], size='footnotesize')
-
 F('Revised data and real-time vintages', L(
     ('Real-time data set \\refCS',
      [Eq('y_s^{(v)}: \\text{value of period } s \\text{ as published at date } v, \\qquad v \\ge s'),
@@ -1728,9 +1612,9 @@ recap('leakage', [
     ('Centred features: false gains',
      ['a @{ll.gclean}\\% gain becomes @{ll.gc3}\\% with a centred 3-hour mean']),
     ('Other leaks move results either way',
-     ['full-sample factors, revised data']),
+     ['full-sample scaling, revised data']),
     ('Next: the course protocol',
-     ['the four sections become rules applied in every chapter'])])
+     ['Sections 1--5 become rules applied in every chapter'])])
 
 # =============================================================================
 # 6. THE AITS BACKTEST PROTOCOL
@@ -1763,19 +1647,6 @@ F('The AITS backtest protocol (2/2)', L(
     ('Foundation models',
      ['a pretraining-overlap check before any zero-shot comparison',
       'see Chapters 10 and 13'])))
-
-F('The backtest harness of the course', L(
-    ('Origins and backtest',
-     ['\\texttt{origins(n, first, step, H)}: origins fixed in advance',
-      '\\texttt{backtest(y, models, origins, H, window, size, refit\\_every, gap, m)}',
-      'a model is any object with \\texttt{fit(y\\_train)} and \\texttt{predict(history, H)}']),
-    ('Baselines and measures',
-     ['\\texttt{Mean}, \\texttt{Naive}, \\texttt{SeasonalNaive(m)}, \\texttt{Drift}',
-      '\\texttt{summary}, \\texttt{per\\_horizon}: MAE, RMSE, MAPE, sMAPE, MASE, RMSSE',
-      '\\texttt{relative(res, \'MAE\', ref)}: geometric and arithmetic means of relative MAE']),
-    ('One row per model, origin, horizon',
-     ['target and forecast',
-      'the training-window scales of MASE and RMSSE'])), 'small')
 
 F('Common pitfalls in forecast evaluation', L(
     ('Checklist of \\refHAB',
@@ -1838,19 +1709,6 @@ F('Checks done by the researcher', L(
       'the number of variants tried',
       'choosing the best of many on the test data biases the result'])))
 
-F('Mini-case: audit of an assistant-written pipeline', L(
-    ('Constructed example',
-     ['an assistant asked for ``a strong day-ahead model for the Romanian load\'\'',
-      'suppose it adds a centred smoothed load feature',
-      'suppose it also scales all data at once']),
-    ('Audit on the course data',
-     ['centred 3-hour mean: MAE @{ll.c3} MW',
-      'clean pipeline @{ll.clean} MW, seasonal naive @{ll.sn} MW',
-      'full-sample scaling: a change of @{ll.gscale}\\%, small here but still a leak']),
-    ('Validation scheme',
-     ['shuffled 5-fold CV of the 7-day model: @{pu.s0} MW',
-      'blocked CV with a 7-day purge and embargo: @{pu.b7} MW'])), 'small')
-
 F('Project idea', L(
     ('Re-evaluate a published ML study',
      ['a load or price forecasting study, under the AITS protocol',
@@ -1893,7 +1751,10 @@ F('Conclusions (2/2)', L(
     ('Protocol',
      ['task, origins, baselines and measures fixed before any fit',
       'every other choice made on training data',
-      'the same rules in every chapter of the course'])), 'small')
+      'the same rules in every chapter of the course']),
+    ('Next: Chapter 2',
+     ['statistical benchmarks at scale and the M competitions',
+      'the protocol applied to thousands of series'])), 'small')
 
-D.references(bib(), per=13)
+D.references(bib(open(__file__).read()), per=13)
 D.write(V)

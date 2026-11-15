@@ -240,15 +240,20 @@ class Deck:
         self.FR.append(f'\\begin{{frame}}{{{title} {PROP}}}\n' + body + '\n\\end{frame}\n')
 
     def task(self, title, question, inputs, tasks, report, size='small', nb=None):
-        """Explicit task: question, inputs, numbered sub-tasks (full sentences), what to report."""
-        body = [f'\\item \\textbf{{Question}}: {question}']
+        """Explicit task: question, inputs, numbered sub-tasks, what to report.
+        Each label is a short level-1 bullet; its content goes in level-2 bullets.
+        inputs and report: a string or a list of strings (one idea per element)."""
+        def sub(xs):
+            xs = [xs] if isinstance(xs, str) else list(xs)
+            return ['    \\begin{itemize}'] + [f'        \\item {x}' for x in xs] + ['    \\end{itemize}']
+        body = ['    \\item \\textbf{Question}'] + sub(question)
         if inputs:
-            body.append(f'\\item \\textbf{{Inputs}}: {inputs}')
-        body.append('\\item \\textbf{Tasks}\n' + enum(*tasks))
+            body += ['    \\item \\textbf{Inputs}'] + sub(inputs)
+        body += ['    \\item \\textbf{Tasks}', '    \\begin{enumerate}'] + [f'        \\item {x}' for x in tasks] + ['    \\end{enumerate}']
         if report:
-            body.append(f'\\item \\textbf{{Report}}: {report}')
+            body += ['    \\item \\textbf{Report}'] + sub(report)
         if nb:
-            body.append(f'\\item Notebook: section {nb}')
+            body.append(f'    \\item Notebook: section {nb}')
         self.frame(title, '\\begin{itemize}\n' + '\n'.join(body) + '\n\\end{itemize}', size)
 
     # ---- seminar: the opening frames "Today's question and seminar structure (i/n)" (model: MFM, Seminar 1)
@@ -320,20 +325,22 @@ class Deck:
             (before, [f'{primer} ``Prerequisites for Today\'\' slides: the definitions and formulas used in the exercises', note]),
             ('Types of exercises', [ty['A'], ty['B'], ty['C']]),
             ('Each exercise is marked',
-             ['\\textbf{[Solved]}: the full solution is presented in the seminar, in the slides and in the notebook; it is the model to follow',
-              '\\textbf{[Proposed]}: you solve it yourselves, following the model; the solution is discussed in the seminar'])) + '\n\\end{frame}\n']
+             ['\\textbf{[Solved]}: worked out in the slides and the notebook, as a model',
+              '\\textbf{[Proposed]}: you solve it, and we discuss it in class'])) + '\n\\end{frame}\n']
         for i, page in enumerate(pages):
             out.append(f'\\begin{{frame}}{{{ttl(i + 2)}}}\n\\itemsize{{\\small}}\n' + items(*page) + '\n\\end{frame}\n')
         outputs = r['outputs'] or [
             'the answers to the A exercises',
             'one figure and one table for each B exercise',
-            'the analysis requested in C1 and the verdicts on the AI answer in C2, each with one line of justification',
+            'the analysis requested in C1',
+            'the verdicts on the AI answer in C2, each with one line of justification',
             'one sentence of interpretation for each exercise']
         out.append(f'\\begin{{frame}}{{{ttl(total)}}}\n\\itemsize{{\\small}}\n' + items(
             ('Outputs to produce', outputs),
-            ('Notebook for today: \\href{\\nb}{open the seminar notebook in Google Colab}',
-             ['each task names its notebook section']),
-            'Seminar: Prof.\\ Daniel Traian Pele, \\href{mailto:danpele@ase.ro}{danpele@ase.ro}') + '\n\\end{frame}\n')
+            ('Notebook for today',
+             ['\\href{\\nb}{open the seminar notebook in Google Colab}',
+              'each task names its notebook section']),
+            ('Seminar', ['Prof.\\ Daniel Traian Pele, \\href{mailto:danpele@ase.ro}{danpele@ase.ro}'])) + '\n\\end{frame}\n')
         return '\n'.join(out)
 
     def references(self, refs, per=16):

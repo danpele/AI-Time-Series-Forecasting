@@ -79,24 +79,23 @@ MSCA Digital Finance}
     \item \textbf{ALFRED}: ArchivaL Federal Reserve Economic Data (real-time vintages, St. Louis Fed)
     \item \textbf{APE}: Absolute Percentage Error
     \item \textbf{AR}: AutoRegressive (model); in event studies: Abnormal Return
-    \item \textbf{ARIMA}: AutoRegressive Integrated Moving Average (model)
     \item \textbf{ATS}: Advanced Time Series Analysis and Forecasting
     \item \textbf{CRPS}: Continuous Ranked Probability Score
     \item \textbf{CV}: Cross-Validation
     \item \textbf{DGP}: Data-Generating Process
+    \item \textbf{DIRMO}: DIRect Multiple-Output (multi-step forecast strategy)
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{DIRMO}: DIRect Multiple-Output (multi-step forecast strategy)
     \item \textbf{DM}: Diebold–Mariano (test)
     \item \textbf{ENTSO-E}: European Network of Transmission System Operators for Electricity
-    \item \textbf{ETS}: Error, Trend, Seasonality (exponential smoothing state space models)
     \item \textbf{FRED-MD}: FRED monthly database for macroeconomic research (McCracken and Ng 2016)
     \item \textbf{GIFT}: General Time Series Forecasting Model Evaluation (the GIFT-Eval benchmark)
     \item \textbf{GM}: Geometric Mean (of relative errors)
     \item \textbf{GW}: GigaWatt
     \item \textbf{IP}: Industrial Production (index)
+    \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
 \end{itemize}
 \end{column}
 \end{columns}
@@ -106,7 +105,6 @@ MSCA Digital Finance}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
     \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
     \item \textbf{MA}: Moving Average
     \item \textbf{MAE}: Mean Absolute Error
@@ -117,17 +115,16 @@ MSCA Digital Finance}
     \item \textbf{MIMO}: Multiple-Input Multiple-Output (forecast strategy)
     \item \textbf{ML}: Machine Learning
     \item \textbf{MLP}: MultiLayer Perceptron
+    \item \textbf{MPAE}: Mean Predictive Accuracy Error
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{MPAE}: Mean Predictive Accuracy Error
     \item \textbf{MSE}: Mean Squared Error
     \item \textbf{MW}: MegaWatt
     \item \textbf{NN5}: the NN5 forecasting competition for neural networks and computational intelligence (daily cash withdrawals)
     \item \textbf{OOS}: Out-Of-Sample
     \item \textbf{OWA}: Overall Weighted Average (of sMAPE and MASE relative to Naive 2)
-    \item \textbf{PCA}: Principal Component Analysis
     \item \textbf{RMSE}: Root Mean Squared Error
     \item \textbf{RMSSE}: Root Mean Squared Scaled Error
     \item \textbf{TSA}: Time Series Analysis (the prerequisite course)
@@ -176,15 +173,16 @@ MSCA Digital Finance}
 \begin{frame}{Roadmap of the chapter}
 \itemsize{\footnotesize}
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=0.35cm,
-  box/.style={draw=MainBlue, fill=MainBlue!8, rounded corners, align=center, minimum width=1.75cm, minimum height=0.95cm}]
+\begin{tikzpicture}[font=\tiny, node distance=0.22cm,
+  box/.style={draw=MainBlue, fill=MainBlue!8, rounded corners, align=center, minimum width=1.45cm, minimum height=0.95cm}]
 \node[box] (a) {\textbf{1. Task}\\information set\\origin, horizon};
 \node[box, right=of a] (b) {\textbf{2. Null}\\baselines};
 \node[box, right=of b] (c) {\textbf{3. Loss}\\error measures};
 \node[box, right=of c] (d) {\textbf{4. Validation}\\rolling origin, CV};
 \node[box, right=of d] (e) {\textbf{5. Threats}\\leakage};
 \node[box, right=of e, fill=IDAred!10, draw=IDAred] (f) {\textbf{6. Protocol}\\AITS backtest};
-\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f} \draw[-{Latex}, thick, MainBlue] (\x) -- (\y);
+\node[box, right=of f] (g) {\textbf{7. AI}\\assistants\\in research};
+\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f, f/g} \draw[-{Latex}, thick, MainBlue] (\x) -- (\y);
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
@@ -200,6 +198,11 @@ MSCA Digital Finance}
         \item threats: how information from the future enters a pipeline
         \item protocol: the rules applied in every chapter of the course
     \end{itemize}
+    \item AI for scientific discovery
+    \begin{itemize}
+        \item the protocol applied to pipelines written with an AI assistant
+        \item followed by the conclusions of the chapter
+    \end{itemize}
 \end{itemize}
 \end{frame}
 
@@ -214,7 +217,7 @@ MSCA Digital Finance}
         \item MAPE: mean absolute percentage error
         \item MASE (mean absolute scaled error): MAE relative to an in-sample naive forecast
     \end{itemize}
-    \item AR and MA processes (\aitschlink{https://danpele.github.io/Time-Series-Analysis/EN/Courses/chapter0_introduction.pdf}{TSA, Chapter 0})
+    \item AR and MA processes (\aitschlink{https://danpele.github.io/Time-Series-Analysis/EN/Courses/chapter2_arma_models.pdf}{TSA, Chapter 2})
     \begin{itemize}
         \item AR($p$): $y_t = c + \phi_1 y_{t-1} + \dots + \phi_p y_{t-p} + \varepsilon_t$, with $\varepsilon_t$ white noise
         \item MA(1): $y_t = \varepsilon_t + \theta\varepsilon_{t-1}$, invertible if $|\theta| < 1$
@@ -658,8 +661,9 @@ Sunday & 5.28 & \ensuremath{-}16.4 \\
     \end{itemize}
     \item Data enter $\mathcal{F}_t$ when published
     \begin{itemize}
-        \item a day-ahead load forecast is due around noon of the previous day
-        \item this chapter uses the end of that day as origin, a simplification
+        \item a day-ahead load forecast is issued at 12:00 of the previous day
+        \item the load of the afternoon and evening of that day is not yet observed
+        \item the 24 target hours are 13 to 36 hours ahead
         \item macroeconomic data appear with lags and are revised (Section 5)
     \end{itemize}
 \end{itemize}
@@ -785,7 +789,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Recursive and direct estimation: theory (1/2)}
+\begin{frame}{Recursive and direct estimation: theory and evidence}
 \itemsize{\small}
 \begin{itemize}
     \item Correct model: recursive is efficient
@@ -796,27 +800,13 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
     \item Misspecified model: direct is robust
     \begin{itemize}
         \item the iterated forecast inherits a bias that can grow with $h$
-        \item the direct forecast estimates the best linear $h$-step predictor directly
+        \item the direct forecast estimates the best linear $h$-step predictor
     \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Recursive and direct estimation: theory (2/2)}
-\itemsize{\small}
-\begin{itemize}
-    \item 170 US monthly macro series \refMSW
+    \item Evidence
     \begin{itemize}
-        \item iterated AR forecasts tend to beat direct ones
-        \item the advantage grows with the horizon when long lags are allowed
-    \end{itemize}
-    \item NN5 competition \refBTBAS
-    \begin{itemize}
-        \item daily cash withdrawals
-        \item multiple-output strategies performed best
-    \end{itemize}
-    \item No general winner
-    \begin{itemize}
-        \item the choice is made horizon by horizon in the backtest
+        \item 170 US monthly macro series: iterated AR forecasts tend to win \refMSW
+        \item NN5 daily cash withdrawals: multiple-output strategies best \refBTBAS
+        \item no general winner: the choice is made in the backtest
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -830,7 +820,8 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \begin{itemize}
     \item Romanian load, day-ahead, 2025--2026
     \begin{itemize}
-        \item 681 daily origins at 23:00, 1 January 2025 to 12 November 2026
+        \item 681 forecast days, 1 January 2025 to 12 November 2026
+        \item issued at 12:00 of the previous day
         \item refit every 28 days on the last 364 days
         \item recursive: lags 1--24 and 168
         \item direct: last 24 hours and the same hour a week earlier
@@ -844,87 +835,21 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \begin{itemize}
     \item Direct is more accurate on average
     \begin{itemize}
-        \item MAE: direct 310 MW, recursive 342 MW
+        \item MAE: direct 340 MW, recursive 397 MW
         \item seasonal naive (lag 168): 414 MW
-        \item MASE: 0.726 (direct), 0.801 (recursive), 0.969 (seasonal naive)
     \end{itemize}
-    \item The gap depends on the horizon
+    \item The gap depends on the hour
     \begin{itemize}
-        \item $h = 1$ (midnight): 45, 58 and 230 MW
-        \item $h = 24$: 194, 204 and 253 MW
-        \item direct is better at 19 of 24 horizons
+        \item midnight, 13 hours ahead: 106, 187 and 230 MW
+        \item 23:00, 36 hours ahead: 222, 277 and 253 MW
+        \item direct is better at 21 of the 24 hours
     \end{itemize}
-    \item Why direct wins here
+    \item Hour-specific dynamics
     \begin{itemize}
         \item the linear one-step model cannot represent hour-specific dynamics
         \item the direct models can, with one equation per hour
     \end{itemize}
 \end{itemize}
-\end{frame}
-
-\begin{frame}{Local and global models}
-\itemsize{\footnotesize}
-\begin{itemize}
-    \item Local: one model per series
-\[
-\hat y_{i, t+h|t} = f\left(\mathcal{F}_{i,t}; \hat\theta_i\right), \qquad \hat\theta_i \text{ estimated on series } i \text{ only}
-\]
-    \begin{itemize}
-        \item $i = 1, \dots, N$: series index
-        \item ARIMA and ETS (exponential smoothing) are local (TSA, Chapters 3 and 4)
-    \end{itemize}
-    \item Global: one shared parameter vector
-\[
-\hat\theta = \arg\min_\theta \sum_{i=1}^{N} \sum_{t} L\left(y_{i,t+h}, f(\mathcal{F}_{i,t}; \theta)\right)
-\]
-    \begin{itemize}
-        \item $L$: loss function
-        \item a global model can reproduce local forecasts at higher complexity \refMMH
-    \end{itemize}
-    \item Evaluation of global models
-    \begin{itemize}
-        \item the train--test cut-off must be one calendar date for all series
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Model building as an iterative workflow}
-\itemsize{\footnotesize}
-\begin{columns}[T]
-\begin{column}{0.62\textwidth}
-\begin{itemize}
-    \item Box--Jenkins cycle (\aitschlink{https://danpele.github.io/Time-Series-Analysis/EN/Courses/chapter3_unit_roots_arima_models.pdf}{TSA, Chapter 3})
-    \begin{itemize}
-        \item identification, estimation, diagnostic checking, forecasting
-        \item repeated until the residuals pass the checks
-    \end{itemize}
-    \item Forecasting process \refPetro
-    \begin{itemize}
-        \item problem, data, model, evaluation, deployment, monitoring
-    \end{itemize}
-    \item Fixed before any fit
-    \begin{itemize}
-        \item target, horizons, origins, information set
-        \item baselines, error measures, test period
-    \end{itemize}
-    \item Made on training data only
-    \begin{itemize}
-        \item features, transformations, scaling, imputation
-        \item hyper-parameters and model choice
-    \end{itemize}
-    \item Box on model elaboration
-    \begin{itemize}
-        \item {\itshape ``Since all models are wrong the scientist cannot obtain a `correct' one by excessive elaboration.''} \refBoxB, p.\ 792
-    \end{itemize}
-\end{itemize}
-\end{column}
-\begin{column}{0.34\textwidth}
-\centering
-\includegraphics[height=0.48\textheight]{ch1_box.jpg}\\[1mm]
-\imgcap{George E.\ P.\ Box (1919--2013)}
-\imgcredit{https://commons.wikimedia.org/wiki/File:GeorgeEPBox_(cropped).jpg}{Photo: DavidMCEddy (2011); CC BY-SA 3.0; Wikimedia Commons}
-\end{column}
-\end{columns}
 \end{frame}
 
 \begin{frame}{Recap: the forecasting task}
@@ -940,9 +865,9 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
         \item recursive, direct and MIMO
         \item MIMO equals direct for linear least squares
     \end{itemize}
-    \item Global models pool series
+    \item The issue time defines the horizons
     \begin{itemize}
-        \item with them the train--test cut-off is one calendar date
+        \item day-ahead load: issued at 12:00, targets 13 to 36 hours ahead
     \end{itemize}
     \item Next: baselines
     \begin{itemize}
@@ -971,47 +896,9 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
     \end{itemize}
     \item Outline
     \begin{itemize}
-        \item baseline errors on the load by hour
         \item definitions of the baselines
-        \item evidence from the literature and from the load
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Baseline errors by hour of the day}
-\itemsize{\footnotesize}
-\begin{center}
-\includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch1_baselines_hour.pdf}
-\end{center}
-\vspace{-0.25cm}
-\begin{itemize}
-    \item Romanian load, day-ahead, 2025--2026
-    \begin{itemize}
-        \item 681 days, 1 January 2025 to 12 November 2026
-        \item mean absolute error (MAE) by target hour, log scale
-        \item the five baselines are defined on the next slides
-    \end{itemize}
-\end{itemize}
-\quantlet{AITS\_ch1\_baselines}{\qlurl{AITS_ch1_baselines}}
-\end{frame}
-
-\begin{frame}{Interpretation of the error by hour}
-\itemsize{\small}
-\begin{itemize}
-    \item Non-seasonal: one level for the day
-    \begin{itemize}
-        \item the non-seasonal baselines copy one level into the whole day
-        \item small error at night, large at the morning and evening peaks
-        \item 28-day mean barely better than naive: 762 against 773 MW
-    \end{itemize}
-    \item Seasonal baselines follow the profile
-    \begin{itemize}
-        \item lag 168 is most accurate at hour 3, least accurate at hour 12
-        \item midday is least stable: weather and solar generation behind the meter
-    \end{itemize}
-    \item Evaluation by hour
-    \begin{itemize}
-        \item a model for this load is compared with the seasonal naive hour by hour
+        \item their day-ahead accuracy on the load, by hour and by weekday
+        \item evidence from the literature and a weak comparator
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1025,7 +912,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \]
     \begin{itemize}
         \item $n$: length of the training window
-        \item optimal for white noise around a constant mean
+        \item optimal for white noise around a constant mean, $y_t = \mu + \varepsilon_t$
     \end{itemize}
     \item Naive: the last observation
 \[
@@ -1033,6 +920,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \]
     \begin{itemize}
         \item optimal for a random walk $y_t = y_{t-1} + \varepsilon_t$ under squared loss
+        \item in weather forecasting: persistence, the reference missing in 1861
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1048,40 +936,15 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
         \item the last observed value of the same season
         \item $m$: seasonal period (24 or 168 for hourly load)
         \item $\lceil h/m \rceil$: the smallest integer $\ge h/m$
-        \item for $h \le m$: the value $m$ steps before the target
+        \item optimal for $y_t = y_{t-m} + \varepsilon_t$
     \end{itemize}
     \item Drift: naive plus the average change
 \[
 \hat y_{t+h|t} = y_t + h\,\frac{y_t - y_{t-n+1}}{n - 1}
 \]
     \begin{itemize}
-        \item the line through the first and last observation of the window
-        \item extrapolated to the horizon \refFPP
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Baselines as optimal forecasts of simple processes}
-\itemsize{\small}
-\begin{center}
-\footnotesize
-\begin{tabular}{lll}
-\toprule
-\textbf{Baseline} & \textbf{Process for which it is optimal} & \textbf{Typical use} \\
-\midrule
-Mean & $y_t = \mu + \varepsilon_t$ & stationary series without dynamics \\
-Naive & $y_t = y_{t-1} + \varepsilon_t$ & prices, exchange rates \\
-Seasonal naive & $y_t = y_{t-m} + \varepsilon_t$ & strongly seasonal series \\
-Drift & $y_t = c + y_{t-1} + \varepsilon_t$ & trending series \\
-\bottomrule
-\end{tabular}
-\end{center}
-\begin{itemize}
-    \item Optimal under squared loss
-    \begin{itemize}
-        \item $\varepsilon_t$: white noise
-        \item optimal for every horizon
-        \item beating a baseline is the minimum evidence of learning more than this process
+        \item the line through the first and last observation of the window \refFPP
+        \item optimal for $y_t = c + y_{t-1} + \varepsilon_t$
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1089,12 +952,13 @@ Drift & $y_t = c + y_{t-1} + \varepsilon_t$ & trending series \\
 \begin{frame}{Day-ahead backtest design}
 \itemsize{\small}
 \begin{itemize}
-    \item Origins: last hour of each day
+    \item Issue time: 12:00 of the previous day
 \[
-\mathcal{O} = \left\{t : t \text{ is 23:00 of day } d - 1,\; d \ge \text{1 January 2025}\right\}, \qquad |\mathcal{O}| = 681
+\mathcal{O} = \left\{t : t \text{ is 12:00 of day } d - 1,\; d \ge \text{1 January 2025}\right\}, \qquad |\mathcal{O}| = 681
 \]
     \begin{itemize}
-        \item targets: the 24 hours of day $d$, horizons $h = 1, \dots, 24$
+        \item targets: the 24 hours of day $d$, horizons $h = 13, \dots, 36$
+        \item lag 24 for the hours 13--23: the value 48 hours earlier
     \end{itemize}
     \item Training windows
     \begin{itemize}
@@ -1103,8 +967,8 @@ Drift & $y_t = c + y_{t-1} + \varepsilon_t$ & trending series \\
     \end{itemize}
     \item Accuracy measures
     \begin{itemize}
-        \item MAE and RMSE: see the Prerequisites
-        \item MAPE, sMAPE, MASE and RMSSE: defined in Section 3
+        \item MAE and RMSE (Prerequisites)
+        \item other measures: Section 3
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1115,15 +979,16 @@ Drift & $y_t = c + y_{t-1} + \varepsilon_t$ & trending series \\
     \item Wednesday 5 March 2025, 18:00
     \begin{itemize}
         \item observed load $y = $ 7748 MW
-        \item lag 24: $\hat y = y_{T-24} = $ 7833 MW, error $e = y - \hat y = $ \ensuremath{-}86 MW
+        \item lag 24: 18:00 of Tuesday is unknown at the issue time
+        \item it uses Monday: $\hat y = y_{T-48} = $ 8062 MW, error \ensuremath{-}314 MW
         \item lag 168: $\hat y = y_{T-168} = $ 8333 MW, error \ensuremath{-}586 MW
     \end{itemize}
     \item MAE over the 24 hours of that day
 \[
-\mathrm{MAE}_d = \frac{1}{24}\sum_{h=1}^{24}\left|y_{t+h} - \hat y_{t+h|t}\right|
+\mathrm{MAE}_d = \frac{1}{24}\sum_{h=13}^{36}\left|y_{t+h} - \hat y_{t+h|t}\right|
 \]
     \begin{itemize}
-        \item lag 24: 131 MW
+        \item lag 24: 328 MW
         \item lag 168: 646 MW
     \end{itemize}
     \item A single day can mislead
@@ -1137,28 +1002,64 @@ Drift & $y_t = c + y_{t-1} + \varepsilon_t$ & trending series \\
 \itemsize{\small}
 \begin{center}
 \footnotesize
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrr}
 \toprule
-\textbf{Baseline} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE} & \textbf{sMAPE} & \textbf{MASE} & \textbf{RMSSE} \\
+\textbf{Baseline} & \textbf{MAE (MW)} & \textbf{RMSE (MW)} \\
 \midrule
-Mean (28 days) & 762 & 938 & 13.31 & 12.84 & 1.769 & 1.441 \\
-Naive & 773 & 938 & 13.46 & 13.04 & 1.797 & 1.440 \\
-Drift (28 days) & 771 & 936 & 13.46 & 13.02 & 1.794 & 1.437 \\
-Seasonal naive, lag 24 & 434 & 633 & 7.64 & 7.67 & 1.022 & 0.842 \\
-Seasonal naive, lag 168 & 414 & 599 & 7.23 & 7.14 & 0.953 & 0.800 \\
+Mean (28 days) & 765 & 942 \\
+Naive & 949 & 1203 \\
+Drift (28 days) & 962 & 1219 \\
+Seasonal naive, lag 24 & 528 & 733 \\
+Seasonal naive, lag 168 & 414 & 599 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{itemize}
-    \item Seasonal baselines halve the error
+    \item Lag 168 has the lowest error
     \begin{itemize}
-        \item MAE and RMSE in MW, MAPE and sMAPE in \%
         \item 681 forecast days of 24 hours
-        \item lag 168 has the lowest MAE on average
+        \item about half the error of the naive forecast
     \end{itemize}
-    \item Measures defined in Section 3
+    \item Naive and drift are the worst
     \begin{itemize}
-        \item percentage and scaled measures are listed here for completeness
+        \item the load at 12:00 is a poor forecast of the night hours
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Baseline errors by hour of the day}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch1_baselines_hour.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item Romanian load, day-ahead, 2025--2026
+    \begin{itemize}
+        \item 681 days, 1 January 2025 to 12 November 2026
+        \item mean absolute error (MAE) by target hour, log scale
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_baselines}{\qlurl{AITS_ch1_baselines}}
+\end{frame}
+
+\begin{frame}{Interpretation of the error by hour}
+\itemsize{\small}
+\begin{itemize}
+    \item Non-seasonal: one level for the day
+    \begin{itemize}
+        \item the non-seasonal baselines copy one level into the whole day
+        \item naive and drift copy the load at 12:00 into the night hours
+        \item the 28-day mean is closer to the night load: 765 against 949 MW
+    \end{itemize}
+    \item Seasonal baselines follow the profile
+    \begin{itemize}
+        \item lag 168 is most accurate at hour 3
+        \item it is least accurate at hour 12
+    \end{itemize}
+    \item Evaluation by hour
+    \begin{itemize}
+        \item a model for this load is compared with the seasonal naive hour by hour
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1183,13 +1084,14 @@ Seasonal naive, lag 168 & 414 & 599 & 7.23 & 7.14 & 0.953 & 0.800 \\
 \begin{frame}{Interpretation of the weekday pattern}
 \itemsize{\small}
 \begin{itemize}
-    \item Lag 24 wins from Tuesday to Friday
+    \item Lag 24 wins from Wednesday to Friday
     \begin{itemize}
-        \item 219 MW on Wednesdays, against 386 MW for lag 168
+        \item 267 MW on Wednesdays, against 386 MW for lag 168
     \end{itemize}
     \item Lag 24 fails after a change of day type
     \begin{itemize}
-        \item Mondays: 949 MW, because it copies Sunday
+        \item Mondays: 764 MW, it copies Sunday and Saturday
+        \item Tuesdays: 744 MW, the afternoon is copied from Sunday
         \item Saturdays and Sundays are also worse
     \end{itemize}
     \item Lag 168 fails on holidays
@@ -1197,52 +1099,22 @@ Seasonal naive, lag 168 & 414 & 599 & 7.23 & 7.14 & 0.953 & 0.800 \\
         \item MAE 700 MW on public holidays
         \item 401 MW on other days
     \end{itemize}
-    \item Average and typical day differ
+    \item The issue time shapes the result
     \begin{itemize}
-        \item lag 24 is more accurate on 52.3\% of the days
-        \item lag 168 still wins on average
+        \item lag 24 is more accurate on 41.1\% of the days
+        \item the afternoon hours of the previous day are not yet observed
     \end{itemize}
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The M forecasting competitions}
-\itemsize{\small}
-\begin{itemize}
-    \item Open competitions organised by Spyros Makridakis
-    \begin{itemize}
-        \item participants submit forecasts for a common set of series
-        \item accuracy is computed by the organisers on held-out data
-    \end{itemize}
-    \item M3 \refMH
-    \begin{itemize}
-        \item 3003 yearly, quarterly, monthly and other series
-        \item accuracy measured mainly by the sMAPE
-    \end{itemize}
-    \item M4 \refMSAb
-    \begin{itemize}
-        \item 100,000 series, from yearly to hourly
-        \item ranking by sMAPE, MASE and their combination (OWA)
-    \end{itemize}
-    \item M5 \refMSAc
-    \begin{itemize}
-        \item hierarchical daily unit sales of Walmart
-        \item accuracy measured by a weighted RMSSE
-    \end{itemize}
-    \item \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf}{Chapter 2}
-    \begin{itemize}
-        \item design, results and replication of the M competitions
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Baselines as the null hypothesis (1/2)}
+\begin{frame}{Baselines as the null hypothesis}
 \itemsize{\small}
 \begin{itemize}
     \item A claim is a test against a baseline
     \begin{itemize}
         \item $H_0$: the method is not more accurate than the baseline
         \item same origins and same loss for both
-        \item evidence: the out-of-sample loss difference and its test (\aitschlink{https://danpele.github.io/Advanced-Time-Series/EN/Courses/chapter1_forecast_evaluation.pdf}{ATS, Chapter 1})
+        \item evidence: the loss difference and its test (\aitschlink{https://danpele.github.io/Advanced-Time-Series/EN/Courses/chapter1_forecast_evaluation.pdf}{ATS, Chapter 1})
     \end{itemize}
     \item Large-scale evidence \refMSAa
     \begin{itemize}
@@ -1250,22 +1122,10 @@ Seasonal naive, lag 168 & 414 & 599 & 7.23 & 7.14 & 0.953 & 0.800 \\
         \item popular machine-learning (ML) methods against eight statistical methods
         \item the statistical methods were more accurate
     \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Baselines as the null hypothesis (2/2)}
-\itemsize{\small}
-\begin{itemize}
     \item A baseline also tests the pipeline
     \begin{itemize}
         \item a model worse than the seasonal naive points to an error in the pipeline
-        \item a first attempt far better than every baseline is suspicious
-        \item it calls for a leakage audit (Section 5)
-    \end{itemize}
-    \item A baseline can itself be engineered
-    \begin{itemize}
-        \item example: lag 24 on Tuesday to Friday, lag 168 otherwise
-        \item such a rule must also be fixed before the test period
+        \item a first attempt far better than every baseline calls for a leakage audit
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1346,7 +1206,6 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
     \begin{itemize}
         \item 675 origins, 1 January 2025 to 6 November 2026
         \item expanding window, refit every 28 days
-        \item MASE scaled by the in-sample seasonal naive with lag 7
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch1\_baselines}{\qlurl{AITS_ch1_baselines}}
@@ -1359,18 +1218,17 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
     \begin{itemize}
         \item MAE: rolling mean 10.63 GWh
         \item seasonal naive 8.57 GWh, calendar regression 8.55 GWh
-        \item MASE: 1.337, 1.079 and 1.072
         \item mean daily load: 143.5 GWh
     \end{itemize}
     \item Gain from the weekly structure alone
     \begin{itemize}
-        \item geometric mean of relative MAE against the rolling mean
-        \item seasonal naive 24.5\% better, calendar regression 23.0\% better
+        \item MAE relative to the rolling mean
+        \item seasonal naive 19.3\% lower, calendar regression 19.6\% lower
         \item seven days ahead: 11.55 against 8.56 and 8.57 GWh
     \end{itemize}
     \item A weak comparator inflates the gain
     \begin{itemize}
-        \item copying last week already beats the rolling weekly mean by 24.5\%
+        \item copying last week already reduces the MAE by 19.3\%
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1386,7 +1244,7 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
     \item For hourly load the period matters
     \begin{itemize}
         \item lag 168 wins on average
-        \item lag 24 wins on most working days
+        \item lag 24 wins from Wednesday to Friday
     \end{itemize}
     \item Same origins, horizons and measures
     \begin{itemize}
@@ -1412,120 +1270,16 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
         \item how forecast errors are measured and aggregated
         \item across hours, origins and series with different scales and units
     \end{itemize}
-    \item Six measures, different rankings
+    \item Different measures, different rankings
     \begin{itemize}
-        \item the table of baselines already contained six measures
-        \item their rankings partly differ
+        \item the same forecasts can be ranked differently by two measures
+        \item the measure is part of the claim
     \end{itemize}
     \item Outline
     \begin{itemize}
-        \item rankings on the FRED-MD panel
         \item four classes of measures, their formulas and failure modes
+        \item rankings of the load baselines and of forecasts on the FRED-MD panel
         \item the loss and the functional it rewards
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{One-step forecasters of the FRED-MD series}
-\itemsize{\small}
-\begin{itemize}
-    \item Data
-    \begin{itemize}
-        \item FRED-MD: monthly US macroeconomic panel of \refMN
-        \item all series transformed to stationarity (growth rates, differences)
-    \end{itemize}
-    \item Historical mean and naive
-\[
-\hat y_{t+1|t} = \bar y_t = \frac{1}{t}\sum_{s=1}^{t} y_s, \qquad \hat y_{t+1|t} = y_t
-\]
-    \item AR(1) by least squares
-\[
-y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \hat\phi_t\, y_t
-\]
-    \begin{itemize}
-        \item $\hat c_t, \hat\phi_t$: least-squares estimates on $y_1, \dots, y_t$
-        \item nests the mean ($\phi = 0$) and the naive ($c = 0$, $\phi = 1$)
-    \end{itemize}
-    \item Mean of the last 12 months
-\[
-\hat y_{t+1|t} = \frac{1}{12}\sum_{j=0}^{11} y_{t-j}
-\]
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Summaries in the ranking}
-\itemsize{\small}
-\begin{itemize}
-    \item Seven summaries of the same forecasts
-    \begin{itemize}
-        \item scale-dependent: mean MAE and mean RMSE across series
-        \item scaled: mean MASE and mean RMSSE
-        \item relative MAE against the naive: arithmetic and geometric mean
-        \item share of series on which a forecaster is not the best
-    \end{itemize}
-    \item Definitions
-    \begin{itemize}
-        \item scaled and relative measures: following slides
-    \end{itemize}
-    \item Ranking within each row
-    \begin{itemize}
-        \item rank 1 is the best
-        \item the summary value is in brackets
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Rankings of one-step forecasters under alternative summaries}
-\itemsize{\footnotesize}
-\begin{center}
-\includegraphics[width=0.97\textwidth,height=0.54\textheight,keepaspectratio]{aits_ch1_metric_ranks.pdf}
-\end{center}
-\vspace{-0.25cm}
-\begin{itemize}
-    \item FRED-MD, 88 series without gaps
-    \begin{itemize}
-        \item all observed from 1960
-        \item 321 monthly origins, January 2000 to September 2026
-        \item expanding estimation window, one-step forecasts
-    \end{itemize}
-\end{itemize}
-\quantlet{AITS\_ch1\_error\_measures}{\qlurl{AITS_ch1_error_measures}}
-\end{frame}
-
-\begin{frame}{Interpretation of the rankings (1/2)}
-\itemsize{\small}
-\begin{itemize}
-    \item No percentage measures in this ranking
-    \begin{itemize}
-        \item the transformed series are growth rates and differences
-        \item they have no natural zero and change sign
-        \item 432 target values are exactly zero, in 21 series
-    \end{itemize}
-    \item Where percentage measures apply
-    \begin{itemize}
-        \item positive data measured from a natural zero, such as the load
-        \item their failure modes: next slides
-    \end{itemize}
-    \item Scale-dependent: naive first
-    \begin{itemize}
-        \item the mean RMSE across series is dominated by the series with the largest scale
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Interpretation of the rankings (2/2)}
-\itemsize{\small}
-\begin{itemize}
-    \item Scaled and relative measures agree
-    \begin{itemize}
-        \item MASE, RMSSE and the geometric mean of relative MAE
-        \item AR(1) first (MASE 0.931)
-        \item then the 12-month mean, then the naive forecast
-    \end{itemize}
-    \item Choose the measure in advance
-    \begin{itemize}
-        \item seven summaries and four forecasters leave room for choice
-        \item a favourable ranking can be found after the fact
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1649,36 +1403,19 @@ Scaled & $q_t = e_t/s$ & MASE, RMSSE & needs a non-constant training window \\
 \begin{frame}{Absolute and symmetric percentage errors}
 \itemsize{\footnotesize}
 \begin{center}
-\includegraphics[width=0.97\textwidth,height=0.56\textheight,keepaspectratio]{aits_ch1_smape.pdf}
+\includegraphics[width=0.97\textwidth,height=0.46\textheight,keepaspectratio]{aits_ch1_smape.pdf}
 \end{center}
 \vspace{-0.25cm}
 \begin{itemize}
-    \item Actual value $y = 100$
+    \item Actual value $y = 100$, error as a function of $\hat y$
     \begin{itemize}
-        \item each error as a function of the forecast $\hat y$
+        \item APE: linear, unbounded above
+        \item sAPE: bounded by 200, steeper below the actual value
+        \item for $\hat y = 300$: APE 200, sAPE 100.0
+        \item large over-forecasts are cheap: the sMAPE is unsuitable for fitting models
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch1\_error\_measures}{\qlurl{AITS_ch1_error_measures}}
-\end{frame}
-
-\begin{frame}{Interpretation of the two percentage errors}
-\itemsize{\small}
-\begin{itemize}
-    \item APE: linear, unbounded above
-    \begin{itemize}
-        \item for $\hat y \to 0$ it tends to 100
-    \end{itemize}
-    \item sAPE: bounded by 200
-    \begin{itemize}
-        \item steeper below the actual value
-        \item for $\hat y = 300$ the APE is 200 and the sAPE 100.0
-    \end{itemize}
-    \item sMAPE as a training loss
-    \begin{itemize}
-        \item large over-forecasts are penalised little
-        \item it is unsuitable for fitting models
-    \end{itemize}
-\end{itemize}
 \end{frame}
 
 \begin{frame}{Scaled errors: MASE}
@@ -1702,7 +1439,8 @@ Scaled & $q_t = e_t/s$ & MASE, RMSSE & needs a non-constant training window \\
     \end{itemize}
     \item Scale from the training window
     \begin{itemize}
-        \item the scale is computed on the training window of each origin
+        \item computed on data before each origin
+        \item here: the 364 days before the issue time, the same for every model
         \item a scale computed on the test period puts test information into the measure
     \end{itemize}
 \end{itemize}
@@ -1713,11 +1451,12 @@ Scaled & $q_t = e_t/s$ & MASE, RMSSE & needs a non-constant training window \\
 \begin{itemize}
     \item Root mean squared scaled error
 \[
-\mathrm{RMSSE} = \left(\frac{\frac{1}{T}\sum_{t} e_t^2}{\frac{1}{n-1}\sum_{i=2}^{n}(y_i - y_{i-1})^2}\right)^{1/2}
+\mathrm{RMSSE} = \left(\frac{\frac{1}{T}\sum_{t} e_t^2}{\frac{1}{n-m}\sum_{i=m+1}^{n}(y_i - y_{i-m})^2}\right)^{1/2}
 \]
     \begin{itemize}
-        \item the measure of the M5 competition \refMSAc
-        \item denominator: in-sample mean squared error of the one-step naive forecast
+        \item the measure of the M5 competition \refMSAc, with $m = 1$
+        \item denominator: in-sample MSE of the seasonal naive forecast
+        \item the root is taken after averaging the squared errors
     \end{itemize}
     \item Squared errors and the mean
     \begin{itemize}
@@ -1734,21 +1473,157 @@ Scaled & $q_t = e_t/s$ & MASE, RMSSE & needs a non-constant training window \\
     \item Wednesday 5 March 2025, seasonal naive
     \begin{itemize}
         \item forecasts of the 24 hours of the day
-        \item MAE of the day: lag 24 131 MW, lag 168 646 MW
+        \item MAE of the day: lag 24 328 MW, lag 168 646 MW
     \end{itemize}
     \item Scale: in-sample seasonal naive
 \[
-s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 429\ \text{MW}
+s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 422\ \text{MW}
 \]
     \begin{itemize}
-        \item one-step seasonal naive with $m = 24$ on the 28 training days
+        \item seasonal naive with $m = 24$ on the 364 days before the issue time
     \end{itemize}
     \item MASE of the day
 \[
-\mathrm{MASE}_{24} = \frac{131}{429} = 0.306, \qquad \mathrm{MASE}_{168} = \frac{646}{429} = 1.508
+\mathrm{MASE}_{24} = \frac{328}{422} = 0.779, \qquad \mathrm{MASE}_{168} = \frac{646}{422} = 1.532
 \]
     \begin{itemize}
-        \item the averages over all 681 days are in the baseline table
+        \item averages over all 681 days: later in this section
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The M forecasting competitions}
+\itemsize{\small}
+\begin{itemize}
+    \item Open competitions organised by Spyros Makridakis
+    \begin{itemize}
+        \item participants submit forecasts for a common set of series
+        \item accuracy is computed by the organisers on held-out data
+    \end{itemize}
+    \item M3 \refMH
+    \begin{itemize}
+        \item 3003 yearly, quarterly, monthly and other series
+        \item accuracy measured mainly by the sMAPE
+    \end{itemize}
+    \item M4 \refMSAb
+    \begin{itemize}
+        \item 100,000 series, from yearly to hourly
+        \item ranking by sMAPE, MASE and their combination (OWA)
+    \end{itemize}
+    \item M5 \refMSAc
+    \begin{itemize}
+        \item hierarchical daily unit sales of Walmart
+        \item accuracy measured by a weighted RMSSE
+    \end{itemize}
+    \item \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf}{Chapter 2}
+    \begin{itemize}
+        \item design, results and replication of the M competitions
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Day-ahead baselines under six measures}
+\itemsize{\small}
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Baseline} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE} & \textbf{sMAPE} & \textbf{MASE} & \textbf{RMSSE} \\
+\midrule
+Mean (28 days) & 765 & 942 & 13.36 & 12.89 & 1.793 & 1.504 \\
+Naive & 949 & 1203 & 15.84 & 17.12 & 2.220 & 1.917 \\
+Drift (28 days) & 962 & 1219 & 16.07 & 17.39 & 2.250 & 1.942 \\
+Seasonal naive, lag 24 & 528 & 733 & 9.26 & 9.21 & 1.238 & 1.171 \\
+Seasonal naive, lag 168 & 414 & 599 & 7.23 & 7.14 & 0.969 & 0.956 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+    \item Units
+    \begin{itemize}
+        \item MAE and RMSE in MW, MAPE and sMAPE in \%
+        \item MASE and RMSSE: scale of the 364 days before the issue time
+    \end{itemize}
+    \item One ranking under all six measures
+    \begin{itemize}
+        \item the load is positive and far from zero
+        \item lag 168 is the only baseline with MASE below 1
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{One-step forecasters of the FRED-MD series}
+\itemsize{\small}
+\begin{itemize}
+    \item Data
+    \begin{itemize}
+        \item FRED-MD: monthly US macroeconomic panel of \refMN
+        \item all series transformed to stationarity (growth rates, differences)
+    \end{itemize}
+    \item Historical mean and naive
+\[
+\hat y_{t+1|t} = \bar y_t = \frac{1}{t}\sum_{s=1}^{t} y_s, \qquad \hat y_{t+1|t} = y_t
+\]
+    \item AR(1) by least squares
+\[
+y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \hat\phi_t\, y_t
+\]
+    \begin{itemize}
+        \item $\hat c_t, \hat\phi_t$: least-squares estimates on $y_1, \dots, y_t$
+        \item nests the mean ($\phi = 0$) and the naive ($c = 0$, $\phi = 1$)
+    \end{itemize}
+    \item Mean of the last 12 months
+\[
+\hat y_{t+1|t} = \frac{1}{12}\sum_{j=0}^{11} y_{t-j}
+\]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Rankings of one-step forecasters under alternative summaries}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.40\textheight,keepaspectratio]{aits_ch1_metric_ranks.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item FRED-MD, 88 series without gaps
+    \begin{itemize}
+        \item all observed from 1960
+        \item 321 monthly origins, January 2000 to September 2026
+        \item expanding estimation window, one-step forecasts
+    \end{itemize}
+    \item Seven summaries, one per row
+    \begin{itemize}
+        \item mean MAE, RMSE, MASE and RMSSE across series
+        \item relative MAE against the naive, arithmetic and geometric mean
+        \item share of series on which the forecaster is not the best
+        \item rank 1 is the best, the value is in brackets
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_error\_measures}{\qlurl{AITS_ch1_error_measures}}
+\end{frame}
+
+\begin{frame}{Interpretation of the rankings}
+\itemsize{\footnotesize}
+\begin{itemize}
+    \item Scale-dependent summaries disagree
+    \begin{itemize}
+        \item mean MAE: AR(1) first, mean RMSE: naive first and AR(1) third
+        \item both are dominated by the series with the largest scale
+    \end{itemize}
+    \item Scaled and relative summaries agree
+    \begin{itemize}
+        \item MASE, RMSSE and the geometric mean of relative MAE
+        \item AR(1) first (MASE 0.931), then the 12-month mean, then the naive
+    \end{itemize}
+    \item No percentage measures here
+    \begin{itemize}
+        \item growth rates and differences have no natural zero and change sign
+        \item 432 target values are exactly zero, in 21 series
+    \end{itemize}
+    \item Choose the summary in advance
+    \begin{itemize}
+        \item seven summaries and four forecasters leave room for choice after the fact
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2018,7 +1893,7 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 429\ \text{MW}
 \begin{frame}{Interpretation of the corrections}
 \itemsize{\footnotesize}
 \begin{itemize}
-    \item Each loss rewards its functional
+    \item Pinball loss favours the quantile correction
     \begin{itemize}
         \item pinball loss ($\tau = 0.9$): the quantile correction wins
         \item mean and median lose 95.8\% and 96.0\%
@@ -2149,19 +2024,19 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 429\ \text{MW}
 \begin{itemize}
     \item The ranking depends on the block
     \begin{itemize}
-        \item lag 168 wins on 54\% of the blocks
-        \item lowest ratio 0.62, block starting 9 September 2026
-        \item highest ratio 1.30, block starting 1 January 2025
+        \item lag 168 wins on 88\% of the blocks
+        \item lowest ratio 0.53, block starting 9 September 2026
+        \item highest ratio 1.05, block starting 26 March 2025
     \end{itemize}
-    \item Rolling origin over the period: 0.953
+    \item Rolling origin over the period: 0.783
     \begin{itemize}
         \item the average over many origins
         \item far less sensitive to one unusual month
     \end{itemize}
     \item A single holdout picks one ratio
     \begin{itemize}
-        \item the January 2025 block contains the New Year holidays
-        \item it reverses the ranking
+        \item the block starting 26 March 2025 contains Easter (20--21 April 2025)
+        \item used alone, it reverses the ranking
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2216,27 +2091,11 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 429\ \text{MW}
         \item sliding: $\mathcal{T}_j = \{t_j - n + 1, \dots, t_j\}$, with fixed length $n$
         \item a sliding window adapts to structural change, at the cost of higher variance
     \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Refit frequency and gap}
-\itemsize{\small}
-\begin{itemize}
-    \item Refit every $k$-th origin
-\[
-\hat\theta_{j} = \hat\theta\left(\mathcal{T}_{k\lfloor (j-1)/k \rfloor + 1}\right), \qquad \hat y_{t_j+h|t_j} = f\left(y_{1:t_j}; \hat\theta_j\right)
-\]
+    \item Refit frequency $k$ and gap $g$
     \begin{itemize}
-        \item $k$: refit frequency, $\lfloor \cdot \rfloor$: integer part
-        \item between refits the model is applied to new data with old parameters
-    \end{itemize}
-    \item Gap $g$ before the origin
-\[
-\mathcal{T}_j^{(g)} = \{\dots, t_j - g\}
-\]
-    \begin{itemize}
-        \item the last $g$ observations before the origin are not used
-        \item it models a publication lag, or an embargo between training and test data
+        \item refit every $k$-th origin, old parameters in between
+        \item gap: the last $g$ observations before the origin are not used
+        \item it models a publication lag or an embargo
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2295,13 +2154,15 @@ y_t = g(\mathbf{x}_t, \theta) + \varepsilon_t, \qquad \mathbb{E}\left(\varepsilo
 \begin{frame}{Case study: design of Bergmeir, Hyndman and Koo (2018) (2/2)}
 \itemsize{\footnotesize}
 \begin{itemize}
-    \item Processes, 1000 trials each (Section 4.5)
+    \item Processes (Section 4.5)
     \begin{itemize}
         \item stationary AR(3) and invertible MA(1), new coefficients in every trial
         \item AR and MA roots real, modulus uniform on [1.1, 5], random sign
         \item Gaussian noise with unit variance
         \item seasonal AR(12) fitted to US accidental deaths 1973--1978
         \item its noise: Gaussian with the residual standard deviation (381)
+        \item linear models: 1000 trials, as in the paper
+        \item MLP: 100 trials
     \end{itemize}
     \item Criterion: error of the error estimate
 \[
@@ -2333,28 +2194,6 @@ y_t = g(\mathbf{x}_t, \theta) + \varepsilon_t, \qquad \mathbb{E}\left(\varepsilo
 \quantlet{AITS\_ch1\_bhk\_replication}{\qlurl{AITS_ch1_bhk_replication}}
 \end{frame}
 
-\begin{frame}{Interpretation of the replication (1/2)}
-\itemsize{\small}
-\begin{itemize}
-    \item Correct models: CV beats OOS
-    \begin{itemize}
-        \item AR(3) process, AR(3) model
-        \item MAPAE 0.094 (5-fold CV) against 0.137 (OOS)
-        \item the bias of both is small
-    \end{itemize}
-    \item nonDepCV is the least precise
-    \begin{itemize}
-        \item removing rows within lag 5 of a test row leaves few training rows
-        \item MAPAE 0.838 for AR(5)
-    \end{itemize}
-    \item Underfitting: the CV advantage vanishes
-    \begin{itemize}
-        \item seasonal AR(12) process, AR orders up to 5
-        \item MAPAE 100 (CV) against 105 (OOS)
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
 \begin{frame}{Replicated Table 1 of Bergmeir, Hyndman and Koo (2018)}
 \itemsize{\footnotesize}
 \begin{center}
@@ -2384,25 +2223,30 @@ AR(12) & OOS & 105 & 165 & \ensuremath{-}4 & \ensuremath{-}34 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Interpretation of the replication (2/2)}
-\itemsize{\footnotesize}
+\begin{frame}{Interpretation of the replication}
+\itemsize{\scriptsize}
 \begin{itemize}
+    \item Correct models: CV beats OOS
+    \begin{itemize}
+        \item AR(3): MAPAE 0.094 (5-fold CV) against 0.137 (OOS)
+        \item nonDepCV is the least precise: 0.838 for AR(5)
+    \end{itemize}
     \item Bias under misspecification
     \begin{itemize}
         \item seasonal AR(12), replication: MPAE \ensuremath{-}3 (CV), \ensuremath{-}4 (OOS)
         \item the paper: larger negative bias of CV, \ensuremath{-}60 against \ensuremath{-}34
-        \item the paper describes its seasonal process only qualitatively
+        \item our AR(12) coefficients are re-estimated, so levels differ from the paper
+        \item the ordering of the procedures is the same
     \end{itemize}
     \item Nonlinear model, 100 trials
     \begin{itemize}
-        \item MLP with 3 lags on the AR(3) process
+        \item MLP with 3 lags on the AR(3) process (one of the orders 1 to 5)
         \item MAPAE 0.205 (CV) against 0.230 (OOS)
         \item bias 0.088 against 0.041
     \end{itemize}
     \item Recommendation
     \begin{itemize}
-        \item $K$-fold CV for flexible autoregressions with uncorrelated errors
-        \item check the CV residuals
+        \item $K$-fold CV for autoregressions with uncorrelated errors, check the residuals
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2426,32 +2270,6 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Purging and embargo}
-\itemsize{\small}
-\begin{itemize}
-    \item Purging (\refLdP, Chapter 7)
-\[
-\mathcal{T}^{(g)}_k = \left\{s \notin \mathcal{V}_k : \min_{t \in \mathcal{V}_k}|s - t| > g\right\}
-\]
-    \begin{itemize}
-        \item remove training rows whose targets overlap a test target
-        \item $\mathcal{V}_k$: rows of test fold $k$, $g$: gap in days
-        \item $g \ge h$ removes all target overlap
-    \end{itemize}
-    \item Embargo after each test block
-    \begin{itemize}
-        \item remove also the rows right after the block
-        \item their inputs contain information from the test period
-        \item inputs built from moving averages need a larger gap
-    \end{itemize}
-    \item Blocked folds
-    \begin{itemize}
-        \item contiguous test blocks
-        \item purging then removes only rows at the block edges
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
 \begin{frame}{Purging and embargo around one test fold}
 \itemsize{\footnotesize}
 \begin{center}
@@ -2469,7 +2287,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item Training set of a contiguous test fold
+    \item Purging and embargo (\refLdP, Chapter 7)
 \[
 \mathcal{T}_k = \left\{t : t < \min \mathcal{V}_k - g\right\} \cup \left\{t : t > \max \mathcal{V}_k + g\right\}
 \]
@@ -2477,6 +2295,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
         \item $\mathcal{V}_k$: rows (origins) of test fold $k$
         \item $\min\mathcal{V}_k$, $\max\mathcal{V}_k$: its first and last row
         \item $g$: gap in rows, purged before the fold and embargoed after it
+        \item rows after the fold: their inputs contain test-period data
     \end{itemize}
     \item Choice of the gap
     \begin{itemize}
@@ -2606,7 +2425,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
     \begin{itemize}
         \item a leaky load pipeline
         \item definition and taxonomy
-        \item two further cases on FRED-MD
+        \item revised data and real-time vintages
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2621,7 +2440,9 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
     \item Ridge regression for each target hour
     \begin{itemize}
         \item 16\,333 target hours, 1 January 2025 to 12 November 2026
-        \item inputs: load 24, 48 and 168 hours earlier, last observed load
+        \item issued at 12:00 of the previous day
+        \item inputs: latest load at the same hour, load 48 and 168 hours earlier
+        \item load at 12:00 of the previous day
         \item calendar inputs: hour and weekday dummies, holiday flag
         \item leaky variants: full-sample scaling, centred moving averages of 24 or 3 hours
     \end{itemize}
@@ -2634,16 +2455,16 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
 \begin{itemize}
     \item The clean pipeline improves
     \begin{itemize}
-        \item MAE 279 MW against 414 MW for the seasonal naive
-        \item 32.6\% lower
+        \item MAE 309 MW against 414 MW for the seasonal naive
+        \item 25.4\% lower
     \end{itemize}
     \item Centred averages: false gains
     \begin{itemize}
-        \item 24 hours: 256 MW
+        \item 24 hours: 266 MW
         \item 3 hours: 34 MW, 91.8\% below the seasonal naive
         \item the 3-hour window contains the target itself
     \end{itemize}
-    \item Full-sample scaling: 0.0003\%
+    \item Full-sample scaling: 0.0002\%
     \begin{itemize}
         \item almost no effect for a linear model with stable inputs
         \item under drift the effect can be large
@@ -2744,102 +2565,6 @@ Sampling bias in the test set & test period chosen after seeing results \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Diffusion indexes and industrial production}
-\itemsize{\footnotesize}
-\begin{columns}[T]
-\begin{column}{0.64\textwidth}
-\begin{itemize}
-    \item Forecasting model of \refSW
-\[
-y^{h}_{t+h} = \alpha_h + \beta_h' \hat F_t + \sum_{j=0}^{p-1}\gamma_{hj}\, \Delta y_{t-j} + u_{t+h}
-\]
-    \begin{itemize}
-        \item $y^{h}_{t+h} = \frac{1200}{h}\ln(\mathrm{IP}_{t+h}/\mathrm{IP}_t)$, IP: industrial production
-        \item annualised IP growth over $h$ months
-        \item $\hat F_t$: $k$ principal-component factors of a large panel
-        \item $\Delta y_t$: monthly IP growth
-    \end{itemize}
-    \item Benchmark: AR without factors
-    \begin{itemize}
-        \item the same regression without $\hat F_t$
-        \item here: FRED-MD, 88 series, $k = 3$, $p = 3$, expanding window
-    \end{itemize}
-\end{itemize}
-\end{column}
-\begin{column}{0.32\textwidth}
-\centering
-\includegraphics[height=0.34\textheight]{ch1_ford_assembly_1913.jpg}\\[1mm]
-\imgcap{Assembly line, Ford Highland Park plant (1913)}
-\imgcredit{https://commons.wikimedia.org/wiki/File:Ford_assembly_line_-_1913.jpg}{Photo: unknown author (1913); public domain; Wikimedia Commons}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Recursive and full-sample factors}
-\itemsize{\small}
-\begin{itemize}
-    \item Clean: factors at each origin
-\[
-\hat F_s^{(t)} = \hat\Lambda_t' \tilde X_s, \quad s \le t, \qquad \hat\Lambda_t = \text{first } k \text{ eigenvectors of } \tfrac1t\textstyle\sum_{s \le t}\tilde X_s \tilde X_s'
-\]
-    \begin{itemize}
-        \item estimated from data up to $t$ only
-        \item $\tilde X_s$: panel standardised with means and variances up to $t$
-        \item $\hat\Lambda_t$: loadings
-    \end{itemize}
-    \item Leaky: one PCA on the full sample
-\[
-\hat F_s^{(T)} = \hat\Lambda_T' \tilde X_s^{(T)}
-\]
-    \begin{itemize}
-        \item the loadings and the standardisation use data up to 2026
-    \end{itemize}
-    \item Targets
-    \begin{itemize}
-        \item January 2000 to September 2026
-        \item horizons $h = 1, 6, 12$ months
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Diffusion-index forecasts of industrial production}
-\itemsize{\footnotesize}
-\begin{center}
-\includegraphics[width=0.97\textwidth,height=0.56\textheight,keepaspectratio]{aits_ch1_leak_fredmd.pdf}
-\end{center}
-\vspace{-0.25cm}
-\begin{itemize}
-    \item MSE relative to the AR benchmark
-    \begin{itemize}
-        \item factor model against AR, 321 targets, January 2000 to September 2026
-    \end{itemize}
-\end{itemize}
-\quantlet{AITS\_ch1\_leakage}{\qlurl{AITS_ch1_leakage}}
-\end{frame}
-
-\begin{frame}{Interpretation of the diffusion indexes}
-\itemsize{\footnotesize}
-\begin{itemize}
-    \item Recursive and full-sample: similar
-    \begin{itemize}
-        \item relative MSE at $h = 1, 6, 12$
-        \item recursive factors: 1.43, 1.73, 1.58
-        \item full-sample factors: 1.42, 1.70, 1.61
-        \item targets up to 2019: 0.99, 1.24, 1.22 and 0.98, 1.20, 1.28
-    \end{itemize}
-    \item Factors at best tie with the AR
-    \begin{itemize}
-        \item a tie at $h = 1$ up to 2019
-        \item worse at longer horizons and once the pandemic months enter
-    \end{itemize}
-    \item Leaks do not always flatter the model
-    \begin{itemize}
-        \item here the full-sample factors move the relative MSE by a few per cent
-        \item up or down
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
 \begin{frame}{Revised data and real-time vintages}
 \itemsize{\small}
 \begin{itemize}
@@ -2910,15 +2635,15 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \end{itemize}
     \item Centred features: false gains
     \begin{itemize}
-        \item a 32.6\% gain becomes 91.8\% with a centred 3-hour mean
+        \item a 25.4\% gain becomes 91.8\% with a centred 3-hour mean
     \end{itemize}
     \item Other leaks move results either way
     \begin{itemize}
-        \item full-sample factors, revised data
+        \item full-sample scaling, revised data
     \end{itemize}
     \item Next: the course protocol
     \begin{itemize}
-        \item the four sections become rules applied in every chapter
+        \item Sections 1--5 become rules applied in every chapter
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2975,29 +2700,6 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \begin{itemize}
         \item a pretraining-overlap check before any zero-shot comparison
         \item see Chapters 10 and 13
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The backtest harness of the course}
-\itemsize{\small}
-\begin{itemize}
-    \item Origins and backtest
-    \begin{itemize}
-        \item \texttt{origins(n, first, step, H)}: origins fixed in advance
-        \item \texttt{backtest(y, models, origins, H, window, size, refit\_every, gap, m)}
-        \item a model is any object with \texttt{fit(y\_train)} and \texttt{predict(history, H)}
-    \end{itemize}
-    \item Baselines and measures
-    \begin{itemize}
-        \item \texttt{Mean}, \texttt{Naive}, \texttt{SeasonalNaive(m)}, \texttt{Drift}
-        \item \texttt{summary}, \texttt{per\_horizon}: MAE, RMSE, MAPE, sMAPE, MASE, RMSSE
-        \item \texttt{relative(res, 'MAE', ref)}: geometric and arithmetic means of relative MAE
-    \end{itemize}
-    \item One row per model, origin, horizon
-    \begin{itemize}
-        \item target and forecast
-        \item the training-window scales of MASE and RMSSE
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -3109,29 +2811,6 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: audit of an assistant-written pipeline}
-\itemsize{\small}
-\begin{itemize}
-    \item Constructed example
-    \begin{itemize}
-        \item an assistant asked for ``a strong day-ahead model for the Romanian load''
-        \item suppose it adds a centred smoothed load feature
-        \item suppose it also scales all data at once
-    \end{itemize}
-    \item Audit on the course data
-    \begin{itemize}
-        \item centred 3-hour mean: MAE 34 MW
-        \item clean pipeline 279 MW, seasonal naive 414 MW
-        \item full-sample scaling: a change of 0.0003\%, small here but still a leak
-    \end{itemize}
-    \item Validation scheme
-    \begin{itemize}
-        \item shuffled 5-fold CV of the 7-day model: 122 MW
-        \item blocked CV with a 7-day purge and embargo: 253 MW
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
 \begin{frame}{Project idea}
 \itemsize{\small}
 \begin{itemize}
@@ -3173,7 +2852,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Baselines
     \begin{itemize}
         \item the seasonal naive with the right period is a strong null
-        \item lag 168 on the Romanian load: MASE 0.953
+        \item lag 168 on the Romanian load: MASE 0.969
         \item a rolling weekly mean is a weak comparator for daily load
     \end{itemize}
     \item Error measures
@@ -3206,6 +2885,11 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
         \item every other choice made on training data
         \item the same rules in every chapter of the course
     \end{itemize}
+    \item Next: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf}{Chapter 2}
+    \begin{itemize}
+        \item statistical benchmarks at scale and the M competitions
+        \item the protocol applied to thousands of series
+    \end{itemize}
 \end{itemize}
 \end{frame}
 
@@ -3220,21 +2904,19 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Aksu, T., Woo, G., Liu, J., Liu, X., Liu, C., Savarese, S., Xiong, C., \& Sahoo, D. (2024). GIFT-Eval: A benchmark for general time series forecasting model evaluation. arXiv:2410.10393. \href{https://arxiv.org/abs/2410.10393}{link}
     \item Ben Taieb, S., Bontempi, G., Atiya, A. F., \& Sorjamaa, A. (2012). A review and comparison of strategies for multi-step ahead time series forecasting based on the NN5 forecasting competition. \textit{Expert Systems with Applications}, 39(8), 7067--7083. \href{https://doi.org/10.1016/j.eswa.2012.01.039}{doi:10.1016/j.eswa.2012.01.039}
     \item Bergmeir, C., \& Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. \textit{Information Sciences}, 191, 192--213. \href{https://doi.org/10.1016/j.ins.2011.12.028}{doi:10.1016/j.ins.2011.12.028}
-    \item Bergmeir, C., Costantini, M., \& Benítez, J. M. (2014). On the usefulness of cross-validation for directional forecast evaluation. \textit{Computational Statistics \& Data Analysis}, 76, 132--143. \href{https://doi.org/10.1016/j.csda.2014.02.001}{doi:10.1016/j.csda.2014.02.001}
     \item Bergmeir, C., Hyndman, R. J., \& Koo, B. (2018). A note on the validity of cross-validation for evaluating autoregressive time series prediction. \textit{Computational Statistics \& Data Analysis}, 120, 70--83. \href{https://doi.org/10.1016/j.csda.2017.11.003}{doi:10.1016/j.csda.2017.11.003}
-    \item Box, G. E. P. (1976). Science and statistics. \textit{Journal of the American Statistical Association}, 71(356), 791--799. \href{https://doi.org/10.1080/01621459.1976.10480949}{doi:10.1080/01621459.1976.10480949}
     \item Box, G. E. P. (1979). Robustness in the strategy of scientific model building. In R. L. Launer \& G. N. Wilkinson (Eds.), \textit{Robustness in Statistics} (pp. 201--236). Academic Press. \href{https://doi.org/10.1016/B978-0-12-438150-6.50018-2}{doi:10.1016/B978-0-12-438150-6.50018-2}
     \item Burman, P., Chow, E., \& Nolan, D. (1994). A cross-validatory method for dependent data. \textit{Biometrika}, 81(2), 351--358. \href{https://doi.org/10.1093/biomet/81.2.351}{doi:10.1093/biomet/81.2.351}
     \item Cerqueira, V., Torgo, L., \& Mozetič, I. (2020). Evaluating time series forecasting models: An empirical study on performance estimation methods. \textit{Machine Learning}, 109(11), 1997--2028. \href{https://doi.org/10.1007/s10994-020-05910-7}{doi:10.1007/s10994-020-05910-7}
     \item Charney, J. G., Fjørtoft, R., \& von Neumann, J. (1950). Numerical integration of the barotropic vorticity equation. \textit{Tellus}, 2(4), 237--254. \href{https://doi.org/10.3402/tellusa.v2i4.8607}{doi:10.3402/tellusa.v2i4.8607}
     \item Chevillon, G. (2007). Direct multi-step estimation and forecasting. \textit{Journal of Economic Surveys}, 21(4), 746--785. \href{https://doi.org/10.1111/j.1467-6419.2007.00518.x}{doi:10.1111/j.1467-6419.2007.00518.x}
+    \item Croushore, D., \& Stark, T. (2001). A real-time data set for macroeconomists. \textit{Journal of Econometrics}, 105(1), 111--130. \href{https://doi.org/10.1016/S0304-4076(01)00072-0}{doi:10.1016/S0304-4076(01)00072-0}
 \end{itemize}
 \end{frame}
 
 \begin{frame}{References (2/3)}
 \itemsize{\tiny}
 \begin{itemize}
-    \item Croushore, D., \& Stark, T. (2001). A real-time data set for macroeconomists. \textit{Journal of Econometrics}, 105(1), 111--130. \href{https://doi.org/10.1016/S0304-4076(01)00072-0}{doi:10.1016/S0304-4076(01)00072-0}
     \item Davydenko, A., \& Fildes, R. (2013). Measuring forecasting accuracy: The case of judgmental adjustments to SKU-level demand forecasts. \textit{International Journal of Forecasting}, 29(3), 510--522. \href{https://doi.org/10.1016/j.ijforecast.2012.09.002}{doi:10.1016/j.ijforecast.2012.09.002}
     \item Gneiting, T. (2011). Making and evaluating point forecasts. \textit{Journal of the American Statistical Association}, 106(494), 746--762. \href{https://doi.org/10.1198/jasa.2011.r10138}{doi:10.1198/jasa.2011.r10138}
     \item Goodwin, P., \& Lawton, R. (1999). On the asymmetry of the symmetric MAPE. \textit{International Journal of Forecasting}, 15(4), 405--408. \href{https://doi.org/10.1016/S0169-2070(99)00007-2}{doi:10.1016/S0169-2070(99)00007-2}
@@ -3256,11 +2938,9 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. \textit{International Journal of Forecasting}, 38(4), 1346--1364. \href{https://doi.org/10.1016/j.ijforecast.2021.11.013}{doi:10.1016/j.ijforecast.2021.11.013}
     \item Marcellino, M., Stock, J. H., \& Watson, M. W. (2006). A comparison of direct and iterated multistep AR methods for forecasting macroeconomic time series. \textit{Journal of Econometrics}, 135(1--2), 499--526. \href{https://doi.org/10.1016/j.jeconom.2005.07.020}{doi:10.1016/j.jeconom.2005.07.020}
     \item McCracken, M. W., \& Ng, S. (2016). FRED-MD: A monthly database for macroeconomic research. \textit{Journal of Business \& Economic Statistics}, 34(4), 574--589. \href{https://doi.org/10.1080/07350015.2015.1086655}{doi:10.1080/07350015.2015.1086655}
-    \item Montero-Manso, P., \& Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. \textit{International Journal of Forecasting}, 37(4), 1632--1653. \href{https://doi.org/10.1016/j.ijforecast.2021.03.004}{doi:10.1016/j.ijforecast.2021.03.004}
     \item Petropoulos, F., Apiletti, D., Assimakopoulos, V., et al.\ (2022). Forecasting: Theory and practice. \textit{International Journal of Forecasting}, 38(3), 705--871. \href{https://doi.org/10.1016/j.ijforecast.2021.11.001}{doi:10.1016/j.ijforecast.2021.11.001}
     \item Racine, J. (2000). Consistent cross-validatory model-selection for dependent data: hv-block cross-validation. \textit{Journal of Econometrics}, 99(1), 39--61. \href{https://doi.org/10.1016/S0304-4076(00)00030-0}{doi:10.1016/S0304-4076(00)00030-0}
     \item Richardson, L. F. (1922). \textit{Weather Prediction by Numerical Process}. Cambridge University Press. \href{https://doi.org/10.1017/CBO9780511618291}{doi:10.1017/CBO9780511618291}
-    \item Stock, J. H., \& Watson, M. W. (2002). Macroeconomic forecasting using diffusion indexes. \textit{Journal of Business \& Economic Statistics}, 20(2), 147--162. \href{https://doi.org/10.1198/073500102317351921}{doi:10.1198/073500102317351921}
     \item Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: An analysis and review. \textit{International Journal of Forecasting}, 16(4), 437--450. \href{https://doi.org/10.1016/S0169-2070(00)00065-0}{doi:10.1016/S0169-2070(00)00065-0}
 \end{itemize}
 \end{frame}

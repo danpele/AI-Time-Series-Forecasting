@@ -4,6 +4,7 @@ ch1_common.py -- shared helpers of the Chapter 1 generators (lecture now, semina
 Numbers from Quantlets/Ch_01/ch1_numbers.json (generate_all_charts.py); the clickable citations of Chapter 1 (DOIs
 checked against Crossref on 14 November 2026: the title of each record matches; book and data pages answer HTTP 200).
 """
+import re
 
 import json
 import os
@@ -114,9 +115,12 @@ def url(v):
 REFS = ''.join(f'\\newcommand{{\\ref{k}}}{{\\href{{{url(v[0])}}}{{{v[1]}}}}}\n' for k, v in R.items())
 
 
-def bib():
-    """Bibliography entries (clickable), alphabetical by entry text."""
+def bib(source=None):
+    """Bibliography entries (clickable), alphabetical by entry text; with `source` (the generator's text) only the
+    entries cited there as \\ref<key>."""
     out = []
     for k, (u, _, e) in R.items():
+        if source is not None and not re.search(r'\\+ref' + k + r'(?![A-Za-z])', source):
+            continue
         out.append(e + f' \\href{{{url(u)}}}{{{"doi:" + u if not u.startswith("http") else "link"}}}')
     return sorted(out, key=lambda s: s.replace('\\', '').lower())

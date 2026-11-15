@@ -2,7 +2,7 @@
 
 Usage: python3 check_bullets.py EN/Courses/<deck>.tex
 Flags level-1 bullets longer than 48 visible characters and level-2 bullets longer than 85
-characters or joining two ideas with '; '. Math counts as two characters; acronym-glossary lines and verbatim quotations are skipped.
+characters or joining two ideas with '; '. Math counts as two characters; acronym-glossary lines, verbatim quotations and \\aiprompt items are skipped.
 Exit code 1 if anything is flagged.
 """
 import re
@@ -25,7 +25,7 @@ def main(path):
     for m in re.finditer(r'^( {4}| {8})\\item (.*)$', t, re.M):
         lvl = 1 if len(m.group(1)) == 4 else 2
         p = plain(m.group(2))
-        if '``' in p:                                         # a verbatim quotation is not split
+        if '``' in p or m.group(2).startswith('\\aiprompt'):   # verbatim quotations and AI prompts/answers are not split
             continue
         if re.match(r'^[A-Z][A-Za-z0-9-]*[A-Z0-9][A-Za-z0-9-]*: ', p) and lvl == 1:
             continue
