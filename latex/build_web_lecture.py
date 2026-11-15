@@ -271,7 +271,7 @@ SYM = {'ldots': '…', 'dots': '…', 'textbullet': '•', 'S': '§', '%': '%', 
        'textbar': '|', 'textquotesingle': '’', 'textquoteright': '’', 'textquoteleft': '‘', 'texttimes': '×', 'LaTeX': 'LaTeX', 'TeX': 'TeX', 'aa': 'å', 'o': 'ø', 'l': 'ł', 'i': 'ı', 'O': 'Ø', 'L': 'Ł'}
 ACCENT = {"'": '\u0301', '`': '\u0300', '^': '\u0302', '"': '\u0308', '~': '\u0303', 'c': '\u0327', 'v': '\u030c', 'u': '\u0306', '=': '\u0304',
           'H': '\u030b', '.': '\u0307', 'k': '\u0328', 'r': '\u030a'}
-EAT_SPACE = {'textquotesingle'}
+EAT_SPACE = {'textquotesingle', 'textquoteright', 'textquoteleft'}
 MATH_ENVS = {'equation', 'equation*', 'align', 'align*', 'gather', 'gather*', 'multline', 'multline*', 'eqnarray', 'eqnarray*', 'displaymath'}
 
 
