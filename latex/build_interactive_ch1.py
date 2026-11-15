@@ -224,7 +224,7 @@ TEXT_JS = r"""window.CH1_TEXT = {
   baseDow: (m, o) => [
     `MAE over 681 forecast days: lag 24 ${o.maeA} MW, lag ${m} ${o.maeB} MW`,
     `Wednesdays: lag 24 ${o.wedA} MW, lag ${m} ${o.wedB} MW; lag 24 on Mondays ${o.monA} MW, on Tuesdays ${o.tueA} MW`,
-    `Lag ${m} on public holidays: ${o.hol} MW; on other days: ${o.non} MW`,
+    `Public holidays: lag ${m} ${o.hol} MW (other days ${o.non} MW), lag 24 ${o.holA} MW`,
     `Lag 24 is more accurate on ${o.share}% of the days`],
   daily: (w, o) => [
     `MAE over 675 origins, horizons 1–7 days: rolling ${w}-day mean ${o.mae[0]}, seasonal naive (lag 7) ${o.mae[1]}, calendar regression ${o.mae[2]} GWh; mean daily load ${o.md} GWh`,

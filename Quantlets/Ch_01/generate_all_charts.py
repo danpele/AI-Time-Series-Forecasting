@@ -364,13 +364,15 @@ def fig_baselines(save_it=True):
     st.legend_outside_bottom(ax, ncol=3)
     plt.tight_layout()
     save('aits_ch1_baselines_hour', save_it)
+    hol_all = res[res.hol == 1].assign(a=lambda r: (r.y - r.yhat).abs()).groupby('model')['a'].mean()
     fig, ax = plt.subplots(figsize=(9, 3.4))
     w = 0.38
-    x = np.arange(7)
+    x = np.r_[np.arange(7), 7.6]                                   # the public holidays as an eighth group, set apart
     for i, k in enumerate(['Seasonal naive (24)', 'Seasonal naive (168)']):
-        ax.bar(x + (i - 0.5) * w, 1000 * byd.loc[k].values, w, color=COL[k], label=k)
+        ax.bar(x + (i - 0.5) * w, 1000 * np.r_[byd.loc[k].values, hol_all[k]], w, color=COL[k], label=k)
+    ax.axvline(7.0, color=st.MainBlue, lw=0.6, ls=':')
     ax.set_xticks(x)
-    ax.set_xticklabels(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+    ax.set_xticklabels(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Holiday'])
     ax.set_ylabel('MAE (MW)')
     st.legend_outside_bottom(ax, ncol=2)
     plt.tight_layout()
@@ -397,6 +399,7 @@ def fig_baselines(save_it=True):
             'mae_mw': {k: 1000 * float(S.loc[k, 'MAE']) for k in S.index},
             'dow': {k: [1000 * float(v) for v in byd.loc[k].values] for k in byd.index},
             'hol_mae': 1000 * float(hol.get(1, np.nan)), 'nonhol_mae': 1000 * float(hol.get(0, np.nan)),
+            'hol_mae24': 1000 * float(hol_all['Seasonal naive (24)']),
             'share_days_24_wins': float(np.mean(days.values < days7.values)),
             'hour_best168': int(byh.loc['Seasonal naive (168)'].idxmin()),
             'hour_worst168': int(byh.loc['Seasonal naive (168)'].idxmax())}

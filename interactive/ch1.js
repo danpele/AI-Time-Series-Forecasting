@@ -200,17 +200,18 @@ function snDays(m) {                 // per-day MAE of the seasonal naive with p
 function weekday(m) {
   const a = snDays(24), b = snDays(m), w = range(0, NO - 1, 1).map(i => dow(731 + i)), hol = range(0, NO - 1, 1).map(i => HOL.has(731 + i));
   const by = x => range(0, 6, 1).map(j => mean(x.filter((_, i) => w[i] === j)));
-  return { a: by(a), b: by(b), maeA: mean(a), maeB: mean(b), holB: mean(b.filter((_, i) => hol[i])), nonB: mean(b.filter((_, i) => !hol[i])),
+  return { a: by(a), b: by(b), maeA: mean(a), maeB: mean(b), holA: mean(a.filter((_, i) => hol[i])), holB: mean(b.filter((_, i) => hol[i])), nonB: mean(b.filter((_, i) => !hol[i])),
     share: mean(a.map((v, i) => (v < b[i] ? 1 : 0))) };
 }
 function drawBaseDow() {
   const k = +$('bd-k').value, m = 24 * k, r = weekday(m);
   $('bd-k-v').textContent = `${m} hours (${k} day${k > 1 ? 's' : ''})`;
-  plot('bd-c', [{ x: DOW, y: r.a.map(v => 1000 * v), name: 'Seasonal naive (24)', type: 'bar', marker: { color: K.red } },
-    { x: DOW, y: r.b.map(v => 1000 * v), name: `Seasonal naive (${m})`, type: 'bar', marker: { color: K.blue } }],
+  const XD = DOW.concat(['Holiday']);
+  plot('bd-c', [{ x: XD, y: r.a.concat([r.holA]).map(v => 1000 * v), name: 'Seasonal naive (24)', type: 'bar', marker: { color: K.red } },
+    { x: XD, y: r.b.concat([r.holB]).map(v => 1000 * v), name: `Seasonal naive (${m})`, type: 'bar', marker: { color: K.blue } }],
   lay({ barmode: 'group', xaxis: AX(''), yaxis: AX('MAE (MW)') }));
   out('bd-out', T.baseDow(m, { maeA: mw(r.maeA), maeB: mw(r.maeB), monA: mw(r.a[0]), tueA: mw(r.a[1]), wedA: mw(r.a[2]), wedB: mw(r.b[2]),
-    hol: mw(r.holB), non: mw(r.nonB), share: nf(100 * r.share, 1) }));
+    hol: mw(r.holB), holA: mw(r.holA), non: mw(r.nonB), share: nf(100 * r.share, 1) }));
 }
 
 // ---------------------------------------------------------------- 5. daily load: rolling mean, seasonal naive, calendar regression

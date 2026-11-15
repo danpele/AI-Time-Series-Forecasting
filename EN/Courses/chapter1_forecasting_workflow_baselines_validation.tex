@@ -1082,6 +1082,7 @@ Seasonal naive, lag 168 & 414 & 599 \\
         \item 1 January 2025 to 12 November 2026
         \item lag 24 copies the previous day
         \item lag 168 copies the same day a week earlier
+        \item Holiday: target days that are public holidays
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch1\_baselines}{\qlurl{AITS_ch1_baselines}}
@@ -1100,10 +1101,11 @@ Seasonal naive, lag 168 & 414 & 599 \\
         \item Tuesdays: 785 MW, the afternoon is copied from Sunday
         \item Saturdays and Sundays are also worse
     \end{itemize}
-    \item Lag 168 fails on holidays
+    \item Both fail on public holidays
     \begin{itemize}
-        \item MAE 700 MW on public holidays
-        \item 401 MW on other days
+        \item lag 168: MAE 700 MW on holidays, 401 MW on other days
+        \item lag 24: 728 MW on holidays
+        \item both copy a working day into a day with a Sunday-like load
     \end{itemize}
     \item The issue time shapes the result
     \begin{itemize}

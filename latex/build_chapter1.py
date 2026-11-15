@@ -186,6 +186,7 @@ for i, dname in enumerate(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']):
     P(f'b.sn168.{dname}', B['dow']['Seasonal naive (168)'][i], 0)
 P('b.hol', B['hol_mae'], 0)
 P('b.nonhol', B['nonhol_mae'], 0)
+P('b.hol24', B['hol_mae24'], 0)
 P('b.share24', 100 * B['share_days_24_wins'], 1)
 V.raw('b.hbest', str(B['hour_best168']))
 V.raw('b.hworst', str(B['hour_worst168']))
@@ -839,7 +840,8 @@ chart('Seasonal naive errors by day of the week', 'aits_ch1_baselines_dow', 'AIT
     ('MAE by weekday of the target day',
      ['@{b.first} to @{b.last}',
       'lag 24 copies the previous day',
-      'lag 168 copies the same day a week earlier'])], h='0.5\\textheight')
+      'lag 168 copies the same day a week earlier',
+      'Holiday: target days that are public holidays'])], h='0.5\\textheight')
 
 interp('the weekday pattern', [
     ('Lag 24 wins from Wednesday to Friday',
@@ -848,9 +850,10 @@ interp('the weekday pattern', [
      ['Mondays: @{b.sn24.mon} MW, it copies Sunday and Saturday',
       'Tuesdays: @{b.sn24.tue} MW, the afternoon is copied from Sunday',
       'Saturdays and Sundays are also worse']),
-    ('Lag 168 fails on holidays',
-     ['MAE @{b.hol} MW on public holidays',
-      '@{b.nonhol} MW on other days']),
+    ('Both fail on public holidays',
+     ['lag 168: MAE @{b.hol} MW on holidays, @{b.nonhol} MW on other days',
+      'lag 24: @{b.hol24} MW on holidays',
+      'both copy a working day into a day with a Sunday-like load']),
     ('The issue time shapes the result',
      ['lag 24 is more accurate on @{b.share24}\\% of the days',
       'the afternoon hours of the previous day are not yet observed'])])

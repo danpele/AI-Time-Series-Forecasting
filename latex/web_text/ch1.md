@@ -303,16 +303,16 @@ The non-seasonal baselines copy one level into the whole day. The naive and drif
 
 The seasonal baselines follow the daily profile. The seasonal naive with lag 168 is most accurate at hour 3, in the stable night load, and least accurate at hour 12, where the load of one week differs most from that of the next. A model for this load must therefore be compared with the seasonal naive forecast hour by hour, not only on its daily average.
 
-## Seasonal naive errors by day of the week {h=22ac5640}
-The figure splits the MAE of the two seasonal naive forecasts by weekday of the target day, over 1 January 2025 to 12 November 2026. Lag 24 copies the previous day and lag 168 the same day of the previous week; the weekday pattern of their errors shows where each assumption fails.
+## Seasonal naive errors by day of the week {h=57fd3794}
+The figure splits the MAE of the two seasonal naive forecasts by weekday of the target day, over 1 January 2025 to 12 November 2026. Lag 24 copies the previous day and lag 168 the same day of the previous week; the weekday pattern of their errors shows where each assumption fails. The last group, set apart, collects the target days that are public holidays, whatever their weekday.
 
 @after
 Moving the lag through multiples of 24 hours shows that only multiples of 168 copy the same type of day. Lag 336, the same weekday two weeks earlier, is still worse than lag 168, because it carries two weeks of change in level; lags that are not multiples of 168 copy a different weekday and are worse than both.
 
-## Interpretation of the weekday pattern {h=a57c0ffa}
+## Interpretation of the weekday pattern {h=fdd9b727}
 The previous-day forecast wins from Wednesday to Friday, when the days it copies, observed up to the issue time, are working days of the same type: on Wednesdays its MAE is 273 MW against 386 MW for lag 168. It fails after a change of day type. On Mondays it copies Sunday for the morning hours and Saturday for the afternoon, with an MAE of 741 MW; on Tuesdays the afternoon hours are copied from Sunday, because Monday afternoon is not yet observed at the issue time, and the MAE is 785 MW. On Saturdays and Sundays it also copies a different type of day.
 
-The weekly lag fails on holidays, where its MAE is 700 MW against 401 MW on other days, because it copies an ordinary day into a holiday and a holiday into the following week. Overall, lag 24 is more accurate on 40.2% of the days. The issue time shapes this result: with the afternoon of the previous day unobserved, the previous-day forecast reaches back two days for half of the hours, and a change of day type then affects two forecast days instead of one.
+Both forecasts fail on public holidays. The weekly lag has an MAE of 700 MW on holidays against 401 MW on other days, because it copies an ordinary day into a holiday and a holiday into the following week; the previous-day forecast has 728 MW, because it copies a working day into a day whose load resembles a Sunday. Overall, lag 24 is more accurate on 40.2% of the days. The issue time shapes this result: with the afternoon of the previous day unobserved, the previous-day forecast reaches back two days for half of the hours, and a change of day type then affects two forecast days instead of one.
 
 ## Baselines as the null hypothesis {h=73a2af77}
 A forecasting claim is a test against a baseline. The null hypothesis is
