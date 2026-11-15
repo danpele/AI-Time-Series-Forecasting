@@ -51,7 +51,7 @@
   <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_01" target="_blank" rel="noopener">Quantlets</a></li>
 </ul></nav>
 <main class="imain">
-<p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same forecasts. The ▶ button moves one parameter of the figure step by step: the profile year, the forecast origin, the window of a baseline, the seasonal lag, the summary used for ranking, the forecast, the compared method, the quantile level, the length of a holdout block, the order of the fitted model, the purge gap, the width of a centred window or the end of the evaluation sample.</p>
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same forecasts. The ▶ button moves one parameter of the figure step by step: the profile year, the lag of the autocorrelation, the forecast day, the window of a baseline, the seasonal lag, the summary used for ranking, the forecast, the compared method, the quantile level, the length of a holdout block, the order of the fitted model, the purge gap, the width of a centred window or the last vintage of the evaluation.</p>
 <p class="toc"><a href="#s-task">The forecasting task</a> · <a href="#s-base">Baselines as the null hypothesis</a> · <a href="#s-err">Error measures and their pathologies</a> · <a href="#s-val">Validation for dependent data</a> · <a href="#s-leak">Leakage</a></p>
 <h2 class="sec" id="s-task">The forecasting task</h2>
 <section class="blk" id="load">
@@ -61,44 +61,64 @@
       <figcaption>Slide 13</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ov-y">Profile and range of</label><select id="ov-y"><option value="0" selected>All years</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div><button class="btn play" id="ov-play" type="button"></button></div><div class="charts "><div class="chart" id="ov-a"></div><div class="chart" id="ov-b"></div></div><ul class="out" id="ov-out"></ul></div>
   </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which year of the sample has the highest mean load?</div>
+  <details><summary>Answer</summary><p>2024, with 6.18 GW; 2023 has 6.09 GW, 2025 6.11 GW and 2026, up to 12 November, 5.82 GW. The level does not move in one direction: a training window of several years mixes levels that differ by up to 0.36 GW in the annual mean.</p></details>
+</section>
+<section class="blk" id="week">
+  <h3>Weekly pattern of the load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=16" target="_blank" rel="noopener"><img src="slides/aits_ch1_load_week.jpg" alt="Slide 15: Weekly pattern of the load" loading="lazy"></a>
+      <figcaption>Slide 15</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="wk-y">Weeks of</label><select id="wk-y"><option value="0" selected>All years</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div><button class="btn play" id="wk-play" type="button"></button></div><div class="charts "><div class="chart" id="wk-c"></div></div><ul class="out" id="wk-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ restricts the average week to one year at a time. Does the weekly minimum fall on Sunday around noon in every year?</div>
+  <details><summary>Answer</summary><p>No. In 2024, 2025 and 2026 the minimum of the average week is on Sunday at 12:00 or 13:00, but in 2023 it is on Monday at 03:00 (4.76 GW), in the night after Sunday. The weekly maximum is on Wednesday at 20:00 in every year except 2026, when it moves to Tuesday at 20:00. The shape of the week is stable; the hours of its extremes are not.</p></details>
+</section>
+<section class="blk" id="acf">
+  <h3>Autocorrelation of the hourly load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=20" target="_blank" rel="noopener"><img src="slides/aits_ch1_load_acf.jpg" alt="Slide 19: Autocorrelation of the hourly load" loading="lazy"></a>
+      <figcaption>Slide 19</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ac-k">Lag k: <b id="ac-k-v"></b></label><input type="range" id="ac-k" min="1" max="504" step="1" value="168"></div><div class="ctl"><label for="ac-s">Right panel</label><select id="ac-s"><option value="1" selected>Weekly difference</option><option value="2">Daily difference</option></select></div><button class="btn play" id="ac-play" type="button"></button></div><div class="charts "><div class="chart" id="ac-a"></div><div class="chart" id="ac-b"></div></div><ul class="out" id="ac-out"></ul></div>
+  </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> Is the autocorrelation of the hourly load at lag 168 (one week) larger or smaller than at lag 24 (one day)?</div>
-  <details><summary>Answer</summary><p>Larger: 0.85 at lag 168 against 0.82 at lag 24 (and 0.96 at lag 1). The value one week earlier shares the hour and the type of day with the target; the value one day earlier shares only the hour, and on Mondays and Saturdays it comes from a different type of day. Autocorrelation of a seasonal series does not decay monotonically with the lag.</p></details>
+  <details><summary>Answer</summary><p>Larger: 0.85 at lag 168 against 0.82 at lag 24 (and 0.96 at lag 1). The value one week earlier shares the hour and the type of day with the target; the value one day earlier shares only the hour, and on Mondays and Saturdays it comes from a different type of day. The autocorrelation of a seasonal series does not decay monotonically with the lag.</p></details>
 </section>
 <section class="blk" id="rec-direct">
   <h3>Recursive and direct autoregressions for the day-ahead load</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=26" target="_blank" rel="noopener"><img src="slides/aits_ch1_rec_direct.jpg" alt="Slide 25: Recursive and direct autoregressions for the day-ahead load" loading="lazy"></a>
-      <figcaption>Slide 25</figcaption></figure>
-    <div class="live"><div class="ctls"><div class="ctl"><label for="rd-o">Forecast day (origin at 23:00 of the day before): <b id="rd-o-v"></b></label><input type="range" id="rd-o" min="0" max="680" step="1" value="63"></div><button class="btn play" id="rd-play" type="button"></button></div><div class="charts "><div class="chart" id="rd-a"></div><div class="chart" id="rd-b"></div></div><ul class="out" id="rd-out"></ul></div>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=31" target="_blank" rel="noopener"><img src="slides/aits_ch1_rec_direct.jpg" alt="Slide 30: Recursive and direct autoregressions for the day-ahead load" loading="lazy"></a>
+      <figcaption>Slide 30</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="rd-o">Forecast day (issued at 12:00 of the day before): <b id="rd-o-v"></b></label><input type="range" id="rd-o" min="0" max="680" step="1" value="63"></div><button class="btn play" id="rd-play" type="button"></button></div><div class="charts "><div class="chart" id="rd-a"></div><div class="chart" id="rd-b"></div></div><ul class="out" id="rd-out"></ul></div>
   </div>
-  <div class="ask"><span class="ask-tag">Question for the room</span> At how many of the 24 horizons is the direct autoregression more accurate than the recursive one?</div>
-  <details><summary>Answer</summary><p>At 19 of 24. The direct models have MAE 310 MW against 342 MW for the recursive model (MASE 0.726 against 0.801); at h = 1 the MAE is 45 against 58 MW and at h = 24 194 against 204 MW. The one-step linear model is misspecified for hour-specific dynamics, so iterating it accumulates bias; the efficiency argument for the recursive forecast holds only for a correct one-step model.</p></details>
+  <div class="ask"><span class="ask-tag">Question for the room</span> At how many of the 24 hours of the forecast day is the direct autoregression more accurate than the recursive one?</div>
+  <details><summary>Answer</summary><p>At 21 of 24. The direct models have MAE 340 MW against 397 MW for the recursive model; at midnight the MAE is 106 against 187 MW and at 23:00 222 against 277 MW, where the recursive forecast is worse than the seasonal naive (253 MW). The one-step linear model is misspecified for hour-specific dynamics, so iterating it from the issue time accumulates bias; the efficiency argument for the recursive forecast holds only for a correct one-step model.</p></details>
 </section><h2 class="sec" id="s-base">Baselines as the null hypothesis</h2>
 <section class="blk" id="base-hour">
   <h3>Baseline errors by hour of the day</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=32" target="_blank" rel="noopener"><img src="slides/aits_ch1_baselines_hour.jpg" alt="Slide 31: Baseline errors by hour of the day" loading="lazy"></a>
-      <figcaption>Slide 31</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=40" target="_blank" rel="noopener"><img src="slides/aits_ch1_baselines_hour.jpg" alt="Slide 39: Baseline errors by hour of the day" loading="lazy"></a>
+      <figcaption>Slide 39</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="bh-n">Window of the mean and drift baselines (days): <b id="bh-n-v"></b></label><input type="range" id="bh-n" min="1" max="56" step="1" value="28"></div><button class="btn play" id="bh-play" type="button"></button></div><div class="charts "><div class="chart" id="bh-c"></div></div><ul class="out" id="bh-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the window of the mean baseline from 1 to 56 days. What is the smallest MAE the mean baseline reaches?</div>
-  <details><summary>Answer</summary><p>About 723 MW, with an 8-day window (724 MW with a 1-day window, 762 MW with the 28 days of the slide). No window brings it near the seasonal naive with lag 168 (414 MW): a level, however it is averaged, cannot reproduce the daily profile. The drift baseline stays between 769 and 775 MW for every window.</p></details>
+  <details><summary>Answer</summary><p>About 730 MW, with a 7-day window (765 MW with the 28 days of the slide). No window brings it near the seasonal naive with lag 168 (414 MW): a level, however it is averaged, cannot reproduce the daily profile. The drift baseline falls from 1323 MW with a 1-day window to 957 MW with 56 days, because a short window estimates its slope from a part of the daily cycle.</p></details>
 </section>
 <section class="blk" id="base-dow">
   <h3>Seasonal naive errors by day of the week</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=40" target="_blank" rel="noopener"><img src="slides/aits_ch1_baselines_dow.jpg" alt="Slide 39: Seasonal naive errors by day of the week" loading="lazy"></a>
-      <figcaption>Slide 39</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=42" target="_blank" rel="noopener"><img src="slides/aits_ch1_baselines_dow.jpg" alt="Slide 41: Seasonal naive errors by day of the week" loading="lazy"></a>
+      <figcaption>Slide 41</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="bd-k">Lag of the second seasonal naive forecast: <b id="bd-k-v"></b></label><input type="range" id="bd-k" min="1" max="14" step="1" value="7"></div><button class="btn play" id="bd-play" type="button"></button></div><div class="charts "><div class="chart" id="bd-c"></div></div><ul class="out" id="bd-out"></ul></div>
   </div>
-  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the lag of the second seasonal naive forecast from 24 to 336 hours. Which lag gives the smallest MAE over all forecast days?</div>
-  <details><summary>Answer</summary><p>168 hours (MAE 414 MW). Lag 24 gives 434 MW and lag 336, also the same weekday, 498 MW: an older copy of the same weekday carries two weeks of level change. Lags that are not multiples of 168 copy another type of day and are worse than both (561 to 749 MW).</p></details>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the period of the second seasonal naive forecast from 24 to 336 hours. Which period gives the smallest MAE over all forecast days?</div>
+  <details><summary>Answer</summary><p>168 hours (MAE 414 MW). A period of 24 hours gives 528 MW and 336 hours, also the same weekday, 498 MW: an older copy of the same weekday carries two weeks of level change. Periods that are not multiples of 168 copy another type of day and are worse than both (561 to 749 MW).</p></details>
 </section>
 <section class="blk" id="daily">
   <h3>Rolling-mean, seasonal naive and calendar baselines for daily load</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=47" target="_blank" rel="noopener"><img src="slides/aits_ch1_daily_baselines.jpg" alt="Slide 46: Rolling-mean, seasonal naive and calendar baselines for daily load" loading="lazy"></a>
-      <figcaption>Slide 46</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=48" target="_blank" rel="noopener"><img src="slides/aits_ch1_daily_baselines.jpg" alt="Slide 47: Rolling-mean, seasonal naive and calendar baselines for daily load" loading="lazy"></a>
+      <figcaption>Slide 47</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="dl-w">Window of the rolling mean (days): <b id="dl-w-v"></b></label><input type="range" id="dl-w" min="1" max="28" step="1" value="7"></div><button class="btn play" id="dl-play" type="button"></button></div><div class="charts "><div class="chart" id="dl-c"></div></div><ul class="out" id="dl-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the window of the rolling mean of daily load from 1 to 28 days. Which window gives the smallest MAE?</div>
@@ -107,18 +127,18 @@
 <section class="blk" id="ranks">
   <h3>Rankings of one-step forecasters under alternative summaries</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=52" target="_blank" rel="noopener"><img src="slides/aits_ch1_metric_ranks.jpg" alt="Slide 51: Rankings of one-step forecasters under alternative summaries" loading="lazy"></a>
-      <figcaption>Slide 51</figcaption></figure>
-    <div class="live"><div class="ctls"><div class="ctl"><label for="rk-s">Summary: <b id="rk-s-v"></b></label><input type="range" id="rk-s" min="0" max="9" step="1" value="0"></div><button class="btn play" id="rk-play" type="button"></button></div><div class="charts "><div class="chart" id="rk-c"></div></div><ul class="out" id="rk-out"></ul></div>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=64" target="_blank" rel="noopener"><img src="slides/aits_ch1_metric_ranks.jpg" alt="Slide 63: Rankings of one-step forecasters under alternative summaries" loading="lazy"></a>
+      <figcaption>Slide 63</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="rk-s">Summary: <b id="rk-s-v"></b></label><input type="range" id="rk-s" min="0" max="6" step="1" value="0"></div><button class="btn play" id="rk-play" type="button"></button></div><div class="charts "><div class="chart" id="rk-c"></div></div><ul class="out" id="rk-out"></ul></div>
   </div>
-  <div class="ask"><span class="ask-tag">Question for the room</span> Under which summary does the historical mean rank first among the four one-step forecasters?</div>
-  <details><summary>Answer</summary><p>Under the median MAPE (227% against 597% for the naive forecast). Percentage errors reward forecasts that are small in absolute value, and the historical mean of a series transformed to stationarity is close to zero. Under the scaled and relative measures the historical mean ranks last and AR(1) first (MASE 0.931).</p></details>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Under which summary is AR(1) not ranked first among the four one-step forecasters?</div>
+  <details><summary>Answer</summary><p>Under the mean RMSE across series: the naive forecast is first (0.123), the mean of the last 12 months second (0.134) and AR(1) third (0.174). The average of RMSEs in the units of each series is decided by the few series with the largest errors. Under the scaled and relative summaries AR(1) is first (MASE 0.931).</p></details>
 </section>
 <section class="blk" id="smape">
   <h3>Absolute and symmetric percentage errors</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=60" target="_blank" rel="noopener"><img src="slides/aits_ch1_smape.jpg" alt="Slide 59: Absolute and symmetric percentage errors" loading="lazy"></a>
-      <figcaption>Slide 59</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=57" target="_blank" rel="noopener"><img src="slides/aits_ch1_smape.jpg" alt="Slide 56: Absolute and symmetric percentage errors" loading="lazy"></a>
+      <figcaption>Slide 56</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="sm-f">Forecast f: <b id="sm-f-v"></b></label><input type="range" id="sm-f" min="0" max="400" step="5" value="150"></div><button class="btn play" id="sm-play" type="button"></button></div><div class="charts "><div class="chart" id="sm-c"></div></div><ul class="out" id="sm-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> The forecast f = 50 of y = 100 has sAPE 66.7. Which over-forecast has the same sAPE?</div>
@@ -127,8 +147,8 @@
 <section class="blk" id="relmae">
   <h3>Arithmetic and geometric means of relative MAE</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=67" target="_blank" rel="noopener"><img src="slides/aits_ch1_relmae.jpg" alt="Slide 66: Arithmetic and geometric means of relative MAE" loading="lazy"></a>
-      <figcaption>Slide 66</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=68" target="_blank" rel="noopener"><img src="slides/aits_ch1_relmae.jpg" alt="Slide 67: Arithmetic and geometric means of relative MAE" loading="lazy"></a>
+      <figcaption>Slide 67</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="rm-a">Method compared with the naive forecast</label><select id="rm-a"><option value="0" selected>AR(1)</option><option value="1">Mean of the last 12 months</option><option value="2">Historical mean</option></select></div><button class="btn play" id="rm-play" type="button"></button></div><div class="charts "><div class="chart" id="rm-c"></div></div><ul class="out" id="rm-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> With the mean of the last 12 months in place of AR(1), do the arithmetic and the geometric means of relative MAE against the naive forecast agree on which method is better?</div>
@@ -137,8 +157,8 @@
 <section class="blk" id="elicit">
   <h3>Mean, median and quantile corrections of the seasonal naive forecast</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=73" target="_blank" rel="noopener"><img src="slides/aits_ch1_elicit.jpg" alt="Slide 72: Mean, median and quantile corrections of the seasonal naive forecast" loading="lazy"></a>
-      <figcaption>Slide 72</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=77" target="_blank" rel="noopener"><img src="slides/aits_ch1_elicit.jpg" alt="Slide 76: Mean, median and quantile corrections of the seasonal naive forecast" loading="lazy"></a>
+      <figcaption>Slide 76</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="el-t">Quantile level τ of the third correction and of the pinball loss: <b id="el-t-v"></b></label><input type="range" id="el-t" min="0.05" max="0.95" step="0.05" value="0.9"></div><button class="btn play" id="el-play" type="button"></button></div><div class="charts "><div class="chart" id="el-c"></div></div><ul class="out" id="el-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the quantile level τ. At τ = 0.5, which correction has the smallest pinball loss?</div>
@@ -147,18 +167,18 @@
 <section class="blk" id="holdout">
   <h3>Single holdouts and the rolling origin</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=79" target="_blank" rel="noopener"><img src="slides/aits_ch1_holdout.jpg" alt="Slide 78: Single holdouts and the rolling origin" loading="lazy"></a>
-      <figcaption>Slide 78</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=83" target="_blank" rel="noopener"><img src="slides/aits_ch1_holdout.jpg" alt="Slide 82: Single holdouts and the rolling origin" loading="lazy"></a>
+      <figcaption>Slide 82</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ho-w">Length of each holdout block (weeks): <b id="ho-w-v"></b></label><input type="range" id="ho-w" min="1" max="13" step="1" value="4"></div><button class="btn play" id="ho-play" type="button"></button></div><div class="charts "><div class="chart" id="ho-c"></div></div><ul class="out" id="ho-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ lengthens the holdout blocks from 1 to 13 weeks. What happens to the range of the MAE ratios across blocks?</div>
-  <details><summary>Answer</summary><p>It narrows: from 0.31–2.24 with 1-week blocks (97 blocks) to 0.62–1.30 with 4-week blocks and 0.84–1.16 with 13-week blocks (7 blocks), around the rolling-origin value 0.953. Longer blocks average more days, but even 13-week blocks still disagree with each other: a single holdout remains one draw.</p></details>
+  <details><summary>Answer</summary><p>It narrows: from 0.23–1.71 with 1-week blocks (97 blocks) to 0.53–1.05 with 4-week blocks and 0.68–0.96 with 13-week blocks (7 blocks), around the rolling-origin value 0.783. With 13-week blocks lag 168 wins on every block, but the ratio still ranges from 0.68 to 0.96: a single holdout remains one draw.</p></details>
 </section>
 <section class="blk" id="bhk">
   <h3>Precision of cross-validation and out-of-sample error estimates</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=87" target="_blank" rel="noopener"><img src="slides/aits_ch1_bhk.jpg" alt="Slide 86: Precision of cross-validation and out-of-sample error estimates" loading="lazy"></a>
-      <figcaption>Slide 86</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=90" target="_blank" rel="noopener"><img src="slides/aits_ch1_bhk.jpg" alt="Slide 89: Precision of cross-validation and out-of-sample error estimates" loading="lazy"></a>
+      <figcaption>Slide 89</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="bk-p">Order of the fitted AR model: <b id="bk-p-v"></b></label><input type="range" id="bk-p" min="1" max="5" step="1" value="3"></div><div class="ctl"><label for="bk-c">Criterion</label><select id="bk-c"><option value="0" selected>MAPAE (precision)</option><option value="1">MPAE (bias)</option></select></div><button class="btn play" id="bk-play" type="button"></button></div><div class="charts "><div class="chart" id="bk-g"></div></div><ul class="out" id="bk-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ raises the order of the fitted AR model from 1 to 5. How does the MAPAE of nonDepCV move on the AR(3) DGP?</div>
@@ -167,8 +187,8 @@
 <section class="blk" id="purge">
   <h3>Cross-validation of a 7-day-ahead model with overlapping targets</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=94" target="_blank" rel="noopener"><img src="slides/aits_ch1_purge.jpg" alt="Slide 93: Cross-validation of a 7-day-ahead model with overlapping targets" loading="lazy"></a>
-      <figcaption>Slide 93</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=95" target="_blank" rel="noopener"><img src="slides/aits_ch1_purge.jpg" alt="Slide 94: Cross-validation of a 7-day-ahead model with overlapping targets" loading="lazy"></a>
+      <figcaption>Slide 94</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="pg-g">Purge and embargo gap: <b id="pg-g-v"></b></label><input type="range" id="pg-g" min="0" max="9" step="1" value="0"></div><button class="btn play" id="pg-play" type="button"></button></div><div class="charts "><div class="chart" id="pg-a"></div><div class="chart" id="pg-b"></div></div><ul class="out" id="pg-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ widens the purge and embargo gap from 0 to 28 days. How does the error of blocked 5-fold CV move?</div>
@@ -177,34 +197,24 @@
 <section class="blk" id="leak-load">
   <h3>Clean and leaky day-ahead pipelines</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=100" target="_blank" rel="noopener"><img src="slides/aits_ch1_leak_load.jpg" alt="Slide 99: Clean and leaky day-ahead pipelines" loading="lazy"></a>
-      <figcaption>Slide 99</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=101" target="_blank" rel="noopener"><img src="slides/aits_ch1_leak_load.jpg" alt="Slide 100: Clean and leaky day-ahead pipelines" loading="lazy"></a>
+      <figcaption>Slide 100</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ll-w">Width w of the centred moving average: <b id="ll-w-v"></b></label><input type="range" id="ll-w" min="1" max="24" step="1" value="3"></div><button class="btn play" id="ll-play" type="button"></button></div><div class="charts "><div class="chart" id="ll-c"></div></div><ul class="out" id="ll-out"></ul></div>
   </div>
-  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ widens the centred moving average from 1 to 24 hours. Is there a width at which the leaky pipeline is no more accurate than the clean one (279 MW)?</div>
-  <details><summary>Answer</summary><p>No. Every width up to 24 hours gives an MAE below 279 MW: 0 MW at w = 1 (the feature is the target), 34 MW at w = 3 and 256 MW at w = 24. Every centred window of these widths contains the target hour; a wider window dilutes the leak but does not remove it.</p></details>
-</section>
-<section class="blk" id="leak-fredmd">
-  <h3>Diffusion-index forecasts of industrial production</h3>
-  <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=108" target="_blank" rel="noopener"><img src="slides/aits_ch1_leak_fredmd.jpg" alt="Slide 107: Diffusion-index forecasts of industrial production" loading="lazy"></a>
-      <figcaption>Slide 107</figcaption></figure>
-    <div class="live"><div class="ctls"><div class="ctl"><label for="lf-e">Last target month of the evaluation: <b id="lf-e-v"></b></label><input type="range" id="lf-e" min="0" max="320" step="1" value="320"></div><button class="btn play" id="lf-play" type="button"></button></div><div class="charts "><div class="chart" id="lf-c"></div></div><ul class="out" id="lf-out"></ul></div>
-  </div>
-  <div class="ask"><span class="ask-tag">Question for the room</span> Does the full-sample PCA make the factor model look better than the recursive PCA at every horizon?</div>
-  <details><summary>Answer</summary><p>No. Over 2000–2026 the relative MSE with full-sample factors is lower at h = 1 and h = 6 (1.42 against 1.43, 1.70 against 1.73) but higher at h = 12 (1.61 against 1.58); with targets up to 2019, 1.28 against 1.22 at h = 12. A leak is a bias of unknown sign, so a result that does not improve with it is not evidence that the pipeline is clean.</p></details>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ widens the centred moving average from 1 to 24 hours. Is there a width at which the leaky pipeline is no more accurate than the clean one (309 MW)?</div>
+  <details><summary>Answer</summary><p>No. Every width up to 24 hours gives an MAE below 309 MW: 0 MW at w = 1 (the feature is the target), 34 MW at w = 3 and 266 MW at w = 24. Every centred window of these widths contains the target hour; a wider window dilutes the leak but does not remove it.</p></details>
 </section>
 <section class="blk" id="realtime">
   <h3>Real-time and pseudo-out-of-sample forecast errors</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=111" target="_blank" rel="noopener"><img src="slides/aits_ch1_realtime.jpg" alt="Slide 110: Real-time and pseudo-out-of-sample forecast errors" loading="lazy"></a>
-      <figcaption>Slide 110</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=108" target="_blank" rel="noopener"><img src="slides/aits_ch1_realtime.jpg" alt="Slide 107: Real-time and pseudo-out-of-sample forecast errors" loading="lazy"></a>
+      <figcaption>Slide 107</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="rt-e">Last vintage date included in the RMSE: <b id="rt-e-v"></b></label><input type="range" id="rt-e" min="0" max="83" step="1" value="83"></div><button class="btn play" id="rt-play" type="button"></button></div><div class="charts "><div class="chart" id="rt-c"></div></div><ul class="out" id="rt-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> For vintages before 2020, which forecast has the larger RMSE: the one on the real-time vintage or the one on the latest data?</div>
   <details><summary>Answer</summary><p>The real-time forecast: 9.61 against 9.31, 3.3% larger. Over all 84 vintages the two RMSEs are 15.66 and 15.65, because the errors of the 2020 shock dominate both. Revisions of the last published month average 3.77 points against a standard deviation of monthly growth of 15.0.</p></details>
 </section>
-<p class="src foot">Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data, 1 January 2023 to 12 November 2026; FRED-MD, vintage of October 2026 (McCracken and Ng 2016); US industrial production, ALFRED and FRED (St. Louis Fed). The estimated models (recursive and direct autoregressions, calendar regression, ridge pipelines, diffusion indexes, real-time AR(3)), the Monte Carlo study and the random forests come from the code of the chapter; baselines, error measures and their aggregates are computed in the browser.</p>
+<p class="src foot">Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data, 1 January 2023 to 12 November 2026; FRED-MD, vintage of October 2026 (McCracken and Ng 2016); US industrial production, ALFRED and FRED (St. Louis Fed). The estimated models (recursive and direct autoregressions, calendar regression, ridge pipelines, real-time AR(3)), the Monte Carlo study and the random forests come from the code of the chapter; baselines, error measures and their aggregates are computed in the browser.</p>
 </main>
 </body>
 </html>

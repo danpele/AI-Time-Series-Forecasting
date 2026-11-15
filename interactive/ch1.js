@@ -25,10 +25,14 @@ const lay = extra => { const t = extra && extra.xaxis && extra.xaxis.title && ex
   return layout(Object.assign({ legend: { orientation: 'h', x: 0, xanchor: 'left', y: t ? -0.3 : -0.14, yanchor: 'top', bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } } }, extra)); };
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-// day-ahead origins: 23:00 of the day before each forecast day from 1 January 2025 (day_ahead_origins)
-const D0 = D.multistep.org0 + 1;                                      // first target hour (00:00 of 1 January 2025)
-const NO = D.multistep.n;                                             // 681 origins
+// day-ahead forecasts (day_ahead_origins): indexed by 23:00 of the day before each forecast day from 1 January 2025,
+// issued at 12:00 of that day: the last observation seen is GAP = 11 hours before the index, so the target hour h = 1..24
+// (00:00..23:00) lies h + GAP hours after the issue time
+const NO = D.multistep.n;                                             // 681 forecast days
+const GAP = D.multistep.gap;
 const orgOf = i => D.multistep.org0 + 24 * i;
+const issueOf = i => orgOf(i) - GAP;
+const snFc = (T, k, m) => Y[T - m * Math.ceil(k / m)];               // seasonal naive with period m for target T, k hours after the issue
 
 // ---------------------------------------------------------------- 1. the load: level, profiles, autocorrelation
 function overview(year) {
@@ -48,11 +52,9 @@ function overview(year) {
   return { prof, mean: s / n, max: mx, min: mn, imax: imx, imin: imn, nh, peak: Math.max(...prof.wd),
     ratio: mean(prof.su) / mean(prof.wd) };
 }
-let ACF = null;
-const acfLoad = () => (ACF = ACF || acf(Y, 168));
 const hourStr = i => `${longDate(Math.floor(i / 24))}, ${String(i % 24).padStart(2, '0')}:00`;
 function drawOverview() {
-  const yr = +$('ov-y').value, o = overview(yr), r = acfLoad();
+  const yr = +$('ov-y').value, o = overview(yr);
   const days = range(0, ND - 1, 1), dm = days.map(d => mean(Y.slice(24 * d, 24 * d + 24)));
   const hd = [...HOL].filter(d => !yr || dayDate(d).getUTCFullYear() === yr);
   plot('ov-a', [
@@ -67,31 +69,80 @@ function drawOverview() {
     { x: hrs, y: o.prof.su, name: 'Sunday or holiday (profile)', mode: 'lines', line: { color: K.purple, width: 2 } }
   ], lay({ xaxis: AX('Hour (local time)', { tickvals: [0, 6, 12, 18, 23] }), yaxis: AX('Mean load (GW)'), margin: { l: 56, r: 12, t: 12, b: 40 } }));
   out('ov-out', T.overview(yr, { mean: nf(o.mean, 2), max: nf(o.max, 2), tmax: hourStr(o.imax), min: nf(o.min, 2), tmin: hourStr(o.imin),
-    peak: nf(o.peak, 2), below: nf(100 * (1 - o.ratio), 0), nh: o.nh, r1: nf(r[0], 2), r24: nf(r[23], 2), r168: nf(r[167], 2) }));
+    peak: nf(o.peak, 2), below: nf(100 * (1 - o.ratio), 0), nh: o.nh }));
+}
+
+
+// ---------------------------------------------------------------- 1b. weekly pattern: mean load by hour of the week
+const DOWL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+function week(year) {                 // fig_week: Monday-based weeks without a public holiday; weekday means over non-holiday days
+  const inY = d => !year || dayDate(d).getUTCFullYear() === year, bad = new Set();
+  let nd = 0;
+  for (let d = 0; d < ND; d++) if (HOL.has(d)) bad.add(d - dow(d));
+  const how = range(0, 167, 1).map(() => []);
+  for (let d = 0; d < ND; d++) {
+    const w0 = d - dow(d);
+    if (bad.has(w0) || !inY(d)) continue;
+    nd++;
+    for (let j = 0; j < 24; j++) how[24 * dow(d) + j].push(Y[24 * d + j]);
+  }
+  const m = how.map(mean), lo = how.map(a => quantile(a, 0.1)), hi = how.map(a => quantile(a, 0.9));
+  const byD = range(0, 6, 1).map(() => []), hol = [];
+  for (let d = 0; d < ND; d++) { if (!inY(d)) continue; const v = Y.slice(24 * d, 24 * d + 24); if (HOL.has(d)) hol.push(...v); else byD[dow(d)].push(...v); }
+  const dm = byD.map(mean), wd = mean(dm.slice(0, 5));
+  const iMax = m.indexOf(Math.max(...m)), iMin = m.indexOf(Math.min(...m));
+  // nw: complete weeks, as n_weeks of fig_week
+  return { m, lo, hi, nw: Math.floor(nd / 7), dm, wd, rel: dm.map(v => 100 * (v / wd - 1)), holRel: 100 * (mean(hol) / wd - 1),
+    max: m[iMax], min: m[iMin], at: i => `${DOWL[Math.floor(i / 24)]} ${String(i % 24).padStart(2, '0')}:00`, iMax, iMin };
+}
+function drawWeek() {
+  const yr = +$('wk-y').value, o = week(yr), x = range(0, 167, 1);
+  plot('wk-c', [
+    { x, y: o.lo, mode: 'lines', line: { width: 0 }, showlegend: false, hoverinfo: 'skip' },
+    { x, y: o.hi, mode: 'lines', line: { width: 0 }, fill: 'tonexty', fillcolor: 'rgba(26,58,110,0.3)', name: '10%–90% range across weeks' },
+    { x, y: o.m, mode: 'lines', line: { color: K.blue, width: 2 }, name: 'Mean load by hour of the week' }
+  ], lay({ xaxis: AX('', { tickvals: range(12, 156, 24), ticktext: DOW, range: [0, 167] }), yaxis: AX('Load (GW)'),
+    shapes: range(24, 144, 24).map(v => vline(v, K.red, 'dot')) }));
+  out('wk-out', T.week(yr, { nw: o.nw, max: nf(o.max, 2), maxAt: o.at(o.iMax), min: nf(o.min, 2), minAt: o.at(o.iMin), wd: nf(o.wd, 2),
+    rel: o.rel.map((v, j) => `${DOW[j]} ${v >= 0 ? '+' : '−'}${nf(Math.abs(v), 1)}%`), hol: `${o.holRel >= 0 ? '+' : '−'}${nf(Math.abs(o.holRel), 1)}%` }));
+}
+
+// ---------------------------------------------------------------- 1c. sample autocorrelation of the load and of a seasonal difference
+const ACFMAX = 504, ACFC = {};
+function acfOf(kind) {                // 0: the load; 1: weekly difference y_t - y_{t-168}; 2: daily difference y_t - y_{t-24}
+  if (ACFC[kind]) return ACFC[kind];
+  const L = kind === 1 ? 168 : kind === 2 ? 24 : 0, x = L ? Y.slice(L).map((v, i) => v - Y[i]) : Y;
+  ACFC[kind] = { r: acf(x, ACFMAX), n: x.length };
+  return ACFC[kind];
+}
+function drawAcf() {
+  const k = +$('ac-k').value, kind = +$('ac-s').value, a = acfOf(0), b = acfOf(kind), lags = range(1, ACFMAX, 1);
+  $('ac-k-v').textContent = `${k} hours`;
+  const panel = (id, o) => {
+    const band = 1.96 / Math.sqrt(o.n), mk = [24, 168, 336];
+    plot(id, [
+      { x: lags, y: o.r, type: 'bar', marker: { color: K.blue }, width: 0.8, name: 'Sample autocorrelation r_k' },
+      { x: [0, ACFMAX + 1], y: [band, band], mode: 'lines', line: { color: K.red, width: 1, dash: 'dash' }, name: `White-noise band ±${nf(band, 3)}` },
+      { x: [0, ACFMAX + 1], y: [-band, -band], mode: 'lines', line: { color: K.red, width: 1, dash: 'dash' }, showlegend: false, hoverinfo: 'skip' },
+      { x: mk, y: mk.map(L => o.r[L - 1]), mode: 'markers', marker: { color: K.red, size: 7 }, name: 'Lags 24, 168, 336' },
+      { x: [k], y: [o.r[k - 1]], mode: 'markers', marker: { color: K.navy, size: 12, symbol: 'circle-open', line: { width: 2.5 } }, name: `Lag k = ${k}` }
+    ], lay({ xaxis: AX('Lag k (hours)', { tickvals: [24, 168, 336, 504], tickangle: 0 }), yaxis: AX('Sample autocorrelation', { range: [-0.5, 1.02] }) }));
+  };
+  panel('ac-a', a); panel('ac-b', b);
+  const dn = kind === 2 ? 'daily difference y(t) − y(t−24)' : 'weekly difference y(t) − y(t−168)';
+  out('ac-out', T.acf(k, dn, { n: a.n, rk: nf(a.r[k - 1], 2), r24: nf(a.r[23], 2), r168: nf(a.r[167], 2), r336: nf(a.r[335], 2),
+    dk: nf(b.r[k - 1], 2), d1: nf(b.r[0], 2), d24: nf(b.r[23], 2), d168: nf(b.r[167], 2), band: nf(1.96 / Math.sqrt(a.n), 3) }));
 }
 
 // ---------------------------------------------------------------- 2. recursive and direct autoregressions
-let SC24 = null;
-function scale24() {                 // training-window scale of MASE (seasonal naive, m = 24) of every origin, sliding window
-  if (SC24) return SC24;
-  const P = new Float64Array(Y.length + 1);
-  for (let i = 0; i < Y.length; i++) P[i + 1] = P[i] + (i >= 24 ? Math.abs(Y[i] - Y[i - 24]) : 0);
-  const size = D.multistep.size;
-  SC24 = range(0, NO - 1, 1).map(i => { const end = orgOf(i) + 1, st = end - size; return (P[end] - P[st + 24]) / (size - 24); });
-  return SC24;
-}
 const MS = ['Recursive', 'Direct', 'Seasonal naive (168)'];
 const msFc = (k, i, h) => (k === 'Seasonal naive (168)' ? Y[orgOf(i) + h - 168] : D.multistep[k][24 * i + h - 1]);
 function multistep() {
-  const sc = scale24(), res = {};
+  const res = {};
   MS.forEach(k => {
-    const ph = new Array(24).fill(0); let ms = 0;
-    for (let i = 0; i < NO; i++) {
-      let a = 0;
-      for (let h = 1; h <= 24; h++) { const e = Math.abs(Y[orgOf(i) + h] - msFc(k, i, h)); ph[h - 1] += e / NO; a += e / 24; }
-      ms += a / sc[i] / NO;
-    }
-    res[k] = { ph, mae: mean(ph), mase: ms };
+    const ph = new Array(24).fill(0);
+    for (let i = 0; i < NO; i++) for (let h = 1; h <= 24; h++) ph[h - 1] += Math.abs(Y[orgOf(i) + h] - msFc(k, i, h)) / NO;
+    res[k] = { ph, mae: mean(ph) };
   });
   res.better = res.Direct.ph.filter((v, j) => v < res.Recursive.ph[j]).length;
   return res;
@@ -100,14 +151,14 @@ let MSR = null;
 function drawMultistep() {
   const i = +$('rd-o').value, r = (MSR = MSR || multistep()), hs = range(1, 24, 1), col = { Recursive: K.orange, Direct: K.green, 'Seasonal naive (168)': K.blue };
   $('rd-o-v').textContent = `${longDate(731 + i)} (${DOW[dow(731 + i)]})`;
-  plot('rd-a', MS.map(k => ({ x: hs, y: r[k].ph.map(v => 1000 * v), name: k, mode: 'lines+markers', marker: { size: 5 }, line: { color: col[k], width: 2 } })),
-    lay({ xaxis: AX('Horizon h (hours after the 23:00 origin)', { tickvals: [1, 4, 8, 12, 16, 20, 24] }), yaxis: AX('MAE (MW)', { rangemode: 'tozero' }) }));
+  plot('rd-a', MS.map(k => ({ x: hs.map(h => h - 1), y: r[k].ph.map(v => 1000 * v), name: k, mode: 'lines+markers', marker: { size: 5 }, line: { color: col[k], width: 2 } })),
+    lay({ xaxis: AX('Hour of the forecast day', { tickvals: [0, 3, 6, 9, 12, 15, 18, 21, 23] }), yaxis: AX('MAE (MW)', { rangemode: 'tozero' }) }));
   const d = hs.map(h => Y[orgOf(i) + h]);
   plot('rd-b', [{ x: hs.map(h => h - 1), y: d.map(v => 1000 * v), name: 'Observed load', mode: 'lines', line: { color: K.navy, width: 2.5 } }]
     .concat(MS.map(k => ({ x: hs.map(h => h - 1), y: hs.map(h => 1000 * msFc(k, i, h)), name: k, mode: 'lines', line: { color: col[k], width: 2, dash: 'dash' } }))),
   lay({ xaxis: AX('Hour of the forecast day (local time)', { tickvals: [0, 6, 12, 18, 23] }), yaxis: AX('Load (MW)') }));
   const day = MS.map(k => mean(hs.map(h => Math.abs(Y[orgOf(i) + h] - msFc(k, i, h)))));
-  out('rd-out', T.multistep({ mae: MS.map(k => mw(r[k].mae)), mase: MS.map(k => nf(r[k].mase, 3)), h1: MS.map(k => mw(r[k].ph[0])),
+  out('rd-out', T.multistep({ mae: MS.map(k => mw(r[k].mae)), h1: MS.map(k => mw(r[k].ph[0])),
     h24: MS.map(k => mw(r[k].ph[23])), better: r.better, day: longDate(731 + i), dmae: day.map(mw) }));
 }
 
@@ -116,18 +167,18 @@ const BASE = ['Mean', 'Naive', 'Drift', 'Seasonal naive (24)', 'Seasonal naive (
 const BCOL = { Mean: K.amber, Naive: K.purple, Drift: K.teal, 'Seasonal naive (24)': K.red, 'Seasonal naive (168)': K.blue };
 let PY = null;
 const prefixY = () => { if (PY) return PY; PY = new Float64Array(Y.length + 1); for (let i = 0; i < Y.length; i++) PY[i + 1] = PY[i] + Y[i]; return PY; };
-function baseFc(k, t, h, n) {        // forecast of y[t+h] made at origin t; sliding window of n days for mean and drift
+function baseFc(k, s, kk, n) {       // forecast of y[s+kk] issued at s (12:00); sliding window of n days for mean and drift
   const size = 24 * n;
-  if (k === 'Mean') { const P = prefixY(); return (P[t + 1] - P[t + 1 - size]) / size; }
-  if (k === 'Naive') return Y[t];
-  if (k === 'Drift') return Y[t] + h * (Y[t] - Y[t + 1 - size]) / (size - 1);
-  return Y[t + h - (k === 'Seasonal naive (24)' ? 24 : 168)];
+  if (k === 'Mean') { const P = prefixY(); return (P[s + 1] - P[s + 1 - size]) / size; }
+  if (k === 'Naive') return Y[s];
+  if (k === 'Drift') return Y[s] + kk * (Y[s] - Y[s + 1 - size]) / (size - 1);
+  return snFc(s + kk, kk, k === 'Seasonal naive (24)' ? 24 : 168);
 }
 function byHour(n) {
   const r = {};
   BASE.forEach(k => {
     const ph = new Array(24).fill(0);
-    for (let i = 0; i < NO; i++) for (let h = 1; h <= 24; h++) ph[h - 1] += Math.abs(Y[orgOf(i) + h] - baseFc(k, orgOf(i), h, n)) / NO;
+    for (let i = 0; i < NO; i++) for (let h = 1; h <= 24; h++) ph[h - 1] += Math.abs(Y[orgOf(i) + h] - baseFc(k, issueOf(i), h + GAP, n)) / NO;
     r[k] = { ph, mae: mean(ph) };
   });
   return r;
@@ -142,8 +193,8 @@ function drawBaseHour() {
 }
 
 // ---------------------------------------------------------------- 4. seasonal naive by weekday; seasonal lag
-function snDays(m) {                 // per-day MAE of the seasonal naive with lag m (hours) over the 681 forecast days
-  return range(0, NO - 1, 1).map(i => { let a = 0; for (let h = 1; h <= 24; h++) a += Math.abs(Y[orgOf(i) + h] - Y[orgOf(i) + h - m]); return a / 24; });
+function snDays(m) {                 // per-day MAE of the seasonal naive with period m (hours), issued at 12:00 of the day before
+  return range(0, NO - 1, 1).map(i => { let a = 0; for (let h = 1; h <= 24; h++) a += Math.abs(Y[orgOf(i) + h] - snFc(orgOf(i) + h, h + GAP, m)); return a / 24; });
 }
 function weekday(m) {
   const a = snDays(24), b = snDays(m), w = range(0, NO - 1, 1).map(i => dow(731 + i)), hol = range(0, NO - 1, 1).map(i => HOL.has(731 + i));
@@ -157,52 +208,42 @@ function drawBaseDow() {
   plot('bd-c', [{ x: DOW, y: r.a.map(v => 1000 * v), name: 'Seasonal naive (24)', type: 'bar', marker: { color: K.red } },
     { x: DOW, y: r.b.map(v => 1000 * v), name: `Seasonal naive (${m})`, type: 'bar', marker: { color: K.blue } }],
   lay({ barmode: 'group', xaxis: AX(''), yaxis: AX('MAE (MW)') }));
-  out('bd-out', T.baseDow(m, { maeA: mw(r.maeA), maeB: mw(r.maeB), monA: mw(r.a[0]), wedA: mw(r.a[2]), wedB: mw(r.b[2]),
+  out('bd-out', T.baseDow(m, { maeA: mw(r.maeA), maeB: mw(r.maeB), monA: mw(r.a[0]), tueA: mw(r.a[1]), wedA: mw(r.a[2]), wedB: mw(r.b[2]),
     hol: mw(r.holB), non: mw(r.nonB), share: nf(100 * r.share, 1) }));
 }
 
 // ---------------------------------------------------------------- 5. daily load: rolling mean, seasonal naive, calendar regression
 const DY = D.daily.y, DN = D.daily.n, DH = D.daily.H, DORG = i => D.daily.org0 + i;
 const DM = w => `Rolling ${w}-day mean`;
-let DSC = null;
-function dailyScale() {              // expanding-window scale of MASE (seasonal naive, m = 7)
-  if (DSC) return DSC;
-  let s = 0, c = 0, j = 7; DSC = [];
-  for (let i = 0; i < DN; i++) { const end = DORG(i); for (; j <= end; j++) { s += Math.abs(DY[j] - DY[j - 7]); c++; } DSC.push(s / c); }
-  return DSC;
-}
 function daily(w) {
-  const sc = dailyScale(), names = [DM(w), 'Seasonal naive (7)', 'Calendar regression'];
+  const names = [DM(w), 'Seasonal naive (7)', 'Calendar regression'];
   const fc = (k, i, h) => { const t = DORG(i); if (k === 0) return mean(DY.slice(t - w + 1, t + 1)); if (k === 1) return DY[t + h - 7]; return D.daily.cal[DH * i + h - 1]; };
   const r = names.map((nm, k) => {
-    const ph = new Array(DH).fill(0), pm = []; let ms = 0;
-    for (let i = 0; i < DN; i++) { let a = 0; for (let h = 1; h <= DH; h++) { const e = Math.abs(DY[DORG(i) + h] - fc(k, i, h)); ph[h - 1] += e / DN; a += e / DH; } pm.push(a); ms += a / sc[i] / DN; }
-    return { name: nm, ph, mae: mean(ph), mase: ms, pm };
+    const ph = new Array(DH).fill(0);
+    for (let i = 0; i < DN; i++) for (let h = 1; h <= DH; h++) ph[h - 1] += Math.abs(DY[DORG(i) + h] - fc(k, i, h)) / DN;
+    return { name: nm, ph, mae: mean(ph) };
   });
-  r.forEach(x => { x.gm = Math.exp(mean(x.pm.map((v, i) => Math.log(v / r[0].pm[i])))); });
+  r.forEach(x => { x.gain = 1 - x.mae / r[0].mae; });
   return r;
 }
 function drawDaily() {
   const w = +$('dl-w').value, r = daily(w), hs = range(1, DH, 1), col = [K.amber, K.blue, K.green];
   $('dl-w-v').textContent = w;
-  plot('dl-c', r.map((x, k) => ({ x: hs, y: x.ph, name: `${x.name} (MASE ${nf(x.mase, 2)})`, mode: 'lines+markers', line: { color: col[k], width: 2 } })),
+  plot('dl-c', r.map((x, k) => ({ x: hs, y: x.ph, name: x.name, mode: 'lines+markers', line: { color: col[k], width: 2 } })),
     lay({ xaxis: AX('Horizon (days)', { dtick: 1 }), yaxis: AX('MAE (GWh per day)') }));
   const md = mean(DY.slice(DORG(0) + 1));
-  out('dl-out', T.daily(w, { mae: r.map(x => nf(x.mae, 2)), mase: r.map(x => nf(x.mase, 3)), md: nf(md, 1),
-    gm: r.map(x => nf(100 * (1 - x.gm), 1)), h7: r.map(x => nf(x.ph[DH - 1], 2)) }));
+  out('dl-out', T.daily(w, { mae: r.map(x => nf(x.mae, 2)), md: nf(md, 1), gain: r.map(x => nf(100 * x.gain, 1)), h7: r.map(x => nf(x.ph[DH - 1], 2)) }));
 }
 
-// ---------------------------------------------------------------- 6. rankings of four forecasters under ten summaries (FRED-MD)
+// ---------------------------------------------------------------- 6. rankings of four forecasters under seven summaries (FRED-MD)
 const MM = D.metrics.models, NSER = D.metrics.series.length;
 const per = m => D.metrics.per[m].map(col => col.map(v => (v === 'inf' ? Infinity : v === null ? NaN : v)));
-const fin = a => a.filter(v => !Number.isNaN(v));                      // pandas skips undefined values (0/0)
 const gmean = a => Math.exp(mean(a.map(Math.log)));
 function summaries() {
   const mae = per('MAE'), nv = mae[MM.indexOf('Naive')], rel = mae.map(c => c.map((v, i) => v / nv[i]));
   const rowMin = range(0, NSER - 1, 1).map(i => Math.min(...mae.map(c => c[i])));
   const rows = [
     ['Mean MAE (scale-dependent)', mae.map(mean)], ['Mean RMSE (scale-dependent)', per('RMSE').map(mean)],
-    ['Mean MAPE', per('MAPE').map(c => mean(fin(c)))], ['Median MAPE', per('MAPE').map(c => median(fin(c)))], ['Mean sMAPE', per('sMAPE').map(c => mean(fin(c)))],
     ['Mean MASE', per('MASE').map(mean)], ['Mean RMSSE', per('RMSSE').map(mean)],
     ['Rel. MAE, arithmetic mean', rel.map(mean)], ['Rel. MAE, geometric mean', rel.map(gmean)],
     ['Share of series lost (MAE)', mae.map(c => 1 - mean(c.map((v, i) => (v === rowMin[i] ? 1 : 0))))]];
@@ -403,21 +444,6 @@ function drawLeakLoad() {
     gW: nf(100 * (1 - cw / L.snaive), 1), scale: nf(100 * Math.abs(1 - L.scale / L.clean), 4), past: Math.floor(w / 2), fut, n: L.n }));
 }
 
-// ---------------------------------------------------------------- 14. diffusion indexes: recursive and full-sample factors
-const DI = D.leak_fredmd, DIH = ['1', '6', '12'];
-function relMse(end) {
-  return DIH.map(h => { const a = DI[h], n = end + 1, se = (f) => mean(a.y.slice(0, n).map((v, i) => (v - f[i]) ** 2));
-    return { rec: se(a.rec) / se(a.ar), full: se(a.full) / se(a.ar) }; });
-}
-function drawLeakFredmd() {
-  const e = +$('lf-e').value, r = relMse(e), xs = DIH.map(h => `h = ${h} month${h === '1' ? '' : 's'}`);
-  $('lf-e-v').textContent = monthName(DI['1'].dates[e] + '-01');
-  plot('lf-c', [{ x: xs, y: r.map(q => q.rec), type: 'bar', name: 'Factors re-estimated at each origin', marker: { color: K.green }, text: r.map(q => nf(q.rec, 2)), textposition: 'outside', cliponaxis: false, textfont: { color: K.navy } },
-    { x: xs, y: r.map(q => q.full), type: 'bar', name: 'Factors from the full-sample PCA', marker: { color: K.red }, text: r.map(q => nf(q.full, 2)), textposition: 'outside', cliponaxis: false, textfont: { color: K.navy } }],
-  lay({ barmode: 'group', xaxis: AX(''), yaxis: AX('MSE relative to the AR benchmark', { rangemode: 'tozero' }), shapes: [hline(1, K.navy)] }));
-  out('lf-out', T.leakFredmd(monthName(DI['1'].dates[e] + '-01'), e + 1, r.map(q => nf(q.rec, 2)), r.map(q => nf(q.full, 2))));
-}
-
 // ---------------------------------------------------------------- 15. real-time and pseudo-out-of-sample errors
 const RT = D.realtime;
 function realtime(end) {
@@ -443,11 +469,13 @@ function init() {
   const on = (ids, f) => ids.forEach(i => { $(i).addEventListener('input', f); $(i).addEventListener('change', f); });
   const P = (id, input, values, ms) => { players[id] = new Player(id, $(input), values, ms); };
   on(['ov-y'], drawOverview); P('ov-play', 'ov-y', [0, 2023, 2024, 2025, 2026], 1400);
+  on(['wk-y'], drawWeek); P('wk-play', 'wk-y', [0, 2023, 2024, 2025, 2026], 1400);
+  on(['ac-k', 'ac-s'], drawAcf); P('ac-play', 'ac-k', range(24, 504, 24), 600);
   on(['rd-o'], drawMultistep); P('rd-play', 'rd-o', range(0, NO - 1, 7), 400);
   on(['bh-n'], drawBaseHour); P('bh-play', 'bh-n', range(1, 56, 1), 250);
   on(['bd-k'], drawBaseDow); P('bd-play', 'bd-k', range(1, 14, 1), 700);
   on(['dl-w'], drawDaily); P('dl-play', 'dl-w', range(1, 28, 1), 350);
-  on(['rk-s'], drawRanks); P('rk-play', 'rk-s', range(0, 9, 1), 1300);
+  on(['rk-s'], drawRanks); P('rk-play', 'rk-s', range(0, 6, 1), 1300);
   on(['sm-f'], drawSmape); P('sm-play', 'sm-f', range(0, 400, 10), 150);
   on(['rm-a'], drawRelmae); P('rm-play', 'rm-a', [0, 1, 2], 1800);
   on(['el-t'], drawElicit); P('el-play', 'el-t', range(0.05, 0.95, 0.05), 500);
@@ -455,17 +483,15 @@ function init() {
   on(['bk-p', 'bk-c'], drawBhk); P('bk-play', 'bk-p', range(1, 5, 1), 1200);
   on(['pg-g'], drawPurge); P('pg-play', 'pg-g', range(0, PG.gaps.length - 1, 1), 1100);
   on(['ll-w'], drawLeakLoad); P('ll-play', 'll-w', range(1, 24, 1), 450);
-  $('lf-e').max = DI['1'].dates.length - 1; $('lf-e').value = DI['1'].dates.length - 1;
-  on(['lf-e'], drawLeakFredmd); P('lf-play', 'lf-e', range(59, DI['1'].dates.length - 1, 3), 120);
   $('rt-e').max = RT.vintage.length - 1; $('rt-e').value = RT.vintage.length - 1;
   on(['rt-e'], drawRealtime); P('rt-play', 'rt-e', range(3, RT.vintage.length - 1, 1), 200);
-  const PFX = { load: 'ov', 'rec-direct': 'rd', 'base-hour': 'bh', 'base-dow': 'bd', daily: 'dl', ranks: 'rk', smape: 'sm', relmae: 'rm', elicit: 'el',
-    holdout: 'ho', bhk: 'bk', purge: 'pg', 'leak-load': 'll', 'leak-fredmd': 'lf', realtime: 'rt' };
+  const PFX = { load: 'ov', week: 'wk', acf: 'ac', 'rec-direct': 'rd', 'base-hour': 'bh', 'base-dow': 'bd', daily: 'dl', ranks: 'rk', smape: 'sm', relmae: 'rm', elicit: 'el',
+    holdout: 'ho', bhk: 'bk', purge: 'pg', 'leak-load': 'll', realtime: 'rt' };
   if (T.predict && predict) Object.entries(T.predict).forEach(([b, sp]) => { if ($(b)) predict(b, Object.assign({ player: players[PFX[b] + '-play'] }, sp)); });
-  [drawOverview, drawMultistep, drawBaseHour, drawBaseDow, drawDaily, drawRanks, drawSmape, drawRelmae, drawElicit, drawHoldout, drawBhk, drawPurge,
-    drawLeakLoad, drawLeakFredmd, drawRealtime].forEach(f => f());
+  [drawOverview, drawWeek, drawAcf, drawMultistep, drawBaseHour, drawBaseDow, drawDaily, drawRanks, drawSmape, drawRelmae, drawElicit, drawHoldout, drawBhk, drawPurge,
+    drawLeakLoad, drawRealtime].forEach(f => f());
 }
-window.CH1 = { overview, acfLoad, multistep, byHour, weekday, daily, summaries, ape, sape, relMae, elicit, elicitData, holdout, trainRows, relMse, realtime };
+window.CH1 = { overview, week, acfOf, multistep, byHour, weekday, daily, summaries, ape, sape, relMae, elicit, elicitData, holdout, trainRows, realtime };
 if (typeof document !== 'undefined' && document.getElementById && document.getElementById('load')) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 }

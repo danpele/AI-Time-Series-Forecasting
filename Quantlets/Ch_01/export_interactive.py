@@ -4,8 +4,8 @@ export_interactive.py -- data of the Chapter 1 interactive page (interactive/ch1
 Calls the functions of generate_all_charts.py (same data, same models, same settings) and writes only what the page
 needs. The baselines, the hour and weekday tables, the holdout blocks, the corrections of the seasonal naive forecast
 and the daily rolling-mean and seasonal naive forecasts are recomputed in the browser from the hourly load; the
-estimated models (recursive and direct autoregressions, calendar regression, ridge pipelines, diffusion indexes,
-real-time AR forecasts) are exported from the chapter's own code, and the Monte Carlo and random-forest results are
+estimated models (recursive and direct autoregressions, calendar regression, ridge pipelines, real-time AR
+forecasts) are exported from the chapter's own code, and the Monte Carlo and random-forest results are
 read from ch1_numbers.json.
 Run:  python3 Quantlets/Ch_01/export_interactive.py      (writes interactive/ch1_data.js)
 AI for Time Series Forecasting - Daniel Traian PELE
@@ -58,9 +58,10 @@ def multistep_part(df):
     """Forecasts of the recursive and direct autoregressions of fig_multistep (same models, origins and windows)."""
     y = df['y'].values
     org = g.day_ahead_origins(df)
-    models = {'Recursive': g.RecursiveAR(), 'Direct': g.DirectAR(24)}
-    res = bt.backtest(y, models, org, H=24, window='sliding', size=24 * g.TRAIN_DAYS, refit_every=g.REFIT_DAYS, m=24)
-    out = {'org0': int(org[0]), 'n': int(len(org)), 'size': 24 * g.TRAIN_DAYS}
+    models = {'Recursive': g.RecursiveAR(), 'Direct': g.DirectAR(24 + g.ISSUE_GAP)}
+    res = bt.backtest(y, models, org, H=24, window='sliding', size=24 * g.TRAIN_DAYS, refit_every=g.REFIT_DAYS, m=24,
+                      gap=g.ISSUE_GAP, scale_size=g.SCALE_H)
+    out = {'org0': int(org[0]), 'n': int(len(org)), 'size': 24 * g.TRAIN_DAYS, 'gap': g.ISSUE_GAP}
     for k in models:
         f = res[res.model == k].sort_values(['origin', 'h'])['yhat'].values
         out[k] = r(f, 5)
@@ -113,18 +114,6 @@ def leak_load_part(df):
             'n_ok': [int((ev & cw[w].notna()).sum()) for w in widths], 'n': int(ev.sum())}
 
 
-def leak_fredmd_part():
-    Z, codes, X = g.fredmd_panel()
-    ip = X['INDPRO']
-    out = {}
-    for h in g.DI_H:
-        a = g.di_forecasts(Z, ip, h, False)
-        b = g.di_forecasts(Z, ip, h, True)
-        out[str(h)] = {'dates': [str(d.date())[:7] for d in a.index], 'y': r(a.y, 6), 'ar': r(a.ar, 6),
-                       'rec': r(a.di, 6), 'full': r(b.di, 6)}
-    return out
-
-
 def realtime_part():
     """The table of fig_realtime: one row per vintage date (ALFRED); the latest data are read from FRED."""
     latest = g.read_fred('INDPRO')
@@ -173,8 +162,6 @@ def main():
         D['daily'] = daily_part(); print('daily', round(time.time() - t0))
     if want('metrics'):
         D['metrics'] = metrics_part(); print('metrics', round(time.time() - t0))
-    if want('leak_fredmd'):
-        D['leak_fredmd'] = leak_fredmd_part(); print('leak_fredmd', round(time.time() - t0))
     if want('purge'):
         D['purge'] = purge_part(); print('purge', round(time.time() - t0))
     if want('realtime'):
@@ -185,8 +172,9 @@ def main():
     if want('leak_load'):
         D['leak_load'] = leak_load_part(df); print('leak_load', round(time.time() - t0))
     D['bhk'] = {k: NUM['bhk'][k] for k in ('linear', 'mlp', 'paper', 'reps_lin', 'reps_mlp')}
-    D['numbers'] = {k: NUM[k] for k in ('overview', 'multistep', 'baselines', 'daily', 'metrics', 'elicit', 'holdout',
-                                        'leak_load', 'leak_fredmd', 'realtime', 'smape')}
+    D.pop('leak_fredmd', None)                                       # the diffusion-index case is no longer in the deck
+    D['numbers'] = {k: NUM[k] for k in ('overview', 'week', 'acf', 'multistep', 'baselines', 'daily', 'metrics', 'elicit',
+                                        'holdout', 'leak_load', 'realtime', 'smape')}
     s = json.dumps(clean(D), separators=(',', ':'), allow_nan=False, default=float)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('// Data of the Chapter 1 interactive page, written by Quantlets/Ch_01/export_interactive.py.\n'
