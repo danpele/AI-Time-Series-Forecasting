@@ -26,7 +26,7 @@ const lay = extra => { const t = extra && extra.xaxis && extra.xaxis.title && ex
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // day-ahead forecasts (day_ahead_origins): indexed by 23:00 of the day before each forecast day from 1 January 2025,
-// issued at 12:00 of that day: the last observation seen is GAP = 11 hours before the index, so the target hour h = 1..24
+// issued at 12:00 of that day: the last observation seen (11:00) is GAP = 12 hours before the index, so the target hour h = 1..24
 // (00:00..23:00) lies h + GAP hours after the issue time
 const NO = D.multistep.n;                                             // 681 forecast days
 const GAP = D.multistep.gap;

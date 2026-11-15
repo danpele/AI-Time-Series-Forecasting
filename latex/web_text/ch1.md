@@ -13,7 +13,7 @@ All models are wrong but some are useful.
 @text
 An accuracy number is a claim about a method, and a claim can be checked only if the conditions under which it was produced are stated: what was forecast, from which information, against which alternative, with which loss and on which observations. When any of these is chosen after the results are seen, the number describes the analyst's choices as much as the method. This chapter fixes the four elements once, for the whole course, and studies how each of them fails in practice.
 
-The running example is the day-ahead forecast of the Romanian hourly electricity load, issued at noon of the previous day. A ridge regression on lagged load and calendar dummies has a mean absolute error (MAE) of 309 MW over 16 333 target hours, 25.4% below the 414 MW of the seasonal naive forecast that copies the same hour one week earlier. Adding a moving average of three hours centred on the target hour lowers the error to 34 MW, a gain of 91.8%. The second number is produced by the same model class, the same forecast days and the same error measure; it is false because the centred average contains the target. Nothing in the reported accuracy distinguishes the two pipelines; only an audit of the information used at each issue time does.
+The running example is the day-ahead forecast of the Romanian hourly electricity load, issued at noon of the previous day. A ridge regression on lagged load and calendar dummies has a mean absolute error (MAE) of 311 MW over 16 333 target hours, 24.9% below the 414 MW of the seasonal naive forecast that copies the same hour one week earlier. Adding a moving average of three hours centred on the target hour lowers the error to 34 MW, a gain of 91.8%. The second number is produced by the same model class, the same forecast days and the same error measure; it is false because the centred average contains the target. Nothing in the reported accuracy distinguishes the two pipelines; only an audit of the information used at each issue time does.
 
 The chapter therefore treats evaluation as part of the method. It defines the forecasting task, the baselines that form the null hypothesis, the error measures and their aggregation, the validation designs that are valid for dependent data and the forms of leakage that invalidate them, and it ends with the backtest protocol that every later chapter, seminar and project uses. The statistical comparison of forecasters, Diebold–Mariano tests and model confidence sets, is left to Chapter 13 and to ATS, Chapter 1.
 
@@ -52,10 +52,10 @@ The chapter assumes the forecast-error notation of TSA, Chapter 4. The error of 
 
 The autoregressive and moving-average processes of TSA, Chapter 2 appear as data-generating processes in the cross-validation study of Section 4 and as the processes for which simple baselines are optimal in Section 2. An AR($p$) process regresses $y_t$ on its own $p$ lags plus white noise; an MA(1) process adds the previous shock with weight $\theta$ and is invertible if $|\theta| < 1$.
 
-## Prerequisites for Today (2/2) {h=b9626892}
+## Prerequisites for Today (2/2) {h=d007668c}
 The machine-learning tools are those of scikit-learn: pipelines, $K$-fold splitters, ridge regression and random forests. A `Pipeline` fits its pre-processing steps and its model on the same training rows; this property is what makes it the natural guard against the pre-processing leaks of Section 5, provided the training rows themselves respect time.
 
-$K$-fold cross-validation (CV) splits the rows into $K$ folds, fits on $K-1$ of them and scores on the remaining fold; leave-one-out CV (LOOCV) is the case in which every row is its own fold. Principal components project a standardised panel on the leading eigenvectors of its correlation matrix; the resulting factors summarise a large panel by a few series.
+$K$-fold cross-validation (CV) splits the rows into $K$ folds, fits on $K-1$ of them and scores on the remaining fold; leave-one-out CV (LOOCV) is the case in which every row is its own fold.
 
 ## Learning outcomes {h=8342d3a3}
 The outcomes are operational. A reader who has worked through the chapter can write down a forecasting task with all of its elements, choose a multi-step strategy and justify the choice by the bias–variance argument, and report baselines and error measures that are defined for the data at hand and aggregated without bias.
@@ -155,14 +155,14 @@ The series measures the total electricity consumption covered by the grid. It is
 
 The economic reason for forecasting it is the organisation of the market. Generation is scheduled one day ahead in the day-ahead market, and the deviations between scheduled and actual load are balanced in real time at a cost. A long, clean and strongly seasonal series whose errors carry a direct cost makes the hourly load a good benchmark for the methods of the course.
 
-## Information set, origin and horizon {h=a4206ab2}
+## Information set, origin and horizon {h=dbb42f7f}
 A point forecast is a function of the information available at the origin:
 
 $$ \hat y_{t+h|t} = f\left(\mathcal{F}_t\right), \qquad h = 1, \dots, H. $$ {#eq:task}
 
 Here $t$ is the forecast origin, $h$ the horizon, $H$ the largest horizon and $\mathcal{F}_t$ the information set: all data *published* up to time $t$. The forecasting rule $f$ is the object being evaluated, and @eq:task makes explicit that its input is the set of values published by the origin; the final data file may contain later revisions.
 
-The distinction between publication time and time stamp is the source of most leakage in Section 5. A day-ahead load forecast is issued at 12:00 of the previous day, when the load of the afternoon and evening of that day is not yet observed. The origin of the day-ahead task is therefore the issue time, and the 24 target hours of the next day lie between half a day and a day and a half ahead of it. Macroeconomic data are harder still: they are published with a lag and revised afterwards, so the value of a month stored in today's database is not the value that was known at the time.
+The distinction between publication time and time stamp is the source of most leakage in Section 5. A day-ahead load forecast is issued at 12:00 of the previous day. The last complete hour is then 11:00–12:00, and the load of the afternoon and evening of that day is not yet observed. The origin of the day-ahead task is therefore the issue time, and the 24 target hours of the next day lie 13 to 36 hours ahead of it. Macroeconomic data are harder still: they are published with a lag and revised afterwards, so the value of a month stored in today's database is not the value that was known at the time.
 
 ## Forecast targets: point, quantile, density {h=7b42372f}
 A forecast reports a functional of the predictive distribution
@@ -215,22 +215,22 @@ The empirical evidence is mixed, as the theory leads one to expect. @MarcellinoS
 ## Recursive and direct autoregressions for the day-ahead load {h=7107db0f}
 The figure compares the two strategies on the day-ahead task: 681 forecast days from 1 January 2025 to 12 November 2026, each forecast issued at 12:00 of the previous day for the 24 hours of the next day. Both models are linear autoregressions re-estimated every 28 days on the last 364 days. The recursive model uses lags 1 to 24 and lag 168 and is iterated from the issue time to the end of the forecast day; the direct models use the last 24 observed hours and the value of the same hour one week earlier, with one regression per target hour.
 
-The curves show the MAE by hour of the forecast day, from midnight, the first target hour, to 23:00, the last. Each hour is a different horizon from the issue time, so the axis also orders the targets by distance from the information set. The seasonal naive forecast with lag 168 is drawn for reference.
+The curves show the MAE by hour of the forecast day, from midnight, the first target hour, 13 hours after the issue time, to 23:00, 36 hours after it. Each hour is a different horizon, so the axis also orders the targets by distance from the information set. The seasonal naive forecast with lag 168 is drawn for reference.
 
 @after
 Moving the forecast day shows individual days behind the averages. On some days the recursive forecast is closer to the load than the direct one, and on holidays both models and the seasonal naive miss by several hundred megawatts; the ranking in the readout is an average over 681 such days.
 
-## Interpretation of the multi-step comparison {h=efc17a3d}
-The direct strategy is more accurate on average: MAE 340 MW against 397 MW for the recursive model and 414 MW for the seasonal naive forecast with lag 168. Both estimated models improve on the seasonal naive forecast, and the direct models also improve on the recursive one.
+## Interpretation of the multi-step comparison {h=7336d3f7}
+The direct strategy is more accurate on average: MAE 340 MW against 402 MW for the recursive model and 414 MW for the seasonal naive forecast with lag 168. Both estimated models improve on the seasonal naive forecast, and the direct models also improve on the recursive one.
 
-The gap depends on the hour. At midnight, the first target hour, the MAEs are 106, 187 and 230 MW for the direct, recursive and seasonal naive forecasts; at 23:00, the last, they are 222, 277 and 253 MW, so at the longest horizon the recursive forecast is worse than copying last week. The direct models are better at 21 of the 24 hours.
+The gap depends on the hour. At midnight, 13 hours ahead, the MAEs are 107, 187 and 230 MW for the direct, recursive and seasonal naive forecasts; at 23:00, 36 hours ahead, they are 222, 277 and 253 MW, so at the longest horizon the recursive forecast is worse than copying last week. The direct models are better at 22 of the 24 hours.
 
 The interpretation follows the theory of the previous frame. A single linear one-step model has the same coefficients at every hour of the day and cannot represent dynamics that differ by hour; iterating it over more than a day accumulates this specification bias. The direct models estimate a separate relation for each target hour and avoid it.
 
 ## Recap: the forecasting task {h=6db8fc3d}
-The load has a daily and a weekly cycle: its autocorrelation peaks at multiples of 24 hours, highest at the weekly lag, and the weekend and holidays form a regime of their own. A forecast is a function of the information set at the origin, @eq:task, and data enter that set on their publication dates; for the day-ahead load the origin is the issue time, 12:00 of the previous day, which places the targets half a day to a day and a half ahead.
+The load has a daily and a weekly cycle: its autocorrelation peaks at multiples of 24 hours, highest at the weekly lag, and the weekend and holidays form a regime of their own. A forecast is a function of the information set at the origin, @eq:task, and data enter that set on their publication dates; for the day-ahead load the origin is the issue time, 12:00 of the previous day, which places the targets 13 to 36 hours ahead.
 
-The recursive, direct and MIMO strategies differ in whether forecasts are fed back and whether horizons share parameters, and hence in bias and variance; MIMO coincides with direct for linear least squares, and on the day-ahead load the direct models are more accurate at 21 of 24 hours. A well-specified task still lacks a reference point: an MAE of 340 MW is good or poor only relative to what a simple forecast achieves on the same forecast days. The next section supplies that reference.
+The recursive, direct and MIMO strategies differ in whether forecasts are fed back and whether horizons share parameters, and hence in bias and variance; MIMO coincides with direct for linear least squares, and on the day-ahead load the direct models are more accurate at 22 of 24 hours. A well-specified task still lacks a reference point: an MAE of 340 MW is good or poor only relative to what a simple forecast achieves on the same forecast days. The next section supplies that reference.
 
 ## @end
 The task fixes the target, the horizons, the origins and the information set; the strategy for multi-step forecasts is chosen by evidence from the backtest. These elements are the frame on which the baselines, the losses and the validation designs of the next sections are defined.
@@ -265,28 +265,28 @@ $$ \hat y_{t+h|t} = y_t + h\,\frac{y_t - y_{t-n+1}}{n-1}, $$ {#eq:drift}
 
 which is the line through the first and last observations of the window, extrapolated [@HyndmanAthanasopoulos2021]. It is optimal for the random walk with drift, $y_t = c + y_{t-1} + \varepsilon_t$, the natural baseline for trending series; on a series with a daily cycle it inherits the weakness of the naive forecast.
 
-## Day-ahead backtest design {h=879809cf}
+## Day-ahead backtest design {h=afe48f12}
 The issue times of the day-ahead backtest are fixed in advance: 12:00 of the day before every forecast day,
 
 $$ \mathcal{O} = \left\{ t : t \text{ is 12:00 of day } d-1,\; d \ge \text{1 January 2025} \right\}, \qquad |\mathcal{O}| = 681. $$ {#eq:origins}
 
-Each issue time produces forecasts of the 24 hours of day $d$. The set does not depend on any result; it is determined by the data period and the task. At the issue time the afternoon of day $d-1$ is not yet observed, so the seasonal naive forecast with lag 24 cannot copy the previous day for the afternoon and evening hours; by @eq:snaive it copies the value 48 hours before the target.
+Each issue time produces forecasts of the 24 hours of day $d$, at horizons $h = 13, \dots, 36$. The set does not depend on any result; it is determined by the data period and the task. The last observation is the hour 11:00–12:00 of day $d-1$, so the seasonal naive forecast with lag 24 cannot copy the previous day for the hours 12 to 23; by @eq:snaive it copies the value 48 hours before the target.
 
 The mean and drift baselines are estimated on a sliding window of the last 28 days before the issue time; the seasonal naive forecasts need no estimation. Accuracy is reported with the two measures of the prerequisites, the MAE and the root mean squared error (RMSE); the other measures are defined in Section 3, where the same forecasts are scored with them.
 
-## Worked example: one forecast day {h=30fc8ff2}
+## Worked example: one forecast day {h=663aefa5}
 On Wednesday 5 March 2025, at the target hour 18:00, the observed load was 7748 MW. At the issue time, 12:00 on Tuesday, the load of Tuesday at 18:00 was not yet known, so the seasonal naive forecast with lag 24 copies Monday at 18:00, $\hat y = y_{T-48} = 8062$ MW, and its error $e = y - \hat y$ is −314 MW. The forecast with lag 168 copies the previous Wednesday at 18:00, 8333 MW, with error −586 MW.
 
 Over the 24 hours of that day, the MAE of the day,
 
-$$ \mathrm{MAE}_d = \frac{1}{24}\sum_{h}\left|y_{t+h} - \hat y_{t+h|t}\right|, $$ {#eq:maeday}
+$$ \mathrm{MAE}_d = \frac{1}{24}\sum_{h=13}^{36}\left|y_{t+h} - \hat y_{t+h|t}\right|, $$ {#eq:maeday}
 
-with the sum over the 24 target hours of day $d$, is 328 MW for lag 24 and 646 MW for lag 168. On this Wednesday the recent working days were the better guide. The next frame shows that, averaged over 681 days, the ranking is the opposite: one forecast day is one draw from the distribution of daily errors and says little about the average.
+with the sum over the 24 target hours of day $d$, is 373 MW for lag 24 and 646 MW for lag 168. On this Wednesday the recent working days were the better guide. The next frame shows that, averaged over 681 days, the ranking is the opposite: one forecast day is one draw from the distribution of daily errors and says little about the average.
 
-## Day-ahead baseline accuracy on the Romanian load {h=2d55e83f}
-The table reports the MAE and the RMSE of the five baselines over the 681 forecast days of 24 hours. The seasonal naive forecast with lag 168 has the lowest error, 414 MW in MAE and 599 MW in RMSE, followed by lag 24 with 528 and 733 MW. The 28-day mean reaches 765 and 942 MW, and the naive and drift forecasts are the worst, with MAEs of 949 and 962 MW.
+## Day-ahead baseline accuracy on the Romanian load {h=90d1f8e2}
+The table reports the MAE and the RMSE of the five baselines over the 681 forecast days of 24 hours. The seasonal naive forecast with lag 168 has the lowest error, 414 MW in MAE and 599 MW in RMSE, followed by lag 24 with 537 and 746 MW. The 28-day mean reaches 766 and 943 MW, and the naive and drift forecasts are the worst, with MAEs of 924 and 935 MW.
 
-The ranking follows from the issue time. The naive and drift forecasts extrapolate the load at 12:00, a single point of the daily cycle, into every hour of the next day, including the night hours, where it is far too high; the 28-day mean at least averages over day and night. Lag 168 roughly halves the error of the naive forecast, because it copies the whole daily profile of a day of the same type.
+The ranking follows from the issue time. The naive and drift forecasts extrapolate one value, the load at 11:00, a single point of the daily cycle, into all 24 hours of the next day, including the night hours, where it is far too high; the 28-day mean at least averages over day and night. Lag 168 roughly halves the error of the naive forecast, because it copies the whole daily profile of a day of the same type.
 
 ## Baseline errors by hour of the day {h=9623a704}
 The figure reports the MAE of the five baselines by target hour, over the 681 forecast days, on a logarithmic scale. Three of them are non-seasonal: the mean of the last 28 days, the naive forecast and the drift forecast. Two are seasonal naive forecasts, which copy the value 24 or 168 hours before the target, or 48 hours before it when the previous day's value is not yet observed at the issue time.
@@ -296,8 +296,8 @@ The logarithmic scale separates the two groups. The errors of the non-seasonal b
 @after
 Shortening the window raises the error of the drift forecast sharply, because its slope is then estimated from a part of the daily cycle; lengthening it changes the errors of both baselines little. No window brings them near the seasonal forecasts: a level, however it is averaged, cannot reproduce the daily profile. The seasonal naive forecasts involve no estimation and do not depend on the window.
 
-## Interpretation of the error by hour {h=8cb6a1fa}
-The non-seasonal baselines copy one level into the whole day. The naive and drift forecasts copy the load at 12:00 into all 24 hours of the next day: their error is smallest around midday, where the copied value comes from, and large both in the night, when the load is far below its noon value, and at the evening peak, when it is far above it. The mean of the last 28 days copies the average level, which lies between night and day; averaged over the day it is clearly better than the naive forecast, 765 against 949 MW, although neither follows the profile.
+## Interpretation of the error by hour {h=66565cf0}
+The non-seasonal baselines copy one level into the whole day. The naive and drift forecasts copy the load at 11:00 of day $d-1$ into all 24 hours of the next day: their error is smallest around midday, where the copied value comes from, and large both in the night, when the load is far below its late-morning value, and at the evening peak, when it is far above it. The mean of the last 28 days copies the average level, which lies between night and day; averaged over the day it is clearly better than the naive forecast, 766 against 924 MW, although neither follows the profile.
 
 The seasonal baselines follow the daily profile. The seasonal naive with lag 168 is most accurate at hour 3, in the stable night load, and least accurate at hour 12, where the load of one week differs most from that of the next. A model for this load must therefore be compared with the seasonal naive forecast hour by hour, not only on its daily average.
 
@@ -307,10 +307,10 @@ The figure splits the MAE of the two seasonal naive forecasts by weekday of the 
 @after
 Moving the lag through multiples of 24 hours shows that only multiples of 168 copy the same type of day. Lag 336, the same weekday two weeks earlier, is still worse than lag 168, because it carries two weeks of change in level; lags that are not multiples of 168 copy a different weekday and are worse than both.
 
-## Interpretation of the weekday pattern {h=b0ac706d}
-The previous-day forecast wins from Wednesday to Friday, when the days it copies, observed up to the issue time, are working days of the same type: on Wednesdays its MAE is 267 MW against 386 MW for lag 168. It fails after a change of day type. On Mondays it copies Sunday for the morning hours and Saturday for the afternoon, with an MAE of 764 MW; on Tuesdays the afternoon hours are copied from Sunday, because Monday afternoon is not yet observed at the issue time, and the MAE is 744 MW. On Saturdays and Sundays it also copies a different type of day.
+## Interpretation of the weekday pattern {h=a57c0ffa}
+The previous-day forecast wins from Wednesday to Friday, when the days it copies, observed up to the issue time, are working days of the same type: on Wednesdays its MAE is 273 MW against 386 MW for lag 168. It fails after a change of day type. On Mondays it copies Sunday for the morning hours and Saturday for the afternoon, with an MAE of 741 MW; on Tuesdays the afternoon hours are copied from Sunday, because Monday afternoon is not yet observed at the issue time, and the MAE is 785 MW. On Saturdays and Sundays it also copies a different type of day.
 
-The weekly lag fails on holidays, where its MAE is 700 MW against 401 MW on other days, because it copies an ordinary day into a holiday and a holiday into the following week. Overall, lag 24 is more accurate on 41.1% of the days. The issue time shapes this result: with the afternoon of the previous day unobserved, the previous-day forecast reaches back two days for half of the hours, and a change of day type then affects two forecast days instead of one.
+The weekly lag fails on holidays, where its MAE is 700 MW against 401 MW on other days, because it copies an ordinary day into a holiday and a holiday into the following week. Overall, lag 24 is more accurate on 40.2% of the days. The issue time shapes this result: with the afternoon of the previous day unobserved, the previous-day forecast reaches back two days for half of the hours, and a change of day type then affects two forecast days instead of one.
 
 ## Baselines as the null hypothesis {h=73a2af77}
 A forecasting claim is a test against a baseline. The null hypothesis is
@@ -323,15 +323,15 @@ Large-scale evidence shows why the baselines matter. @MakridakisSpiliotisAssimak
 
 A baseline also tests the pipeline. A model that is less accurate than the seasonal naive forecast on a strongly seasonal series usually has an error in its pipeline: misaligned targets, a wrong time zone, features shifted in the wrong direction. A model that is far better than every baseline at the first attempt calls for a leakage audit, as in Section 5.
 
-## Question for the room {h=62d2964f}
-A practitioner post on LinkedIn, from November 2026, reports that a time series foundation model beats a rolling weekly average on the daily load of one site and concludes that foundation models have "solved" local load forecasting. It is worth asking what a comparison of this kind can establish.
+## Question for the room {h=7c7d1c4a}
+A practitioner post on LinkedIn, from November 2026, shows a time series foundation model that beats a rolling weekly average on the load of one industrial site and concludes that foundation models "have solved local load forecasting". The evidence is one chart covering four days.
 
-The elements of the previous frames apply directly: which baseline was used, whether it is a strong null for daily load, and whether the comparison has the task, origins, error measure and test period that make a claim checkable.
+The elements of the previous frames apply directly: which baseline was used, whether it is a strong null for this task, and whether the comparison has the task, origins, error measure and test period that make a claim checkable.
 
-## Answer {h=38f020fc}
-The comparator is weak. A rolling 7-day mean averages the weekly cycle away: it forecasts the same value for a Monday and a Sunday. The null hypothesis for daily load is the seasonal naive forecast with lag 7 together with a calendar regression, which both reproduce the weekly cycle without any learning. Beating a rolling weekly mean requires no more than knowledge of the weekday, which both of these baselines already use.
+## Answer {h=4579a2fe}
+The comparator is not defined. "Rolling weekly average" does not state the averaging rule, and on the chart the comparator overshoots both weekday peaks by about 20 kW. For hourly site load the null hypothesis is the seasonal naive forecast with lag 168 hours, which reproduces the weekly cycle without any learning; a method that beats an unspecified average has not been compared with it.
 
-The comparison also lacks the elements of a test: it concerns one site, reports no error measure, and states no origins and no test period. In the sense of this chapter it is not evidence; Section 6 lists what such a claim would need. The next frames quantify the gap between the rolling mean and the stronger nulls on the Romanian daily load.
+The comparison also lacks the elements of a test: it concerns one site, reports no error measure, and states no origins and no test period. Four days cannot support a claim about all sites; in the sense of this chapter the post is not evidence, and Section 6 lists what such a claim would need. The next frames show on the Romanian daily load how much the choice of comparator decides the apparent gain, with one weak and two strong baselines.
 
 ## Calendar regression for daily load {h=f0b2ce72}
 The calendar regression explains the daily load by variables known in advance:
@@ -434,19 +434,19 @@ It is the measure of the M5 competition [@MakridakisEtAl2022], which uses $m = 1
 
 Because it is a squared-error measure, it rewards forecasts of the conditional mean, as the end of this section shows. This makes it suited to intermittent sales with many zeros: under absolute errors a forecast of zero can be optimal for such series, while under squared errors the optimal forecast is the mean demand.
 
-## Worked example: MASE of one forecast day {h=e9f64a82}
-The seasonal naive forecasts of Wednesday 5 March 2025 had a daily MAE of 328 MW for lag 24 and 646 MW for lag 168. The scale is the in-sample error of the one-step seasonal naive forecast with $m = 24$ on the 364 days before the issue time,
+## Worked example: MASE of one forecast day {h=a98021b2}
+The seasonal naive forecasts of Wednesday 5 March 2025 had a daily MAE of 373 MW for lag 24 and 646 MW for lag 168. The scale is the in-sample error of the one-step seasonal naive forecast with $m = 24$ on the 364 days before the issue time,
 
 $$ s = \frac{1}{n-24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 422\ \text{MW}. $$
 
-The MASE of the day is then $328/422 = 0.779$ for lag 24 and $646/422 = 1.532$ for lag 168. On that day the forecast from the recent working days was below the in-sample scale and the previous-week forecast well above it. The averages over all 681 days follow later in the section.
+The MASE of the day is then $373/422 = 0.884$ for lag 24 and $646/422 = 1.532$ for lag 168. On that day the forecast from the recent working days was below the in-sample scale and the previous-week forecast well above it. The averages over all 681 days follow later in the section.
 
 ## The M forecasting competitions {h=216c3105}
 The M competitions, organised by Spyros Makridakis, are open forecasting competitions: participants submit forecasts for a common set of series, and the organisers compute the accuracy on data held back from them. Because the test data are unknown to the participants, the competitions are out-of-sample comparisons by construction, and their choice of measures has shaped what the field reports.
 
 The M3 competition [@MakridakisHibon2000] used 3003 yearly, quarterly, monthly and other series and measured accuracy mainly by the sMAPE. The M4 competition [@MakridakisEtAl2020] used 100 000 series from yearly to hourly and ranked the methods by the sMAPE, the MASE and their combination, the overall weighted average (OWA). The M5 competition [@MakridakisEtAl2022] used hierarchical daily unit sales of Walmart and measured accuracy by a weighted RMSSE. Chapter 2 treats the design, the results and the replication of the competitions.
 
-## Day-ahead baselines under six measures {h=925810fd}
+## Day-ahead baselines under six measures {h=f113f919}
 The table scores the five day-ahead baselines of Section 2 under all six measures: the MAE and RMSE in MW, the MAPE and sMAPE in per cent, and the MASE and RMSSE, scaled by the seasonal naive with $m = 24$ on the 364 days before each issue time. The ranking is the same under every measure: lag 168 first, then lag 24, the 28-day mean, the naive and the drift forecast.
 
 The agreement has a reason. The load is positive and far from zero, so the percentage measures do not explode, and the MAPE and sMAPE of lag 168, 7.23% and 7.14%, are close to each other. The scaled measures divide all five baselines by the same scale on each day, so they keep the order of the MAE and the RMSE. Lag 168 is the only baseline with a MASE below 1, 0.969: the only one more accurate out of sample than the in-sample one-step seasonal naive forecast with lag 24. The next frames show a panel on which the measures disagree.
@@ -600,8 +600,8 @@ Each bar is the answer a single four-week holdout would give to the question "wh
 @after
 Lengthening the blocks narrows the spread of the ratios around the rolling-origin value, but even blocks of a quarter of a year still disagree with each other. Shortening them to one week widens the spread considerably.
 
-## Interpretation of the holdout blocks {h=f3cd879f}
-The ranking depends on the block. Lag 168 wins on 88% of the four-week blocks, and the MAE ratio ranges from 0.53, on the block starting 9 September 2026, to 1.05, on the block starting 26 March 2025. Over the whole period the rolling origin gives 0.783: the average over 681 forecast days is far less sensitive to one unusual month, because each month enters with its share of the days.
+## Interpretation of the holdout blocks {h=ba6ef7bd}
+The ranking depends on the block. Lag 168 wins on 88% of the four-week blocks, and the MAE ratio ranges from 0.53, on the block starting 9 September 2026, to 1.03, on the block starting 26 March 2025. Over the whole period the rolling origin gives 0.770: the average over 681 forecast days is far less sensitive to one unusual month, because each month enters with its share of the days.
 
 The block starting 26 March 2025 contains Easter, 20 and 21 April 2025. On the holidays and in the week after them the weekly copy carries a holiday into an ordinary day or an ordinary day into a holiday, and on this block the previous-day forecast is more accurate. A researcher who happened to hold out this block alone would reverse the ranking of the whole period. A single holdout is one draw from the distribution shown in the figure.
 
@@ -710,7 +710,7 @@ For one-step targets with uncorrelated errors, random 5-fold CV is legitimate: t
 In both cases tuning by CV is a model-selection step on the development sample. The final claim about the tuned model needs later test data: a rolling-origin evaluation on a period that played no role in tuning, as the 358 MW error of the in-set model on 2025–2026 illustrates.
 
 ## Recap: validation for dependent data {h=d6718889}
-One holdout is one draw; on the load, four-week holdouts give MAE ratios from 0.53 to 1.05 around a rolling-origin value of 0.783, and the block with Easter reverses the ranking. A rolling origin with origins fixed in advance averages over many draws. $K$-fold CV is valid for autoregressions with uncorrelated errors [@BergmeirHyndmanKoo2018], and the replication reproduces the ordering of their Table 1.
+One holdout is one draw; on the load, four-week holdouts give MAE ratios from 0.53 to 1.03 around a rolling-origin value of 0.770, and the block with Easter reverses the ranking. A rolling origin with origins fixed in advance averages over many draws. $K$-fold CV is valid for autoregressions with uncorrelated errors [@BergmeirHyndmanKoo2018], and the replication reproduces the ordering of their Table 1.
 
 Overlapping targets require purging and embargo of at least the horizon [@LopezDePrado2018], preferably with blocked folds. A valid scheme still fails if information from after the origin enters the features, the pre-processing or the modelling choices; that is the subject of the next section.
 
@@ -725,18 +725,18 @@ Information from after the origin can enter a forecast through four channels: th
 
 The section starts with a leaky version of a day-ahead load pipeline, then gives the definition and the taxonomy of leakage, and ends with real-time vintages of US industrial production, a case in which the leak is hard to see and its effect has no predictable sign.
 
-## Clean and leaky day-ahead pipelines {h=89101cf5}
-The figure compares five day-ahead forecasts of the load over 16 333 target hours from 1 January 2025 to 12 November 2026. The clean pipeline is a ridge regression for each target hour on inputs available at the issue time, 12:00 of the previous day: the latest observed load at the same hour, which is 24 hours before the target for the morning hours and 48 hours before it for the afternoon and evening; the load 48 and 168 hours before the target; the load at 12:00 of the previous day; hour and weekday dummies and a holiday flag. Its inputs are standardised with the mean and standard deviation of the training window.
+## Clean and leaky day-ahead pipelines {h=a7b4d5a4}
+The figure compares five day-ahead forecasts of the load over 16 333 target hours from 1 January 2025 to 12 November 2026. The clean pipeline is a ridge regression for each target hour on inputs available at the issue time, 12:00 of the previous day: the latest observed load at the same hour, which is 24 hours before the target for the hours up to 11:00 and 48 hours before it for the later hours; the load 48 and 168 hours before the target; the load at 11:00 of the previous day, the last complete hour; hour and weekday dummies and a holiday flag. Its inputs are standardised with the mean and standard deviation of the training window.
 
 The three leaky variants change one element each. The first standardises the inputs with the mean and standard deviation of the whole sample. The second and third add a moving average of 24 or 3 hours centred on the target hour, a feature that looks like smoothing but contains the target and the hours after it. The seasonal naive forecast with lag 168 is the reference.
 
 @after
 Widening the centred window from one to 24 hours dilutes the leak without removing it: at one hour the feature is the target itself and the error vanishes, and at every width up to 24 hours the leaky pipeline stays more accurate than the clean one. A wider window does not make the feature legitimate; it only makes the false gain smaller and therefore harder to recognise.
 
-## Interpretation of the load pipelines {h=464a0ed4}
-The clean pipeline is a real improvement: its MAE is 309 MW against 414 MW for the seasonal naive forecast, 25.4% lower, with every input available at the issue time.
+## Interpretation of the load pipelines {h=b1e11236}
+The clean pipeline is a real improvement: its MAE is 311 MW against 414 MW for the seasonal naive forecast, 24.9% lower, with every input available at the issue time.
 
-The centred moving averages produce false gains. With a 24-hour window the MAE falls to 266 MW, a further improvement that looks plausible; with a 3-hour window it falls to 34 MW, 91.8% below the seasonal naive forecast, because the 3-hour window contains the target itself. Full-sample scaling changes the MAE by 0.0002%. The leak is almost invisible here because a linear model with stable inputs is nearly invariant to the scaling constants; it is still invalid, and with drifting inputs or nonlinear models the effect can be large.
+The centred moving averages produce false gains. With a 24-hour window the MAE falls to 267 MW, a further improvement that looks plausible; with a 3-hour window it falls to 34 MW, 91.8% below the seasonal naive forecast, because the 3-hour window contains the target itself. Full-sample scaling changes the MAE by 0.0001%. The leak is almost invisible here because a linear model with stable inputs is nearly invariant to the scaling constants; it is still invalid, and with drifting inputs or nonlinear models the effect can be large.
 
 ## Definition of leakage {h=db49f3a8}
 @KaufmanEtAl2012 define leakage as the use of information about the target that would not be legitimately available at prediction time. In the notation of Section 1, a leaky forecast is
@@ -794,8 +794,8 @@ The 2020 shock dominates both error series. Over all vintages the RMSE is 15.66 
 
 The revisions are large relative to the signal. The last published monthly growth rate is revised by 3.77 points on average, and by 13.1 points at most, for February 2021, while the standard deviation of monthly growth is 15.0. A model evaluated on revised data is evaluated on a cleaner series than the one it would have to forecast.
 
-## Recap: leakage {h=ce4e4c2a}
-Leakage, in the definition of @KaufmanEtAl2012 and the survey of @KapoorNarayanan2023, is the use of information not available at prediction time. It enters through features, training rows, pre-processing, modelling choices and data vintages. Centred features produce spectacular false gains: on the load, a real gain of 25.4% becomes 91.8% with a centred 3-hour mean.
+## Recap: leakage {h=cf885c6b}
+Leakage, in the definition of @KaufmanEtAl2012 and the survey of @KapoorNarayanan2023, is the use of information not available at prediction time. It enters through features, training rows, pre-processing, modelling choices and data vintages. Centred features produce spectacular false gains: on the load, a real gain of 24.9% becomes 91.8% with a centred 3-hour mean.
 
 Other leaks move results in either direction and by small amounts, as full-sample scaling and revised data show; they cannot be detected from the results and must be prevented by construction. The protocol of the next section turns Sections 1 to 5 into rules that do this.
 
@@ -865,6 +865,6 @@ A forecast is a function of the information set at the origin, and data enter th
 The seasonal naive forecast with the right period is a strong null: on the Romanian load, lag 168 has a MASE of 0.969, and lag 24 wins only from Wednesday to Friday. A rolling weekly mean, by contrast, is a weak comparator for daily load. Among the error measures, the loss fixes the functional that is rewarded, the mean, the median or a quantile; percentage measures need positive data with a natural zero; and relative errors are aggregated with the geometric mean.
 
 ## Conclusions (2/2) {h=ed31c72e}
-On validation, a single holdout can reverse a ranking, as the Easter block of 2025 did on the load, while rolling origins average over many test periods. $K$-fold CV is valid for autoregressions with uncorrelated errors, and overlapping targets need purging and embargo. On leakage, a centred 3-hour mean turned a real gain of 25.4% into a false one of 91.8%, while other leaks, such as full-sample scaling and revised data, move results in either direction and cannot be detected from the results.
+On validation, a single holdout can reverse a ranking, as the Easter block of 2025 did on the load, while rolling origins average over many test periods. $K$-fold CV is valid for autoregressions with uncorrelated errors, and overlapping targets need purging and embargo. On leakage, a centred 3-hour mean turned a real gain of 24.9% into a false one of 91.8%, while other leaks, such as full-sample scaling and revised data, move results in either direction and cannot be detected from the results.
 
 The protocol fixes the task, the origins, the baselines and the measures before any fit and makes every other choice on training data; the same rules apply in every chapter. Chapter 2 applies them at scale: statistical benchmarks on the thousands of series of the M competitions.

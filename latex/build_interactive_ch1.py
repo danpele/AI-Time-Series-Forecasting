@@ -90,18 +90,18 @@ QA = {
          'type of day with the target; the value one day earlier shares only the hour, and on Mondays and Saturdays it comes from '
          'a different type of day. The autocorrelation of a seasonal series does not decay monotonically with the lag.'),
  'rec-direct': ('At how many of the 24 hours of the forecast day is the direct autoregression more accurate than the recursive one?',
-                'At 21 of 24. The direct models have MAE 340 MW against 397 MW for the recursive model; at midnight the MAE is '
-                '106 against 187 MW and at 23:00 222 against 277 MW, where the recursive forecast is worse than the seasonal naive '
+                'At 22 of 24. The direct models have MAE 340 MW against 402 MW for the recursive model; at midnight, 13 hours '
+                'ahead, the MAE is 107 against 187 MW and at 23:00, 36 hours ahead, 222 against 277 MW, where the recursive forecast is worse than the seasonal naive '
                 '(253 MW). The one-step linear model is misspecified for hour-specific dynamics, so iterating it from the issue '
                 'time accumulates bias; the efficiency argument for the recursive forecast holds only for a correct one-step model.'),
  'base-hour': ('▶ moves the window of the mean baseline from 1 to 56 days. What is the smallest MAE the mean baseline reaches?',
-               'About 730 MW, with a 7-day window (765 MW with the 28 days of the slide). No window brings it near the seasonal '
+               'About 731 MW, with a 7-day window (766 MW with the 28 days of the slide). No window brings it near the seasonal '
                'naive with lag 168 (414 MW): a level, however it is averaged, cannot reproduce the daily profile. The drift '
-               'baseline falls from 1323 MW with a 1-day window to 957 MW with 56 days, because a short window estimates its '
+               'baseline falls from 1297 MW with a 1-day window to 930 MW with 56 days, because a short window estimates its '
                'slope from a part of the daily cycle.'),
  'base-dow': ('▶ moves the period of the second seasonal naive forecast from 24 to 336 hours. Which period gives the smallest '
               'MAE over all forecast days?',
-              '168 hours (MAE 414 MW). A period of 24 hours gives 528 MW and 336 hours, also the same weekday, 498 MW: an older '
+              '168 hours (MAE 414 MW). A period of 24 hours gives 537 MW and 336 hours, also the same weekday, 498 MW: an older '
               'copy of the same weekday carries two weeks of level change. Periods that are not multiples of 168 copy another '
               'type of day and are worse than both (561 to 749 MW).'),
  'daily': ('▶ moves the window of the rolling mean of daily load from 1 to 28 days. Which window gives the smallest MAE?',
@@ -127,9 +127,9 @@ QA = {
             'median correction loses 1.4% to the mean correction. Consistency for a functional is a property of the expected '
             'loss under the true distribution, not a guarantee for a forecast built from eight observations.'),
  'holdout': ('▶ lengthens the holdout blocks from 1 to 13 weeks. What happens to the range of the MAE ratios across blocks?',
-             'It narrows: from 0.23–1.71 with 1-week blocks (97 blocks) to 0.53–1.05 with 4-week blocks and 0.68–0.96 with '
-             '13-week blocks (7 blocks), around the rolling-origin value 0.783. With 13-week blocks lag 168 wins on every block, '
-             'but the ratio still ranges from 0.68 to 0.96: a single holdout remains one draw.'),
+             'It narrows: from 0.22–1.67 with 1-week blocks (97 blocks) to 0.53–1.03 with 4-week blocks and 0.66–0.95 with '
+             '13-week blocks (7 blocks), around the rolling-origin value 0.770. With 13-week blocks lag 168 wins on every block, '
+             'but the ratio still ranges from 0.66 to 0.95: a single holdout remains one draw.'),
  'bhk': ('▶ raises the order of the fitted AR model from 1 to 5. How does the MAPAE of nonDepCV move on the AR(3) DGP?',
          'It rises from 0.328 to 0.838. nonDepCV removes every training row within lag p of a test row, so higher orders leave '
          'fewer rows to estimate more coefficients. The 5-fold CV and LOOCV estimates stay near 0.094 for every order, and OOS '
@@ -140,9 +140,9 @@ QA = {
            'change over time, which no resampling scheme removes (the in-set model has MAE 358 MW in 2025–2026). Shuffled CV '
            'rises from 122 MW to 273 MW at a 3-day gap and then runs out of training rows.'),
  'leak-load': ('▶ widens the centred moving average from 1 to 24 hours. Is there a width at which the leaky pipeline is no '
-               'more accurate than the clean one (309 MW)?',
-               'No. Every width up to 24 hours gives an MAE below 309 MW: 0 MW at w = 1 (the feature is the target), 34 MW at '
-               'w = 3 and 266 MW at w = 24. Every centred window of these widths contains the target hour; a wider window '
+               'more accurate than the clean one (311 MW)?',
+               'No. Every width up to 24 hours gives an MAE below 311 MW: 0 MW at w = 1 (the feature is the target), 34 MW at '
+               'w = 3 and 267 MW at w = 24. Every centred window of these widths contains the target hour; a wider window '
                'dilutes the leak but does not remove it.'),
  'realtime': ('For vintages before 2020, which forecast has the larger RMSE: the one on the real-time vintage or the one on the '
               'latest data?',
@@ -165,7 +165,7 @@ PREDICT = {
  'rec-direct': (2, ['At none: the recursive forecast uses the restrictions that link the horizons, so it is always more efficient.',
                     'At every hour: a model fitted to each horizon cannot be worse than an iterated one.',
                     'At most of them, but not at every hour.']),
- 'base-hour': (0, ['About 730 MW, far above the 414 MW of the seasonal naive with lag 168.',
+ 'base-hour': (0, ['About 731 MW, far above the 414 MW of the seasonal naive with lag 168.',
                    'Below 414 MW: a long enough window averages the noise away.',
                    'Exactly the MAE of the naive forecast at a 1-day window, since a one-day mean is the last value.']),
  'base-dow': (1, ['24 hours: the most recent day carries the most information.',
@@ -184,8 +184,8 @@ PREDICT = {
                 'The 0.5-quantile correction, because the pinball loss at τ = 0.5 is consistent for the median.',
                 'All three tie, because at τ = 0.5 every correction estimates the centre of the same errors.']),
  'holdout': (1, ['It stays as wide: every block is still one draw.',
-                 'It narrows; with 13-week blocks lag 168 wins everywhere, but the ratio still ranges from 0.68 to 0.96.',
-                 'It collapses to 0.783: a 13-week holdout reproduces the rolling-origin estimate.']),
+                 'It narrows; with 13-week blocks lag 168 wins everywhere, but the ratio still ranges from 0.66 to 0.95.',
+                 'It collapses to 0.770: a 13-week holdout reproduces the rolling-origin estimate.']),
  'bhk': (2, ['It falls to the level of 5-fold CV once the order reaches the true order 3.',
              'It stays close to 5-fold CV: removing dependent rows only removes bias.',
              'It rises, because fewer training rows are left to estimate more coefficients.']),
@@ -194,7 +194,7 @@ PREDICT = {
                'It rises steeply, like the shuffled CV error.']),
  'leak-load': (2, ['Yes: beyond about 12 hours the window averages the target away.',
                    'Yes: windows of even width do not contain the target hour.',
-                   'No: every width up to 24 hours stays below 309 MW.']),
+                   'No: every width up to 24 hours stays below 311 MW.']),
  'realtime': (0, ['The real-time forecast, by about 3%.',
                   'The forecast on the latest data, because revised data are noisier.',
                   'Neither: the same AR(3) gives the same forecast on any vintage.']),

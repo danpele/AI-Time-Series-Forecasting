@@ -92,7 +92,7 @@
     <div class="live"><div class="ctls"><div class="ctl"><label for="rd-o">Forecast day (issued at 12:00 of the day before): <b id="rd-o-v"></b></label><input type="range" id="rd-o" min="0" max="680" step="1" value="63"></div><button class="btn play" id="rd-play" type="button"></button></div><div class="charts "><div class="chart" id="rd-a"></div><div class="chart" id="rd-b"></div></div><ul class="out" id="rd-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> At how many of the 24 hours of the forecast day is the direct autoregression more accurate than the recursive one?</div>
-  <details><summary>Answer</summary><p>At 21 of 24. The direct models have MAE 340 MW against 397 MW for the recursive model; at midnight the MAE is 106 against 187 MW and at 23:00 222 against 277 MW, where the recursive forecast is worse than the seasonal naive (253 MW). The one-step linear model is misspecified for hour-specific dynamics, so iterating it from the issue time accumulates bias; the efficiency argument for the recursive forecast holds only for a correct one-step model.</p></details>
+  <details><summary>Answer</summary><p>At 22 of 24. The direct models have MAE 340 MW against 402 MW for the recursive model; at midnight, 13 hours ahead, the MAE is 107 against 187 MW and at 23:00, 36 hours ahead, 222 against 277 MW, where the recursive forecast is worse than the seasonal naive (253 MW). The one-step linear model is misspecified for hour-specific dynamics, so iterating it from the issue time accumulates bias; the efficiency argument for the recursive forecast holds only for a correct one-step model.</p></details>
 </section><h2 class="sec" id="s-base">Baselines as the null hypothesis</h2>
 <section class="blk" id="base-hour">
   <h3>Baseline errors by hour of the day</h3>
@@ -102,7 +102,7 @@
     <div class="live"><div class="ctls"><div class="ctl"><label for="bh-n">Window of the mean and drift baselines (days): <b id="bh-n-v"></b></label><input type="range" id="bh-n" min="1" max="56" step="1" value="28"></div><button class="btn play" id="bh-play" type="button"></button></div><div class="charts "><div class="chart" id="bh-c"></div></div><ul class="out" id="bh-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the window of the mean baseline from 1 to 56 days. What is the smallest MAE the mean baseline reaches?</div>
-  <details><summary>Answer</summary><p>About 730 MW, with a 7-day window (765 MW with the 28 days of the slide). No window brings it near the seasonal naive with lag 168 (414 MW): a level, however it is averaged, cannot reproduce the daily profile. The drift baseline falls from 1323 MW with a 1-day window to 957 MW with 56 days, because a short window estimates its slope from a part of the daily cycle.</p></details>
+  <details><summary>Answer</summary><p>About 731 MW, with a 7-day window (766 MW with the 28 days of the slide). No window brings it near the seasonal naive with lag 168 (414 MW): a level, however it is averaged, cannot reproduce the daily profile. The drift baseline falls from 1297 MW with a 1-day window to 930 MW with 56 days, because a short window estimates its slope from a part of the daily cycle.</p></details>
 </section>
 <section class="blk" id="base-dow">
   <h3>Seasonal naive errors by day of the week</h3>
@@ -112,7 +112,7 @@
     <div class="live"><div class="ctls"><div class="ctl"><label for="bd-k">Lag of the second seasonal naive forecast: <b id="bd-k-v"></b></label><input type="range" id="bd-k" min="1" max="14" step="1" value="7"></div><button class="btn play" id="bd-play" type="button"></button></div><div class="charts "><div class="chart" id="bd-c"></div></div><ul class="out" id="bd-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the period of the second seasonal naive forecast from 24 to 336 hours. Which period gives the smallest MAE over all forecast days?</div>
-  <details><summary>Answer</summary><p>168 hours (MAE 414 MW). A period of 24 hours gives 528 MW and 336 hours, also the same weekday, 498 MW: an older copy of the same weekday carries two weeks of level change. Periods that are not multiples of 168 copy another type of day and are worse than both (561 to 749 MW).</p></details>
+  <details><summary>Answer</summary><p>168 hours (MAE 414 MW). A period of 24 hours gives 537 MW and 336 hours, also the same weekday, 498 MW: an older copy of the same weekday carries two weeks of level change. Periods that are not multiples of 168 copy another type of day and are worse than both (561 to 749 MW).</p></details>
 </section>
 <section class="blk" id="daily">
   <h3>Rolling-mean, seasonal naive and calendar baselines for daily load</h3>
@@ -172,7 +172,7 @@
     <div class="live"><div class="ctls"><div class="ctl"><label for="ho-w">Length of each holdout block (weeks): <b id="ho-w-v"></b></label><input type="range" id="ho-w" min="1" max="13" step="1" value="4"></div><button class="btn play" id="ho-play" type="button"></button></div><div class="charts "><div class="chart" id="ho-c"></div></div><ul class="out" id="ho-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ lengthens the holdout blocks from 1 to 13 weeks. What happens to the range of the MAE ratios across blocks?</div>
-  <details><summary>Answer</summary><p>It narrows: from 0.23–1.71 with 1-week blocks (97 blocks) to 0.53–1.05 with 4-week blocks and 0.68–0.96 with 13-week blocks (7 blocks), around the rolling-origin value 0.783. With 13-week blocks lag 168 wins on every block, but the ratio still ranges from 0.68 to 0.96: a single holdout remains one draw.</p></details>
+  <details><summary>Answer</summary><p>It narrows: from 0.22–1.67 with 1-week blocks (97 blocks) to 0.53–1.03 with 4-week blocks and 0.66–0.95 with 13-week blocks (7 blocks), around the rolling-origin value 0.770. With 13-week blocks lag 168 wins on every block, but the ratio still ranges from 0.66 to 0.95: a single holdout remains one draw.</p></details>
 </section>
 <section class="blk" id="bhk">
   <h3>Precision of cross-validation and out-of-sample error estimates</h3>
@@ -201,8 +201,8 @@
       <figcaption>Slide 100</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ll-w">Width w of the centred moving average: <b id="ll-w-v"></b></label><input type="range" id="ll-w" min="1" max="24" step="1" value="3"></div><button class="btn play" id="ll-play" type="button"></button></div><div class="charts "><div class="chart" id="ll-c"></div></div><ul class="out" id="ll-out"></ul></div>
   </div>
-  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ widens the centred moving average from 1 to 24 hours. Is there a width at which the leaky pipeline is no more accurate than the clean one (309 MW)?</div>
-  <details><summary>Answer</summary><p>No. Every width up to 24 hours gives an MAE below 309 MW: 0 MW at w = 1 (the feature is the target), 34 MW at w = 3 and 266 MW at w = 24. Every centred window of these widths contains the target hour; a wider window dilutes the leak but does not remove it.</p></details>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ widens the centred moving average from 1 to 24 hours. Is there a width at which the leaky pipeline is no more accurate than the clean one (311 MW)?</div>
+  <details><summary>Answer</summary><p>No. Every width up to 24 hours gives an MAE below 311 MW: 0 MW at w = 1 (the feature is the target), 34 MW at w = 3 and 267 MW at w = 24. Every centred window of these widths contains the target hour; a wider window dilutes the leak but does not remove it.</p></details>
 </section>
 <section class="blk" id="realtime">
   <h3>Real-time and pseudo-out-of-sample forecast errors</h3>
