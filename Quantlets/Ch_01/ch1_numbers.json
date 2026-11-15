@@ -31,24 +31,29 @@
   "mae": {
    "Recursive": 401.63333897219917,
    "Direct": 340.2181544950355,
+   "MIMO": 312.3465869873781,
    "Seasonal naive (168)": 413.7388870533529
   },
   "mase": {
    "Recursive": 0.9410798546291407,
    "Direct": 0.7974719082524407,
+   "MIMO": 0.7309420659032152,
    "Seasonal naive (168)": 0.9693481658736187
   },
   "h1": {
    "Recursive": 186.64151845688505,
    "Direct": 106.52393822491345,
+   "MIMO": 111.48200893408942,
    "Seasonal naive (168)": 229.83361233480173
   },
   "h24": {
    "Recursive": 277.0629838348305,
    "Direct": 221.66567334298114,
+   "MIMO": 200.60251350477006,
    "Seasonal naive (168)": 253.36835535976505
   },
-  "n_better_direct": 22
+  "n_better_direct": 22,
+  "n_better_direct_mimo": 3
  },
  "baselines": {
   "n_origins": 681,

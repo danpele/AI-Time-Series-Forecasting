@@ -10,9 +10,9 @@ window.CH1_TEXT = {
     `Load (${o.n} hours): r_${k} = ${o.rk}; r_24 = ${o.r24}, r_168 = ${o.r168}, r_336 = ${o.r336}; white-noise band ±${o.band}`,
     `Right panel, ${dn}: r_${k} = ${o.dk}; r_1 = ${o.d1}, r_24 = ${o.d24}, r_168 = ${o.d168}`],
   multistep: (o) => [
-    `MAE over 681 forecast days issued at 12:00 of the day before: direct ${o.mae[1]} MW, recursive ${o.mae[0]} MW, seasonal naive (lag 168) ${o.mae[2]} MW`,
-    `Midnight: ${o.h1[1]}, ${o.h1[0]} and ${o.h1[2]} MW; 23:00: ${o.h24[1]}, ${o.h24[0]} and ${o.h24[2]} MW; direct is better at ${o.better} of 24 hours`,
-    `MAE on ${o.day}: direct ${o.dmae[1]} MW, recursive ${o.dmae[0]} MW, seasonal naive ${o.dmae[2]} MW`],
+    `MAE over 681 forecast days issued at 12:00 of the day before: MIMO ${o.mae[2]} MW, direct ${o.mae[1]} MW, recursive ${o.mae[0]} MW, seasonal naive (lag 168) ${o.mae[3]} MW`,
+    `Midnight: direct ${o.h1[1]}, recursive ${o.h1[0]} MW; 23:00: direct ${o.h24[1]}, recursive ${o.h24[0]} MW; direct beats recursive at ${o.better} of 24 hours, MIMO beats direct at ${o.betterMimo}`,
+    `MAE on ${o.day}: MIMO ${o.dmae[2]} MW, direct ${o.dmae[1]} MW, recursive ${o.dmae[0]} MW, seasonal naive ${o.dmae[3]} MW`],
   baseHour: (n, o) => [
     `MAE over 681 forecast days issued at 12:00, window of ${n} days: mean ${o.mae[0]} MW, naive ${o.mae[1]} MW, drift ${o.mae[2]} MW`,
     `Seasonal naive: lag 24 ${o.mae[3]} MW, lag 168 ${o.mae[4]} MW (no estimation, independent of the window)`,

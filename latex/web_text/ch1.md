@@ -212,25 +212,27 @@ When the one-step model is misspecified, the ranking reverses. The iterated fore
 
 The empirical evidence is mixed, as the theory leads one to expect. @MarcellinoStockWatson2006 compare iterated and direct autoregressive forecasts on 170 US monthly macroeconomic series and find that iterated forecasts tend to be more accurate. On the daily cash withdrawals of the NN5 competition, @BenTaiebEtAl2012 find that multiple-output strategies perform best. There is no general winner; the choice is made on the task at hand, in the backtest.
 
-## Recursive and direct autoregressions for the day-ahead load {h=7107db0f}
-The figure compares the two strategies on the day-ahead task: 681 forecast days from 1 January 2025 to 12 November 2026, each forecast issued at 12:00 of the previous day for the 24 hours of the next day. Both models are linear autoregressions re-estimated every 28 days on the last 364 days. The recursive model uses lags 1 to 24 and lag 168 and is iterated from the issue time to the end of the forecast day; the direct models use the last 24 observed hours and the value of the same hour one week earlier, with one regression per target hour.
+## Recursive, direct and MIMO forecasts of the day-ahead load {h=774a99dd}
+The figure compares the three strategies on the day-ahead task: 681 forecast days from 1 January 2025 to 12 November 2026, each forecast issued at 12:00 of the previous day for the 24 hours of the next day. Both models are linear autoregressions re-estimated every 28 days on the last 364 days. The recursive model uses lags 1 to 24 and lag 168 and is iterated from the issue time to the end of the forecast day; the direct models use the last 24 observed hours and the value of the same hour one week earlier, with one regression per target hour. The MIMO model is a single linear model with 36 outputs, the hours from the issue time to the end of the forecast day; its inputs, common to all outputs, are the last 24 observed hours and the 36 values one week before the targets, so for every target hour it sees the whole profile of the same day a week earlier.
 
 The curves show the MAE by hour of the forecast day, from midnight, the first target hour, 13 hours after the issue time, to 23:00, 36 hours after it. Each hour is a different horizon, so the axis also orders the targets by distance from the information set. The seasonal naive forecast with lag 168 is drawn for reference.
 
 @after
 Moving the forecast day shows individual days behind the averages. On some days the recursive forecast is closer to the load than the direct one, and on holidays both models and the seasonal naive miss by several hundred megawatts; the ranking in the readout is an average over 681 such days.
 
-## Interpretation of the multi-step comparison {h=7336d3f7}
+## Interpretation of the multi-step comparison {h=bb923615}
 The direct strategy is more accurate on average: MAE 340 MW against 402 MW for the recursive model and 414 MW for the seasonal naive forecast with lag 168. Both estimated models improve on the seasonal naive forecast, and the direct models also improve on the recursive one.
 
 The gap depends on the hour. At midnight, 13 hours ahead, the MAEs are 107, 187 and 230 MW for the direct, recursive and seasonal naive forecasts; at 23:00, 36 hours ahead, they are 222, 277 and 253 MW, so at the longest horizon the recursive forecast is worse than copying last week. The direct models are better at 22 of the 24 hours.
 
 The interpretation follows the theory of the previous frame. A single linear one-step model has the same coefficients at every hour of the day and cannot represent dynamics that differ by hour; iterating it over more than a day accumulates this specification bias. The direct models estimate a separate relation for each target hour and avoid it.
 
+The MIMO model is the most accurate, with MAE 312 MW, and it beats the direct models at 21 of the 24 hours. With least squares this is not an effect of the joint estimation: the multivariate problem separates by column, so the MIMO forecast equals 24 direct regressions on the MIMO inputs. The gain comes from the inputs, the whole target day one week earlier instead of the single hour, which lets each regression use the shape of last week's profile around its target hour.
+
 ## Recap: the forecasting task {h=6db8fc3d}
 The load has a daily and a weekly cycle: its autocorrelation peaks at multiples of 24 hours, highest at the weekly lag, and the weekend and holidays form a regime of their own. A forecast is a function of the information set at the origin, @eq:task, and data enter that set on their publication dates; for the day-ahead load the origin is the issue time, 12:00 of the previous day, which places the targets 13 to 36 hours ahead.
 
-The recursive, direct and MIMO strategies differ in whether forecasts are fed back and whether horizons share parameters, and hence in bias and variance; MIMO coincides with direct for linear least squares, and on the day-ahead load the direct models are more accurate at 22 of 24 hours. A well-specified task still lacks a reference point: an MAE of 340 MW is good or poor only relative to what a simple forecast achieves on the same forecast days. The next section supplies that reference.
+The recursive, direct and MIMO strategies differ in whether forecasts are fed back and whether horizons share parameters, and hence in bias and variance; MIMO coincides with direct for linear least squares with the same inputs; on the day-ahead load the direct models beat the recursive one at 22 of 24 hours, and MIMO, with the whole day a week earlier as input, is the most accurate. A well-specified task still lacks a reference point: an MAE of 340 MW is good or poor only relative to what a simple forecast achieves on the same forecast days. The next section supplies that reference.
 
 ## @end
 The task fixes the target, the horizons, the origins and the information set; the strategy for multi-step forecasts is chosen by evidence from the backtest. These elements are the frame on which the baselines, the losses and the validation designs of the next sections are defined.

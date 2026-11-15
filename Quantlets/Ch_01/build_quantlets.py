@@ -61,13 +61,13 @@ CONSTS = DATA_CONSTS + [
     f'BHK_N, BHK_IN = {g.BHK_N!r}, {g.BHK_IN!r}', f'BHK_PMAX = {g.BHK_PMAX!r}',
     f'BHK_REPS_LIN, BHK_REPS_MLP = {g.BHK_REPS_LIN!r}, {g.BHK_REPS_MLP!r}', f'PURGE_H, PURGE_L = {g.PURGE_H!r}, {g.PURGE_L!r}',
     f'DAILY_H = {g.DAILY_H!r}', f'REC_LAGS = {g.REC_LAGS!r}', f'BASE = {g.BASE!r}', f'PROCS = {g.PROCS!r}',
-    f'MD_METRICS = {g.MD_METRICS!r}',
+    f'MD_METRICS = {g.MD_METRICS!r}', f'DOW = {g.DOW!r}', f'ACF_MAX = {g.ACF_MAX!r}', f'DI_P = {g.DI_P!r}',
     f'BHK_PAPER = {g.BHK_PAPER!r}',
     "COL = {'Mean': st.Amber, 'Naive': st.Purple, 'Drift': st.Teal, 'Seasonal naive (24)': st.IDAred, "
     "'Seasonal naive (168)': st.MainBlue}",
 ]
 CORE = [g.save, g.day_str, g.ols, g.load_frame, g.acf, g.day_ahead_origins]
-LOAD = [g.fig_overview, g.fig_week, g.acf_all, g.fig_acf, g.RecursiveAR, g.DirectAR, g.fig_multistep]
+LOAD = [g.fig_overview, g.fig_week, g.acf_all, g.fig_acf, g.RecursiveAR, g.DirectAR, g.MimoAR, g.fig_multistep]
 BASEL = [g.baseline_backtest, g.fig_baselines, g.CalendarRegression, g.fig_daily]
 METR = [g.fig_smape, g.fredmd_panel, g.ar1_fit, g.ar1_pred, g.md_models, g.md_backtest, g.fig_metrics, g.fig_error_laws, g.pinball,
         g.fig_elicit]

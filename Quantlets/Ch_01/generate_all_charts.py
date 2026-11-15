@@ -280,28 +280,54 @@ class DirectAR:
         return np.array([np.r_[1.0, self.feats(y, t, h)] @ self.B[h - 1] for h in range(1, H + 1)])
 
 
+class MimoAR:
+    """One linear model with H outputs: (y[t+1], ..., y[t+H]) on common inputs y[t], ..., y[t-23] and
+    y[t+1-168], ..., y[t+H-168], fitted in one least-squares call on the daily origins of the training window."""
+    name = 'MIMO'
+
+    def __init__(self, H=24):
+        self.H = H
+
+    def feats(self, y, t):
+        return np.r_[y[t - 23:t + 1][::-1], y[t + 1 - 168:t + self.H + 1 - 168]]
+
+    def fit(self, y):
+        k = -(-self.H // 24)
+        T = np.arange(len(y) - 1 - 24 * k, 167, -24)[::-1]
+        X = np.array([self.feats(y, t) for t in T])
+        Y = np.array([y[t + 1:t + self.H + 1] for t in T])
+        self.B = np.linalg.lstsq(np.c_[np.ones(len(X)), X], Y, rcond=None)[0]
+        return self
+
+    def predict(self, hist, H):
+        y, t = np.asarray(hist, dtype=float), len(hist) - 1
+        return (np.r_[1.0, self.feats(y, t)] @ self.B)[:H]
+
+
 def fig_multistep(save_it=True):
     df = load_frame()
     y = df['y'].values
     org = day_ahead_origins(df)
-    models = {'Recursive': RecursiveAR(), 'Direct': DirectAR(24 + ISSUE_GAP), 'Seasonal naive (168)': bt.SeasonalNaive(168)}
+    models = {'Recursive': RecursiveAR(), 'Direct': DirectAR(24 + ISSUE_GAP), 'MIMO': MimoAR(24 + ISSUE_GAP),
+              'Seasonal naive (168)': bt.SeasonalNaive(168)}
     res = bt.backtest(y, models, org, H=24, window='sliding', size=24 * TRAIN_DAYS, refit_every=REFIT_DAYS, m=24,
                       gap=ISSUE_GAP, scale_size=SCALE_H)
     ph = bt.per_horizon(res, 'MAE')
     fig, ax = plt.subplots(figsize=(9, 3.6))
-    for k, c in [('Recursive', st.Orange), ('Direct', st.Forest), ('Seasonal naive (168)', st.MainBlue)]:
+    for k, c in [('Recursive', st.Orange), ('Direct', st.Forest), ('MIMO', st.IDAred), ('Seasonal naive (168)', st.MainBlue)]:
         ax.plot(ph.columns - 1, 1000 * ph.loc[k].values, color=c, marker='o', ms=3, label=k)
     ax.set_xlabel('Hour of the forecast day (forecast issued at 12:00 of the previous day)')
     ax.set_ylabel('MAE (MW)')
     ax.set_xticks([0, 3, 6, 9, 12, 15, 18, 21, 23])
-    st.legend_outside_bottom(ax, ncol=3)
+    st.legend_outside_bottom(ax, ncol=4)
     plt.tight_layout()
     save('aits_ch1_rec_direct', save_it)
     S = bt.summary(res, ['MAE', 'RMSE', 'MASE'])
     return {'n_origins': int(len(org)), 'first': day_str(df.index[org[0] + 1]), 'last': day_str(df.index[org[-1] + 1]),
             'mae': {k: 1000 * float(v) for k, v in S['MAE'].items()}, 'mase': S['MASE'].to_dict(),
             'h1': {k: 1000 * float(ph.loc[k, 1]) for k in ph.index}, 'h24': {k: 1000 * float(ph.loc[k, 24]) for k in ph.index},
-            'n_better_direct': int((ph.loc['Direct'] < ph.loc['Recursive']).sum())}
+            'n_better_direct': int((ph.loc['Direct'] < ph.loc['Recursive']).sum()),
+            'n_better_direct_mimo': int((ph.loc['Direct'] < ph.loc['MIMO']).sum())}
 
 
 # =============================================================================

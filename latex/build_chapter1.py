@@ -160,12 +160,13 @@ M = N['multistep']
 V.int('ms.n', M['n_origins'])
 V.raw('ms.first', date(M['first']))
 V.raw('ms.last', date(M['last']))
-for k, t in [('Recursive', 'rec'), ('Direct', 'dir'), ('Seasonal naive (168)', 'sn')]:
+for k, t in [('Recursive', 'rec'), ('Direct', 'dir'), ('MIMO', 'mimo'), ('Seasonal naive (168)', 'sn')]:
     P(f'ms.{t}.mae', M['mae'][k], 0)
     P(f'ms.{t}.mase', M['mase'][k], 3)
     P(f'ms.{t}.h1', M['h1'][k], 0)
     P(f'ms.{t}.h24', M['h24'][k], 0)
 V.int('ms.nb', M['n_better_direct'])
+V.int('ms.nbm', 24 - M['n_better_direct_mimo'])
 
 B = N['baselines']
 V.int('b.n', B['n_origins'])
@@ -703,25 +704,28 @@ F('Recursive and direct estimation: theory and evidence', L(
       'NN5 daily cash withdrawals: multiple-output strategies best \\refBTBAS',
       'no general winner: the choice is made in the backtest'])), 'small')
 
-chart('Recursive and direct autoregressions for the day-ahead load', 'aits_ch1_rec_direct', 'AITS_ch1_task_multistep', [
+chart('Recursive, direct and MIMO forecasts of the day-ahead load', 'aits_ch1_rec_direct', 'AITS_ch1_task_multistep', [
     ('Romanian load, day-ahead, 2025--2026',
      ['@{ms.n} forecast days, @{ms.first} to @{ms.last}',
       'issued at 12:00 of the previous day',
       'refit every 28 days on the last 364 days',
       'recursive: lags 1--24 and 168',
-      'direct: last 24 hours and the same hour a week earlier'])], h='0.5\\textheight')
+      'direct: last 24 hours and the same hour a week earlier',
+      'MIMO: last 24 hours and the whole target day a week earlier'])], h='0.5\\textheight')
 
 interp('the multi-step comparison', [
-    ('Direct is more accurate on average',
+    ('Direct beats recursive on average',
      ['MAE: direct @{ms.dir.mae} MW, recursive @{ms.rec.mae} MW',
-      'seasonal naive (lag 168): @{ms.sn.mae} MW']),
-    ('The gap depends on the hour',
-     ['midnight, 13 hours ahead: @{ms.dir.h1}, @{ms.rec.h1} and @{ms.sn.h1} MW',
-      '23:00, 36 hours ahead: @{ms.dir.h24}, @{ms.rec.h24} and @{ms.sn.h24} MW',
+      'seasonal naive (lag 168): @{ms.sn.mae} MW',
       'direct is better at @{ms.nb} of the 24 hours']),
-    ('Hour-specific dynamics',
-     ['the linear one-step model cannot represent hour-specific dynamics',
-      'the direct models can, with one equation per hour'])])
+    ('The gap depends on the hour',
+     ['midnight, 13 hours ahead: direct @{ms.dir.h1}, recursive @{ms.rec.h1} MW',
+      '23:00, 36 hours ahead: direct @{ms.dir.h24}, recursive @{ms.rec.h24} MW',
+      'the one-step model cannot represent hour-specific dynamics']),
+    ('MIMO is the most accurate: @{ms.mimo.mae} MW',
+     ['better than direct at @{ms.nbm} of the 24 hours',
+      'least squares: MIMO equals 24 direct regressions on its inputs',
+      'the gain comes from the inputs: the whole day a week earlier'])])
 
 recap('the forecasting task', [
     ('A forecast uses $\\mathcal{F}_t$ only',

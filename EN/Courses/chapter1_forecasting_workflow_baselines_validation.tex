@@ -812,7 +812,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Recursive and direct autoregressions for the day-ahead load}
+\begin{frame}{Recursive, direct and MIMO forecasts of the day-ahead load}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch1_rec_direct.pdf}
@@ -826,6 +826,7 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
         \item refit every 28 days on the last 364 days
         \item recursive: lags 1--24 and 168
         \item direct: last 24 hours and the same hour a week earlier
+        \item MIMO: last 24 hours and the whole target day a week earlier
     \end{itemize}
 \end{itemize}
 \quantlet{AITS\_ch1\_task\_multistep}{\qlurl{AITS_ch1_task_multistep}}
@@ -834,21 +835,23 @@ y_{t+h} = g_h\left(y_t, \dots, y_{t-p+1}; \theta_h\right) + u_{t+h}, \qquad h = 
 \begin{frame}{Interpretation of the multi-step comparison}
 \itemsize{\small}
 \begin{itemize}
-    \item Direct is more accurate on average
+    \item Direct beats recursive on average
     \begin{itemize}
         \item MAE: direct 340 MW, recursive 402 MW
         \item seasonal naive (lag 168): 414 MW
+        \item direct is better at 22 of the 24 hours
     \end{itemize}
     \item The gap depends on the hour
     \begin{itemize}
-        \item midnight, 13 hours ahead: 107, 187 and 230 MW
-        \item 23:00, 36 hours ahead: 222, 277 and 253 MW
-        \item direct is better at 22 of the 24 hours
+        \item midnight, 13 hours ahead: direct 107, recursive 187 MW
+        \item 23:00, 36 hours ahead: direct 222, recursive 277 MW
+        \item the one-step model cannot represent hour-specific dynamics
     \end{itemize}
-    \item Hour-specific dynamics
+    \item MIMO is the most accurate: 312 MW
     \begin{itemize}
-        \item the linear one-step model cannot represent hour-specific dynamics
-        \item the direct models can, with one equation per hour
+        \item better than direct at 21 of the 24 hours
+        \item least squares: MIMO equals 24 direct regressions on its inputs
+        \item the gain comes from the inputs: the whole day a week earlier
     \end{itemize}
 \end{itemize}
 \end{frame}

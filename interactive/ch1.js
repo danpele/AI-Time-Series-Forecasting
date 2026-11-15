@@ -134,8 +134,8 @@ function drawAcf() {
     dk: nf(b.r[k - 1], 2), d1: nf(b.r[0], 2), d24: nf(b.r[23], 2), d168: nf(b.r[167], 2), band: nf(1.96 / Math.sqrt(a.n), 3) }));
 }
 
-// ---------------------------------------------------------------- 2. recursive and direct autoregressions
-const MS = ['Recursive', 'Direct', 'Seasonal naive (168)'];
+// ---------------------------------------------------------------- 2. recursive, direct and MIMO autoregressions
+const MS = ['Recursive', 'Direct', 'MIMO', 'Seasonal naive (168)'];
 const msFc = (k, i, h) => (k === 'Seasonal naive (168)' ? Y[orgOf(i) + h - 168] : D.multistep[k][24 * i + h - 1]);
 function multistep() {
   const res = {};
@@ -145,11 +145,12 @@ function multistep() {
     res[k] = { ph, mae: mean(ph) };
   });
   res.better = res.Direct.ph.filter((v, j) => v < res.Recursive.ph[j]).length;
+  res.betterMimo = res.MIMO.ph.filter((v, j) => v < res.Direct.ph[j]).length;
   return res;
 }
 let MSR = null;
 function drawMultistep() {
-  const i = +$('rd-o').value, r = (MSR = MSR || multistep()), hs = range(1, 24, 1), col = { Recursive: K.orange, Direct: K.green, 'Seasonal naive (168)': K.blue };
+  const i = +$('rd-o').value, r = (MSR = MSR || multistep()), hs = range(1, 24, 1), col = { Recursive: K.orange, Direct: K.green, MIMO: K.red, 'Seasonal naive (168)': K.blue };
   $('rd-o-v').textContent = `${longDate(731 + i)} (${DOW[dow(731 + i)]})`;
   plot('rd-a', MS.map(k => ({ x: hs.map(h => h - 1), y: r[k].ph.map(v => 1000 * v), name: k, mode: 'lines+markers', marker: { size: 5 }, line: { color: col[k], width: 2 } })),
     lay({ xaxis: AX('Hour of the forecast day', { tickvals: [0, 3, 6, 9, 12, 15, 18, 21, 23] }), yaxis: AX('MAE (MW)', { rangemode: 'tozero' }) }));
@@ -159,7 +160,7 @@ function drawMultistep() {
   lay({ xaxis: AX('Hour of the forecast day (local time)', { tickvals: [0, 6, 12, 18, 23] }), yaxis: AX('Load (MW)') }));
   const day = MS.map(k => mean(hs.map(h => Math.abs(Y[orgOf(i) + h] - msFc(k, i, h)))));
   out('rd-out', T.multistep({ mae: MS.map(k => mw(r[k].mae)), h1: MS.map(k => mw(r[k].ph[0])),
-    h24: MS.map(k => mw(r[k].ph[23])), better: r.better, day: longDate(731 + i), dmae: day.map(mw) }));
+    h24: MS.map(k => mw(r[k].ph[23])), better: r.better, betterMimo: r.betterMimo, day: longDate(731 + i), dmae: day.map(mw) }));
 }
 
 // ---------------------------------------------------------------- 3. five baselines by hour; window length of mean and drift

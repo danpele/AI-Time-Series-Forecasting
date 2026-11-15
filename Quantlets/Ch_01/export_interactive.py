@@ -55,10 +55,10 @@ def load_part():
 
 
 def multistep_part(df):
-    """Forecasts of the recursive and direct autoregressions of fig_multistep (same models, origins and windows)."""
+    """Forecasts of the recursive, direct and MIMO autoregressions of fig_multistep (same models, origins and windows)."""
     y = df['y'].values
     org = g.day_ahead_origins(df)
-    models = {'Recursive': g.RecursiveAR(), 'Direct': g.DirectAR(24 + g.ISSUE_GAP)}
+    models = {'Recursive': g.RecursiveAR(), 'Direct': g.DirectAR(24 + g.ISSUE_GAP), 'MIMO': g.MimoAR(24 + g.ISSUE_GAP)}
     res = bt.backtest(y, models, org, H=24, window='sliding', size=24 * g.TRAIN_DAYS, refit_every=g.REFIT_DAYS, m=24,
                       gap=g.ISSUE_GAP, scale_size=g.SCALE_H)
     out = {'org0': int(org[0]), 'n': int(len(org)), 'size': 24 * g.TRAIN_DAYS, 'gap': g.ISSUE_GAP}
