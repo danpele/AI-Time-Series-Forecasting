@@ -82,6 +82,8 @@ R = {
             r'López de Prado, M. (2018). \textit{Advances in Financial Machine Learning}. Wiley, Hoboken (Chapter 7: cross-validation in finance).'),
     'MSAa': ('10.1371/journal.pone.0194889', 'Makridakis, Spiliotis and Assimakopoulos (2018)',
              r'Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2018). Statistical and machine learning forecasting methods: Concerns and ways forward. \textit{PLOS ONE}, 13(3), e0194889.'),
+    'MH': ('10.1016/S0169-2070(00)00057-1', 'Makridakis and Hibon (2000)',
+           r'Makridakis, S., \& Hibon, M. (2000). The M3-Competition: results, conclusions and implications. \textit{International Journal of Forecasting}, 16(4), 451--476.'),
     'MSAb': ('10.1016/j.ijforecast.2019.04.014', 'Makridakis et al.\\ (2020)',
              r'Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2020). The M4 Competition: 100,000 time series and 61 forecasting methods. \textit{International Journal of Forecasting}, 36(1), 54--74.'),
     'MSAc': ('10.1016/j.ijforecast.2021.11.013', 'Makridakis et al.\\ (2022)',

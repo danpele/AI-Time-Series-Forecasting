@@ -137,6 +137,82 @@ def fig_overview(save_it=True):
             'n_hol': int(daily.index.isin(hol).sum()), 'yearly': {str(k): float(v) for k, v in yearly.items()}}
 
 
+DOW = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+ACF_MAX = 504                          # three weeks of hourly lags
+
+
+def acf_all(x, kmax):
+    """Sample autocorrelations r_1, ..., r_kmax (denominator: sum of squares about the mean, as in TSA)."""
+    x = np.asarray(x, dtype=float) - np.mean(x)
+    c0 = np.sum(x * x)
+    return np.array([np.sum(x[k:] * x[:-k]) / c0 for k in range(1, kmax + 1)])
+
+
+def fig_week(save_it=True):
+    """Weekly pattern: mean load by hour of the week (working weeks without holidays), with the 10-90% band."""
+    df = load_frame()
+    hol_days = set(df.loc[df.hol == 1, 'day'])
+    week = df['day'] - pd.to_timedelta(df['dow'], unit='D')
+    clean = ~week.isin({d - pd.Timedelta(days=d.dayofweek) for d in hol_days})
+    d = df[clean].copy()
+    d['how'] = d['dow'] * 24 + d['hour']
+    g = d.groupby('how')['y']
+    m, lo, hi = g.mean(), g.quantile(0.1), g.quantile(0.9)
+    fig, ax = plt.subplots(figsize=(11, 4.0))
+    ax.fill_between(m.index, lo.values, hi.values, color=st.MainBlue, alpha=0.18, lw=0, label='10%-90% range across weeks')
+    ax.plot(m.index, m.values, color=st.MainBlue, lw=1.4, label='Mean load by hour of the week')
+    for k in range(1, 7):
+        ax.axvline(24 * k, color=st.IDAred, lw=0.6, ls=':')
+    ax.set_xticks([24 * k + 12 for k in range(7)])
+    ax.set_xticklabels(DOW)
+    ax.set_xlim(0, 167)
+    ax.set_ylabel('Load (GW)')
+    st.fig_legend_bottom(fig, ncol=2, y=0.02)
+    plt.tight_layout(rect=(0, 0.1, 1, 1))
+    save('aits_ch1_load_week', save_it)
+    nh = df[df.hol == 0]
+    by_dow = nh.groupby('dow')['y'].mean()
+    wd = by_dow.loc[0:4].mean()
+    hol_mean = df[df.hol == 1]['y'].mean()
+    return {'n_weeks': int(clean.sum() // 168), 'dow_mean': {DOW[i]: float(v) for i, v in by_dow.items()},
+            'wd_mean': wd, 'dow_rel': {DOW[i]: float(100 * (v / wd - 1)) for i, v in by_dow.items()},
+            'hol_mean': float(hol_mean), 'hol_rel': float(100 * (hol_mean / wd - 1)),
+            'how_max': float(m.max()), 'how_max_at': f'{DOW[int(m.idxmax()) // 24]} {int(m.idxmax()) % 24:02d}:00',
+            'how_min': float(m.min()), 'how_min_at': f'{DOW[int(m.idxmin()) // 24]} {int(m.idxmin()) % 24:02d}:00'}
+
+
+def fig_acf(save_it=True):
+    """Sample ACF of the hourly load and of its weekly difference y_t - y_{t-168}, lags 1 to 504."""
+    df = load_frame()
+    y = df['y'].values
+    r = acf_all(y, ACF_MAX)
+    dw = y[168:] - y[:-168]
+    rd = acf_all(dw, ACF_MAX)
+    k = np.arange(1, ACF_MAX + 1)
+    fig, axs = plt.subplots(1, 2, figsize=(11, 4.0), sharey=True)
+    for ax, rr, n, title in [(axs[0], r, len(y), 'Load $y_t$'),
+                             (axs[1], rd, len(dw), 'Weekly difference $y_t - y_{t-168}$')]:
+        ax.vlines(k, 0, rr, color=st.MainBlue, lw=0.7)
+        b = 1.96 / np.sqrt(n)
+        ax.axhspan(-b, b, color=st.IDAred, alpha=0.25, lw=0)
+        for L in (24, 168, 336):
+            ax.plot(L, rr[L - 1], 'o', color=st.IDAred, ms=4)
+        ax.axhline(0, color=st.MainBlue, lw=0.5)
+        ax.set_xticks([0, 24, 168, 336, 504])
+        ax.set_xlabel('Lag $k$ (hours)')
+        ax.set_title(title, fontsize=11)
+    axs[0].set_ylabel('Sample autocorrelation $r_k$')
+    plt.tight_layout()
+    save('aits_ch1_load_acf', save_it)
+    x = y - y.mean()
+    g = lambda L: float(np.sum(x[L:] * x[:-L]) / len(y))
+    return {'n': int(len(y)), 'ybar': float(y.mean()), 'g0': float(np.sum(x * x) / len(y)),
+            'g24': g(24), 'g168': g(168),
+            'r': {str(L): float(r[L - 1]) for L in (1, 2, 6, 12, 24, 48, 167, 168, 169, 336, 504)},
+            'rd': {str(L): float(rd[L - 1]) for L in (1, 24, 168, 336)},
+            'bound': float(1.96 / np.sqrt(len(y))), 'r_min': float(r.min()), 'r_min_lag': int(np.argmin(r) + 1)}
+
+
 def day_ahead_origins(df, first=LOAD_EVAL):
     """Origins of the day-ahead backtests: the last hour (23:00) of each day before a forecast day."""
     pos = np.where((df['hour'].values == 23) & (df.index >= pd.Timestamp(first) - pd.Timedelta(hours=1)))[0]
@@ -418,7 +494,8 @@ def md_backtest():
     return Z, codes, pd.concat(out, ignore_index=True)
 
 
-MD_METRICS = ['MAE', 'RMSE', 'MAPE', 'sMAPE', 'MASE', 'RMSSE']
+MD_METRICS = ['MAE', 'RMSE', 'MAPE', 'MASE', 'RMSSE']   # MAPE only to count the zero targets; percentage
+# measures are not ranked: the transformed series are growth rates and differences, without a natural zero
 
 
 def fig_metrics(save_it=True):
@@ -430,9 +507,6 @@ def fig_metrics(save_it=True):
     agg = pd.DataFrame({
         'Mean MAE (scale-dependent)': per['MAE'].mean(),
         'Mean RMSE (scale-dependent)': per['RMSE'].mean(),
-        'Mean MAPE': per['MAPE'].mean(),
-        'Median MAPE': per['MAPE'].median(),
-        'Mean sMAPE': per['sMAPE'].mean(),
         'Mean MASE': per['MASE'].mean(),
         'Mean RMSSE': per['RMSSE'].mean(),
         'Rel. MAE, arithmetic mean': rel.mean(),
@@ -440,7 +514,7 @@ def fig_metrics(save_it=True):
         'Share of series lost (MAE)': 1 - per['MAE'].eq(per['MAE'].min(axis=1), axis=0).mean(),
     }).T[models]
     ranks = agg.rank(axis=1, method='min').where(np.isfinite(agg))     # no ranking where the measure is infinite
-    fig, ax = plt.subplots(figsize=(9, 5.2))
+    fig, ax = plt.subplots(figsize=(9, 4.4))
     cmap = matplotlib.colors.ListedColormap([st.Forest, '#9CCB9E', '#F2C1A0', st.IDAred])
     ax.imshow(np.ma.masked_invalid(ranks.values.astype(float)), cmap=cmap, vmin=0.5, vmax=4.5, aspect='auto')
     for i in range(ranks.shape[0]):
@@ -486,6 +560,45 @@ def fig_metrics(save_it=True):
             'mape_worst_value': float(worst.iloc[0]), 'n_mape_inf': n_inf,
             'n_zero_actual': int((res[res.model == 'Naive']['y'] == 0).sum()), 'mape_median_naive': float(per['MAPE']['Naive'].median()),
             'n_codes': {str(k): int(v) for k, v in codes[Z.columns].value_counts().items()}}
+
+
+def fig_error_laws(save_it=True):
+    """Gauss's normal law of errors and Laplace's first law of errors (double exponential), both with unit variance."""
+    x = np.linspace(-4, 4, 801)
+    nrm = np.exp(-x ** 2 / 2) / np.sqrt(2 * np.pi)
+    b = 1 / np.sqrt(2)
+    lap = np.exp(-np.abs(x) / b) / (2 * b)
+    for name, main, other, lab_m, lab_o, col in [
+            ('aits_ch1_law_normal', nrm, lap, 'Normal density, $\\sigma = 1$', 'Laplace density, same variance', st.MainBlue),
+            ('aits_ch1_law_laplace', lap, nrm, 'Laplace density, $b = 1/\\sqrt{2}$', 'Normal density, same variance', st.IDAred)]:
+        fig, ax = plt.subplots(figsize=(7.5, 2.9))
+        ax.fill_between(x, 0, main, color=col, alpha=0.18, lw=0)
+        ax.plot(x, main, color=col, lw=2, label=lab_m)
+        ax.plot(x, other, color=st.Orange, lw=1.2, ls='--', label=lab_o)
+        ax.axvline(0, color=col, lw=0.8, ls=':')
+        ax.set_xlabel('Error $e$')
+        ax.set_ylabel('Density')
+        ax.set_xlim(-4, 4)
+        ax.set_ylim(0, None)
+        ax.legend(frameon=False, loc='upper right', fontsize=9)
+        plt.tight_layout()
+        save(name, save_it)
+    e = np.linspace(-3, 3, 601)
+    fig, ax = plt.subplots(figsize=(8, 3.2))
+    ax.plot(e, e ** 2, color=st.MainBlue, lw=2, label='Squared error $e^2$ (mean)')
+    ax.plot(e, np.abs(e), color=st.IDAred, lw=2, label='Absolute error $|e|$ (median)')
+    ax.plot(e, np.maximum(0.9 * e, -0.1 * e), color=st.Forest, lw=2,
+            label='Pinball loss, $\\tau = 0.9$ (0.9-quantile)')
+    ax.axhline(0, color=st.DarkText, lw=0.5)
+    ax.axvline(0, color=st.DarkText, lw=0.5)
+    ax.set_xlabel('Error $e = y - x$ (negative: over-forecast)')
+    ax.set_ylabel('Loss')
+    ax.set_xlim(-3, 3)
+    ax.set_ylim(0, 4)
+    st.legend_outside_bottom(ax, ncol=3)
+    plt.tight_layout()
+    save('aits_ch1_losses', save_it)
+    return {'peak_normal': float(nrm.max()), 'peak_laplace': float(lap.max())}
 
 
 def pinball(y, f, tau):
@@ -998,8 +1111,8 @@ def fig_realtime(save_it=True):
 # =============================================================================
 # MAIN
 # =============================================================================
-STEPS = [('overview', fig_overview), ('multistep', fig_multistep), ('baselines', fig_baselines), ('daily', fig_daily), ('smape', fig_smape),
-         ('metrics', fig_metrics), ('elicit', fig_elicit), ('holdout', fig_holdout), ('bhk', fig_bhk),
+STEPS = [('overview', fig_overview), ('week', fig_week), ('acf', fig_acf), ('multistep', fig_multistep), ('baselines', fig_baselines), ('daily', fig_daily), ('smape', fig_smape),
+         ('metrics', fig_metrics), ('laws', fig_error_laws), ('elicit', fig_elicit), ('holdout', fig_holdout), ('bhk', fig_bhk),
          ('purge', fig_purge), ('leak_load', fig_leak_load), ('leak_fredmd', fig_leak_fredmd),
          ('realtime', fig_realtime)]
 

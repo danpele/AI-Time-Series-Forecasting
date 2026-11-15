@@ -67,9 +67,9 @@ CONSTS = DATA_CONSTS + [
     "'Seasonal naive (168)': st.MainBlue}",
 ]
 CORE = [g.save, g.day_str, g.ols, g.load_frame, g.acf, g.day_ahead_origins]
-LOAD = [g.fig_overview, g.RecursiveAR, g.DirectAR, g.fig_multistep]
+LOAD = [g.fig_overview, g.fig_week, g.acf_all, g.fig_acf, g.RecursiveAR, g.DirectAR, g.fig_multistep]
 BASEL = [g.baseline_backtest, g.fig_baselines, g.CalendarRegression, g.fig_daily]
-METR = [g.fig_smape, g.fredmd_panel, g.ar1_fit, g.ar1_pred, g.md_models, g.md_backtest, g.fig_metrics, g.pinball,
+METR = [g.fig_smape, g.fredmd_panel, g.ar1_fit, g.ar1_pred, g.md_models, g.md_backtest, g.fig_metrics, g.fig_error_laws, g.pinball,
         g.fig_elicit]
 VALID = [g.baseline_backtest, g.fig_holdout, g.purge_data, g.knn, g.cv_mae, g.fig_purge]
 BHK = [g.usaccdeaths, g.random_roots, g.bhk_series, g.sar_params, g.embed, g.LinAR, g.MLP, g.errs, g.bhk_trial,
@@ -83,8 +83,8 @@ QUANTLETS = [
               'the average hourly profile by type of day; recursive and direct linear autoregressions for the day-ahead '
               'load (24 horizons from a 23:00 origin) against the seasonal naive forecast, in a rolling-origin backtest.',
          keywords='forecasting task, information set, multi-step forecasting, recursive, direct, MIMO, electricity load, Romania',
-         consts=CONSTS, funcs=CORE + LOAD, run='print(fig_overview())\nprint(fig_multistep())',
-         charts=['aits_ch1_load_overview', 'aits_ch1_rec_direct'], data=LOADDATA),
+         consts=CONSTS, funcs=CORE + LOAD, run='print(fig_overview())\nprint(fig_week())\nprint(fig_acf())\nprint(fig_multistep())',
+         charts=['aits_ch1_load_overview', 'aits_ch1_load_week', 'aits_ch1_load_acf', 'aits_ch1_rec_direct'], data=LOADDATA),
     dict(name='AITS_ch1_baselines',
          desc='Baselines as the null hypothesis: day-ahead mean, naive, drift and seasonal naive (lag 24 and lag 168) '
               'forecasts of the Romanian hourly load, with MAE, RMSE, MAPE, sMAPE, MASE and RMSSE by hour and weekday; '

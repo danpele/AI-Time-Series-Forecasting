@@ -30,6 +30,7 @@
 \newcommand{\refKRPS}{\href{https://doi.org/10.1145/2382577.2382579}{Kaufman et al.\ (2012)}}
 \newcommand{\refLdP}{\href{https://www.wiley.com/en-us/Advances+in+Financial+Machine+Learning-p-9781119482086}{López de Prado (2018)}}
 \newcommand{\refMSAa}{\href{https://doi.org/10.1371/journal.pone.0194889}{Makridakis, Spiliotis and Assimakopoulos (2018)}}
+\newcommand{\refMH}{\href{https://doi.org/10.1016/S0169-2070(00)00057-1}{Makridakis and Hibon (2000)}}
 \newcommand{\refMSAb}{\href{https://doi.org/10.1016/j.ijforecast.2019.04.014}{Makridakis et al.\ (2020)}}
 \newcommand{\refMSAc}{\href{https://doi.org/10.1016/j.ijforecast.2021.11.013}{Makridakis et al.\ (2022)}}
 \newcommand{\refMSW}{\href{https://doi.org/10.1016/j.jeconom.2005.07.020}{Marcellino, Stock and Watson (2006)}}
@@ -94,6 +95,7 @@ MSCA Digital Finance}
     \item \textbf{FRED-MD}: FRED monthly database for macroeconomic research (McCracken and Ng 2016)
     \item \textbf{GIFT}: General Time Series Forecasting Model Evaluation (the GIFT-Eval benchmark)
     \item \textbf{GM}: Geometric Mean (of relative errors)
+    \item \textbf{GW}: GigaWatt
     \item \textbf{IP}: Industrial Production (index)
 \end{itemize}
 \end{column}
@@ -124,6 +126,7 @@ MSCA Digital Finance}
     \item \textbf{MW}: MegaWatt
     \item \textbf{NN5}: the NN5 forecasting competition for neural networks and computational intelligence (daily cash withdrawals)
     \item \textbf{OOS}: Out-Of-Sample
+    \item \textbf{OWA}: Overall Weighted Average (of sMAPE and MASE relative to Naive 2)
     \item \textbf{PCA}: Principal Component Analysis
     \item \textbf{RMSE}: Root Mean Squared Error
     \item \textbf{RMSSE}: Root Mean Squared Scaled Error
@@ -452,23 +455,158 @@ Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Interpretation of the load data (2/2)}
+\begin{frame}{Weekly pattern of the load}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.52\textheight,keepaspectratio]{aits_ch1_load_week.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item Mean load by hour of the week
+    \begin{itemize}
+        \item 159 weeks without public holidays
+        \item shaded band: 10\% to 90\% quantiles across weeks
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_task\_multistep}{\qlurl{AITS_ch1_task_multistep}}
+\end{frame}
+
+\begin{frame}{Mean load by day of the week}
+\itemsize{\footnotesize}
+\begin{center}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+\textbf{Day} & \textbf{Mean load (GW)} & \textbf{Difference from working days (\%)} \\
+\midrule
+Monday & 6.22 & \ensuremath{-}1.5 \\
+Tuesday & 6.34 & +0.3 \\
+Wednesday & 6.36 & +0.6 \\
+Thursday & 6.37 & +0.8 \\
+Friday & 6.31 & \ensuremath{-}0.1 \\
+Saturday & 5.76 & \ensuremath{-}8.8 \\
+Sunday & 5.28 & \ensuremath{-}16.4 \\
+\midrule Public holiday & 5.29 & \ensuremath{-}16.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+    \item Computation
+\[
+\bar y_{j} = \frac{1}{|\mathcal{D}_j|}\sum_{t \in \mathcal{D}_j} y_t, \qquad \Delta_j = 100\left(\frac{\bar y_j}{\bar y_{\mathrm{wd}}} - 1\right)
+\]
+    \begin{itemize}
+        \item $\mathcal{D}_j$: hours of weekday $j$, holidays excluded
+        \item $\bar y_{\mathrm{wd}} = $ 6.32 GW: mean of Monday to Friday
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Interpretation of the weekly pattern}
 \itemsize{\small}
 \begin{itemize}
-    \item Strong serial dependence
+    \item Five similar working days
     \begin{itemize}
-        \item autocorrelation 0.96 at lag 1
-        \item 0.82 at lag 24 (one day), 0.85 at lag 168 (one week)
+        \item Tuesday to Friday within 1\% of the working-day mean
+        \item Monday \ensuremath{-}1.5\%: its night hours follow the low Sunday level
+    \end{itemize}
+    \item Weekend and holidays
+    \begin{itemize}
+        \item Saturday \ensuremath{-}8.8\%, Sunday \ensuremath{-}16.4\%
+        \item a public holiday looks like a Sunday: \ensuremath{-}16.3\%
+    \end{itemize}
+    \item Extremes of the average week
+    \begin{itemize}
+        \item highest: 7.44 GW, Wednesday 20:00
+        \item lowest: 4.72 GW, Sunday 12:00
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Sample autocorrelation}
+\itemsize{\small}
+\begin{itemize}
+    \item Autocovariance and autocorrelation at lag $k$
+\[
+\hat\gamma_k = \frac{1}{n}\sum_{t=k+1}^{n}(y_t - \bar y)(y_{t-k} - \bar y), \qquad r_k = \frac{\hat\gamma_k}{\hat\gamma_0}
+\]
+    \begin{itemize}
+        \item $n$: number of observations
+        \item $\bar y$: sample mean
+        \item $\hat\gamma_0$: sample variance
+        \item $r_k$: correlation of the series with itself $k$ hours earlier
+    \end{itemize}
+    \item Computed on the Romanian load
+    \begin{itemize}
+        \item $n = $ 33\,888 hours, $\bar y = $ 6.060 GW, $\hat\gamma_0 = $ 1.057 GW$^2$
+        \item one day: $r_{24} = $ 0.867 / 1.057 $=$ 0.82
+        \item one week: $r_{168} = $ 0.898 / 1.057 $=$ 0.85
+    \end{itemize}
+    \item Reference band for white noise
+    \begin{itemize}
+        \item $\pm 1.96/\sqrt{n} = \pm$ 0.011 (\aitschlink{https://danpele.github.io/Time-Series-Analysis/EN/Courses/chapter1_stochastic_processes_stationarity.pdf}{TSA, Chapter 1})
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Autocorrelation of the hourly load}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch1_load_acf.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item Sample autocorrelations, lags 1 to 504 hours
+    \begin{itemize}
+        \item left: the load
+        \item right: the weekly difference $y_t - y_{t-168}$
+        \item red dots: lags 24, 168 and 336
+        \item shaded: white-noise band
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_task\_multistep}{\qlurl{AITS_ch1_task_multistep}}
+\end{frame}
+
+\begin{frame}{Interpretation of the autocorrelations}
+\itemsize{\small}
+\begin{itemize}
+    \item Peaks at multiples of 24 hours
+    \begin{itemize}
+        \item $r_1 = $ 0.96, $r_{24} = $ 0.82, $r_{48} = $ 0.67
+        \item troughs between them: $r_6 = $ 0.37, $r_{12} = $ 0.42
+    \end{itemize}
+    \item The weekly lag is the highest daily peak
+    \begin{itemize}
+        \item $r_{168} = $ 0.85, above $r_{167} = $ 0.81 and $r_{169} = $ 0.81
+        \item it decays slowly: $r_{336} = $ 0.77, $r_{504} = $ 0.74
+    \end{itemize}
+    \item After the weekly difference
+    \begin{itemize}
+        \item short-lag dependence remains: $r_1 = $ +0.97, $r_{24} = $ +0.65
+        \item negative at lag 168: $r_{168} = $ \ensuremath{-}0.24
+        \item a shock at $t$ enters $d_t$ and, with opposite sign, $d_{t+168}$
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Implications for the forecast}
+\itemsize{\small}
+\begin{itemize}
+    \item Two candidate seasonal lags
+    \begin{itemize}
+        \item lag 24 copies yesterday
+        \item lag 168 copies the same hour last week
+        \item both are tested as baselines in Section 2
     \end{itemize}
     \item Holidays break the weekly pattern
     \begin{itemize}
         \item 61 public holidays in the sample
-        \item a model or baseline that copies last week fails on and after holidays
+        \item copying last week fails on a holiday and in the week after it
     \end{itemize}
     \item Calendar information in the forecast
     \begin{itemize}
-        \item the forecast must condition on the calendar of the target day
-        \item the calendar is known in advance
+        \item weekday and holiday of the target day are known in advance
+        \item the forecast can condition on them
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1067,6 +1205,36 @@ Seasonal naive, lag 168 & 414 & 599 & 7.23 & 7.14 & 0.953 & 0.800 \\
 \end{itemize}
 \end{frame}
 
+\begin{frame}{The M forecasting competitions}
+\itemsize{\small}
+\begin{itemize}
+    \item Open competitions organised by Spyros Makridakis
+    \begin{itemize}
+        \item participants submit forecasts for a common set of series
+        \item accuracy is computed by the organisers on held-out data
+    \end{itemize}
+    \item M3 \refMH
+    \begin{itemize}
+        \item 3003 yearly, quarterly, monthly and other series
+        \item accuracy measured mainly by the sMAPE
+    \end{itemize}
+    \item M4 \refMSAb
+    \begin{itemize}
+        \item 100,000 series, from yearly to hourly
+        \item ranking by sMAPE, MASE and their combination (OWA)
+    \end{itemize}
+    \item M5 \refMSAc
+    \begin{itemize}
+        \item hierarchical daily unit sales of Walmart
+        \item accuracy measured by a weighted RMSSE
+    \end{itemize}
+    \item \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf}{Chapter 2}
+    \begin{itemize}
+        \item design, results and replication of the M competitions
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Baselines as the null hypothesis (1/2)}
 \itemsize{\small}
 \begin{itemize}
@@ -1258,20 +1426,46 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Forecasters and summaries in the ranking}
+\begin{frame}{One-step forecasters of the FRED-MD series}
 \itemsize{\small}
 \begin{itemize}
-    \item One-step forecasts of FRED-MD
+    \item Data
     \begin{itemize}
         \item FRED-MD: monthly US macroeconomic panel of \refMN
-        \item all series transformed to stationarity
-        \item forecasters: historical mean, naive, AR(1) by least squares
-        \item fourth forecaster: the mean of the last 12 months
+        \item all series transformed to stationarity (growth rates, differences)
     \end{itemize}
-    \item Summaries across series
+    \item Historical mean and naive
+\[
+\hat y_{t+1|t} = \bar y_t = \frac{1}{t}\sum_{s=1}^{t} y_s, \qquad \hat y_{t+1|t} = y_t
+\]
+    \item AR(1) by least squares
+\[
+y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \hat\phi_t\, y_t
+\]
+    \begin{itemize}
+        \item $\hat c_t, \hat\phi_t$: least-squares estimates on $y_1, \dots, y_t$
+        \item nests the mean ($\phi = 0$) and the naive ($c = 0$, $\phi = 1$)
+    \end{itemize}
+    \item Mean of the last 12 months
+\[
+\hat y_{t+1|t} = \frac{1}{12}\sum_{j=0}^{11} y_{t-j}
+\]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Summaries in the ranking}
+\itemsize{\small}
+\begin{itemize}
+    \item Seven summaries of the same forecasts
     \begin{itemize}
         \item scale-dependent: mean MAE and mean RMSE across series
-        \item percentage, scaled and relative measures: defined on the following slides
+        \item scaled: mean MASE and mean RMSSE
+        \item relative MAE against the naive: arithmetic and geometric mean
+        \item share of series on which a forecaster is not the best
+    \end{itemize}
+    \item Definitions
+    \begin{itemize}
+        \item scaled and relative measures: following slides
     \end{itemize}
     \item Ranking within each row
     \begin{itemize}
@@ -1301,18 +1495,20 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
 \begin{frame}{Interpretation of the rankings (1/2)}
 \itemsize{\small}
 \begin{itemize}
-    \item Mean MAPE is infinite for all
+    \item No percentage measures in this ranking
     \begin{itemize}
-        \item 432 target values are exactly zero (21 series)
-        \item median MAPE across series: 597\% for the naive forecast
+        \item the transformed series are growth rates and differences
+        \item they have no natural zero and change sign
+        \item 432 target values are exactly zero, in 21 series
     \end{itemize}
-    \item Median MAPE: historical mean first
+    \item Where percentage measures apply
     \begin{itemize}
-        \item percentage errors reward forecasts that are small in absolute value
+        \item positive data measured from a natural zero, such as the load
+        \item their failure modes: next slides
     \end{itemize}
-    \item Mean sMAPE: naive first
+    \item Scale-dependent: naive first
     \begin{itemize}
-        \item naive 110.0, AR(1) 110.6
+        \item the mean RMSE across series is dominated by the series with the largest scale
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1320,10 +1516,6 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
 \begin{frame}{Interpretation of the rankings (2/2)}
 \itemsize{\small}
 \begin{itemize}
-    \item Scale-dependent: naive first
-    \begin{itemize}
-        \item the mean RMSE across series is dominated by the series with the largest scale
-    \end{itemize}
     \item Scaled and relative measures agree
     \begin{itemize}
         \item MASE, RMSSE and the geometric mean of relative MAE
@@ -1332,7 +1524,7 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
     \end{itemize}
     \item Choose the measure in advance
     \begin{itemize}
-        \item six summaries and four forecasters leave room for choice
+        \item seven summaries and four forecasters leave room for choice
         \item a favourable ranking can be found after the fact
     \end{itemize}
 \end{itemize}
@@ -1667,6 +1859,39 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 429\ \text{MW}
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Squared, absolute and pinball losses}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch1_losses.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item Loss as a function of the error $e = y - x$
+    \begin{itemize}
+        \item squared error: symmetric, grows fast with large errors
+        \item absolute error: symmetric, linear
+        \item pinball loss ($\tau = 0.9$): under-forecasts cost nine times more
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_error\_measures}{\qlurl{AITS_ch1_error_measures}}
+\end{frame}
+
+\begin{frame}{Normal law of errors}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch1_law_normal.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item Gauss (1809): errors with density $\varphi(e) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-e^2/(2\sigma^2)}$
+    \begin{itemize}
+        \item the likelihood of $n$ errors is maximised by minimising $\sum_i e_i^2$
+        \item normal errors lead to least squares and to the mean
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_error\_measures}{\qlurl{AITS_ch1_error_measures}}
+\end{frame}
+
 \begin{frame}{Squared loss and the mean}
 \itemsize{\small}
 \begin{columns}[T]
@@ -1698,6 +1923,22 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 429\ \text{MW}
 \imgcredit{https://commons.wikimedia.org/wiki/File:Carl_Friedrich_Gauss_1840_by_Jensen.jpg}{Portrait: Christian Albrecht Jensen (1840); public domain; Wikimedia Commons}
 \end{column}
 \end{columns}
+\end{frame}
+
+\begin{frame}{Laplace law of errors}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch1_law_laplace.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item Laplace (1774): errors with density $f(e) = \frac{1}{2b}\, e^{-|e|/b}$
+    \begin{itemize}
+        \item the likelihood of $n$ errors is maximised by minimising $\sum_i |e_i|$
+        \item Laplace errors lead to least absolute deviations and to the median
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_error\_measures}{\qlurl{AITS_ch1_error_measures}}
 \end{frame}
 
 \begin{frame}{Absolute loss and the median}
@@ -1864,8 +2105,6 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 429\ \text{MW}
 
 \begin{frame}{Motivation and scope of validation for dependent data}
 \itemsize{\small}
-\begin{columns}[T]
-\begin{column}{0.60\textwidth}
 \begin{itemize}
     \item Question: out-of-sample error
     \begin{itemize}
@@ -1886,14 +2125,6 @@ s = \frac{1}{n - 24}\sum_{i=25}^{n}|y_i - y_{i-24}| = 429\ \text{MW}
         \item overlapping targets: purging and embargo
     \end{itemize}
 \end{itemize}
-\end{column}
-\begin{column}{0.36\textwidth}
-\centering
-\includegraphics[height=0.42\textheight]{ch1_granger.jpg}\\[1mm]
-\imgcap{Clive Granger (1934--2009), Nobel Prize in Economics 2003}
-\imgcredit{https://commons.wikimedia.org/wiki/File:Clive_Granger_by_Olaf_Storbeck.jpg}{Photo: Olaf Storbeck (2008); CC BY-SA 2.0; Wikimedia Commons}
-\end{column}
-\end{columns}
 \end{frame}
 
 \begin{frame}{Single holdouts and the rolling origin}
@@ -2925,32 +3156,55 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Key takeaways}
+
+%=============================================================================
+\section{Conclusions}
+%=============================================================================
+
+\begin{frame}{Conclusions (1/2)}
 \itemsize{\small}
 \begin{itemize}
-    \item A claim needs a fixed design
+    \item The task
     \begin{itemize}
-        \item a task, a baseline, a loss and a validation design
-        \item all fixed in advance
+        \item a forecast is a function of the information set at the origin
+        \item data enter it on their publication date
+        \item recursive, direct and MIMO strategies trade bias against variance
     \end{itemize}
-    \item The seasonal naive is a strong null
+    \item Baselines
     \begin{itemize}
-        \item with the right period
-        \item MASE 0.953 for lag 168 on the Romanian load
+        \item the seasonal naive with the right period is a strong null
+        \item lag 168 on the Romanian load: MASE 0.953
+        \item a rolling weekly mean is a weak comparator for daily load
     \end{itemize}
-    \item Scaled measures, geometric means
+    \item Error measures
     \begin{itemize}
-        \item percentage measures fail near zero
-        \item the sMAPE is bounded and asymmetric
+        \item the loss fixes the functional that is rewarded: mean, median, quantile
+        \item percentage measures need positive data with a natural zero
+        \item relative errors are aggregated with the geometric mean
     \end{itemize}
-    \item $K$-fold CV suits correct autoregressions
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusions (2/2)}
+\itemsize{\small}
+\begin{itemize}
+    \item Validation
     \begin{itemize}
+        \item a single holdout can reverse a ranking
+        \item rolling origins average over many test periods
+        \item $K$-fold CV is valid for autoregressions with uncorrelated errors
         \item overlapping targets need purging and embargo
     \end{itemize}
-    \item Leakage can bias results either way
+    \item Leakage
     \begin{itemize}
-        \item a centred feature produced a 91.8\% false gain
-        \item audit every time stamp
+        \item a centred 3-hour mean produced a 91.8\% false gain
+        \item other leaks move results in either direction
+    \end{itemize}
+    \item Protocol
+    \begin{itemize}
+        \item task, origins, baselines and measures fixed before any fit
+        \item every other choice made on training data
+        \item the same rules in every chapter of the course
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2990,13 +3244,14 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Kapoor, S., \& Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. \textit{Patterns}, 4(9), 100804. \href{https://doi.org/10.1016/j.patter.2023.100804}{doi:10.1016/j.patter.2023.100804}
     \item Kaufman, S., Rosset, S., Perlich, C., \& Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. \textit{ACM Transactions on Knowledge Discovery from Data}, 6(4), 1--21. \href{https://doi.org/10.1145/2382577.2382579}{doi:10.1145/2382577.2382579}
     \item López de Prado, M. (2018). \textit{Advances in Financial Machine Learning}. Wiley, Hoboken (Chapter 7: cross-validation in finance). \href{https://www.wiley.com/en-us/Advances+in+Financial+Machine+Learning-p-9781119482086}{link}
-    \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2018). Statistical and machine learning forecasting methods: Concerns and ways forward. \textit{PLOS ONE}, 13(3), e0194889. \href{https://doi.org/10.1371/journal.pone.0194889}{doi:10.1371/journal.pone.0194889}
+    \item Makridakis, S., \& Hibon, M. (2000). The M3-Competition: results, conclusions and implications. \textit{International Journal of Forecasting}, 16(4), 451--476. \href{https://doi.org/10.1016/S0169-2070(00)00057-1}{doi:10.1016/S0169-2070(00)00057-1}
 \end{itemize}
 \end{frame}
 
 \begin{frame}{References (3/3)}
 \itemsize{\tiny}
 \begin{itemize}
+    \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2018). Statistical and machine learning forecasting methods: Concerns and ways forward. \textit{PLOS ONE}, 13(3), e0194889. \href{https://doi.org/10.1371/journal.pone.0194889}{doi:10.1371/journal.pone.0194889}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2020). The M4 Competition: 100,000 time series and 61 forecasting methods. \textit{International Journal of Forecasting}, 36(1), 54--74. \href{https://doi.org/10.1016/j.ijforecast.2019.04.014}{doi:10.1016/j.ijforecast.2019.04.014}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. \textit{International Journal of Forecasting}, 38(4), 1346--1364. \href{https://doi.org/10.1016/j.ijforecast.2021.11.013}{doi:10.1016/j.ijforecast.2021.11.013}
     \item Marcellino, M., Stock, J. H., \& Watson, M. W. (2006). A comparison of direct and iterated multistep AR methods for forecasting macroeconomic time series. \textit{Journal of Econometrics}, 135(1--2), 499--526. \href{https://doi.org/10.1016/j.jeconom.2005.07.020}{doi:10.1016/j.jeconom.2005.07.020}

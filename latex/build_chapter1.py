@@ -123,6 +123,31 @@ V.int('o.hol', O['n_hol'])
 P('o.y23', O['yearly']['2023'], 2)
 P('o.y26', O['yearly']['2026'], 2)
 
+W = N['week']
+V.int('w.weeks', W['n_weeks'])
+for d in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']:
+    P('w.' + d[:3].lower(), W['dow_mean'][d], 2)
+    P('w.' + d[:3].lower() + '.rel', W['dow_rel'][d], 1, sign=True)
+P('w.wd', W['wd_mean'], 2)
+P('w.hol', W['hol_mean'], 2)
+P('w.hol.rel', W['hol_rel'], 1, sign=True)
+P('w.max', W['how_max'], 2)
+V.raw('w.maxat', W['how_max_at'])
+P('w.min', W['how_min'], 2)
+V.raw('w.minat', W['how_min_at'])
+
+A = N['acf']
+V.int('a.n', A['n'])
+P('a.ybar', A['ybar'], 3)
+P('a.g0', A['g0'], 3)
+P('a.g24', A['g24'], 3)
+P('a.g168', A['g168'], 3)
+for lag in ('1', '2', '6', '12', '24', '48', '167', '168', '169', '336', '504'):
+    P('a.r' + lag, A['r'][lag], 2)
+for lag in ('1', '24', '168', '336'):
+    P('a.d' + lag, A['rd'][lag], 2, sign=True)
+P('a.b', A['bound'], 3)
+
 M = N['multistep']
 V.int('ms.n', M['n_origins'])
 V.raw('ms.first', date(M['first']))
@@ -180,7 +205,6 @@ V.raw('m.first', month(MT['first']))
 V.raw('m.last', month(MT['last']))
 V.raw('m.ninf', str(MT['n_mape_inf']))
 V.int('m.nzero', MT['n_zero_actual'])
-P('m.medmape', MT['mape_median_naive'], 0)
 V.raw('m.worst', MT['mape_worst_series'].replace('_', '\\_'))
 V.int('m.worstv', round(MT['mape_worst_value']))
 P('m.am1', MT['amean_ar_naive'], 3)
@@ -191,8 +215,6 @@ P('m.share', 100 * MT['share_ar_better'], 1)
 AG = MT['agg']
 for k, t in [('Mean', 'mean'), ('Naive', 'naive'), ('AR(1)', 'ar'), ('Mean of last 12', 'm12')]:
     P(f'm.{t}.mase', AG['Mean MASE'][k], 3)
-    P(f'm.{t}.smape', AG['Mean sMAPE'][k], 1)
-    P(f'm.{t}.medmape', AG['Median MAPE'][k], 0)
     P(f'm.{t}.rmse', AG['Mean RMSE (scale-dependent)'][k], 4)
     P(f'm.{t}.gm', AG['Rel. MAE, geometric mean'][k], 3)
     P(f'm.{t}.am', AG['Rel. MAE, arithmetic mean'][k], 3)
@@ -488,16 +510,78 @@ interp('the load data (1/2)', [
       'weekly: Sunday and holiday load @{o.sun}\\% below working-day load',
       'annual: winter maximum, spring and autumn minima'])])
 
-interp('the load data (2/2)', [
-    ('Strong serial dependence',
-     ['autocorrelation @{o.acf1} at lag 1',
-      '@{o.acf24} at lag 24 (one day), @{o.acf168} at lag 168 (one week)']),
+chart('Weekly pattern of the load', 'aits_ch1_load_week', 'AITS_ch1_task_multistep', [
+    ('Mean load by hour of the week',
+     ['@{w.weeks} weeks without public holidays',
+      'shaded band: 10\\% to 90\\% quantiles across weeks'])], h='0.52\\textheight')
+
+F('Mean load by day of the week', table(
+    'lrr', '\\textbf{Day} & \\textbf{Mean load (GW)} & \\textbf{Difference from working days (\\%)}',
+    ['Monday & @{w.mon} & @{w.mon.rel}', 'Tuesday & @{w.tue} & @{w.tue.rel}',
+     'Wednesday & @{w.wed} & @{w.wed.rel}', 'Thursday & @{w.thu} & @{w.thu.rel}',
+     'Friday & @{w.fri} & @{w.fri.rel}', 'Saturday & @{w.sat} & @{w.sat.rel}',
+     'Sunday & @{w.sun} & @{w.sun.rel}', '\\midrule Public holiday & @{w.hol} & @{w.hol.rel}'],
+    size='footnotesize') + L(
+    ('Computation',
+     [Eq('\\bar y_{j} = \\frac{1}{|\\mathcal{D}_j|}\\sum_{t \\in \\mathcal{D}_j} y_t, \\qquad \\Delta_j = 100\\left(\\frac{\\bar y_j}{\\bar y_{\\mathrm{wd}}} - 1\\right)'),
+      '$\\mathcal{D}_j$: hours of weekday $j$, holidays excluded',
+      '$\\bar y_{\\mathrm{wd}} = $ @{w.wd} GW: mean of Monday to Friday'])), 'footnotesize')
+
+interp('the weekly pattern', [
+    ('Five similar working days',
+     ['Tuesday to Friday within 1\\% of the working-day mean',
+      'Monday @{w.mon.rel}\\%: its night hours follow the low Sunday level']),
+    ('Weekend and holidays',
+     ['Saturday @{w.sat.rel}\\%, Sunday @{w.sun.rel}\\%',
+      'a public holiday looks like a Sunday: @{w.hol.rel}\\%']),
+    ('Extremes of the average week',
+     ['highest: @{w.max} GW, @{w.maxat}',
+      'lowest: @{w.min} GW, @{w.minat}'])])
+
+F('Sample autocorrelation', L(
+    ('Autocovariance and autocorrelation at lag $k$',
+     [Eq('\\hat\\gamma_k = \\frac{1}{n}\\sum_{t=k+1}^{n}(y_t - \\bar y)(y_{t-k} - \\bar y), \\qquad r_k = \\frac{\\hat\\gamma_k}{\\hat\\gamma_0}'),
+      '$n$: number of observations',
+      '$\\bar y$: sample mean',
+      '$\\hat\\gamma_0$: sample variance',
+      '$r_k$: correlation of the series with itself $k$ hours earlier']),
+    ('Computed on the Romanian load',
+     ['$n = $ @{a.n} hours, $\\bar y = $ @{a.ybar} GW, $\\hat\\gamma_0 = $ @{a.g0} GW$^2$',
+      'one day: $r_{24} = $ @{a.g24} / @{a.g0} $=$ @{a.r24}',
+      'one week: $r_{168} = $ @{a.g168} / @{a.g0} $=$ @{a.r168}']),
+    ('Reference band for white noise',
+     ['$\\pm 1.96/\\sqrt{n} = \\pm$ @{a.b} (TSA, Chapter 1)'])), 'small')
+
+chart('Autocorrelation of the hourly load', 'aits_ch1_load_acf', 'AITS_ch1_task_multistep', [
+    ('Sample autocorrelations, lags 1 to 504 hours',
+     ['left: the load',
+      'right: the weekly difference $y_t - y_{t-168}$',
+      'red dots: lags 24, 168 and 336',
+      'shaded: white-noise band'])], h='0.5\\textheight')
+
+interp('the autocorrelations', [
+    ('Peaks at multiples of 24 hours',
+     ['$r_1 = $ @{a.r1}, $r_{24} = $ @{a.r24}, $r_{48} = $ @{a.r48}',
+      'troughs between them: $r_6 = $ @{a.r6}, $r_{12} = $ @{a.r12}']),
+    ('The weekly lag is the highest daily peak',
+     ['$r_{168} = $ @{a.r168}, above $r_{167} = $ @{a.r167} and $r_{169} = $ @{a.r169}',
+      'it decays slowly: $r_{336} = $ @{a.r336}, $r_{504} = $ @{a.r504}']),
+    ('After the weekly difference',
+     ['short-lag dependence remains: $r_1 = $ @{a.d1}, $r_{24} = $ @{a.d24}',
+      'negative at lag 168: $r_{168} = $ @{a.d168}',
+      'a shock at $t$ enters $d_t$ and, with opposite sign, $d_{t+168}$'])])
+
+F('Implications for the forecast', L(
+    ('Two candidate seasonal lags',
+     ['lag 24 copies yesterday',
+      'lag 168 copies the same hour last week',
+      'both are tested as baselines in Section 2']),
     ('Holidays break the weekly pattern',
      ['@{o.hol} public holidays in the sample',
-      'a model or baseline that copies last week fails on and after holidays']),
+      'copying last week fails on a holiday and in the week after it']),
     ('Calendar information in the forecast',
-     ['the forecast must condition on the calendar of the target day',
-      'the calendar is known in advance'])])
+     ['weekday and holiday of the target day are known in advance',
+      'the forecast can condition on them'])))
 
 D.frame('The Romanian transmission grid', cols(
     L(('Load: consumption covered by the grid',
@@ -798,6 +882,22 @@ interp('the weekday pattern', [
      ['lag 24 is more accurate on @{b.share24}\\% of the days',
       'lag 168 still wins on average'])])
 
+F('The M forecasting competitions', L(
+    ('Open competitions organised by Spyros Makridakis',
+     ['participants submit forecasts for a common set of series',
+      'accuracy is computed by the organisers on held-out data']),
+    ('M3 \\refMH',
+     ['3003 yearly, quarterly, monthly and other series',
+      'accuracy measured mainly by the sMAPE']),
+    ('M4 \\refMSAb',
+     ['100,000 series, from yearly to hourly',
+      'ranking by sMAPE, MASE and their combination (OWA)']),
+    ('M5 \\refMSAc',
+     ['hierarchical daily unit sales of Walmart',
+      'accuracy measured by a weighted RMSSE']),
+    ('Chapter 2',
+     ['design, results and replication of the M competitions'])), 'small')
+
 F('Baselines as the null hypothesis (1/2)', L(
     ('A claim is a test against a baseline',
      ['$H_0$: the method is not more accurate than the baseline',
@@ -897,15 +997,27 @@ F('Motivation and scope of the error measures', L(
       'four classes of measures, their formulas and failure modes',
       'the loss and the functional it rewards'])))
 
-F('Forecasters and summaries in the ranking', L(
-    ('One-step forecasts of FRED-MD',
+F('One-step forecasters of the FRED-MD series', L(
+    ('Data',
      ['FRED-MD: monthly US macroeconomic panel of \\refMN',
-      'all series transformed to stationarity',
-      'forecasters: historical mean, naive, AR(1) by least squares',
-      'fourth forecaster: the mean of the last 12 months']),
-    ('Summaries across series',
+      'all series transformed to stationarity (growth rates, differences)']),
+    ('Historical mean and naive',
+     [Eq('\\hat y_{t+1|t} = \\bar y_t = \\frac{1}{t}\\sum_{s=1}^{t} y_s, \\qquad \\hat y_{t+1|t} = y_t')]),
+    ('AR(1) by least squares',
+     [Eq('y_s = c + \\phi\\, y_{s-1} + \\varepsilon_s, \\qquad \\hat y_{t+1|t} = \\hat c_t + \\hat\\phi_t\\, y_t'),
+      '$\\hat c_t, \\hat\\phi_t$: least-squares estimates on $y_1, \\dots, y_t$',
+      'nests the mean ($\\phi = 0$) and the naive ($c = 0$, $\\phi = 1$)']),
+    ('Mean of the last 12 months',
+     [Eq('\\hat y_{t+1|t} = \\frac{1}{12}\\sum_{j=0}^{11} y_{t-j}')])), 'small')
+
+F('Summaries in the ranking', L(
+    ('Seven summaries of the same forecasts',
      ['scale-dependent: mean MAE and mean RMSE across series',
-      'percentage, scaled and relative measures: defined on the following slides']),
+      'scaled: mean MASE and mean RMSSE',
+      'relative MAE against the naive: arithmetic and geometric mean',
+      'share of series on which a forecaster is not the best']),
+    ('Definitions',
+     ['scaled and relative measures: following slides']),
     ('Ranking within each row',
      ['rank 1 is the best',
       'the summary value is in brackets'])), 'small')
@@ -917,23 +1029,23 @@ chart('Rankings of one-step forecasters under alternative summaries', 'aits_ch1_
       'expanding estimation window, one-step forecasts'])], h='0.54\\textheight')
 
 interp('the rankings (1/2)', [
-    ('Mean MAPE is infinite for all',
-     ['@{m.nzero} target values are exactly zero (@{m.ninf} series)',
-      'median MAPE across series: @{m.naive.medmape}\\% for the naive forecast']),
-    ('Median MAPE: historical mean first',
-     ['percentage errors reward forecasts that are small in absolute value']),
-    ('Mean sMAPE: naive first',
-     ['naive @{m.naive.smape}, AR(1) @{m.ar.smape}'])])
+    ('No percentage measures in this ranking',
+     ['the transformed series are growth rates and differences',
+      'they have no natural zero and change sign',
+      '@{m.nzero} target values are exactly zero, in @{m.ninf} series']),
+    ('Where percentage measures apply',
+     ['positive data measured from a natural zero, such as the load',
+      'their failure modes: next slides']),
+    ('Scale-dependent: naive first',
+     ['the mean RMSE across series is dominated by the series with the largest scale'])])
 
 interp('the rankings (2/2)', [
-    ('Scale-dependent: naive first',
-     ['the mean RMSE across series is dominated by the series with the largest scale']),
     ('Scaled and relative measures agree',
      ['MASE, RMSSE and the geometric mean of relative MAE',
       'AR(1) first (MASE @{m.ar.mase})',
       'then the 12-month mean, then the naive forecast']),
     ('Choose the measure in advance',
-     ['six summaries and four forecasters leave room for choice',
+     ['seven summaries and four forecasters leave room for choice',
       'a favourable ranking can be found after the fact'])])
 
 F('Classes of error measures', table(
@@ -1092,6 +1204,17 @@ F('Loss functions and consistent point forecasts', L(
      ['specify the scoring function ex ante',
       'or ask for a functional and score it consistently'])), 'small')
 
+chart('Squared, absolute and pinball losses', 'aits_ch1_losses', 'AITS_ch1_error_measures', [
+    ('Loss as a function of the error $e = y - x$',
+     ['squared error: symmetric, grows fast with large errors',
+      'absolute error: symmetric, linear',
+      'pinball loss ($\\tau = 0.9$): under-forecasts cost nine times more'])], h='0.5\\textheight')
+
+chart('Normal law of errors', 'aits_ch1_law_normal', 'AITS_ch1_error_measures', [
+    ('Gauss (1809): errors with density $\\varphi(e) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\, e^{-e^2/(2\\sigma^2)}$',
+     ['the likelihood of $n$ errors is maximised by minimising $\\sum_i e_i^2$',
+      'normal errors lead to least squares and to the mean'])], h='0.5\\textheight')
+
 D.frame('Squared loss and the mean', cols(
     L(('Squared error: the mean',
        [Eq('\\frac{d}{dx}\\,\\mathbb{E}(Y - x)^2 = -2\\,\\mathbb{E}(Y - x) = 0 \\;\\Rightarrow\\; x^* = \\mathbb{E}Y'),
@@ -1103,6 +1226,11 @@ D.frame('Squared loss and the mean', cols(
        ['all losses consistent for the mean form one family',
         'see ATS, Chapter 1'])),
     ph('gauss', 'Carl Friedrich Gauss (1777--1855)', h='0.48\\textheight'), '0.62', '0.34'))
+
+chart('Laplace law of errors', 'aits_ch1_law_laplace', 'AITS_ch1_error_measures', [
+    ('Laplace (1774): errors with density $f(e) = \\frac{1}{2b}\\, e^{-|e|/b}$',
+     ['the likelihood of $n$ errors is maximised by minimising $\\sum_i |e_i|$',
+      'Laplace errors lead to least absolute deviations and to the median'])], h='0.5\\textheight')
 
 D.frame('Absolute loss and the median', cols(
     L(('Absolute error: the median',
@@ -1179,8 +1307,7 @@ recap('error measures', [
 # =============================================================================
 D.section('Validation for dependent data')
 
-D.frame('Motivation and scope of validation for dependent data', cols(
-    L(('Question: out-of-sample error',
+F('Motivation and scope of validation for dependent data', L(('Question: out-of-sample error',
        ['how is it estimated from one dependent series?',
         'observations are autocorrelated',
         'the future is not exchangeable with the past']),
@@ -1191,9 +1318,7 @@ D.frame('Motivation and scope of validation for dependent data', cols(
        ['single holdout against rolling origin',
         'when $K$-fold CV is valid: \\refBHK',
         'a replication of their Monte Carlo study',
-        'overlapping targets: purging and embargo'])),
-    ph('granger', 'Clive Granger (1934--2009), Nobel Prize in Economics 2003', h='0.42\\textheight'),
-    '0.60', '0.36'))
+        'overlapping targets: purging and embargo'])))
 
 chart('Single holdouts and the rolling origin', 'aits_ch1_holdout', 'AITS_ch1_validation', [
     ('Ratio of MAE: lag 168 over lag 24',
@@ -1740,21 +1865,35 @@ F('Project idea', L(
      ['Romanian load and prices (Energy-Charts)',
       'FRED-MD with ALFRED vintages for macro targets'])), 'small')
 
-F('Key takeaways', L(
-    ('A claim needs a fixed design',
-     ['a task, a baseline, a loss and a validation design',
-      'all fixed in advance']),
-    ('The seasonal naive is a strong null',
-     ['with the right period',
-      'MASE @{b.sn168.mase} for lag 168 on the Romanian load']),
-    ('Scaled measures, geometric means',
-     ['percentage measures fail near zero',
-      'the sMAPE is bounded and asymmetric']),
-    ('$K$-fold CV suits correct autoregressions',
-     ['overlapping targets need purging and embargo']),
-    ('Leakage can bias results either way',
-     ['a centred feature produced a @{ll.gc3}\\% false gain',
-      'audit every time stamp'])), 'small')
+D.section('Conclusions')
+
+F('Conclusions (1/2)', L(
+    ('The task',
+     ['a forecast is a function of the information set at the origin',
+      'data enter it on their publication date',
+      'recursive, direct and MIMO strategies trade bias against variance']),
+    ('Baselines',
+     ['the seasonal naive with the right period is a strong null',
+      'lag 168 on the Romanian load: MASE @{b.sn168.mase}',
+      'a rolling weekly mean is a weak comparator for daily load']),
+    ('Error measures',
+     ['the loss fixes the functional that is rewarded: mean, median, quantile',
+      'percentage measures need positive data with a natural zero',
+      'relative errors are aggregated with the geometric mean'])), 'small')
+
+F('Conclusions (2/2)', L(
+    ('Validation',
+     ['a single holdout can reverse a ranking',
+      'rolling origins average over many test periods',
+      '$K$-fold CV is valid for autoregressions with uncorrelated errors',
+      'overlapping targets need purging and embargo']),
+    ('Leakage',
+     ['a centred 3-hour mean produced a @{ll.gc3}\\% false gain',
+      'other leaks move results in either direction']),
+    ('Protocol',
+     ['task, origins, baselines and measures fixed before any fit',
+      'every other choice made on training data',
+      'the same rules in every chapter of the course'])), 'small')
 
 D.references(bib(), per=13)
 D.write(V)
