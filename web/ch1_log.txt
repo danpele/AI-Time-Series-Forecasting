@@ -1,5 +1,4 @@
 [ch1] {'frames': 128, 'converted': 124, 'fallback': 4, 'text': 118, 'equations': 31, 'citations': 31, 'pdf_pages': 128, 'nav_frames': 128, 'live_blocks': 15}
-  text out of date: frame p. 4 (Today's question): stored h=55df49b4, current h=75a3aab4
   fallback p. 5 (Roadmap of the chapter): environment tikzpicture
   fallback p. 23 (Recursive, direct and MIMO strategies): environment tikzpicture
   fallback p. 82 (Expanding and sliding training windows): environment tikzpicture
