@@ -1,6 +1,8 @@
 [ch1] {'frames': 128, 'converted': 124, 'fallback': 4, 'text': 118, 'equations': 31, 'citations': 31, 'pdf_pages': 128, 'nav_frames': 128, 'live_blocks': 15}
   fallback p. 5 (Roadmap of the chapter): environment tikzpicture
   fallback p. 23 (Recursive, direct and MIMO strategies): environment tikzpicture
+  text out of date: frame p. 28 (Local and global models): stored h=d64d0f37, current h=b994d843
+  text out of date: frame p. 29 (Model building as an iterative workflow): stored h=e1e7ff83, current h=288a50b7
   fallback p. 82 (Expanding and sliding training windows): environment tikzpicture
   fallback p. 93 (Purging and embargo around one test fold): environment tikzpicture
 equations: (1.1) task, (1.2) predictive, (1.3) recursive, (1.4) direct, (1.5) mimo, (1.6) local, (1.7) global, (1.8) mean, (1.9) snaive, (1.10) drift, (1.11) origins, (1.12) maeday, (1.13) calendar, (1.14) maermse, (1.15) mape, (1.16) smape, (1.17) mase, (1.18) rmsse, (1.19) gm, (1.20) amhm, (1.21) consistency, (1.22) pinball, (1.23) rolling, (1.24) mds, (1.25) mapae, (1.26) overlap, (1.27) purge, (1.28) leak, (1.29) centred, (1.30) di, (1.31) vintage

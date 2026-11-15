@@ -638,7 +638,7 @@ F('Local and global models', L(
     ('Local: one model per series',
      [Eq('\\hat y_{i, t+h|t} = f\\left(\\mathcal{F}_{i,t}; \\hat\\theta_i\\right), \\qquad \\hat\\theta_i \\text{ estimated on series } i \\text{ only}'),
       '$i = 1, \\dots, N$: series index',
-      'ARIMA and ETS (exponential smoothing) are local (TSA, Chapters 5 and 6)']),
+      'ARIMA and ETS (exponential smoothing) are local (TSA, Chapters 3 and 4)']),
     ('Global: one shared parameter vector',
      [Eq('\\hat\\theta = \\arg\\min_\\theta \\sum_{i=1}^{N} \\sum_{t} L\\left(y_{i,t+h}, f(\\mathcal{F}_{i,t}; \\theta)\\right)'),
       '$L$: loss function',
@@ -647,7 +647,7 @@ F('Local and global models', L(
      ['the train--test cut-off must be one calendar date for all series'])), 'footnotesize')
 
 D.frame('Model building as an iterative workflow', cols(
-    L(('Box--Jenkins cycle (TSA, Chapter 5)',
+    L(('Box--Jenkins cycle (TSA, Chapter 3)',
        ['identification, estimation, diagnostic checking, forecasting',
         'repeated until the residuals pass the checks']),
       ('Forecasting process \\refPetro',

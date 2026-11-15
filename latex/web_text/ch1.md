@@ -191,7 +191,7 @@ When a task contains many series, the parameters can be estimated series by seri
 
 $$ \hat y_{i,t+h|t} = f\left(\mathcal{F}_{i,t}; \hat\theta_i\right), \qquad \hat\theta_i \text{ estimated on series } i \text{ only}, $$ {#eq:local}
 
-with $i = 1, \dots, N$ indexing the series; ARIMA and exponential smoothing (ETS) models, as fitted in TSA, Chapters 5 and 6, are local. A global model estimates one parameter vector on all series:
+with $i = 1, \dots, N$ indexing the series; ARIMA and exponential smoothing (ETS) models, as fitted in TSA, Chapters 3 and 4, are local. A global model estimates one parameter vector on all series:
 
 $$ \hat\theta = \arg\min_\theta \sum_{i=1}^{N}\sum_{t} L\left(y_{i,t+h}, f(\mathcal{F}_{i,t};\theta)\right), $$ {#eq:global}
 
@@ -200,7 +200,7 @@ where $L$ is the loss. @MonteroMansoHyndman2021 show that, for any collection of
 Pooling has a consequence for evaluation. If the train–test cut-off differs across series, a global model can learn, from the training part of one series, a period that is in the test part of another; information from the test period then enters the parameters. The cut-off must therefore be one calendar date for all series.
 
 ## Model building as an iterative workflow {h=e1e7ff83}
-The Box–Jenkins cycle of TSA, Chapter 5 iterates identification, estimation, diagnostic checking and forecasting until the residuals pass the checks. @PetropoulosEtAl2022 describe the wider forecasting process: problem definition, data, model, evaluation, deployment and monitoring. Both are iterative, and iteration is where evaluation can go wrong, because every pass through the cycle can use the test data a little.
+The Box–Jenkins cycle of TSA, Chapter 3 iterates identification, estimation, diagnostic checking and forecasting until the residuals pass the checks. @PetropoulosEtAl2022 describe the wider forecasting process: problem definition, data, model, evaluation, deployment and monitoring. Both are iterative, and iteration is where evaluation can go wrong, because every pass through the cycle can use the test data a little.
 
 The chapter separates the decisions into two groups. The target, horizons, origins, information set, baselines, error measures and test period are fixed before any model is fitted. Features, transformations, scaling, imputation, hyper-parameters and the choice of model are made on training data only. Iterating on the second group is legitimate; iterating on the first after seeing test results turns the test period into a validation period.
 
