@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 2 · Statistical benchmarks at scale and the M competitions</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch2.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch2_data.js?v=20261114a", "ch2_text.js?v=20261114a", "common.js?v=20261114a"], "ch2.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 2 · Statistical benchmarks at scale and the M competitions</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch2.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_02" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same forecasts. The ▶ button moves one parameter of the figure step by step: the quantity plotted, the set of series, the frequency of the official results, the example series, the number of orders shown, the horizons scored, the theta coefficient, the method left out of the combinations, the error correlation, the level of the seasonality test or the forecast days of the load backtest.</p>
+<p class="toc"><a href="#s-m">The M competitions as an empirical science of forecasting</a> · <a href="#s-ets">Exponential smoothing at scale</a> · <a href="#s-arima">ARIMA at scale</a> · <a href="#s-theta">The Theta method</a> · <a href="#s-comb">Forecast combinations</a> · <a href="#s-case">Case study: the M4 benchmarks on M4 Hourly</a> · <a href="#s-ml">Why machine learning once lost</a></p>
+<h2 class="sec" id="s-m">The M competitions as an empirical science of forecasting</h2>
+<section class="blk" id="scale">
+  <h3>Scale of the M competitions</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=12" target="_blank" rel="noopener"><img src="slides/aits_ch2_competitions.jpg" alt="Slide 11: Scale of the M competitions" loading="lazy"></a>
+      <figcaption>Slide 11</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sc-v">Quantity plotted</label><select id="sc-v"><option value="0" selected>Number of series</option><option value="1">Methods or teams</option></select></div><button class="btn play" id="sc-play" type="button"></button></div><div class="charts "><div class="chart" id="sc-c"></div></div><ul class="out" id="sc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> By how many orders of magnitude did the number of series grow from Makridakis and Hibon (1979) to M4?</div>
+  <details><summary>Answer</summary><p>About three: from 111 series to 100,000, a factor of 900 (log10 ≈ 2.95). The number of entries grew differently: 24 methods in M1 and M3, 61 in M4, then 5,507 teams in M5 once the competition moved to Kaggle.</p></details>
+</section>
+<section class="blk" id="m4res">
+  <h3>Official M4 results of leading submissions and benchmarks</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=25" target="_blank" rel="noopener"><img src="slides/aits_ch2_m4_published.jpg" alt="Slide 24: Official M4 results of leading submissions and benchmarks" loading="lazy"></a>
+      <figcaption>Slide 24</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mr-f">Series</label><select id="mr-f"><option value="Total" selected>All 100,000 series</option><option value="Hourly">414 hourly series</option></select></div><button class="btn play" id="mr-play" type="button"></button></div><div class="charts "><div class="chart" id="mr-c"></div></div><ul class="out" id="mr-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which benchmarks beat Naive2 on all 100,000 series, and do they still beat it on the 414 hourly series?</div>
+  <details><summary>Answer</summary><p>On all series every statistical benchmark has OWA below 1 (Comb 0.898, Theta 0.897, Damped 0.907, SES 0.975, Holt 0.971), while MLP (1.642) and RNN (1.482) do not. On the hourly series the order changes: Theta 1.006, Damped 1.141, Comb 1.556 and Holt 2.749 are all worse than Naive2, SES (0.990) is barely better, and MLP (0.921) beats it. A ranking on all series does not carry over to one frequency.</p></details>
+</section><h2 class="sec" id="s-ets">Exponential smoothing at scale</h2>
+<section class="blk" id="ets-forms">
+  <h3>ETS forms selected by AICc on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=33" target="_blank" rel="noopener"><img src="slides/aits_ch2_ets_selected.jpg" alt="Slide 32: ETS forms selected by AICc on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 32</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ef-s">Series</label><select id="ef-s"><option value="0" selected>All 414</option><option value="700">700 training hours</option><option value="960">960 training hours</option></select></div><button class="btn play" id="ef-play" type="button"></button></div><div class="charts "><div class="chart" id="ef-c"></div></div><ul class="out" id="ef-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does AICc select seasonal ETS forms more often for the long (960 hours) or the short (700 hours) series?</div>
+  <details><summary>Answer</summary><p>For the long series: seasonality is dropped on 35 of 245 series with 960 hours, against 87 of 169 with 700 hours. With fewer observations the 24 initial seasonal states cost relatively more in the criterion; the most frequent form becomes ETS(A,N,N), a flat forecast (41 series).</p></details>
+</section>
+<section class="blk" id="trend3">
+  <h3>SES, Holt and damped-trend forecasts of one hourly series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=48" target="_blank" rel="noopener"><img src="slides/aits_ch2_ses_holt_damped.jpg" alt="Slide 47: SES, Holt and damped-trend forecasts of one hourly series" loading="lazy"></a>
+      <figcaption>Slide 47</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="t3-i">Series</label><select id="t3-i"><option value="0" selected>H330</option><option value="1">H375</option><option value="2">H1</option><option value="3">H121</option><option value="4">H251</option><option value="5">H361</option></select></div><button class="btn play" id="t3-play" type="button"></button></div><div class="charts "><div class="chart" id="t3-c"></div></div><ul class="out" id="t3-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> On series H330, which of the three forms has the smallest AICc, and is it the one with the trend?</div>
+  <details><summary>Answer</summary><p>SES (10663.2), against 10669.5 for Holt and 10669.3 for the damped trend. The estimated slope smoothing parameters are close to zero (β = 0.0006 and 0.0001) and do not improve the fit enough to pay their penalty. Across all 414 series the damped trend has the lowest sMAPE at h = 48 (18.08, against 18.12 for SES and 19.40 for Holt).</p></details>
+</section><h2 class="sec" id="s-arima">ARIMA at scale</h2>
+<section class="blk" id="arima-orders">
+  <h3>Seasonal ARIMA orders selected on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=55" target="_blank" rel="noopener"><img src="slides/aits_ch2_arima_orders.jpg" alt="Slide 54: Seasonal ARIMA orders selected on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 54</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ao-n">Orders shown: <b id="ao-n-v"></b></label><input type="range" id="ao-n" min="5" max="20" step="1" value="10"></div><div class="ctl"><label for="ao-s">Series</label><select id="ao-s"><option value="0" selected>All 414</option><option value="700">700 training hours</option><option value="960">960 training hours</option></select></div><button class="btn play" id="ao-play" type="button"></button></div><div class="charts "><div class="chart" id="ao-c"></div></div><ul class="out" id="ao-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> What share of the 414 series does the most frequent order, (2,0,0)(2,1,0), cover, and what do almost all orders have in common?</div>
+  <details><summary>Answer</summary><p>18 series, 4.3%; the ten most frequent orders together cover 106 series. What they share is the seasonal difference: D = 1 for 400 of 414 series, with seasonal AR or MA terms in 399. The selection is dispersed in the short-run orders and almost unanimous on the seasonal structure.</p></details>
+</section>
+<section class="blk" id="ets-arima">
+  <h3>ETS against ARIMA on the M4 hourly series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=62" target="_blank" rel="noopener"><img src="slides/aits_ch2_ets_arima.jpg" alt="Slide 61: ETS against ARIMA on the M4 hourly series" loading="lazy"></a>
+      <figcaption>Slide 61</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ea-h">Horizons scored</label><select id="ea-h"><option value="0" selected>Horizons 1–48</option><option value="1">Horizons 1–24</option><option value="2">Horizons 25–48</option></select></div><button class="btn play" id="ea-play" type="button"></button></div><div class="charts "><div class="chart" id="ea-c"></div></div><ul class="out" id="ea-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is the advantage of ARIMA over ETS larger in the first or in the second day of the horizon?</div>
+  <details><summary>Answer</summary><p>In the first day: ARIMA has the lower sMAPE on 73.4% of the series for horizons 1–24 and on 66.9% for 25–48; the OWA is 0.522 against 0.767 and 0.598 against 0.836. The seasonal difference copies yesterday’s profile, which ages with the horizon; the errors of the two families stay strongly related (correlation of log sMAPE 0.93–0.95).</p></details>
+</section><h2 class="sec" id="s-theta">The Theta method</h2>
+<section class="blk" id="theta-lines">
+  <h3>Theta lines of one hourly series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=66" target="_blank" rel="noopener"><img src="slides/aits_ch2_theta_lines.jpg" alt="Slide 65: Theta lines of one hourly series" loading="lazy"></a>
+      <figcaption>Slide 65</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tl-t">Coefficient θ of the second theta line: <b id="tl-t-v"></b></label><input type="range" id="tl-t" min="1" max="5" step="0.25" value="2"></div><div class="ctl"><label for="tl-i">Series</label><select id="tl-i"><option value="0">H330</option><option value="1" selected>H375</option><option value="2">H1</option><option value="3">H121</option><option value="4">H251</option><option value="5">H361</option></select></div><button class="btn play" id="tl-play" type="button"></button></div><div class="charts "><div class="chart" id="tl-c"></div></div><ul class="out" id="tl-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves θ from 1 to 5. How does the slope of the forecast change?</div>
+  <details><summary>Answer</summary><p>It equals (1 − 1/θ) times the slope of the least-squares line: 0 at θ = 1, where the forecast is SES of the data, half the slope (0.0077 per hour for H375) at θ = 2, the classic method, and 80% of it at θ = 5. A larger θ gives line 0 more weight and the smoothed level less; the combination identity (1 − 1/θ) Z(0) + (1/θ) Z(θ) = y holds for every θ.</p></details>
+</section>
+<section class="blk" id="theta-var">
+  <h3>Theta variants on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=73" target="_blank" rel="noopener"><img src="slides/aits_ch2_theta_variants.jpg" alt="Slide 72: Theta variants on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 72</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tv-h">Horizons scored</label><select id="tv-h"><option value="0" selected>Horizons 1–48</option><option value="1">Horizons 1–24</option><option value="2">Horizons 25–48</option></select></div><button class="btn play" id="tv-play" type="button"></button></div><div class="charts "><div class="chart" id="tv-c"></div></div><ul class="out" id="tv-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does optimising θ help Theta more in the first or in the second day of the horizon?</div>
+  <details><summary>Answer</summary><p>Slightly more in the second day: OWA 0.995 (OTM) against 1.011 (classic) for horizons 25–48, 0.989 against 1.000 for 1–24. The gain is about 1%, far from ARIMA (0.522 and 0.598): the fixed seasonal indices, not θ, limit the Theta method on hourly data.</p></details>
+</section><h2 class="sec" id="s-comb">Forecast combinations</h2>
+<section class="blk" id="comb">
+  <h3>Equal-weight combinations on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=77" target="_blank" rel="noopener"><img src="slides/aits_ch2_comb_size.jpg" alt="Slide 76: Equal-weight combinations on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 76</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cb-x">Method left out of the pool</label><select id="cb-x"><option value="-1" selected>None (all seven)</option><option value="0">SES</option><option value="1">Holt</option><option value="2">Damped</option><option value="3">Theta</option><option value="4">ETS</option><option value="5">ARIMA</option><option value="6">sNaive</option></select></div><button class="btn play" id="cb-play" type="button"></button></div><div class="charts "><div class="chart" id="cb-c"></div></div><ul class="out" id="cb-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ leaves one method at a time out of the pool. Without which method does no combination beat the best single method?</div>
+  <details><summary>Answer</summary><p>Without ARIMA or without the seasonal naive. Without ARIMA the best single method is sNaive (OWA 0.627) and no combination beats it; without sNaive the best single method is ARIMA (0.562) and none beats it either. With both in the pool, ARIMA + sNaive reaches 0.558: the only gains over the best method come from combining the two members that copy the daily profile in different ways.</p></details>
+</section>
+<section class="blk" id="puzzle">
+  <h3>Estimated and equal combination weights</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=85" target="_blank" rel="noopener"><img src="slides/aits_ch2_puzzle.jpg" alt="Slide 84: Estimated and equal combination weights" loading="lazy"></a>
+      <figcaption>Slide 84</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="pz-r">Error correlation ρ: <b id="pz-r-v"></b></label><input type="range" id="pz-r" min="-0.2" max="0.9" step="0.1" value="0.6"></div><button class="btn play" id="pz-play" type="button"></button></div><div class="charts "><div class="chart" id="pz-c"></div></div><ul class="out" id="pz-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the error correlation ρ. Does the number of past errors at which the estimated weight beats equal weights depend on ρ?</div>
+  <details><summary>Answer</summary><p>Yes. At ρ = 0.6 the estimated weight wins from T = 50 (optimal weight 0.671, a 3.0% gain). At ρ = 0.9 the optimal weight is 1.139, a negative weight on the second forecast, the gain is 9.4% and the estimate wins from T = 20; at ρ = 0 the optimal weight is 0.569, the gain 1.9%, and the estimate needs T = 100. The puzzle is about the size of the optimal gain relative to the estimation error, not about combinations in general.</p></details>
+</section><h2 class="sec" id="s-case">Case study: the M4 benchmarks on M4 Hourly</h2>
+<section class="blk" id="m4data">
+  <h3>The hourly series of M4</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=91" target="_blank" rel="noopener"><img src="slides/aits_ch2_m4_hourly.jpg" alt="Slide 90: The hourly series of M4" loading="lazy"></a>
+      <figcaption>Slide 90</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="md-a">Left series: <b id="md-a-v"></b></label><input type="range" id="md-a" min="0" max="413" step="1" value="0"></div><div class="ctl"><label for="md-b">Right series: <b id="md-b-v"></b></label><input type="range" id="md-b" min="0" max="413" step="1" value="120"></div><button class="btn play" id="md-play" type="button"></button></div><div class="charts "><div class="chart" id="md-a-c"></div><div class="chart" id="md-b-c"></div></div><ul class="out" id="md-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ steps through the series. Do all M4 hourly series have the same level and the same daily shape?</div>
+  <details><summary>Answer</summary><p>No. The levels range from tens to hundreds of thousands, and the daily profiles differ in shape and amplitude; some series also show weekly patterns or trends. All values are positive, so sMAPE and multiplicative models are defined; 169 series have 700 training hours and 245 have 960.</p></details>
+</section>
+<section class="blk" id="seas">
+  <h3>Seasonality test on the M4 hourly series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=94" target="_blank" rel="noopener"><img src="slides/aits_ch2_seasonality_test.jpg" alt="Slide 93: Seasonality test on the M4 hourly series" loading="lazy"></a>
+      <figcaption>Slide 93</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ss-z">Level of the test</label><select id="ss-z"><option value="1.282">80% (z = 1.282)</option><option value="1.645" selected>90% (z = 1.645, M4)</option><option value="1.96">95% (z = 1.960)</option><option value="2.576">99% (z = 2.576)</option></select></div><button class="btn play" id="ss-play" type="button"></button></div><div class="charts "><div class="chart" id="ss-c"></div></div><ul class="out" id="ss-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the decision of the seasonality test change between the 80% and the 99% level?</div>
+  <details><summary>Answer</summary><p>Hardly: 413 series are seasonal at the 80%, 90% and 95% levels and 411 at the 99% level. Most |r24| values are far above the critical limit, so the level of the test hardly matters on hourly data; the one series below the limit at 90% is not decomposed and is forecast without seasonal adjustment.</p></details>
+</section>
+<section class="blk" id="decomp">
+  <h3>Classical decomposition of one hourly series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=97" target="_blank" rel="noopener"><img src="slides/aits_ch2_decomposition.jpg" alt="Slide 96: Classical decomposition of one hourly series" loading="lazy"></a>
+      <figcaption>Slide 96</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="dc-i">Series: <b id="dc-i-v"></b></label><input type="range" id="dc-i" min="0" max="413" step="1" value="120"></div><button class="btn play" id="dc-play" type="button"></button></div><div class="charts "><div class="chart" id="dc-a"></div><div class="chart" id="dc-b"></div></div><ul class="out" id="dc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ steps through the series. Is the ratio between the largest and the smallest seasonal index similar across series?</div>
+  <details><summary>Answer</summary><p>No. For H121 the indices run from 0.777 to 1.200, a ratio of 1.5; across the 414 series the ratio of the largest to the smallest index ranges from 1.01 to 126, with a median of 1.80. Each series gets its own 24 indices, estimated once from the whole training sample and shared by weekdays and weekends.</p></details>
+</section>
+<section class="blk" id="repl">
+  <h3>OWA of the replicated and official M4 Hourly benchmarks</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=101" target="_blank" rel="noopener"><img src="slides/aits_ch2_m4_replication.jpg" alt="Slide 100: OWA of the replicated and official M4 Hourly benchmarks" loading="lazy"></a>
+      <figcaption>Slide 100</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="rp-h">Horizons scored</label><select id="rp-h"><option value="0" selected>Horizons 1–48</option><option value="1">Horizons 1–24</option><option value="2">Horizons 25–48</option></select></div><button class="btn play" id="rp-play" type="button"></button></div><div class="charts "><div class="chart" id="rp-c"></div></div><ul class="out" id="rp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Over which horizons is the gap between the replicated and the official Holt largest?</div>
+  <details><summary>Answer</summary><p>Over horizons 25–48: OWA 1.065 replicated against 3.571 official, after 1.024 against 1.878 for horizons 1–24. The official fits with a steep slope extrapolate it for 48 hours, so their errors grow with the horizon; where nothing is optimised (Naive1, sNaive) the two columns coincide at every horizon.</p></details>
+</section>
+<section class="blk" id="load">
+  <h3>M4 benchmarks on the Romanian hourly load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=105" target="_blank" rel="noopener"><img src="slides/aits_ch2_load_bench.jpg" alt="Slide 104: M4 benchmarks on the Romanian hourly load" loading="lazy"></a>
+      <figcaption>Slide 104</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lb-d">Forecast days</label><select id="lb-d"><option value="0" selected>All forecast days</option><option value="1">Monday to Friday</option><option value="2">Saturday and Sunday</option><option value="3">2025</option><option value="4">2026</option></select></div><button class="btn play" id="lb-play" type="button"></button></div><div class="charts "><div class="chart" id="lb-c"></div></div><ul class="out" id="lb-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ restricts the forecast days. Is there a subset of days on which an M4 benchmark beats the weekly seasonal naive?</div>
+  <details><summary>Answer</summary><p>No. On Monday to Friday ARIMA comes closest (MASE 1.045 against 0.993), on Saturday and Sunday Naive2 and SES with m = 168 (1.305 against 0.785); in 2025 (ARIMA 1.188 against 0.949) and in 2026 (1.086 against 0.916) the weekly naive also wins. The weekend is where the level methods fail least and the weekly naive gains most.</p></details>
+</section>
+<section class="blk" id="load-hour">
+  <h3>Day-ahead errors by hour on the Romanian load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=107" target="_blank" rel="noopener"><img src="slides/aits_ch2_load_horizon.jpg" alt="Slide 106: Day-ahead errors by hour on the Romanian load" loading="lazy"></a>
+      <figcaption>Slide 106</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lh-d">Forecast days</label><select id="lh-d"><option value="0" selected>All forecast days</option><option value="1">Monday to Friday</option><option value="2">Saturday and Sunday</option><option value="3">2025</option><option value="4">2026</option></select></div><button class="btn play" id="lh-play" type="button"></button></div><div class="charts "><div class="chart" id="lh-c"></div></div><ul class="out" id="lh-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which method has the lowest MAE at 00:00, the first hour of the target day, and why?</div>
+  <details><summary>Answer</summary><p>The seasonal naive with lag 24 (194 MW), before ARIMA (208 MW) and the seasonal naive with lag 168 (220 MW). At 00:00 the value 24 hours earlier is already observed at the 12:00 issue time, so the lag-24 copy uses the most recent same-hour value; from 12:00 on it must reach back 48 hours.</p></details>
+</section><h2 class="sec" id="s-ml">Why machine learning once lost</h2>
+<section class="blk" id="ml">
+  <h3>Local and global neural networks on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf#page=111" target="_blank" rel="noopener"><img src="slides/aits_ch2_ml_local_global.jpg" alt="Slide 110: Local and global neural networks on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 110</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ml-h">Horizons scored</label><select id="ml-h"><option value="0" selected>Horizons 1–48</option><option value="1">Horizons 1–24</option><option value="2">Horizons 25–48</option></select></div><button class="btn play" id="ml-play" type="button"></button></div><div class="charts "><div class="chart" id="ml-c"></div></div><ul class="out" id="ml-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is the ranking of the local network, the global network and ARIMA the same on the first and on the second day of the horizon?</div>
+  <details><summary>Answer</summary><p>Yes. On both halves ARIMA is best (0.522 and 0.598), the global network trained on 200 series second (0.595 and 0.602) and the local networks third (0.693 and 0.696). The global network gains on the second day relative to ARIMA: its 48 outputs are trained jointly on the windows of many series (31,875 for 200 series), while the seasonal difference of ARIMA ages with the horizon.</p></details>
+</section>
+<p class="src foot">Data: M4 Hourly, 414 series, and the official benchmark forecasts (github.com/Mcompetitions/M4-methods); official M4 results ("Evaluation and Ranks.xlsx"); Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data. The forecasts of the M4 benchmarks, of automatic ETS and ARIMA, of the Theta variants and of the neural networks come from the code of the chapter; sMAPE, MASE, OWA, combinations, the seasonality test, the decomposition, the theta lines and the load scores are computed in the browser.</p>
+</main>
+</body>
+</html>

@@ -141,6 +141,7 @@ code.aip { color: var(--main-blue); overflow-wrap: anywhere; }
 .vgroup .veil-btn-t { position: absolute; left: 50%; top: 1.6rem; transform: translateX(-50%); z-index: 2; box-shadow: 0 2px 8px rgba(31, 42, 68, 0.35); }
 .ctext { max-width: 52rem; }
 .nobr { white-space: nowrap; }
+@media (max-width: 600px) { .nobr { white-space: normal; } }   /* long author-year citations wrap on phones */
 
 /* numbered equations and author–year citations of the course text; list of the works cited at the end of the page */
 .dm.eq { display: flex; align-items: center; gap: 0.6rem; overflow: visible; scroll-margin-top: 90px; }
