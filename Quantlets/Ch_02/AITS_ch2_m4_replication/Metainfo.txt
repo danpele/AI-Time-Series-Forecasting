@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch2_m4_replication'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of the M4 benchmarks on the 414 hourly series with the specification of the competition (Benchmarks and Evaluation.R): 90% autocorrelation seasonality test, classical multiplicative decomposition, Naive1, sNaive, Naive2, SES, Holt, Damped, Theta and Comb, automatic ETS and ARIMA, the MLP benchmark; sMAPE, MASE and OWA against the official results.'
+
+Keywords: 'M4, replication, seasonality test, classical decomposition, Theta, exponential smoothing, OWA'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 15 November 2026'
+
+Datafile: 'M4 competition, hourly series: official data and benchmark forecasts (github.com/Mcompetitions/M4-methods; saved once in data/m4 of the AITS repository); official results "Evaluation and Ranks.xlsx"'
+
+Output: 'aits_ch2_m4_hourly.pdf, aits_ch2_seasonality_test.pdf, aits_ch2_decomposition.pdf, aits_ch2_m4_replication.pdf, aits_ch2_m4_horizon.pdf'

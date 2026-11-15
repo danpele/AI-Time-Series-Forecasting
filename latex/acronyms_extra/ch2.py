@@ -1,0 +1,23 @@
+"""Acronyms specific to Chapter 2 of AITS (same format as A in latex/acronyms.py)."""
+EXTRA = {
+    'WRMSSE': ('Weighted Root Mean Squared Scaled Error (measure of the M5 competition)', 'en', None, None),
+    'INSEAD': ('Institut Européen d\'Administration des Affaires (business school, Fontainebleau)', 'fr', None, 'European Institute of Business Administration'),
+    'NTUA': ('National Technical University of Athens', 'en', None, None),
+    'RPS': ('Ranked Probability Score', 'en', None, None),
+    'FFORMA': ('Feature-based FORecast Model Averaging (Montero-Manso et al. 2020)', 'en', None, None),
+    'ONR': ('Office of Naval Research (United States Navy)', 'en', None, None),
+    'OCSB': ('Osborn--Chui--Smith--Birchenhall (seasonal unit-root test)', 'en', None, None),
+    'OTM': ('Optimised Theta Model (Fiorucci et al. 2016)', 'en', None, None),
+    'STM': ('Standard Theta Model (Fiorucci et al. 2016)', 'en', None, None),
+    'DOTM': ('Dynamic Optimised Theta Model (Fiorucci et al. 2016)', 'en', None, None),
+    'NN': ('Neural Network', 'en', None, None),
+    'RBF': ('Radial Basis Function (network)', 'en', None, None),
+    'CART': ('Classification And Regression Trees', 'en', None, None),
+    'SVR': ('Support Vector Regression', 'en', None, None),
+    'GP': ('Gaussian Process (regression)', 'en', None, None),
+    'NN3': ('the NN3 forecasting competition for neural networks and computational intelligence', 'en', None, None),
+    'NID': ('Normally and Independently Distributed', 'en', None, None),
+    'TBATS': ('Trigonometric seasonality, Box-Cox transformation, ARMA errors, Trend and Seasonal components', 'en', None, None),
+    'STL': ('Seasonal and Trend decomposition using Loess', 'en', None, None),
+    'ES-RNN': ('Exponential Smoothing -- Recurrent Neural Network hybrid (Smyl 2020)', 'en', None, None),
+}

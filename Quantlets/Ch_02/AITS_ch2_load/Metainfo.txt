@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch2_load'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'The M4 benchmarks on the Romanian hourly load under the AITS backtest protocol of Chapter 1: day-ahead forecasts from 23:00, a 28-day sliding window, seasonal naive baselines, the M4 benchmarks with seasonal period 24 and 168, automatic ETS and ARIMA; MASE, sMAPE and geometric-mean relative MAE.'
+
+Keywords: 'electricity load, day-ahead forecast, Theta, seasonal period, rolling origin, MASE, Romania'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 15 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch2_load_bench.pdf, aits_ch2_load_horizon.pdf'

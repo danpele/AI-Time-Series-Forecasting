@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch2_ets_arima'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Automatic exponential smoothing (ETS, selection by AICc) and automatic ARIMA (Hyndman-Khandakar stepwise search) on M4 Hourly: the selected ETS forms and ARIMA orders, SES, Holt and damped-trend forecasts of one series, and ETS against ARIMA series by series.'
+
+Keywords: 'exponential smoothing, ETS, damped trend, AICc, auto.arima, seasonal ARIMA, M4 Hourly'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 15 November 2026'
+
+Datafile: 'M4 competition, hourly series: official data and benchmark forecasts (github.com/Mcompetitions/M4-methods; saved once in data/m4 of the AITS repository); official results "Evaluation and Ranks.xlsx"'
+
+Output: 'aits_ch2_ets_selected.pdf, aits_ch2_ses_holt_damped.pdf, aits_ch2_arima_orders.pdf, aits_ch2_ets_arima.pdf'

@@ -139,3 +139,10 @@ data/energy/_parts/
 data/fredmd/_parts/
 data/fredmd/_alfred/
 data/fredmd/fred-md-from-fred.csv
+
+# Chapter 2: forecasts of the slow M4 models (recomputed by Quantlets/Ch_02/generate_all_charts.py)
+data/m4/_cache/
+# Chapter 2: answer charts of the [Proposed] seminar tasks B2, B4, B6 (instructor version only)
+charts/aits_ch2_sem_b2.*
+charts/aits_ch2_sem_b4.*
+charts/aits_ch2_sem_b6.*

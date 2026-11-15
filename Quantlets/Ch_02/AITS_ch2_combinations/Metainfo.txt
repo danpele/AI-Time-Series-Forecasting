@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch2_combinations'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Forecast combinations: all 127 equal-weight combinations of seven methods on M4 Hourly (OWA by number of members); a simulation of two forecasts with estimated and equal combination weights (the forecast combination puzzle, Smith and Wallis 2009; Claeskens et al. 2016).'
+
+Keywords: 'forecast combination, Bates and Granger, optimal weights, combination puzzle, equal weights, M4'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 15 November 2026'
+
+Datafile: 'M4 competition, hourly series: official data and benchmark forecasts (github.com/Mcompetitions/M4-methods; saved once in data/m4 of the AITS repository); official results "Evaluation and Ranks.xlsx"'
+
+Output: 'aits_ch2_comb_size.pdf, aits_ch2_puzzle.pdf'

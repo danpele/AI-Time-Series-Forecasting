@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch2_m_competitions'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'The M forecasting competitions: number of series and of methods or teams of M1 to M6 (from the competition papers) and the official M4 results, OWA over all 100,000 series of the leading submissions and of the statistical and machine-learning benchmarks (Makridakis, Spiliotis and Assimakopoulos 2020).'
+
+Keywords: 'M competitions, M4, OWA, sMAPE, MASE, forecasting competition, benchmark'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 15 November 2026'
+
+Datafile: 'Published results of the M competitions (papers and the M4 repository); simulated forecast errors'
+
+Output: 'aits_ch2_competitions.pdf, aits_ch2_m4_published.pdf'

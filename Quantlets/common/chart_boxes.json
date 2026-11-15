@@ -90,5 +90,105 @@
 "aits_ch1_smape": [
 5.52,
 1.671
+],
+"aits_ch2_arima_orders": [
+5.52,
+1.671
+],
+"aits_ch2_comb_size": [
+5.52,
+1.671
+],
+"aits_ch2_competitions": [
+5.52,
+1.641
+],
+"aits_ch2_decomposition": [
+5.52,
+1.641
+],
+"aits_ch2_ets_arima": [
+5.52,
+1.79
+],
+"aits_ch2_ets_selected": [
+5.52,
+1.671
+],
+"aits_ch2_load_bench": [
+5.52,
+1.909
+],
+"aits_ch2_load_horizon": [
+5.52,
+1.671
+],
+"aits_ch2_m4_hourly": [
+5.52,
+1.73
+],
+"aits_ch2_m4_published": [
+5.52,
+1.909
+],
+"aits_ch2_m4_replication": [
+5.52,
+1.671
+],
+"aits_ch2_ml_local_global": [
+5.52,
+1.611
+],
+"aits_ch2_puzzle": [
+5.52,
+1.671
+],
+"aits_ch2_seasonality_test": [
+5.52,
+1.671
+],
+"aits_ch2_sem_b1": [
+5.52,
+1.492
+],
+"aits_ch2_sem_b2": [
+5.52,
+1.372
+],
+"aits_ch2_sem_b4": [
+5.52,
+1.193
+],
+"aits_ch2_sem_b5": [
+5.52,
+1.641
+],
+"aits_ch2_sem_b6": [
+5.52,
+1.313
+],
+"aits_ch2_sem_primer_comb": [
+5.52,
+1.492
+],
+"aits_ch2_sem_primer_damped": [
+5.52,
+1.492
+],
+"aits_ch2_sem_primer_ses": [
+5.52,
+1.492
+],
+"aits_ch2_ses_holt_damped": [
+5.52,
+1.671
+],
+"aits_ch2_theta_lines": [
+5.52,
+1.671
+],
+"aits_ch2_theta_variants": [
+5.52,
+1.671
 ]
 }

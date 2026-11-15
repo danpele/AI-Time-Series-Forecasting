@@ -163,7 +163,12 @@
                 id: 'stat-benchmarks', num: 2,
                 title: { en: 'Statistical benchmarks at scale and the M competitions' },
                 topics: { en: ['ETS, ARIMA, Theta and AutoARIMA at scale; forecast combinations', 'Lessons from M3, M4 and M5: why machine learning once lost'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar2_statistical_benchmarks_m_competitions.pdf'),
+                        nb('notebooks/EN/chapter2_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter2_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_02')]
+                }
             },
             {
                 id: 'ml-global', num: 3,

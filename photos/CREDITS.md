@@ -17,3 +17,17 @@ Images with a verified free licence (checked with the Wikimedia Commons API), on
 | ch1_laplace.jpg | https://commons.wikimedia.org/wiki/File:Pierre-Simon_Laplace.jpg | Paulin Jean-Baptiste Guérin (1838) | Public domain |
 | ch1_pylon_predelus.jpg | https://commons.wikimedia.org/wiki/File:Delta_pylon_Pasul_Predelu%C8%99_RO_2018_-_1.jpg | Drprv (2018) | CC BY-SA 3.0 |
 | ch1_ford_assembly_1913.jpg | https://commons.wikimedia.org/wiki/File:Ford_assembly_line_-_1913.jpg | Unknown author (1913) | Public domain |
+
+## Chapter 2 (licences checked with the Wikimedia Commons API, 15 November 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch2_insead.jpg | https://commons.wikimedia.org/wiki/File:2018-03-10_13-30-20_-_Fontainebleau_-_INSEAD.jpg | Baidax (2018) | CC BY-SA 4.0 |
+| ch2_unic.jpg | https://commons.wikimedia.org/wiki/File:UNIC_Main_Entrance.jpg | University of Nicosia (2017) | CC BY-SA 4.0 |
+| ch2_walmart.jpg | https://commons.wikimedia.org/wiki/File:Walmart_Supercenter,_Yucca_Valley.jpg | YosemiteYamper (2023) | CC BY-SA 4.0 |
+| ch2_carnegie.jpg | https://commons.wikimedia.org/wiki/File:Hamerschlag_Hall,_Carnegie_Mellon_University,_2023-04-27,_01.jpg | Cbaile19 (2023) | CC0 |
+| ch2_akaike.jpg | https://commons.wikimedia.org/wiki/File:Akaike.jpg | The Institute of Statistical Mathematics | CC BY-SA 4.0 |
+| ch2_ntua.jpg | https://commons.wikimedia.org/wiki/File:Ntua-Campus.jpg | Dionyziz (2008) | CC BY-SA 3.0 |
+| ch2_monash.jpg | https://commons.wikimedia.org/wiki/File:Clayton_-_Monash_University.jpg | Donaldytong (2008) | Public domain |
+
+Reused from Chapter 1: ch1_granger.jpg, ch1_box.jpg.

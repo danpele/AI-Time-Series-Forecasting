@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch2_theta'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'The Theta method (Assimakopoulos and Nikolopoulos 2000): theta lines of one M4 hourly series; the classic Theta forecast written as SES with drift (Hyndman and Billah 2003) on every series; standard, optimised and dynamic optimised Theta models (Fiorucci et al. 2016) on M4 Hourly.'
+
+Keywords: 'Theta method, theta line, SES with drift, optimised Theta, dynamic optimised Theta, M4'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 15 November 2026'
+
+Datafile: 'M4 competition, hourly series: official data and benchmark forecasts (github.com/Mcompetitions/M4-methods; saved once in data/m4 of the AITS repository); official results "Evaluation and Ranks.xlsx"'
+
+Output: 'aits_ch2_theta_lines.pdf, aits_ch2_theta_variants.pdf'
