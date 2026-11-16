@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 3 · Machine learning for forecasting: global models, features and gradient boosting</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch3.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch3_data.js?v=20261114a", "ch3_text.js?v=20261114a", "common.js?v=20261114a"], "ch3.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 3 · Machine learning for forecasting: global models, features and gradient boosting</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch3.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_03" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same model outputs. The ▶ button moves one parameter of the figure step by step: the forecast days scored, the number of Fourier pairs, the forecast horizon, the number of boosting rounds or trees, the order of the autoregression, the horizons scored, the threshold of intermittence, the number of products in the weighted score, the product shown, the target hour or the feature explained.</p>
+<p class="toc"><a href="#s-reg">Forecasting as supervised regression</a> · <a href="#s-feat">Features for forecasting</a> · <a href="#s-trans">Target transforms and scaling</a> · <a href="#s-boost">Gradient boosting with trees</a> · <a href="#s-glob">Case study: locality and globality</a> · <a href="#s-m5">Global LightGBM on M5 sales</a> · <a href="#s-shap">Explaining forecasts with SHAP values</a></p>
+<h2 class="sec" id="s-reg">Forecasting as supervised regression</h2>
+<section class="blk" id="strategies">
+  <h3>LightGBM strategies for the day-ahead load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=11" target="_blank" rel="noopener"><img src="slides/aits_ch3_strategies.jpg" alt="Slide 10: LightGBM strategies for the day-ahead load" loading="lazy"></a>
+      <figcaption>Slide 10</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="st-d">Forecast days</label><select id="st-d"><option value="0" selected>All forecast days</option><option value="1">Monday to Friday</option><option value="2">Saturday and Sunday</option><option value="3">2025</option><option value="4">2026</option></select></div><button class="btn play" id="st-play" type="button"></button></div><div class="charts "><div class="chart" id="st-c"></div></div><ul class="out" id="st-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the recursive LightGBM keep its lead over the direct strategies at the first hours of the forecast day?</div>
+  <details><summary>Answer</summary><p>No. At 0:00 the direct model (117 MW) and the recursive model (119 MW) are close and the pooled direct model is worse (150 MW); the recursive model leads over the whole day (272 MW against 287 and 295 MW) because it is more accurate around midday, where all errors peak (490 MW for the recursive model at 12:00).</p></details>
+</section><h2 class="sec" id="s-feat">Features for forecasting</h2>
+<section class="blk" id="features">
+  <h3>Feature ablation of the pooled LightGBM</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=23" target="_blank" rel="noopener"><img src="slides/aits_ch3_features.jpg" alt="Slide 22: Feature ablation of the pooled LightGBM" loading="lazy"></a>
+      <figcaption>Slide 22</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="fe-d">Forecast days</label><select id="fe-d"><option value="0" selected>All forecast days</option><option value="1">2025</option><option value="2">2026</option></select></div><button class="btn play" id="fe-play" type="button"></button></div><div class="charts "><div class="chart" id="fe-c"></div></div><ul class="out" id="fe-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which feature family lowers the holiday error most, and does it change the error on ordinary days?</div>
+  <details><summary>Answer</summary><p>The holiday indicators: the holiday MAE falls from 563 MW to 362 MW, while the MAE on ordinary days moves only from 284 MW to 274 MW. The 29 holiday days are a small share of the 681 days, so the overall MAE falls by less, from 296 MW to 277 MW.</p></details>
+</section>
+<section class="blk" id="fourier">
+  <h3>Annual Fourier terms fitted to the daily mean load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=28" target="_blank" rel="noopener"><img src="slides/aits_ch3_fourier.jpg" alt="Slide 27: Annual Fourier terms fitted to the daily mean load" loading="lazy"></a>
+      <figcaption>Slide 27</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="fo-k">Fourier pairs K of the third fit: <b id="fo-k-v"></b></label><input type="range" id="fo-k" min="1" max="8" step="1" value="4"></div><button class="btn play" id="fo-play" type="button"></button></div><div class="charts "><div class="chart" id="fo-c"></div></div><ul class="out" id="fo-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ raises the number of Fourier pairs K. Does the fit of the daily mean load approach the data?</div>
+  <details><summary>Answer</summary><p>Slowly: R² is 0.23 for K = 1, 0.32 for K = 2, 0.38 for K = 4 and 0.45 for K = 8. The annual terms describe a smooth yearly cycle; the weekly and holiday movements of the daily mean, which dominate, lie outside the span of these terms.</p></details>
+</section><h2 class="sec" id="s-trans">Target transforms and scaling</h2>
+<section class="blk" id="extrap">
+  <h3>LightGBM on the level and on the log differences of the CPI</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=36" target="_blank" rel="noopener"><img src="slides/aits_ch3_extrap.jpg" alt="Slide 35: LightGBM on the level and on the log differences of the CPI" loading="lazy"></a>
+      <figcaption>Slide 35</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ex-h">Forecast horizon (months): <b id="ex-h-v"></b></label><input type="range" id="ex-h" min="1" max="36" step="1" value="36"></div><button class="btn play" id="ex-play" type="button"></button></div><div class="charts "><div class="chart" id="ex-c"></div></div><ul class="out" id="ex-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ extends the horizon. When does the level model stop following the index?</div>
+  <details><summary>Answer</summary><p>From the start: its forecasts stay at about 239.1, below the largest training value of 242.6, while the index keeps rising to 258.6 in December 2019. A regression tree predicts averages of training targets, so a level model cannot leave the training range; on the log differences the forecast ends at 261.8 and the MAE over 36 months is 1.85 index points against 11.48.</p></details>
+</section><h2 class="sec" id="s-boost">Gradient boosting with trees</h2>
+<section class="blk" id="boost_steps">
+  <h3>Gradient boosting of the weekly load profile</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=43" target="_blank" rel="noopener"><img src="slides/aits_ch3_boosting_steps.jpg" alt="Slide 42: Gradient boosting of the weekly load profile" loading="lazy"></a>
+      <figcaption>Slide 42</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bs-r">Boosting rounds of the third fit: <b id="bs-r-v"></b></label><input type="range" id="bs-r" min="1" max="200" step="1" value="200"></div><button class="btn play" id="bs-play" type="button"></button></div><div class="charts "><div class="chart" id="bs-c"></div></div><ul class="out" id="bs-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ adds rounds one by one. Why is the fit after one round so far from the profile?</div>
+  <details><summary>Answer</summary><p>The first tree has only 8 leaves and its output is multiplied by the learning rate 0.1, so the fit moves only a tenth of the way from the mean: the mean distance to the profile is 602 MW after 1 round, 404 MW after 10 and 20 MW after 200 rounds.</p></details>
+</section>
+<section class="blk" id="boost_curve">
+  <h3>Validation error against the number of trees</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=52" target="_blank" rel="noopener"><img src="slides/aits_ch3_boosting_curve.jpg" alt="Slide 51: Validation error against the number of trees" loading="lazy"></a>
+      <figcaption>Slide 51</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bc-n">Number of trees (stopping point): <b id="bc-n-v"></b></label><input type="range" id="bc-n" min="1" max="2000" step="1" value="2000"></div><button class="btn play" id="bc-play" type="button"></button></div><div class="charts "><div class="chart" id="bc-c"></div></div><ul class="out" id="bc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does a smaller learning rate give a lower validation error, and at what cost?</div>
+  <details><summary>Answer</summary><p>Slightly: the minimum is 326 MW after 414 trees at rate 0.3 and 320 MW after 2,000 trees at rate 0.01, where the curve is still falling. The cost is the number of trees; the training error goes to 4 MW at rate 0.3, so the stopping point has to be chosen on the validation days.</p></details>
+</section><h2 class="sec" id="s-glob">Case study: locality and globality</h2>
+<section class="blk" id="mmh_lags">
+  <h3>Global and local autoregressions on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=62" target="_blank" rel="noopener"><img src="slides/aits_ch3_mmh_lags.jpg" alt="Slide 61: Global and local autoregressions on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 61</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mm-L">Order L (index of the orders fitted): <b id="mm-L-v"></b></label><input type="range" id="mm-L" min="0" max="22" step="1" value="20"></div><button class="btn play" id="mm-play" type="button"></button></div><div class="charts "><div class="chart" id="mm-a"></div><div class="chart" id="mm-b"></div></div><ul class="out" id="mm-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the order L. From which order on does the global autoregression beat the local ones one step ahead?</div>
+  <details><summary>Answer</summary><p>Only at L = 336, where local models overfit: one step ahead, the global MASE is 0.451 against 0.908 for the local models fitted to about 364 rows each, while at L = 48 the local models are better (0.430 against 0.508). The best global 48-step MASE is 0.908 at L = 504, the best local one 0.852 at L = 168.</p></details>
+</section>
+<section class="blk" id="mmh_coef">
+  <h3>Coefficients of the global AR(336) on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=65" target="_blank" rel="noopener"><img src="slides/aits_ch3_mmh_coef.jpg" alt="Slide 64: Coefficients of the global AR(336) on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 64</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mc-L">Order of the global autoregression</label><select id="mc-L"><option value="24">AR(24)</option><option value="168">AR(168)</option><option value="336" selected>AR(336)</option></select></div><button class="btn play" id="mc-play" type="button"></button></div><div class="charts "><div class="chart" id="mc-c"></div></div><ul class="out" id="mc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which lags carry the largest coefficients of the global AR(336)?</div>
+  <details><summary>Answer</summary><p>Lag 1 (0.664), then lag 24 (0.316) and lag 168 (0.193): the last hour, the same hour a day earlier and the same hour a week earlier. The daily and weekly seasonality is learned from the data; no seasonal period is given to the model.</p></details>
+</section>
+<section class="blk" id="m4_global">
+  <h3>Global models on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=67" target="_blank" rel="noopener"><img src="slides/aits_ch3_m4_global.jpg" alt="Slide 66: Global models on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 66</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mg-h">Horizons scored</label><select id="mg-h"><option value="0" selected>Horizons 1–48</option><option value="1">Horizons 1–24</option><option value="2">Horizons 25–48</option></select></div><div class="ctl"><label for="mg-s">Series</label><select id="mg-s"><option value="0" selected>All 414</option><option value="700">700 training hours</option><option value="960">960 training hours</option></select></div><button class="btn play" id="mg-play" type="button"></button></div><div class="charts "><div class="chart" id="mg-c"></div></div><ul class="out" id="mg-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the global LightGBM with the MASE scale also lead on each half of the horizon?</div>
+  <details><summary>Answer</summary><p>Over all 48 horizons its OWA is 0.500 against 0.562 for ARIMA and 0.614 for the global network of Chapter 2. On horizons 1–24 the window-mean scaling is marginally ahead (0.479 against 0.481, ARIMA 0.522); on horizons 25–48 the MASE scale leads (0.519 against 0.560, ARIMA 0.598). Without scaling the same model has OWA 1.610: the scaling of the series decides the result.</p></details>
+</section><h2 class="sec" id="s-m5">Global LightGBM on M5 sales</h2>
+<section class="blk" id="m5_data">
+  <h3>Sales of store CA_1, department FOODS_3</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=74" target="_blank" rel="noopener"><img src="slides/aits_ch3_m5_data.jpg" alt="Slide 73: Sales of store CA_1, department FOODS_3" loading="lazy"></a>
+      <figcaption>Slide 73</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="md-z">Threshold of the share of days without a sale: <b id="md-z-v"></b></label><input type="range" id="md-z" min="10" max="90" step="5" value="50"></div><button class="btn play" id="md-play" type="button"></button></div><div class="charts "><div class="chart" id="md-a"></div><div class="chart" id="md-b"></div></div><ul class="out" id="md-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the threshold. How many products have no sale on more than half of the days?</div>
+  <details><summary>Answer</summary><p>459 of the 823 products. Over all products and days 53.0% of the values are zeros, and the median product has no sale on 55.2% of the days; the department total is smooth and weekly.</p></details>
+</section>
+<section class="blk" id="m5_scores">
+  <h3>Scores of the M5 models by level</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=78" target="_blank" rel="noopener"><img src="slides/aits_ch3_m5_scores.jpg" alt="Slide 77: Scores of the M5 models by level" loading="lazy"></a>
+      <figcaption>Slide 77</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ms-n">Products scored (largest by revenue): <b id="ms-n-v"></b></label><input type="range" id="ms-n" min="10" max="823" step="1" value="823"></div><div class="ctl"><label for="ms-w">Weights</label><select id="ms-w"><option value="0" selected>Revenue weights (WRMSSE)</option><option value="1">Equal weights</option></select></div><button class="btn play" id="ms-play" type="button"></button></div><div class="charts "><div class="chart" id="ms-a"></div><div class="chart" id="ms-b"></div></div><ul class="out" id="ms-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the ranking of the models on the products agree with the ranking on the department total?</div>
+  <details><summary>Answer</summary><p>No. On the 823 products the 28-day moving average has the lowest WRMSSE (0.942), before ETS (0.953) and the global LightGBM models (0.960 and 0.962). On the department total the global Tweedie model leads with RMSSE 0.392 against 0.444 for ETS and 0.822 for the moving average.</p></details>
+</section>
+<section class="blk" id="m5_items">
+  <h3>Forecasts of three products</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=81" target="_blank" rel="noopener"><img src="slides/aits_ch3_m5_items.jpg" alt="Slide 80: Forecasts of three products" loading="lazy"></a>
+      <figcaption>Slide 80</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mi-a">Left product</label><select id="mi-a"><option value="0" selected>FOODS_3_120 (revenue rank 1)</option><option value="1">FOODS_3_168 (revenue rank 412)</option><option value="2">FOODS_3_262 (revenue rank 179)</option><option value="3">FOODS_3_064 (revenue rank 22)</option><option value="4">FOODS_3_741 (revenue rank 43)</option><option value="5">FOODS_3_676 (revenue rank 64)</option><option value="6">FOODS_3_298 (revenue rank 85)</option><option value="7">FOODS_3_281 (revenue rank 106)</option><option value="8">FOODS_3_782 (revenue rank 127)</option><option value="9">FOODS_3_618 (revenue rank 148)</option><option value="10">FOODS_3_020 (revenue rank 169)</option><option value="11">FOODS_3_135 (revenue rank 190)</option><option value="12">FOODS_3_091 (revenue rank 211)</option><option value="13">FOODS_3_596 (revenue rank 232)</option><option value="14">FOODS_3_747 (revenue rank 253)</option><option value="15">FOODS_3_690 (revenue rank 275)</option><option value="16">FOODS_3_387 (revenue rank 296)</option><option value="17">FOODS_3_283 (revenue rank 317)</option><option value="18">FOODS_3_823 (revenue rank 338)</option><option value="19">FOODS_3_700 (revenue rank 359)</option><option value="20">FOODS_3_049 (revenue rank 380)</option><option value="21">FOODS_3_684 (revenue rank 401)</option><option value="22">FOODS_3_553 (revenue rank 422)</option><option value="23">FOODS_3_604 (revenue rank 443)</option><option value="24">FOODS_3_595 (revenue rank 464)</option><option value="25">FOODS_3_509 (revenue rank 485)</option><option value="26">FOODS_3_046 (revenue rank 506)</option><option value="27">FOODS_3_015 (revenue rank 527)</option><option value="28">FOODS_3_131 (revenue rank 549)</option><option value="29">FOODS_3_239 (revenue rank 570)</option><option value="30">FOODS_3_467 (revenue rank 591)</option><option value="31">FOODS_3_010 (revenue rank 612)</option><option value="32">FOODS_3_801 (revenue rank 633)</option><option value="33">FOODS_3_029 (revenue rank 654)</option><option value="34">FOODS_3_225 (revenue rank 675)</option><option value="35">FOODS_3_082 (revenue rank 696)</option><option value="36">FOODS_3_619 (revenue rank 717)</option><option value="37">FOODS_3_220 (revenue rank 738)</option><option value="38">FOODS_3_284 (revenue rank 759)</option><option value="39">FOODS_3_007 (revenue rank 780)</option><option value="40">FOODS_3_345 (revenue rank 801)</option><option value="41">FOODS_3_276 (revenue rank 823)</option></select></div><div class="ctl"><label for="mi-b">Centre product</label><select id="mi-b"><option value="0">FOODS_3_120 (revenue rank 1)</option><option value="1" selected>FOODS_3_168 (revenue rank 412)</option><option value="2">FOODS_3_262 (revenue rank 179)</option><option value="3">FOODS_3_064 (revenue rank 22)</option><option value="4">FOODS_3_741 (revenue rank 43)</option><option value="5">FOODS_3_676 (revenue rank 64)</option><option value="6">FOODS_3_298 (revenue rank 85)</option><option value="7">FOODS_3_281 (revenue rank 106)</option><option value="8">FOODS_3_782 (revenue rank 127)</option><option value="9">FOODS_3_618 (revenue rank 148)</option><option value="10">FOODS_3_020 (revenue rank 169)</option><option value="11">FOODS_3_135 (revenue rank 190)</option><option value="12">FOODS_3_091 (revenue rank 211)</option><option value="13">FOODS_3_596 (revenue rank 232)</option><option value="14">FOODS_3_747 (revenue rank 253)</option><option value="15">FOODS_3_690 (revenue rank 275)</option><option value="16">FOODS_3_387 (revenue rank 296)</option><option value="17">FOODS_3_283 (revenue rank 317)</option><option value="18">FOODS_3_823 (revenue rank 338)</option><option value="19">FOODS_3_700 (revenue rank 359)</option><option value="20">FOODS_3_049 (revenue rank 380)</option><option value="21">FOODS_3_684 (revenue rank 401)</option><option value="22">FOODS_3_553 (revenue rank 422)</option><option value="23">FOODS_3_604 (revenue rank 443)</option><option value="24">FOODS_3_595 (revenue rank 464)</option><option value="25">FOODS_3_509 (revenue rank 485)</option><option value="26">FOODS_3_046 (revenue rank 506)</option><option value="27">FOODS_3_015 (revenue rank 527)</option><option value="28">FOODS_3_131 (revenue rank 549)</option><option value="29">FOODS_3_239 (revenue rank 570)</option><option value="30">FOODS_3_467 (revenue rank 591)</option><option value="31">FOODS_3_010 (revenue rank 612)</option><option value="32">FOODS_3_801 (revenue rank 633)</option><option value="33">FOODS_3_029 (revenue rank 654)</option><option value="34">FOODS_3_225 (revenue rank 675)</option><option value="35">FOODS_3_082 (revenue rank 696)</option><option value="36">FOODS_3_619 (revenue rank 717)</option><option value="37">FOODS_3_220 (revenue rank 738)</option><option value="38">FOODS_3_284 (revenue rank 759)</option><option value="39">FOODS_3_007 (revenue rank 780)</option><option value="40">FOODS_3_345 (revenue rank 801)</option><option value="41">FOODS_3_276 (revenue rank 823)</option></select></div><div class="ctl"><label for="mi-c">Right product</label><select id="mi-c"><option value="0">FOODS_3_120 (revenue rank 1)</option><option value="1">FOODS_3_168 (revenue rank 412)</option><option value="2" selected>FOODS_3_262 (revenue rank 179)</option><option value="3">FOODS_3_064 (revenue rank 22)</option><option value="4">FOODS_3_741 (revenue rank 43)</option><option value="5">FOODS_3_676 (revenue rank 64)</option><option value="6">FOODS_3_298 (revenue rank 85)</option><option value="7">FOODS_3_281 (revenue rank 106)</option><option value="8">FOODS_3_782 (revenue rank 127)</option><option value="9">FOODS_3_618 (revenue rank 148)</option><option value="10">FOODS_3_020 (revenue rank 169)</option><option value="11">FOODS_3_135 (revenue rank 190)</option><option value="12">FOODS_3_091 (revenue rank 211)</option><option value="13">FOODS_3_596 (revenue rank 232)</option><option value="14">FOODS_3_747 (revenue rank 253)</option><option value="15">FOODS_3_690 (revenue rank 275)</option><option value="16">FOODS_3_387 (revenue rank 296)</option><option value="17">FOODS_3_283 (revenue rank 317)</option><option value="18">FOODS_3_823 (revenue rank 338)</option><option value="19">FOODS_3_700 (revenue rank 359)</option><option value="20">FOODS_3_049 (revenue rank 380)</option><option value="21">FOODS_3_684 (revenue rank 401)</option><option value="22">FOODS_3_553 (revenue rank 422)</option><option value="23">FOODS_3_604 (revenue rank 443)</option><option value="24">FOODS_3_595 (revenue rank 464)</option><option value="25">FOODS_3_509 (revenue rank 485)</option><option value="26">FOODS_3_046 (revenue rank 506)</option><option value="27">FOODS_3_015 (revenue rank 527)</option><option value="28">FOODS_3_131 (revenue rank 549)</option><option value="29">FOODS_3_239 (revenue rank 570)</option><option value="30">FOODS_3_467 (revenue rank 591)</option><option value="31">FOODS_3_010 (revenue rank 612)</option><option value="32">FOODS_3_801 (revenue rank 633)</option><option value="33">FOODS_3_029 (revenue rank 654)</option><option value="34">FOODS_3_225 (revenue rank 675)</option><option value="35">FOODS_3_082 (revenue rank 696)</option><option value="36">FOODS_3_619 (revenue rank 717)</option><option value="37">FOODS_3_220 (revenue rank 738)</option><option value="38">FOODS_3_284 (revenue rank 759)</option><option value="39">FOODS_3_007 (revenue rank 780)</option><option value="40">FOODS_3_345 (revenue rank 801)</option><option value="41">FOODS_3_276 (revenue rank 823)</option></select></div><button class="btn play" id="mi-play" type="button"></button></div><div class="charts three"><div class="chart" id="mi-ca"></div><div class="chart" id="mi-cb"></div><div class="chart" id="mi-cc"></div></div><ul class="out" id="mi-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which model shows a weekly pattern in the forecasts of single products, and where does it come from?</div>
+  <details><summary>Answer</summary><p>The global LightGBM: it learns the weekly pattern from all products through the weekday feature. ETS forecasts a smoother path because the weekly pattern is weak in one noisy series; for an intermittent product both give a small mean and neither reproduces the zeros and spikes.</p></details>
+</section><h2 class="sec" id="s-shap">Explaining forecasts with SHAP values</h2>
+<section class="blk" id="shap_bar">
+  <h3>Mean absolute SHAP values of the load model</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=86" target="_blank" rel="noopener"><img src="slides/aits_ch3_shap_bar.jpg" alt="Slide 85: Mean absolute SHAP values of the load model" loading="lazy"></a>
+      <figcaption>Slide 85</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sb-h">Target hour</label><select id="sb-h"><option value="-1" selected>All target hours</option><option value="0">0:00</option><option value="1">1:00</option><option value="2">2:00</option><option value="3">3:00</option><option value="4">4:00</option><option value="5">5:00</option><option value="6">6:00</option><option value="7">7:00</option><option value="8">8:00</option><option value="9">9:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></div><button class="btn play" id="sb-play" type="button"></button></div><div class="charts "><div class="chart" id="sb-c"></div></div><ul class="out" id="sb-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the target hour. Is y(T-168) the most important feature at every hour?</div>
+  <details><summary>Answer</summary><p>Yes, at all 24 target hours, but its weight changes over the day: a mean |SHAP value| of 270 MW at 0:00, 609 MW at 12:00 and 818 MW at 19:00. Over all hours it leads with 510 MW, before y(T-48) (251 MW), the weekday (146 MW) and the hour (114 MW); the values rank contributions to the forecast and carry no causal meaning.</p></details>
+</section>
+<section class="blk" id="shap_waterfall">
+  <h3>Decomposition of the forecast for 1 May 2026, 12:00</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=90" target="_blank" rel="noopener"><img src="slides/aits_ch3_shap_waterfall.jpg" alt="Slide 89: Decomposition of the forecast for 1 May 2026, 12:00" loading="lazy"></a>
+      <figcaption>Slide 89</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sw-h">Target hour on 1 May 2026: <b id="sw-h-v"></b></label><input type="range" id="sw-h" min="0" max="23" step="1" value="12"></div><button class="btn play" id="sw-play" type="button"></button></div><div class="charts "><div class="chart" id="sw-c"></div></div><ul class="out" id="sw-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Why is the forecast for 1 May 2026, 12:00 too high even though the holiday indicator lowers it?</div>
+  <details><summary>Answer</summary><p>The forecast is 4704 MW against an actual load of 3742 MW. The holiday indicator contributes −459 MW and the low load a week earlier (4290 MW) −636 MW, but one holiday indicator cannot tell Labour Day from other holidays. The parts add up exactly to the forecast, starting from the base value of 6122 MW.</p></details>
+</section>
+<section class="blk" id="shap_dependence">
+  <h3>Dependence of the forecast on the week-earlier load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter3_machine_learning_global_models_boosting.pdf#page=92" target="_blank" rel="noopener"><img src="slides/aits_ch3_shap_dependence.jpg" alt="Slide 91: Dependence of the forecast on the week-earlier load" loading="lazy"></a>
+      <figcaption>Slide 91</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sd-f">Feature</label><select id="sd-f"><option value="y(T-168)" selected>y(T-168)</option><option value="y(T-48)">y(T-48)</option><option value="y(e)">y(e)</option><option value="mean 168 h">mean 168 h</option><option value="hour">hour</option><option value="weekday">weekday</option><option value="holiday">holiday</option><option value="cos1">cos1</option></select></div><button class="btn play" id="sd-play" type="button"></button></div><div class="charts "><div class="chart" id="sd-c"></div></div><ul class="out" id="sd-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is the effect of the week-earlier load the same at every hour of the day?</div>
+  <details><summary>Answer</summary><p>No. The effect increases almost linearly with y(T-168), but below 4.5 GW the midday hours lie above the line: the effect of the lag depends on the hour, an interaction that the tree ensemble learns without a seasonal period in the specification.</p></details>
+</section>
+<p class="src foot">Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data; FRED-MD (McCracken and Ng), vintage 2026-10, US consumer price index CPIAUCSL; M4 Hourly, 414 series (github.com/Mcompetitions/M4-methods); M5, store CA_1, department FOODS_3. The LightGBM forecasts, the fits after each boosting round, the validation curves, the autoregressions and the SHAP values come from the code of the chapter; the scores by hour and by subset, the Fourier fits, MASE, OWA, RMSSE, WRMSSE and the SHAP summaries are computed in the browser.</p>
+</main>
+</body>
+</html>

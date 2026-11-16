@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch3_m5'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Global gradient boosting on intermittent retail sales: the M5 data of store CA_1, department FOODS_3 (823 products, daily), the official evaluation period of 28 days; seasonal naive, moving average, ETS, local LightGBM (one model per product) and global LightGBM with squared and Tweedie loss; RMSSE, WRMSSE with revenue weights and the RMSSE of the department total (Makridakis, Spiliotis and Assimakopoulos 2022).'
+
+Keywords: 'M5, intermittent demand, Tweedie loss, global model, LightGBM, RMSSE, WRMSSE, retail sales'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Monday, 16 November 2026'
+
+Datafile: 'M5 competition (Walmart unit sales, Kaggle 2020): store CA_1, department FOODS_3, sales, calendar and prices (saved once in data/m5 of the AITS repository)'
+
+Output: 'aits_ch3_m5_data.pdf, aits_ch3_m5_scores.pdf, aits_ch3_m5_items.pdf'

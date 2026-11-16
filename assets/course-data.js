@@ -36,8 +36,8 @@
         // Chapters (num) whose web lecture (web/chN.html) and interactive page (interactive/chN.html) are published:
         // site.js shows the "Web page" and "Interactive" buttons after the slides only for these. Add N when the page is
         // built and checked (latex/WEB_GUIDE.md, latex/INTERACTIVE_GUIDE.md), then bump the ?v= keys in index.html.
-        webReady: [1, 2],
-        interactiveReady: [1, 2],
+        webReady: [1, 2, 3],
+        interactiveReady: [1, 2, 3],
 
         // ---------------------------------------------------------------
         // UI strings
@@ -174,7 +174,12 @@
                 id: 'ml-global', num: 3,
                 title: { en: 'Machine learning for forecasting: global models, features and gradient boosting' },
                 topics: { en: ['Reduction to regression: recursive, direct and MIMO strategies', 'Lags, calendar and Fourier features, target transforms', 'Global LightGBM, cross-learning and SHAP'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter3_machine_learning_global_models_boosting.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar3_machine_learning_global_models_boosting.pdf'),
+                        nb('notebooks/EN/chapter3_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter3_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_03')]
+                }
             },
             {
                 id: 'probabilistic', num: 4,

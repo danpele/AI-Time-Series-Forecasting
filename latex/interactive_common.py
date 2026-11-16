@@ -131,6 +131,7 @@ def latex_text(t):
     SUPS = str.maketrans('0123456789+-=()n*', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ*')
     t = re.sub(r'\^\{([0-9+\-=()n*]+)\}|\^([0-9n*])', lambda m: (m.group(1) or m.group(2)).translate(SUPS), t)
     SUBS = str.maketrans('0123456789+-=()aeoxijklmnprstuv', '₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓᵢⱼₖₗₘₙₚᵣₛₜᵤᵥ')
+    t = t.replace(r'\_', '\x00')                       # an escaped underscore is text, not a subscript
     t = re.sub(r'_\{([0-9a-z+\-=()]+)\}|_([0-9a-z])', lambda m: (m.group(1) or m.group(2)).translate(SUBS), t)
     t = re.sub(r'\\([a-zA-Z]+)', lambda m: GREEK.get(m.group(1), GREEK.get(m.group(1) + '_', m.group(0))), t)
     t = re.sub(r'\\(?:href|aitschlinkt?)\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}', r'\1', t)
@@ -138,7 +139,7 @@ def latex_text(t):
         t = re.sub(r'\\(?:textbf|textit|emph|mathrm|mathbf|text|textsc|textsf|texttt|boldsymbol|mbox)\{((?:[^{}]|\{[^{}]*\})*)\}', r'\1', t)
     t = t.replace('\\ ', ' ').replace('--', '–').replace(r'\%', '%').replace(r'\&', '&').replace(r'\_', '_').replace(r'\#', '#').replace('~', ' ')
     t = t.replace('``', '“').replace("''", '”').replace(r'\ldots', '…').replace(r'\dots', '…').replace('$', '')
-    t = re.sub(r'\\[a-zA-Z]+\s*', '', t).replace('{', '').replace('}', '')
+    t = re.sub(r'\\[a-zA-Z]+\s*', '', t).replace('{', '').replace('}', '').replace('\x00', '_')
     return re.sub(r'\s+', ' ', t).strip()
 
 

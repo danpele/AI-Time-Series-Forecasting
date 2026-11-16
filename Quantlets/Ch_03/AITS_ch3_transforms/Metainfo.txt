@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch3_transforms'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Regression trees cannot extrapolate: LightGBM with 12 lags fitted to the level and to the log differences of the US consumer price index (FRED-MD, CPIAUCSL, January 1990 to December 2016) and iterated 36 months ahead; the level model stays below the largest training value.'
+
+Keywords: 'regression trees, extrapolation, target transformation, differencing, LightGBM, consumer price index, FRED-MD'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Monday, 16 November 2026'
+
+Datafile: 'FRED-MD monthly database (McCracken and Ng 2016), vintage 2026-10: US consumer price index CPIAUCSL'
+
+Output: 'aits_ch3_extrap.pdf'

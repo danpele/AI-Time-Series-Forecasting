@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch3_global_mmh'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Global and local models on M4 Hourly: replication of Montero-Manso and Hyndman (2021), global linear autoregressions of orders 1 to 672 fitted by least squares to all 414 series (each divided by its MASE scale) against one autoregression per series, one-step and 48-step MASE, the coefficients of the global AR(336); global LightGBM with 168 lags (no scaling, MASE scale, window mean) against the M4 benchmarks, ETS, ARIMA and the global network of Chapter 2 (OWA).'
+
+Keywords: 'global model, local model, cross-learning, autoregression, Montero-Manso and Hyndman, LightGBM, M4, OWA, MASE'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Monday, 16 November 2026'
+
+Datafile: 'M4 competition, hourly series: official data (github.com/Mcompetitions/M4-methods; saved once in data/m4 of the AITS repository)'
+
+Output: 'aits_ch3_mmh_lags.pdf, aits_ch3_mmh_coef.pdf, aits_ch3_m4_global.pdf'

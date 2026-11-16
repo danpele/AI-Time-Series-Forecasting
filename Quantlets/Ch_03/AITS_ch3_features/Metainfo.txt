@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch3_features'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Feature engineering for the pooled LightGBM model of the Romanian hourly load: ablation from lags only to lags, calendar, public holidays, annual Fourier terms and rolling means (MAE on ordinary days and on public holidays), and annual Fourier terms with K = 1, 2 and 4 pairs fitted by least squares to the daily mean load.'
+
+Keywords: 'feature engineering, lags, calendar features, public holidays, Fourier terms, rolling means, LightGBM, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Monday, 16 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch3_features.pdf, aits_ch3_fourier.pdf'

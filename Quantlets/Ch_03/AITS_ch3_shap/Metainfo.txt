@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch3_shap'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Shapley additive explanations (TreeSHAP) of the pooled LightGBM day-ahead model of the Romanian load, trained on the 364 days before the forecast for 1 May 2026 (Labour Day): mean absolute SHAP value by feature over the last 91 training days, decomposition of the forecast for 1 May 2026, 12:00, and the dependence of the forecast on the load at the same hour a week earlier.'
+
+Keywords: 'SHAP, Shapley values, TreeSHAP, explainability, feature attribution, LightGBM, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Monday, 16 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch3_shap_bar.pdf, aits_ch3_shap_waterfall.pdf, aits_ch3_shap_dependence.pdf'
