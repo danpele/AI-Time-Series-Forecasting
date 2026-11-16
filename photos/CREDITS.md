@@ -31,3 +31,11 @@ Images with a verified free licence (checked with the Wikimedia Commons API), on
 | ch2_monash.jpg | https://commons.wikimedia.org/wiki/File:Clayton_-_Monash_University.jpg | Donaldytong (2008) | Public domain |
 
 Reused from Chapter 1: ch1_granger.jpg, ch1_box.jpg.
+
+## Chapter 3
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch3_shapley.jpg | https://commons.wikimedia.org/wiki/File:Shapley,_Lloyd_(1980).jpg | Konrad Jacobs (1980), Mathematisches Forschungsinstitut Oberwolfach | CC BY-SA 2.0 de |
+
+Reused: ch1_pylon_predelus.jpg (Chapter 1), ch2_monash.jpg and ch2_walmart.jpg (Chapter 2).

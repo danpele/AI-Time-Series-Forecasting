@@ -5,47 +5,63 @@
 ],
 "aits_ch1_baselines_dow": [
 5.52,
-1.671
+1.492
 ],
 "aits_ch1_baselines_hour": [
 5.52,
-1.671
+1.492
 ],
 "aits_ch1_bhk": [
 5.52,
-1.79
+1.671
 ],
 "aits_ch1_daily_baselines": [
 5.52,
-1.671
+1.492
 ],
 "aits_ch1_elicit": [
 5.52,
-1.671
+1.492
 ],
 "aits_ch1_holdout": [
 5.52,
-1.671
+1.492
 ],
-"aits_ch1_leak_fredmd": [
+"aits_ch1_law_laplace": [
 5.52,
-1.671
+1.492
+],
+"aits_ch1_law_normal": [
+5.52,
+1.492
 ],
 "aits_ch1_leak_load": [
+5.52,
+1.313
+],
+"aits_ch1_load_acf": [
 5.52,
 1.492
 ],
 "aits_ch1_load_overview": [
 5.52,
-1.79
+1.551
+],
+"aits_ch1_load_week": [
+5.52,
+1.551
+],
+"aits_ch1_losses": [
+5.52,
+1.492
 ],
 "aits_ch1_metric_ranks": [
 5.52,
-1.79
+1.193
 ],
 "aits_ch1_purge": [
 5.52,
-1.551
+1.372
 ],
 "aits_ch1_realtime": [
 5.52,
@@ -53,7 +69,7 @@
 ],
 "aits_ch1_rec_direct": [
 5.52,
-1.671
+1.492
 ],
 "aits_ch1_relmae": [
 5.52,
@@ -89,7 +105,7 @@
 ],
 "aits_ch1_smape": [
 5.52,
-1.671
+1.372
 ],
 "aits_ch2_arima_orders": [
 5.52,
@@ -101,15 +117,15 @@
 ],
 "aits_ch2_competitions": [
 5.52,
-1.641
+1.492
 ],
 "aits_ch2_decomposition": [
 5.52,
-1.641
+1.551
 ],
 "aits_ch2_ets_arima": [
 5.52,
-1.79
+1.73
 ],
 "aits_ch2_ets_selected": [
 5.52,
@@ -117,7 +133,7 @@
 ],
 "aits_ch2_load_bench": [
 5.52,
-1.909
+1.85
 ],
 "aits_ch2_load_horizon": [
 5.52,
@@ -125,11 +141,11 @@
 ],
 "aits_ch2_m4_hourly": [
 5.52,
-1.73
+1.641
 ],
 "aits_ch2_m4_published": [
 5.52,
-1.909
+1.79
 ],
 "aits_ch2_m4_replication": [
 5.52,
@@ -137,7 +153,7 @@
 ],
 "aits_ch2_ml_local_global": [
 5.52,
-1.611
+1.492
 ],
 "aits_ch2_puzzle": [
 5.52,
@@ -188,6 +204,66 @@
 1.671
 ],
 "aits_ch2_theta_variants": [
+5.52,
+1.671
+],
+"aits_ch3_boosting_curve": [
+5.52,
+1.671
+],
+"aits_ch3_boosting_steps": [
+5.52,
+1.671
+],
+"aits_ch3_extrap": [
+5.52,
+1.671
+],
+"aits_ch3_features": [
+5.52,
+1.671
+],
+"aits_ch3_fourier": [
+5.52,
+1.671
+],
+"aits_ch3_m4_global": [
+5.52,
+1.85
+],
+"aits_ch3_m5_data": [
+5.52,
+1.492
+],
+"aits_ch3_m5_items": [
+5.52,
+1.432
+],
+"aits_ch3_m5_scores": [
+5.52,
+1.492
+],
+"aits_ch3_mmh_coef": [
+5.52,
+1.492
+],
+"aits_ch3_mmh_lags": [
+5.52,
+1.551
+],
+"aits_ch3_shap_bar": [
+5.52,
+1.492
+],
+"aits_ch3_shap_dependence": [
+5.52,
+1.492
+],
+"aits_ch3_shap_waterfall": [
+5.52,
+1.79
+],
+"aits_ch3_strategies": [
 5.52,
 1.671
 ]
