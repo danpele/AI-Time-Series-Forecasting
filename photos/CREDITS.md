@@ -39,3 +39,13 @@ Reused from Chapter 1: ch1_granger.jpg, ch1_box.jpg.
 | ch3_shapley.jpg | https://commons.wikimedia.org/wiki/File:Shapley,_Lloyd_(1980).jpg | Konrad Jacobs (1980), Mathematisches Forschungsinstitut Oberwolfach | CC BY-SA 2.0 de |
 
 Reused: ch1_pylon_predelus.jpg (Chapter 1), ch2_monash.jpg and ch2_walmart.jpg (Chapter 2).
+
+## Chapter 4 (licences checked with the Wikimedia Commons API, 18 November 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch4_raftery.jpg | https://commons.wikimedia.org/wiki/File:Adrian_Raftery.jpg | RJRyder (2024) | CC BY-SA 4.0 |
+| ch4_ecmwf.jpg | https://commons.wikimedia.org/wiki/File:European_Centre_for_Medium-Range_Weather_Forecasts.jpg | James Hutchinson (2020) | CC BY-SA 4.0 |
+| ch4_scada.jpg | https://commons.wikimedia.org/wiki/File:US_Navy_110328-N-OJ170-009_Hideji_Kawasaki_operates_the_supervisory_control_and_data_acquisition_(SCADA)_system_to_balance_an_electrical_load_insid.jpg | Joe Schmitt, U.S. Navy (2011) | Public domain |
+
+Reused: ch1_pylon_predelus.jpg (Chapter 1), ch2_walmart.jpg (Chapter 2).

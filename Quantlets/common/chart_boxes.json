@@ -302,5 +302,77 @@
 "aits_ch3_strategies": [
 5.52,
 1.671
+],
+"aits_ch4_crossing": [
+5.52,
+1.492
+],
+"aits_ch4_fan": [
+5.52,
+1.492
+],
+"aits_ch4_gbr_pit": [
+5.52,
+1.253
+],
+"aits_ch4_gbr_scores": [
+5.52,
+1.253
+],
+"aits_ch4_load_hour": [
+5.52,
+1.372
+],
+"aits_ch4_load_pinball": [
+5.52,
+1.372
+],
+"aits_ch4_load_pit": [
+5.52,
+1.551
+],
+"aits_ch4_load_reliability": [
+5.52,
+1.372
+],
+"aits_ch4_load_scores": [
+5.52,
+1.432
+],
+"aits_ch4_m5_pit": [
+5.52,
+1.253
+],
+"aits_ch4_m5_spl": [
+5.52,
+1.372
+],
+"aits_ch4_paths_example": [
+5.52,
+1.372
+],
+"aits_ch4_paths_scores": [
+5.52,
+1.313
+],
+"aits_ch4_pinball": [
+5.52,
+1.492
+],
+"aits_ch4_proper": [
+5.52,
+1.372
+],
+"aits_ch4_sem_b1": [
+5.52,
+1.492
+],
+"aits_ch4_sem_b2": [
+5.52,
+1.074
+],
+"aits_ch4_sem_b4": [
+5.52,
+1.074
 ]
 }
