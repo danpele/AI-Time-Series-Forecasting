@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 4 · Probabilistic forecasting: quantiles, distributions and proper scoring rules</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch4.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch4_data.js?v=20261114a", "ch4_text.js?v=20261114a", "common.js?v=20261114a"], "ch4.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 4 · Probabilistic forecasting: quantiles, distributions and proper scoring rules</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch4.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_04" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same model outputs. The ▶ button moves one parameter of the figure step by step: the week shown, the quantile level, the last month scored, the standard deviation of the forecast, the number of simulated cases, the number of products scored or the forecast day.</p>
+<p class="toc"><a href="#s-prob">Probabilistic forecasts</a> · <a href="#s-pin">Quantiles and the pinball loss</a> · <a href="#s-proper">Proper scoring rules</a> · <a href="#s-case">Case study: calibration and sharpness</a> · <a href="#s-load">Probabilistic forecasts of the Romanian load</a> · <a href="#s-dist">Distributional outputs and count laws</a> · <a href="#s-paths">Sample paths and multivariate scores</a></p>
+<h2 class="sec" id="s-prob">Probabilistic forecasts</h2>
+<section class="blk" id="fan">
+  <h3>A week of probabilistic day-ahead load forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch4_fan.jpg" alt="Slide 9: A week of probabilistic day-ahead load forecasts" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="fa-w">Week</label><select id="fa-w"><option value="0" selected>Week from 5 October 2026</option><option value="1">Week from 12 January 2026</option><option value="2">Week from 6 April 2026</option><option value="3">Week from 13 July 2026</option></select></div><div class="ctl"><label for="fa-l">Widest interval shown</label><select id="fa-l"><option value="0" selected>90%</option><option value="2">70%</option><option value="4">50%</option></select></div><button class="btn play" id="fa-play" type="button"></button></div><div class="charts "><div class="chart" id="fa-c"></div></div><ul class="out" id="fa-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the 90% interval of the week of 5 October 2026 cover the load as often as it should?</div>
+  <details><summary>Answer</summary><p>Less: 83.9% of the 168 hours fall inside, against 90% nominal; over all 681 forecast days quantile LightGBM covers 65.8%. The width changes from 152 to 1,462 MW within the week, but on average it is too narrow.</p></details>
+</section><h2 class="sec" id="s-pin">Quantiles and the pinball loss</h2>
+<section class="blk" id="pinball">
+  <h3>The pinball loss and its expected value</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=18" target="_blank" rel="noopener"><img src="slides/aits_ch4_pinball.jpg" alt="Slide 17: The pinball loss and its expected value" loading="lazy"></a>
+      <figcaption>Slide 17</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="pb-t">Additional quantile level: <b id="pb-t-v"></b></label><input type="range" id="pb-t" min="0.05" max="0.95" step="0.05" value="0.9"></div><button class="btn play" id="pb-play" type="button"></button></div><div class="charts "><div class="chart" id="pb-a"></div><div class="chart" id="pb-b"></div></div><ul class="out" id="pb-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves an extra level. Where is the expected pinball loss of the level 0.95 lowest?</div>
+  <details><summary>Answer</summary><p>At the 0.95 quantile of the gamma law, 4.74: the first-order condition F(q) = τ holds for every level, so each curve has its minimum at its own quantile; the higher the level, the farther the minimum lies in the right tail.</p></details>
+</section>
+<section class="blk" id="crossing">
+  <h3>Quantile crossing in the day-ahead load forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=27" target="_blank" rel="noopener"><img src="slides/aits_ch4_crossing.jpg" alt="Slide 26: Quantile crossing in the day-ahead load forecasts" loading="lazy"></a>
+      <figcaption>Slide 26</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cr-e">Last month scored (from January 2025): <b id="cr-e-v"></b></label><input type="range" id="cr-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="cr-play" type="button"></button></div><div class="charts "><div class="chart" id="cr-c"></div></div><ul class="out" id="cr-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Are the crossings of the quantile models a rare event?</div>
+  <details><summary>Answer</summary><p>No: before sorting, 100.0% of the quantile LightGBM forecasts and 37.6% of the linear ones contain at least one crossing. They are small (51 and 14 MW on average), and sorting lowers the CRPS of quantile LightGBM from 235.6 to 229.4 MW.</p></details>
+</section><h2 class="sec" id="s-proper">Proper scoring rules</h2>
+<section class="blk" id="proper">
+  <h3>Expected scores of a Gaussian forecast</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=30" target="_blank" rel="noopener"><img src="slides/aits_ch4_proper.jpg" alt="Slide 29: Expected scores of a Gaussian forecast" loading="lazy"></a>
+      <figcaption>Slide 29</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="pr-s">Forecast standard deviation s: <b id="pr-s-v"></b></label><input type="range" id="pr-s" min="0.2" max="3" step="0.05" value="1"></div><button class="btn play" id="pr-play" type="button"></button></div><div class="charts three"><div class="chart" id="pr-a"></div><div class="chart" id="pr-b"></div><div class="chart" id="pr-c"></div></div><ul class="out" id="pr-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves s. Which of the three expected scores is lowest at the true standard deviation s = 1?</div>
+  <details><summary>Answer</summary><p>The log score (1.419) and the CRPS (0.564), both proper. The linear score keeps falling as s shrinks: -0.282 at s = 1 and -0.391 at s = 0.2, so it rewards a forecast that is too sharp.</p></details>
+</section><h2 class="sec" id="s-case">Case study: calibration and sharpness</h2>
+<section class="blk" id="gbr_pit">
+  <h3>PIT histograms of the four forecasters</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=45" target="_blank" rel="noopener"><img src="slides/aits_ch4_gbr_pit.jpg" alt="Slide 44: PIT histograms of the four forecasters" loading="lazy"></a>
+      <figcaption>Slide 44</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="gp-n">Simulated cases: <b id="gp-n-v"></b></label><input type="range" id="gp-n" min="100" max="10000" step="100" value="10000"></div><div class="ctl"><label for="gp-b">Bins</label><select id="gp-b"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></div><button class="btn play" id="gp-play" type="button"></button></div><div class="charts "><div class="chart" id="gp-0"></div><div class="chart" id="gp-1"></div><div class="chart" id="gp-2"></div><div class="chart" id="gp-3"></div></div><ul class="out" id="gp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which of the four forecasters has a PIT histogram that reveals it is not ideal?</div>
+  <details><summary>Answer</summary><p>None: all four histograms are essentially flat (bin heights between 0.95 and 1.04 with 10,000 cases). A flat PIT histogram is necessary for a calibrated forecast, but it cannot separate the ideal forecaster from the climatological, unfocused and Hamill's forecasters.</p></details>
+</section>
+<section class="blk" id="gbr_scores">
+  <h3>Scores and sharpness of the four forecasters</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=48" target="_blank" rel="noopener"><img src="slides/aits_ch4_gbr_scores.jpg" alt="Slide 47: Scores and sharpness of the four forecasters" loading="lazy"></a>
+      <figcaption>Slide 47</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="gs-n">Simulated cases: <b id="gs-n-v"></b></label><input type="range" id="gs-n" min="100" max="10000" step="100" value="10000"></div><button class="btn play" id="gs-play" type="button"></button></div><div class="charts "><div class="chart" id="gs-a"></div><div class="chart" id="gs-b"></div></div><ul class="out" id="gs-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which score separates the four forecasters, and in which order?</div>
+  <details><summary>Answer</summary><p>The CRPS: ideal 0.567, Hamill's 0.616, unfocused 0.639, climatological 0.801. The ideal forecaster is also the sharpest (90% width 3.29 against 4.65).</p></details>
+</section><h2 class="sec" id="s-load">Probabilistic forecasts of the Romanian load</h2>
+<section class="blk" id="load_scores">
+  <h3>CRPS and coverage of the six methods</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=58" target="_blank" rel="noopener"><img src="slides/aits_ch4_load_scores.jpg" alt="Slide 57: CRPS and coverage of the six methods" loading="lazy"></a>
+      <figcaption>Slide 57</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ls-e">Last month scored (from January 2025): <b id="ls-e-v"></b></label><input type="range" id="ls-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="ls-play" type="button"></button></div><div class="charts "><div class="chart" id="ls-a"></div><div class="chart" id="ls-b"></div></div><ul class="out" id="ls-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which method has the lowest CRPS, and does it also cover the load at the nominal rate?</div>
+  <details><summary>Answer</summary><p>LightGBM with the empirical quantiles of its past errors: CRPS 217 MW and 88.2% coverage of the 90% interval. Quantile LightGBM has a CRPS of 229 MW but covers only 65.8%: its intervals (702 MW) are much narrower than those of the past errors (1,126 MW). In its training window it covers 90.5%.</p></details>
+</section>
+<section class="blk" id="load_pinball">
+  <h3>Pinball loss by quantile level</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=62" target="_blank" rel="noopener"><img src="slides/aits_ch4_load_pinball.jpg" alt="Slide 61: Pinball loss by quantile level" loading="lazy"></a>
+      <figcaption>Slide 61</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lp-e">Last month scored (from January 2025): <b id="lp-e-v"></b></label><input type="range" id="lp-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="lp-play" type="button"></button></div><div class="charts "><div class="chart" id="lp-c"></div></div><ul class="out" id="lp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> At which levels do the past errors beat quantile LightGBM?</div>
+  <details><summary>Answer</summary><p>In the tails: at the level 0.05 the pinball loss of LightGBM with past errors is 0.66 times that of quantile LightGBM, at 0.95 0.76 times; at the median the two are close (1.02).</p></details>
+</section>
+<section class="blk" id="load_pit">
+  <h3>PIT histograms of the six methods</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=64" target="_blank" rel="noopener"><img src="slides/aits_ch4_load_pit.jpg" alt="Slide 63: PIT histograms of the six methods" loading="lazy"></a>
+      <figcaption>Slide 63</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lt-e">Last month scored (from January 2025): <b id="lt-e-v"></b></label><input type="range" id="lt-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="lt-play" type="button"></button></div><div class="charts three"><div class="chart" id="lt-0"></div><div class="chart" id="lt-1"></div><div class="chart" id="lt-2"></div><div class="chart" id="lt-3"></div><div class="chart" id="lt-4"></div><div class="chart" id="lt-5"></div></div><ul class="out" id="lt-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> What does the U-shape of the PIT histograms of the learned methods mean?</div>
+  <details><summary>Answer</summary><p>That the forecast laws are too narrow: 34.2% of the observations fall outside the 90% interval of quantile LightGBM and 41.1% outside that of the Gaussian network, against 11.8% for LightGBM with past errors.</p></details>
+</section>
+<section class="blk" id="load_reliability">
+  <h3>Reliability of the quantile forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=66" target="_blank" rel="noopener"><img src="slides/aits_ch4_load_reliability.jpg" alt="Slide 65: Reliability of the quantile forecasts" loading="lazy"></a>
+      <figcaption>Slide 65</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lr-e">Last month scored (from January 2025): <b id="lr-e-v"></b></label><input type="range" id="lr-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="lr-play" type="button"></button></div><div class="charts "><div class="chart" id="lr-c"></div></div><ul class="out" id="lr-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Where do the learned quantiles lie relative to the diagonal?</div>
+  <details><summary>Answer</summary><p>Too close to the median: 0.18 of the observations lie below the 0.05 quantile of quantile LightGBM and 0.84 below its 0.95 quantile; for the past errors 0.06 and 0.95.</p></details>
+</section>
+<section class="blk" id="load_hour">
+  <h3>CRPS by hour of the forecast day</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=68" target="_blank" rel="noopener"><img src="slides/aits_ch4_load_hour.jpg" alt="Slide 67: CRPS by hour of the forecast day" loading="lazy"></a>
+      <figcaption>Slide 67</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lh-e">Last month scored (from January 2025): <b id="lh-e-v"></b></label><input type="range" id="lh-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="lh-play" type="button"></button></div><div class="charts "><div class="chart" id="lh-c"></div></div><ul class="out" id="lh-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> At which hour is the day-ahead load most uncertain?</div>
+  <details><summary>Answer</summary><p>At midday: the CRPS of LightGBM with past errors rises from 97 MW at 03:00 to 391 MW at 12:00, when rooftop solar output, which no feature describes, moves the load.</p></details>
+</section><h2 class="sec" id="s-dist">Distributional outputs and count laws</h2>
+<section class="blk" id="m5_spl">
+  <h3>Scaled pinball loss of the count forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=79" target="_blank" rel="noopener"><img src="slides/aits_ch4_m5_spl.jpg" alt="Slide 78: Scaled pinball loss of the count forecasts" loading="lazy"></a>
+      <figcaption>Slide 78</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="m5-n">Products scored (largest by revenue): <b id="m5-n-v"></b></label><input type="range" id="m5-n" min="10" max="823" step="1" value="823"></div><div class="ctl"><label for="m5-w">Weights</label><select id="m5-w"><option value="0" selected>Revenue weights (WSPL)</option><option value="1">Equal weights</option></select></div><button class="btn play" id="m5-play" type="button"></button></div><div class="charts "><div class="chart" id="m5-a"></div><div class="chart" id="m5-b"></div></div><ul class="out" id="m5-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the better mean forecast also give the better count law?</div>
+  <details><summary>Answer</summary><p>No: around the 28-day mean the negative binomial reaches WSPL 0.2814, around the global LightGBM mean 0.2961. Around both means the negative binomial beats Poisson (0.3259 and 0.3558).</p></details>
+</section>
+<section class="blk" id="m5_pit">
+  <h3>Randomised PIT of the two count laws</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=81" target="_blank" rel="noopener"><img src="slides/aits_ch4_m5_pit.jpg" alt="Slide 80: Randomised PIT of the two count laws" loading="lazy"></a>
+      <figcaption>Slide 80</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mp-n">Products (largest by revenue): <b id="mp-n-v"></b></label><input type="range" id="mp-n" min="10" max="823" step="1" value="823"></div><button class="btn play" id="mp-play" type="button"></button></div><div class="charts "><div class="chart" id="mp-0"></div><div class="chart" id="mp-1"></div></div><ul class="out" id="mp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which count law gives the flatter randomised PIT histogram?</div>
+  <details><summary>Answer</summary><p>The negative binomial: end bins 1.38 and 1.10, against 1.92 and 1.59 for Poisson, whose variance equals the mean and is too small for the overdispersed sales.</p></details>
+</section><h2 class="sec" id="s-paths">Sample paths and multivariate scores</h2>
+<section class="blk" id="paths_example">
+  <h3>Sample paths of one forecast day</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=86" target="_blank" rel="noopener"><img src="slides/aits_ch4_paths_example.jpg" alt="Slide 85: Sample paths of one forecast day" loading="lazy"></a>
+      <figcaption>Slide 85</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="pe-d">Forecast day</label><select id="pe-d"><option value="0" selected>5 October 2026</option><option value="1">6 October 2026</option><option value="2">7 October 2026</option><option value="3">8 October 2026</option><option value="4">9 October 2026</option><option value="5">10 October 2026</option><option value="6">11 October 2026</option></select></div><div class="ctl"><label for="pe-n">Paths shown: <b id="pe-n-v"></b></label><input type="range" id="pe-n" min="5" max="30" step="5" value="30"></div><button class="btn play" id="pe-play" type="button"></button></div><div class="charts "><div class="chart" id="pe-a"></div><div class="chart" id="pe-b"></div></div><ul class="out" id="pe-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Do the two kinds of paths have different hourly quantiles?</div>
+  <details><summary>Answer</summary><p>Not in expectation: both draw each hour from the same past errors, so their marginal laws are the same. They differ in the joint law: whole-day paths keep the correlation of adjacent hours (0.93), so a day that starts high stays high.</p></details>
+</section>
+<section class="blk" id="paths_scores">
+  <h3>Scores of the sample paths</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf#page=88" target="_blank" rel="noopener"><img src="slides/aits_ch4_paths_scores.jpg" alt="Slide 87: Scores of the sample paths" loading="lazy"></a>
+      <figcaption>Slide 87</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ps-e">Last month scored (from January 2025): <b id="ps-e-v"></b></label><input type="range" id="ps-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="ps-play" type="button"></button></div><div class="charts three"><div class="chart" id="ps-a"></div><div class="chart" id="ps-b"></div><div class="chart" id="ps-c"></div></div><ul class="out" id="ps-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Why does the daily energy expose independent hours so clearly?</div>
+  <details><summary>Answer</summary><p>Independent errors cancel in a sum: the 90% interval of the daily energy covers 36.0% with independent hours and 87.5% with whole-day paths. The energy score (1,324 against 1,262 MW) and the variogram score (14.67 against 12.24) agree.</p></details>
+</section>
+<p class="src foot">Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data; M5, store CA_1, department FOODS_3; the simulation design of Gneiting, Balabdaoui and Raftery (2007, Table 1). The quantile forecasts, the network laws, the sample paths and the count laws come from the code of the chapter; scores over a span of months, PIT and reliability, the expected scores and the M5 weights are computed in the browser.</p>
+</main>
+</body>
+</html>

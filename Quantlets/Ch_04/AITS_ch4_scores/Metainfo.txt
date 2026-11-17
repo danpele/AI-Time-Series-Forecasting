@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch4_scores'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Pinball loss and proper scoring rules: the pinball loss for the levels 0.1, 0.5 and 0.9 and its expected value under a gamma law (minimum at the quantile); expected logarithmic score, CRPS and linear score of Gaussian forecasts N(0, s^2) when the observation is N(0, 1) (the two proper scores are minimised at s = 1, the improper linear score rewards s -> 0); CRPS of N(0, 1) at y = 1 in closed form and from 19 and 999 quantile levels.'
+
+Keywords: 'pinball loss, quantile loss, proper scoring rule, CRPS, logarithmic score, linear score, probabilistic forecasting'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Wednesday, 18 November 2026'
+
+Datafile: 'Simulated data: the design of Table 1 of Gneiting, Balabdaoui and Raftery (2007)'
+
+Output: 'aits_ch4_pinball.pdf, aits_ch4_proper.pdf'

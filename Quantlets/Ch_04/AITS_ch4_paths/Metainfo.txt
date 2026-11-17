@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch4_paths'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Sample paths of the 24 hours of the day-ahead load: the pooled LightGBM forecast plus past errors drawn hour by hour (independent hours) or as whole past days (whole-day error paths), 200 paths per day; energy score, variogram score of order 0.5 and the coverage of the 90% interval of the daily energy; Diebold-Mariano tests.'
+
+Keywords: 'sample paths, energy score, variogram score, multivariate forecast, dependence, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Wednesday, 18 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch4_paths_example.pdf, aits_ch4_paths_scores.pdf'

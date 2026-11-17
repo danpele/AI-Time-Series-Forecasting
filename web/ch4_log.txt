@@ -1,0 +1,4 @@
+[ch4] {'frames': 98, 'converted': 97, 'fallback': 1, 'text': 93, 'equations': 6, 'citations': 18, 'pdf_pages': 98, 'nav_frames': 98, 'live_blocks': 15}
+  fallback p. 4 (Roadmap of the chapter): environment tikzpicture
+equations: (4.1) pred, (4.2) pinball, (4.3) proper, (4.4) crps, (4.5) crpsq, (4.6) pit
+cited: AnsariEtAl2024, BracherEtAl2021, ChernozhukovFernAndezValGalichon2010, CzadoGneitingHeld2009, Dawid1984, DieboldGuntherTay1998, GneitingBalabdaouiRaftery2007, GneitingKatzfuss2014, GneitingRaftery2007, GneitingRanjan2011, HongEtAl2016, KoenkerBassett1978, LaioTamea2007, MakridakisEtAl2022, MathesonWinkler1976, SalinasEtAl2020, ScheuererHamill2015, Winkler1972

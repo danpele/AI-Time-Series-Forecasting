@@ -75,8 +75,10 @@ I90 = (0, 18)                          # 0.05 and 0.95: the central 90% interval
 I50 = (4, 14)                          # 0.25 and 0.75: the central 50% interval
 QLGB = dict(n_estimators=500, learning_rate=0.05, num_leaves=31, min_child_samples=20, subsample=0.8,
             subsample_freq=1, colsample_bytree=0.8)
-NET = dict(hidden=64, epochs=60, batch=256, lr=1e-3)       # the neural networks with a distributional output
+NET = dict(hidden=64, epochs=60, batch=256, lr=1e-3, threads=4)   # the neural networks with a distributional output
+# threads=1 when torch and LightGBM share one process (notebooks): on macOS their two OpenMP runtimes otherwise hang
 N_PATHS = 200                          # sample paths per forecast day
+KEEP7 = {}                             # sampled paths of the fan week (interactive page)
 FAN_DAY = '2026-10-05'                 # first day (a Monday) of the week on the fan chart
 
 # --- M5 (store CA_1, department FOODS_3; Chapter 3) -----------------------------------------------------------------
@@ -396,7 +398,7 @@ def _net_fit(X, yv, dist, seed):
     from torch import nn
     torch.manual_seed(seed)
     np.random.seed(seed)
-    torch.set_num_threads(4)
+    torch.set_num_threads(NET.get('threads', 4))
     k = 3 if dist == 't' else 2
     net = nn.Sequential(nn.Linear(X.shape[1], NET['hidden']), nn.ReLU(), nn.Linear(NET['hidden'], NET['hidden']),
                         nn.ReLU(), nn.Linear(NET['hidden'], k))
@@ -697,6 +699,13 @@ def variogram_score(X, y, p=0.5):
 
 
 def fig_paths(save_it=True):
+    out, keep = _paths_run()
+    _paths_charts(out, keep, save_it)
+    return {k: v for k, v in out.items() if k not in ('per_day', 'days')}
+
+
+def _paths_run():
+    """Energy and variogram scores, daily-energy coverage of the two kinds of paths for every forecast day."""
     df, cal, y, org_all, org = load_setup()
     P = run_point(y, cal, org_all)
     E = P['Y'] - P['F']
@@ -720,8 +729,11 @@ def fig_paths(save_it=True):
             tot[nm].append((lo <= yy.sum() <= hi, hi - lo))
         if j == 0:
             corr_e = np.corrcoef(past.T)
-        if day_str(df.index[t + 1]) == FAN_DAY:
+        ds = day_str(df.index[t + 1])
+        if ds == FAN_DAY:
             keep = (f, yy, ind[:30], day[:30])
+        if FAN_DAY <= ds <= day_str(pd.Timestamp(FAN_DAY) + pd.Timedelta(days=6)):
+            KEEP7[ds] = (f, yy, ind[:30], day[:30])
     R = {nm: np.array(v) for nm, v in res.items()}
     T = {nm: np.array(v, dtype=float) for nm, v in tot.items()}
     out = {'es': {nm: float(R[nm][:, 0].mean()) for nm in R}, 'vs': {nm: float(R[nm][:, 1].mean()) for nm in R},
@@ -730,7 +742,12 @@ def fig_paths(save_it=True):
            'dm_es': fm.dm_test(R['ind'][:, 0] - R['day'][:, 0], h=7),
            'dm_vs': fm.dm_test(R['ind'][:, 1] - R['day'][:, 1], h=7),
            'corr_adjacent': float(np.mean([corr_e[h, h + 1] for h in range(23)])),
-           'corr_0_23': float(corr_e[0, 23]), 'n_paths': N_PATHS}
+           'corr_0_23': float(corr_e[0, 23]), 'n_paths': N_PATHS,
+           'per_day': {nm: np.c_[R[nm], T[nm]] for nm in R}, 'days': [day_str(df.index[t + 1]) for t in org]}
+    return out, keep
+
+
+def _paths_charts(out, keep, save_it=True):
     # chart 1: thirty paths of each kind on the first day of the fan chart
     f, yy, ind, day = keep
     fig, axs = plt.subplots(1, 2, figsize=(10, 3.3), sharey=True)
@@ -763,7 +780,6 @@ def fig_paths(save_it=True):
     axs[2].axhline(90, color=st.DarkText, ls='--', lw=1)
     plt.tight_layout()
     save('aits_ch4_paths_scores', save_it)
-    return out
 
 
 # =============================================================================

@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch4_m5'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Count laws for the M5 sales of store CA_1, department FOODS_3 (823 products, 28 test days): Poisson and negative binomial laws around the 28-day mean and around the global LightGBM (Tweedie) mean of Chapter 3, against the empirical quantiles of the last 28 days; weighted scaled pinball loss of the M5 uncertainty competition (nine levels, revenue weights; Makridakis et al. 2022), coverage, randomised PIT (Czado, Gneiting and Held 2009).'
+
+Keywords: 'M5 uncertainty, scaled pinball loss, negative binomial, Poisson, count data, randomised PIT, intermittent demand'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Wednesday, 18 November 2026'
+
+Datafile: 'M5 competition (Walmart unit sales, Kaggle 2020): store CA_1, department FOODS_3, sales, calendar and prices (saved once in data/m5 of the AITS repository)'
+
+Output: 'aits_ch4_m5_spl.pdf, aits_ch4_m5_pit.pdf'

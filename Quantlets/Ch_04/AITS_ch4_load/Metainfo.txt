@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch4_load'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Probabilistic day-ahead forecasts of the Romanian hourly load (issue at 12:00 of the previous day, the 24 hours of the next day, 19 quantile levels from 0.05 to 0.95, sliding 364-day window, refit every 28 days): seasonal naive and pooled LightGBM with the empirical quantiles of their past errors, linear quantile regression, quantile LightGBM, and networks with a Gaussian and a Student-t output trained by maximum likelihood; CRPS, pinball loss by level, coverage and interval score, PIT histograms, reliability diagram, CRPS by hour, quantile crossing, Diebold-Mariano tests; a fan chart of one week.'
+
+Keywords: 'quantile regression, quantile LightGBM, distributional neural network, Student-t, CRPS, PIT, reliability diagram, quantile crossing, electricity load, day-ahead forecast'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Wednesday, 18 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch4_fan.pdf, aits_ch4_load_scores.pdf, aits_ch4_load_pinball.pdf, aits_ch4_load_pit.pdf, aits_ch4_load_reliability.pdf, aits_ch4_load_hour.pdf, aits_ch4_crossing.pdf'

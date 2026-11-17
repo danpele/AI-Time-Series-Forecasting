@@ -36,8 +36,8 @@
         // Chapters (num) whose web lecture (web/chN.html) and interactive page (interactive/chN.html) are published:
         // site.js shows the "Web page" and "Interactive" buttons after the slides only for these. Add N when the page is
         // built and checked (latex/WEB_GUIDE.md, latex/INTERACTIVE_GUIDE.md), then bump the ?v= keys in index.html.
-        webReady: [1, 2, 3],
-        interactiveReady: [1, 2, 3],
+        webReady: [1, 2, 3, 4],
+        interactiveReady: [1, 2, 3, 4],
 
         // ---------------------------------------------------------------
         // UI strings
@@ -185,7 +185,12 @@
                 id: 'probabilistic', num: 4,
                 title: { en: 'Probabilistic forecasting: quantiles, distributions and proper scoring rules' },
                 topics: { en: ['Quantile regression and the pinball loss; CRPS, weighted quantile loss and the energy score', 'Calibration, sharpness and the PIT', 'Distributional heads (Student-t, negative binomial, mixtures) and sample paths'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar4_probabilistic_forecasting_scoring_rules.pdf'),
+                        nb('notebooks/EN/chapter4_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter4_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_04')]
+                }
             },
             {
                 id: 'conformal', num: 5,

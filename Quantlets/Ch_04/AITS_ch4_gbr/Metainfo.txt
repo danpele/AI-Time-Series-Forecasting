@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch4_gbr'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of the simulation study of Gneiting, Balabdaoui and Raftery (2007, Table 1): nature draws G_t = N(mu_t, 1) with mu_t ~ N(0, 1); the ideal, climatological, unfocused and Hamill's forecasters, 10,000 cases; PIT histograms (all essentially uniform), mean CRPS and logarithmic score, coverage and mean width of the central 50% and 90% intervals, against Tables 3, 4 and 5 of the paper.'
+
+Keywords: 'calibration, sharpness, probability integral transform, PIT histogram, CRPS, logarithmic score, Gneiting Balabdaoui Raftery'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Wednesday, 18 November 2026'
+
+Datafile: 'Simulated data: the design of Table 1 of Gneiting, Balabdaoui and Raftery (2007)'
+
+Output: 'aits_ch4_gbr_pit.pdf, aits_ch4_gbr_scores.pdf'
