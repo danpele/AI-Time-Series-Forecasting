@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch1_fm_dayahead'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Zero-shot foundation models on the Romanian day-ahead load: median forecasts of Chronos-2, TimesFM 2.5 and TiRex (and Chronos-2 with holiday and weekend flags), issued at 12:00 of the previous day from the last 56 days of load, against the seasonal naive forecast (lag 168) and the day-ahead forecast of the transmission system operator; MAE and WAPE on all days, on public holidays and on the days after the release of the weights; mean daily MAE difference from the operator forecast with a Newey-West confidence interval. The saved forecasts are read from data/energy; recomputing them needs the chronos, timesfm and tirex libraries (CPU, about five minutes).'
+
+Keywords: 'foundation model, zero-shot, Chronos-2, TimesFM, TiRex, day-ahead load, system operator forecast, public holidays'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 14 November 2026'
+
+Datafile: 'Romanian hourly electricity load and the day-ahead load forecast of the transmission system operator (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data; saved once in data/energy of the AITS repository); saved median forecasts of the foundation models (data/energy/ro_load_fm_forecasts.npz)'
+
+Output: 'aits_ch1_fm_dayahead.pdf'

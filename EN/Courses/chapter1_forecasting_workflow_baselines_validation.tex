@@ -81,17 +81,16 @@ MSCA Digital Finance}
     \item \textbf{APE}: Absolute Percentage Error
     \item \textbf{AR}: AutoRegressive (model)
     \item \textbf{ATS}: Advanced Time Series Analysis and Forecasting
-    \item \textbf{CI}: Confidence Interval
     \item \textbf{CRPS}: Continuous Ranked Probability Score
     \item \textbf{CV}: Cross-Validation
     \item \textbf{DGP}: Data-Generating Process
     \item \textbf{DIRMO}: DIRect Multiple-Output (multi-step forecast strategy)
     \item \textbf{DirRec}: DIRect-RECursive (multi-step forecast strategy)
+    \item \textbf{DM}: Diebold–Mariano (test)
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{DM}: Diebold–Mariano (test)
     \item \textbf{DOI}: Digital Object Identifier
     \item \textbf{ENIAC}: Electronic Numerical Integrator and Computer
     \item \textbf{ENTSO-E}: European Network of Transmission System Operators for Electricity
@@ -102,6 +101,7 @@ MSCA Digital Finance}
     \item \textbf{GWh}: Gigawatt-hour
     \item \textbf{IP}: Industrial Production (index)
     \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
+    \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
 \end{itemize}
 \end{column}
 \end{columns}
@@ -111,7 +111,6 @@ MSCA Digital Finance}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
     \item \textbf{M3}: the third Makridakis forecasting competition (3003 series, 2000)
     \item \textbf{MA}: Moving Average
     \item \textbf{MAE}: Mean Absolute Error
@@ -124,13 +123,14 @@ MSCA Digital Finance}
     \item \textbf{MLP}: MultiLayer Perceptron
     \item \textbf{MPAE}: Mean Predictive Accuracy Error
     \item \textbf{MSE}: Mean Squared Error
+    \item \textbf{MW}: Megawatt
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{MW}: Megawatt
     \item \textbf{NN5}: the NN5 forecasting competition for neural networks and computational intelligence (daily cash withdrawals)
     \item \textbf{nonDepCV}: non-dependent Cross-Validation
+    \item \textbf{NX-AI}: NXAI GmbH, Linz (developer of the TiRex model)
     \item \textbf{OOS}: Out-Of-Sample
     \item \textbf{OWA}: Overall Weighted Average (of sMAPE and MASE relative to Naive 2)
     \item \textbf{RMSE}: Root Mean Squared Error
@@ -2776,90 +2776,124 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Foundation models on the Belgian day-ahead load (1/2)}
-\itemsize{\footnotesize}
+\begin{frame}{Zero-shot foundation models on the Romanian day-ahead load}
+\itemsize{\small}
 \begin{itemize}
-    \item Public benchmark of \refHam
+    \item The day-ahead design of Section 2
     \begin{itemize}
-        \item Belgian load at 15-minute steps, open data of the operator Elia
-        \item origin 18:00 of day $d-1$, target the 96 quarter-hours of day $d$
-        \item 365 origins: every day of 2025
+        \item issue at 12:00 of day $d-1$, targets: the 24 hours of day $d$
+        \item 681 origins, 1 January 2025 to 12 November 2026
     \end{itemize}
     \item Zero-shot foundation models
     \begin{itemize}
         \item zero-shot: no parameter is fitted on the target series
-        \item Timestral (Mistral), t0-gamma (The Forecasting Company), Chronos-2 (Amazon)
-        \item inputs: past load, calendar, holiday flag, temperature forecast
+        \item Chronos-2 (Amazon), TimesFM 2.5 (Google), TiRex (NX-AI)
+        \item input: the last 56 days of load, a length fixed before the evaluation
+        \item point forecast: the median, the consistent forecast under absolute loss
+    \end{itemize}
+    \item Chronos-2 with calendar inputs
+    \begin{itemize}
+        \item holiday and weekend flags of the past and of the target day
     \end{itemize}
     \item Comparators
     \begin{itemize}
-        \item five naive and seasonal baselines
-        \item the day-ahead forecast published by Elia
+        \item seasonal naive with lag 168 hours
+        \item day-ahead forecast of the system operator, published by ENTSO-E
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Day-ahead errors of foundation models and of the system operator}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.56\textheight,keepaspectratio]{aits_ch1_fm_dayahead.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item MAE by type of target day
+    \begin{itemize}
+        \item 652 days that are not public holidays, 29 public holidays
+        \item Romanian hourly load, forecasts issued at 12:00 of the previous day
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_fm\_dayahead}{\qlurl{AITS_ch1_fm_dayahead}}
+\end{frame}
+
+\begin{frame}{Interpretation of the day-ahead comparison}
+\itemsize{\small}
+\begin{itemize}
+    \item Foundation models beat the seasonal naive
+    \begin{itemize}
+        \item Chronos-2: MAE 247 MW against 414 MW, 40\% lower
+        \item TiRex 283 MW, TimesFM 2.5 304 MW
+    \end{itemize}
+    \item The system operator is far ahead
+    \begin{itemize}
+        \item operator: MAE 127 MW, Chronos-2 is 1.94 times higher
+        \item mean daily difference: 120 MW, 95\% interval [104, 135]
+        \item interval: standard error robust to autocorrelation over 7 days
+    \end{itemize}
+    \item Public holidays double the model errors
+    \begin{itemize}
+        \item Chronos-2: 233 MW on other days, 546 MW on holidays
+        \item operator: 126 MW and 156 MW
+    \end{itemize}
+    \item Calendar inputs change little
+    \begin{itemize}
+        \item Chronos-2 on holidays: 528 MW with the flags, 546 MW without
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Information sets and pretraining overlap}
+\itemsize{\small}
+\begin{itemize}
+    \item Information sets differ
+    \begin{itemize}
+        \item models: past load and calendar flags only
+        \item temperature, a main driver of the load, is not an input
+        \item the operator forecast is the published product, with its own inputs
+    \end{itemize}
+    \item Pretraining overlap
+    \begin{itemize}
+        \item first release of the weights: TiRex May 2025, TimesFM 2.5 September 2025
+        \item Chronos-2: October 2025
+        \item targets from 1 November 2025: 377 days after all three releases
+    \end{itemize}
+    \item Errors on the days after the releases
+    \begin{itemize}
+        \item Chronos-2 246 MW, TiRex 285 MW, TimesFM 2.5 308 MW
+        \item operator 129 MW, seasonal naive 406 MW
+        \item the ranking of the full sample is unchanged
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Evidence from the Belgian load}
+\itemsize{\footnotesize}
+\begin{itemize}
+    \item Public benchmark of \refHam
+    \begin{itemize}
+        \item Belgian load at 15-minute steps, 365 origins in 2025, issue at 18:00
+        \item inputs: past load, calendar, holiday flag, temperature forecast
+        \item comparator: the day-ahead forecast published by the operator Elia
     \end{itemize}
     \item Weighted absolute percentage error (WAPE)
 \[
 \mathrm{WAPE} = 100 \, \frac{\sum_{t} |y_t - \hat y_t|}{\sum_{t} |y_t|}
 \]
     \begin{itemize}
-        \item sums over all scored quarter-hours $t$ of 2025
-        \item $y_t$: observed load, $\hat y_t$: forecast
+        \item Belgium: Chronos-2 2.96\%, Elia 3.04\%, difference within its 95\% interval
+        \item Romania: Chronos-2 4.13\%, operator 2.12\%
     \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Foundation models on the Belgian day-ahead load (2/2)}
-\itemsize{\footnotesize}
-\begin{center}
-\footnotesize
-\begin{tabular}{lrrrr}
-\toprule
-\textbf{Forecast} & \textbf{WAPE (\%)} & \textbf{95\% CI} & \textbf{Difference from Elia} & \textbf{Weekday holidays (\%)} \\
-\midrule
-Timestral 123M & 2.88 & [2.67, 3.09] & \ensuremath{-}0.16 [\ensuremath{-}0.36, +0.04] & 7.78 \\
-t0-gamma & 2.88 & [2.68, 3.10] & \ensuremath{-}0.15 [\ensuremath{-}0.35, +0.04] & 7.16 \\
-Chronos-2 & 2.96 & [2.75, 3.17] & \ensuremath{-}0.07 [\ensuremath{-}0.27, +0.12] & 7.06 \\
-\midrule Elia, published forecast & 3.04 & [2.85, 3.23] & reference & 3.42 \\
-\midrule Best seasonal baseline & 3.84 & [3.57, 4.12] & +0.80 [+0.56, +1.04] & 4.07 \\
-Seasonal naive, lag one week & 4.99 & [4.60, 5.39] & +1.95 [+1.59, +2.31] & 13.07 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\begin{itemize}
-    \item Reading of the table
+    \item Common finding: public holidays
     \begin{itemize}
-        \item numbers reported by \refHam
-        \item CI: bootstrap confidence interval over the 365 days
-        \item difference from Elia: paired over the same days, in percentage points
-        \item weekday holidays: the 9 Belgian public holidays on Monday to Friday
+        \item Belgium, 9 weekday holidays: models 7.1\% to 7.8\%, Elia 3.4\%
     \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Interpretation of the Belgian benchmark}
-\itemsize{\small}
-\begin{itemize}
-    \item The comparison is checkable
-    \begin{itemize}
-        \item origins, cut-off, measure and baselines are stated
-        \item the comparator is the forecast of the system operator
-        \item differences come with confidence intervals
-    \end{itemize}
-    \item No model is separated from the operator
-    \begin{itemize}
-        \item all three intervals of the difference contain zero
-        \item Chronos-2: \ensuremath{-}0.07 points, interval [\ensuremath{-}0.27, +0.12]
-    \end{itemize}
-    \item Public holidays carry the failure
-    \begin{itemize}
-        \item models: 7.1\% to 7.8\% on the 9 weekday holidays, Elia 3.4\%
-        \item other days: models 2.8\% to 2.9\%, Elia 3.0\%
-        \item the lag-168 failure of Section 2, here on foundation models
-    \end{itemize}
-    \item Two protocol lines are broken
+    \item Limits stated by the author
     \begin{itemize}
         \item context length and inputs were chosen on the 2025 test year
-        \item Timestral and t0-gamma weights were released after 2025
-        \item their pretraining data are not disclosed: overlap is not excluded
+        \item two of the three models were released after 2025
     \end{itemize}
 \end{itemize}
 \end{frame}

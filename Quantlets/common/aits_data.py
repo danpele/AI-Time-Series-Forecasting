@@ -386,6 +386,59 @@ def ro_load_series(unit='GW'):
     return pd.Series(s.values, index=pd.DatetimeIndex(s.index, name='time'), name='load')
 
 
+FORECAST_API = ('https://api.energy-charts.info/public_power_forecast?country=ro&production_type=load'
+                '&forecast_type=day-ahead&start={a}&end={b}')
+FORECAST_START = '2025-01-01'
+
+
+def download_ro_load_forecast(start=FORECAST_START, end=None, path=None):
+    """Download the day-ahead load forecast for Romania published by the transmission system operator (Energy-Charts,
+    ENTSO-E transparency data; 15-minute values, UTC) and build the same days x 24 table (local time, MW) as
+    download_ro_load. `end` defaults to the last day of the saved load. Saves data/energy/ro_load_forecast_hourly.csv."""
+    import json
+    end = end or str(ro_load_hourly('MW').index[-1].date())
+    parts = []
+    for m in pd.date_range(pd.Timestamp(start).replace(day=1), end, freq='MS'):      # one request per month
+        a = max(start, str(m.date()))
+        b = min(end, str((m + pd.offsets.MonthEnd(0)).date()))
+        a0 = str((pd.Timestamp(a) - pd.Timedelta(days=1)).date())
+        b0 = str((pd.Timestamp(b) + pd.Timedelta(days=1)).date())
+        cache = os.path.join(DATA_DIR, 'energy', '_parts', f'ro_load_forecast_{a0}_{b0}.json')   # resumable download
+        if os.path.exists(cache):
+            raw = open(cache, 'rb').read()
+        else:
+            raw = _get(FORECAST_API.format(a=a0, b=b0))
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            open(cache, 'wb').write(raw)
+        d = json.loads(raw)
+        parts.append(pd.Series(d['forecast_values'], index=pd.to_datetime(d['unix_seconds'], unit='s', utc=True), dtype=float))
+    s = pd.concat(parts).sort_index()
+    s = s[~s.index.duplicated()].tz_convert('Europe/Bucharest')
+    df = pd.DataFrame({'y': s.values, 'day': s.index.tz_localize(None).normalize(), 'hour': s.index.hour})
+    tab = df.groupby(['day', 'hour'])['y'].mean().unstack('hour').loc[start:end]
+    tab = tab.interpolate(axis=1, limit=1, limit_direction='both')   # the missing hour of the spring DST day
+    tab.index.name = 'date'
+    tab.columns = [f'h{h:02d}' for h in tab.columns]
+    path = path or os.path.join(DATA_DIR, 'energy', 'ro_load_forecast_hourly.csv')
+    tab.round(2).to_csv(path)
+    return tab
+
+
+def ro_load_forecast_hourly(unit='GW'):
+    """Day-ahead load forecast of the Romanian transmission system operator, local time: a days x 24 table (columns
+    0..23) from data/energy (or the raw GitHub URL of the AITS repository). Missing values are kept as NaN: a day
+    without a complete published forecast is not scored."""
+    key = ('ro_load_forecast', unit)
+    if key in _CACHE:
+        return _CACHE[key]
+    path = os.path.join(DATA_DIR, 'energy', 'ro_load_forecast_hourly.csv')
+    tab = pd.read_csv(path if os.path.exists(path) else DATA_RAW + 'energy/ro_load_forecast_hourly.csv',
+                      index_col='date', parse_dates=True)
+    tab.columns = range(24)
+    _CACHE[key] = tab / (1000.0 if unit == 'GW' else 1.0)
+    return _CACHE[key]
+
+
 def orthodox_easter(y):
     """Orthodox Easter (Gregorian date): Meeus' Julian algorithm plus 13 days (valid 1900-2099)."""
     a, b, c = y % 4, y % 7, y % 19

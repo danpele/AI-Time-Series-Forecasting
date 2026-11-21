@@ -834,30 +834,42 @@ Foundation models add one rule. Before any zero-shot comparison, the overlap bet
 
 Each pitfall corresponds to one line of the protocol: the registered baselines, the registered measures and aggregation, the training-only decisions, the rolling origin with per-horizon reporting, and the report of the number of models together with a statistical comparison.
 
-## Foundation models on the Belgian day-ahead load (1/2) {h=dfa47753}
-A public benchmark shows what a comparison looks like when it is reported under such a protocol. @Hamataj2026 forecasts the Belgian electricity load, published at 15-minute steps by the transmission system operator Elia. The forecast is issued at 18:00 of day $d-1$ and covers the 96 quarter-hours of day $d$; there is one origin for every day of 2025, so 365 origins.
+## Zero-shot foundation models on the Romanian day-ahead load {h=dc1f9e5f}
+The protocol is now applied to a claim of the kind met in Section 2: that pretrained models forecast the load without any training on it. The design is the day-ahead design of Section 2, unchanged: the forecast is issued at 12:00 of day $d-1$ and its targets are the 24 hours of day $d$, for 681 origins from 1 January 2025 to 12 November 2026.
 
-Three foundation models are evaluated zero-shot, which means that no parameter is fitted on the target series: Timestral (Mistral), t0-gamma (The Forecasting Company) and Chronos-2 (Amazon). They receive the past load, the calendar, a public-holiday flag and a temperature forecast. They are compared with five naive and seasonal baselines and with the day-ahead forecast that Elia itself publishes.
+Three foundation models are evaluated zero-shot, which means that no parameter is fitted on the target series: Chronos-2 (Amazon), TimesFM 2.5 (Google) and TiRex (NX-AI). Each receives the last 56 days of load, a length fixed before the evaluation, and its point forecast is the median of its predictive distribution, the consistent forecast under absolute loss (Section 3). A fourth variant gives Chronos-2 two calendar inputs, a holiday flag and a weekend flag, for the past and for the target day.
 
-The measure is the weighted absolute percentage error,
+There are two comparators. The seasonal naive forecast with lag 168 hours is the null of Section 2. The day-ahead forecast of the transmission system operator, published by ENTSO-E, is the forecast actually used to run the system.
+
+## Day-ahead errors of foundation models and of the system operator {h=7f141440}
+The chart gives the mean absolute error of each forecast, separately for the 652 target days that are not public holidays and for the 29 public holidays of the sample.
+
+## Interpretation of the day-ahead comparison {h=ad56cf0c}
+The foundation models beat the seasonal naive. Chronos-2 has a mean absolute error of 247 MW against 414 MW, which is 40% lower, without any training on the Romanian load; TiRex reaches 283 MW and TimesFM 2.5 304 MW. Against the null of Section 2 the claim holds.
+
+Against the system operator it does not. The operator forecast has a mean absolute error of 127 MW, and the error of Chronos-2 is 1.94 times higher. The mean daily difference is 120 MW, with a 95% interval of [104, 135] computed from a standard error that is robust to autocorrelation over 7 days; the interval is far from zero. The conclusion depends on the comparator, as it did for the daily load in Section 2.
+
+Public holidays double the errors of the models. Chronos-2 has 233 MW on the other days and 546 MW on holidays, while the operator has 126 MW and 156 MW. The calendar inputs change little: on holidays Chronos-2 has 528 MW with the two flags and 546 MW without them.
+
+## Information sets and pretraining overlap {h=620aace8}
+The comparison is between different information sets, and the report must say so. The models use the past load and the calendar flags only; temperature, a main driver of the load, is not among their inputs. The operator forecast is the published product, built with the operator's own inputs.
+
+The protocol also asks for a pretraining-overlap check. The weights of TiRex were first released in May 2025, those of TimesFM 2.5 in September 2025 and those of Chronos-2 in October 2025, so the first part of the test period precedes the releases. The 377 target days from 1 November 2025 come after all three.
+
+On these days Chronos-2 has a mean absolute error of 246 MW, TiRex 285 MW and TimesFM 2.5 308 MW, against 129 MW for the operator and 406 MW for the seasonal naive. The ranking of the full sample is unchanged, so the result does not rest on days the models could have seen during pretraining.
+
+## Evidence from the Belgian load {h=81360b09}
+A public benchmark gives a second country. @Hamataj2026 forecasts the Belgian load, published at 15-minute steps, for the 365 days of 2025, with the forecast issued at 18:00 of the previous day. The models receive the past load, the calendar, a holiday flag and a temperature forecast, and the comparator is the day-ahead forecast published by the operator Elia.
+
+The benchmark reports the weighted absolute percentage error,
 
 $$ \mathrm{WAPE} = 100 \, \frac{\sum_{t} |y_t - \hat y_t|}{\sum_{t} |y_t|}, $$
 
-where the sums run over all scored quarter-hours $t$ of 2025, $y_t$ is the observed load and $\hat y_t$ the forecast. Unlike the mean absolute percentage error, it divides the total absolute error by the total load, so hours with a low load do not receive a larger weight.
+the total absolute error divided by the total load over all scored periods $t$. In Belgium Chronos-2 has 2.96% and Elia 3.04%, a difference inside its 95% interval; on the Romanian load Chronos-2 has 4.13% and the operator 2.12%. The two designs differ in the issue time and in the temperature input, so the two gaps are not directly comparable.
 
-## Foundation models on the Belgian day-ahead load (2/2) {h=e8384dc1}
-The table gives the numbers reported by @Hamataj2026. The three foundation models have a WAPE between 2.88% and 2.96%, against 3.04% for the forecast published by Elia. The best seasonal baseline reaches 3.84%, and the seasonal naive forecast with a lag of one week 4.99%.
+One finding is common to both countries. On the 9 Belgian public holidays that fall on a weekday the models have a WAPE between 7.1% and 7.8%, against 3.4% for Elia.
 
-Each WAPE comes with a bootstrap confidence interval over the 365 days. The column of differences is paired: for every day the error of a method is compared with the error of the Elia forecast on the same day, and the difference is given in percentage points. The last column restricts the sample to the 9 Belgian public holidays of 2025 that fall on Monday to Friday.
-
-## Interpretation of the Belgian benchmark {h=e3d447bf}
-The comparison can be checked. The origins, the cut-off, the measure and the baselines are stated, the comparator is the forecast of the system operator, a far stronger null than a seasonal naive, and every difference comes with a confidence interval.
-
-On this evidence no model is separated from the operator. All three intervals of the difference from Elia contain zero; for Chronos-2 the difference is −0.07 percentage points, with the interval [−0.27, +0.12]. A lower WAPE on the full year is therefore not a demonstrated gain.
-
-The average also hides where the models fail. On the 9 weekday holidays their WAPE is between 7.1% and 7.8%, against 3.4% for Elia, although the models receive a holiday flag; on the other days they are at 2.8% to 2.9%, against 3.0%. It is the failure of the lag-168 forecast on public holidays seen in Section 2, now in pretrained models.
-
-Two lines of the protocol are broken, and the author states both. The context length and the set of inputs of each model were chosen on the 2025 test year, so the reported WAPE of the models is optimistic. The weights of Timestral and t0-gamma were released after 2025 and their pretraining data are not disclosed, so an overlap between the pretraining data and the test year is not excluded.
+The author states two limits. The context length and the inputs of each model were chosen on the 2025 test year, and two of the three models were released after 2025.
 
 ## Recap: the backtest protocol {h=42fd0fac}
 The protocol fixes the task, the origins, the horizons, the baselines and the measures first; makes every other choice on training data; and reports per horizon, against the baselines, with the number of models tried. It is short because each rule answers one failure mode documented in the previous sections.

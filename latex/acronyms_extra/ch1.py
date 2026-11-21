@@ -15,5 +15,6 @@ EXTRA = {
     'DI': ('Diffusion Index (factor forecast)', 'en', None, None),
     'GM': ('Geometric Mean (of relative errors)', 'en', None, None),
     'WAPE': ('Weighted Absolute Percentage Error (sum of absolute errors over the sum of absolute values)', 'en', None, None),
+    'NX-AI': ('NXAI GmbH, Linz (developer of the TiRex model)', 'en', None, None),
     'MPAE': ('Mean Predictive Accuracy Error', 'en', None, None),
 }

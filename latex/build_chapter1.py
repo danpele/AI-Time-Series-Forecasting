@@ -168,6 +168,32 @@ for k, t in [('Recursive', 'rec'), ('Direct', 'dir'), ('MIMO', 'mimo'), ('Season
 V.int('ms.nb', M['n_better_direct'])
 V.int('ms.nbm', 24 - M['n_better_direct_mimo'])
 
+FM = N['fm']
+V.int('fm.days', FM['n_days'])
+V.int('fm.hol', FM['n_hol'])
+V.int('fm.work', FM['n_work'])
+V.int('fm.nafter', FM['n_after'])
+V.int('fm.ctx', FM['ctx_days'])
+V.raw('fm.first', date(FM['first']))
+V.raw('fm.last', date(FM['last']))
+V.raw('fm.after', date(FM['after']))
+for _k, _n in [('sn', 'Seasonal naive (168)'), ('tfm', 'TimesFM 2.5'), ('trx', 'TiRex'), ('c2', 'Chronos-2'),
+               ('c2c', 'Chronos-2, calendar inputs'), ('op', 'Operator forecast')]:
+    _t = FM['table'][_n]
+    P(f'fm.{_k}.mae', _t['mae'], 0)
+    P(f'fm.{_k}.wape', _t['wape'], 2)
+    P(f'fm.{_k}.work', _t['mae_work'], 0)
+    P(f'fm.{_k}.hol', _t['mae_hol'], 0)
+    P(f'fm.{_k}.after', _t['mae_after'], 0)
+    P(f'fm.{_k}.ratio', FM['hol_ratio'][_n], 1)
+    if 'diff' in _t:
+        P(f'fm.{_k}.d', _t['diff']['d'], 0)
+        P(f'fm.{_k}.lo', _t['diff']['lo'], 0)
+        P(f'fm.{_k}.hi', _t['diff']['hi'], 0)
+P('fm.relop', FM['rel_best_op'], 2)
+P('fm.c2relop', FM['table']['Chronos-2']['mae'] / FM['table']['Operator forecast']['mae'], 2)
+P('fm.c2gain', 100 * (1 - FM['table']['Chronos-2']['mae'] / FM['table']['Seasonal naive (168)']['mae']), 0)
+
 B = N['baselines']
 V.int('b.n', B['n_origins'])
 V.raw('b.first', date(B['first']))
@@ -1703,54 +1729,68 @@ F('Common pitfalls in forecast evaluation', L(
       'conclusions from many comparisons without a statistical test']),
     ('Each item maps to one line of the protocol', [])), 'small')
 
-F('Foundation models on the Belgian day-ahead load (1/2)', L(
-    ('Public benchmark of \\refHam',
-     ['Belgian load at 15-minute steps, open data of the operator Elia',
-      'origin 18:00 of day $d-1$, target the 96 quarter-hours of day $d$',
-      '365 origins: every day of 2025']),
+F('Zero-shot foundation models on the Romanian day-ahead load', L(
+    ('The day-ahead design of Section 2',
+     ['issue at 12:00 of day $d-1$, targets: the 24 hours of day $d$',
+      '@{fm.days} origins, @{fm.first} to @{fm.last}']),
     ('Zero-shot foundation models',
      ['zero-shot: no parameter is fitted on the target series',
-      'Timestral (Mistral), t0-gamma (The Forecasting Company), Chronos-2 (Amazon)',
-      'inputs: past load, calendar, holiday flag, temperature forecast']),
+      'Chronos-2 (Amazon), TimesFM 2.5 (Google), TiRex (NX-AI)',
+      'input: the last @{fm.ctx} days of load, a length fixed before the evaluation',
+      'point forecast: the median, the consistent forecast under absolute loss']),
+    ('Chronos-2 with calendar inputs',
+     ['holiday and weekend flags of the past and of the target day']),
     ('Comparators',
-     ['five naive and seasonal baselines',
-      'the day-ahead forecast published by Elia']),
+     ['seasonal naive with lag 168 hours',
+      'day-ahead forecast of the system operator, published by ENTSO-E'])), 'small')
+
+chart('Day-ahead errors of foundation models and of the system operator', 'aits_ch1_fm_dayahead', 'AITS_ch1_fm_dayahead', [
+    ('MAE by type of target day',
+     ['@{fm.work} days that are not public holidays, @{fm.hol} public holidays',
+      'Romanian hourly load, forecasts issued at 12:00 of the previous day'])], h='0.56\\textheight')
+
+interp('the day-ahead comparison', [
+    ('Foundation models beat the seasonal naive',
+     ['Chronos-2: MAE @{fm.c2.mae} MW against @{fm.sn.mae} MW, @{fm.c2gain}\\% lower',
+      'TiRex @{fm.trx.mae} MW, TimesFM 2.5 @{fm.tfm.mae} MW']),
+    ('The system operator is far ahead',
+     ['operator: MAE @{fm.op.mae} MW, Chronos-2 is @{fm.c2relop} times higher',
+      'mean daily difference: @{fm.c2.d} MW, 95\\% interval [@{fm.c2.lo}, @{fm.c2.hi}]',
+      'interval: standard error robust to autocorrelation over 7 days']),
+    ('Public holidays double the model errors',
+     ['Chronos-2: @{fm.c2.work} MW on other days, @{fm.c2.hol} MW on holidays',
+      'operator: @{fm.op.work} MW and @{fm.op.hol} MW']),
+    ('Calendar inputs change little',
+     ['Chronos-2 on holidays: @{fm.c2c.hol} MW with the flags, @{fm.c2.hol} MW without'])])
+
+F('Information sets and pretraining overlap', L(
+    ('Information sets differ',
+     ['models: past load and calendar flags only',
+      'temperature, a main driver of the load, is not an input',
+      'the operator forecast is the published product, with its own inputs']),
+    ('Pretraining overlap',
+     ['first release of the weights: TiRex May 2025, TimesFM 2.5 September 2025',
+      'Chronos-2: October 2025',
+      'targets from @{fm.after}: @{fm.nafter} days after all three releases']),
+    ('Errors on the days after the releases',
+     ['Chronos-2 @{fm.c2.after} MW, TiRex @{fm.trx.after} MW, TimesFM 2.5 @{fm.tfm.after} MW',
+      'operator @{fm.op.after} MW, seasonal naive @{fm.sn.after} MW',
+      'the ranking of the full sample is unchanged'])), 'small')
+
+F('Evidence from the Belgian load', L(
+    ('Public benchmark of \\refHam',
+     ['Belgian load at 15-minute steps, 365 origins in 2025, issue at 18:00',
+      'inputs: past load, calendar, holiday flag, temperature forecast',
+      'comparator: the day-ahead forecast published by the operator Elia']),
     ('Weighted absolute percentage error (WAPE)',
      [Eq('\\mathrm{WAPE} = 100 \\, \\frac{\\sum_{t} |y_t - \\hat y_t|}{\\sum_{t} |y_t|}'),
-      'sums over all scored quarter-hours $t$ of 2025',
-      '$y_t$: observed load, $\\hat y_t$: forecast'])), 'footnotesize')
-
-F('Foundation models on the Belgian day-ahead load (2/2)', table(
-    'lrrrr', '\\textbf{Forecast} & \\textbf{WAPE (\\%)} & \\textbf{95\\% CI} & \\textbf{Difference from Elia} & \\textbf{Weekday holidays (\\%)}',
-    ['Timestral 123M & 2.88 & [2.67, 3.09] & \\ensuremath{-}0.16 [\\ensuremath{-}0.36, +0.04] & 7.78',
-     't0-gamma & 2.88 & [2.68, 3.10] & \\ensuremath{-}0.15 [\\ensuremath{-}0.35, +0.04] & 7.16',
-     'Chronos-2 & 2.96 & [2.75, 3.17] & \\ensuremath{-}0.07 [\\ensuremath{-}0.27, +0.12] & 7.06',
-     '\\midrule Elia, published forecast & 3.04 & [2.85, 3.23] & reference & 3.42',
-     '\\midrule Best seasonal baseline & 3.84 & [3.57, 4.12] & +0.80 [+0.56, +1.04] & 4.07',
-     'Seasonal naive, lag one week & 4.99 & [4.60, 5.39] & +1.95 [+1.59, +2.31] & 13.07'],
-    size='footnotesize') + L(
-    ('Reading of the table',
-     ['numbers reported by \\refHam',
-      'CI: bootstrap confidence interval over the 365 days',
-      'difference from Elia: paired over the same days, in percentage points',
-      'weekday holidays: the 9 Belgian public holidays on Monday to Friday'])), 'footnotesize')
-
-interp('the Belgian benchmark', [
-    ('The comparison is checkable',
-     ['origins, cut-off, measure and baselines are stated',
-      'the comparator is the forecast of the system operator',
-      'differences come with confidence intervals']),
-    ('No model is separated from the operator',
-     ['all three intervals of the difference contain zero',
-      'Chronos-2: \\ensuremath{-}0.07 points, interval [\\ensuremath{-}0.27, +0.12]']),
-    ('Public holidays carry the failure',
-     ['models: 7.1\\% to 7.8\\% on the 9 weekday holidays, Elia 3.4\\%',
-      'other days: models 2.8\\% to 2.9\\%, Elia 3.0\\%',
-      'the lag-168 failure of Section 2, here on foundation models']),
-    ('Two protocol lines are broken',
+      'Belgium: Chronos-2 2.96\\%, Elia 3.04\\%, difference within its 95\\% interval',
+      'Romania: Chronos-2 @{fm.c2.wape}\\%, operator @{fm.op.wape}\\%']),
+    ('Common finding: public holidays',
+     ['Belgium, 9 weekday holidays: models 7.1\\% to 7.8\\%, Elia 3.4\\%']),
+    ('Limits stated by the author',
      ['context length and inputs were chosen on the 2025 test year',
-      'Timestral and t0-gamma weights were released after 2025',
-      'their pretraining data are not disclosed: overlap is not excluded'])])
+      'two of the three models were released after 2025'])), 'footnotesize')
 
 recap('the backtest protocol', [
     ('Fix the design first',

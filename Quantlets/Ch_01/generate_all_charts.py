@@ -22,6 +22,8 @@ slides comes from here (Quantlets/Ch_01/ch1_numbers.json).
   * leak_fredmd   -- diffusion-index forecasts of industrial production (Stock and Watson 2002): recursive versus
                      full-sample principal components;
   * realtime      -- real-time vintages (ALFRED) versus the latest vintage for industrial production growth.
+  * fm            -- zero-shot foundation models (Chronos-2, TimesFM 2.5, TiRex) against the seasonal naive and the
+                     day-ahead forecast published by the transmission system operator, on all days and on public holidays.
 Seminar computations go in Quantlets/Ch_01/seminar1.py (it imports this module and reuses its functions).
 Output: charts/aits_ch1_*.pdf/.png, Quantlets/Ch_01/ch1_numbers.json
 Run:  python3 Quantlets/Ch_01/generate_all_charts.py [name ...]
@@ -31,6 +33,7 @@ AI for Time Series Forecasting - Daniel Traian PELE
 import json
 import os
 import sys
+import urllib.request
 import warnings
 
 import numpy as np
@@ -44,7 +47,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'common'))
 import aits_style as st                                            # noqa: E402
 import aits_backtest as bt                                         # noqa: E402
 from aits_data import (ro_load_hourly, ro_load_series, ro_holidays, fredmd, fredmd_transform,   # noqa: E402,F401
-                       read_alfred, read_fred, DATA_DIR)
+                       read_alfred, read_fred, DATA_DIR, DATA_RAW, ro_load_forecast_hourly)
 
 warnings.filterwarnings('ignore')
 SEED = 2026
@@ -1156,12 +1159,154 @@ def fig_realtime(save_it=True):
 
 
 # =============================================================================
+# 7. ZERO-SHOT FOUNDATION MODELS AND THE OPERATOR'S FORECAST ON THE DAY-AHEAD LOAD
+# =============================================================================
+FM_CTX = 24 * 56                       # context of the foundation models: the last 8 weeks before the issue time (fixed in advance)
+FM_NAMES = ['Chronos-2', 'TimesFM 2.5', 'TiRex']
+FM_CAL = 'Chronos-2, calendar inputs'
+FM_OP = 'Operator forecast'
+FM_RELEASE = {'TiRex': '2025-05-26', 'TimesFM 2.5': '2025-09-02', 'Chronos-2': '2025-10-30'}   # first release of the weights (Hugging Face)
+FM_AFTER = '2025-11-01'                # first target day after the first release of all three models
+FM_HAC = 7                             # Bartlett lags (days) of the variance of the mean daily loss difference
+FM_FILE = 'energy/ro_load_fm_forecasts.npz'   # saved forecasts of the foundation models (data/ of the AITS repository)
+FM_COL = {'Seasonal naive (168)': st.MainBlue, 'Chronos-2': st.IDAred, FM_CAL: st.Amber, 'TimesFM 2.5': st.Purple,
+          'TiRex': st.Teal, FM_OP: st.Forest}
+
+
+def fm_zero_shot(name, ctx, H, cov=None, batch=64):
+    """Median zero-shot forecasts (n x H) of one foundation model on CPU; ctx: list of histories. cov (Chronos-2 only):
+    list of dicts {'past': {name: array}, 'future': {name: array}} with inputs known for the forecast period."""
+    import torch
+    out = []
+    if name == 'Chronos-2':
+        from chronos import BaseChronosPipeline
+        m = BaseChronosPipeline.from_pretrained('amazon/chronos-2', device_map='cpu', torch_dtype=torch.float32)
+    elif name == 'TimesFM 2.5':
+        import timesfm
+        m = timesfm.TimesFM_2p5_200M_torch.from_pretrained('google/timesfm-2.5-200m-pytorch')
+        m.compile(timesfm.ForecastConfig(max_context=2048, max_horizon=128, normalize_inputs=True,
+                                         use_continuous_quantile_head=True, fix_quantile_crossing=True))
+    else:
+        from tirex import load_model
+        m = load_model('NX-AI/TiRex', device='cpu')
+    for i in range(0, len(ctx), batch):
+        c = [np.asarray(x, np.float32) for x in ctx[i:i + batch]]
+        with torch.no_grad():
+            if name == 'Chronos-2':
+                inp = [torch.tensor(x) for x in c] if cov is None else [
+                    {'target': x, 'past_covariates': {k: np.asarray(v, np.float32) for k, v in z['past'].items()},
+                     'future_covariates': {k: np.asarray(v, np.float32) for k, v in z['future'].items()}}
+                    for x, z in zip(c, cov[i:i + batch])]
+                q, _ = m.predict_quantiles(inp, prediction_length=H, quantile_levels=[0.5])
+                out.append(np.stack([np.asarray(x)[0, :, 0] for x in q]))
+            elif name == 'TimesFM 2.5':
+                _, qf = m.forecast(horizon=H, inputs=c)
+                out.append(np.asarray(qf)[:, :, 5])                # column 0 is the mean, columns 1-9 the deciles
+            else:
+                q = m.forecast(context=[torch.tensor(x) for x in c], prediction_length=H, output_type='numpy')[0]
+                out.append(np.asarray(q)[:, :, 4])                 # the deciles 0.1, ..., 0.9
+    return np.concatenate(out)
+
+
+def fm_dayahead_forecasts():
+    """Median day-ahead forecasts (GW; days x 24) of the zero-shot foundation models, issued at 12:00 of d-1 from the
+    last FM_CTX hours. They are computed once (CPU, about five minutes) and saved in data/energy; the saved file is
+    read when it covers the same forecast days (locally, or from the raw GitHub URL of the AITS repository)."""
+    df = load_frame()
+    y = df['y'].values
+    org = day_ahead_origins(df)
+    days = np.array(df.index[org + 1].strftime('%Y-%m-%d'), dtype='U10')
+    path = os.path.join(DATA_DIR, FM_FILE)
+    if not os.path.exists(path):
+        try:
+            raw = urllib.request.urlopen(DATA_RAW + FM_FILE, timeout=60).read()
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            open(path, 'wb').write(raw)
+        except Exception:                                          # noqa: BLE001
+            pass
+    if os.path.exists(path):
+        z = np.load(path, allow_pickle=False)
+        if list(z['days']) == list(days):
+            return {k: z[k] for k in z.files if k != 'days'}
+    last = org - ISSUE_GAP                                         # hour 11 of d-1: the last complete hour at 12:00
+    H = 24 + ISSUE_GAP
+    ctx = [y[t - FM_CTX + 1:t + 1] for t in last]
+    out = {name: fm_zero_shot(name, ctx, H)[:, ISSUE_GAP:] for name in FM_NAMES}
+    hol, wkd = df['hol'].values.astype(float), (df['dow'].values >= 5).astype(float)
+    cov = [{'past': {'holiday': hol[t - FM_CTX + 1:t + 1], 'weekend': wkd[t - FM_CTX + 1:t + 1]},
+            'future': {'holiday': hol[t + 1:t + 1 + H], 'weekend': wkd[t + 1:t + 1 + H]}} for t in last]
+    out[FM_CAL] = fm_zero_shot('Chronos-2', ctx, H, cov)[:, ISSUE_GAP:]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    np.savez_compressed(path, days=days, **out)
+    return out
+
+
+def hac_se(d, lags):
+    """Standard error of the mean of d with the Bartlett (Newey-West) long-run variance."""
+    d = np.asarray(d, float) - np.mean(d)
+    v = d @ d / len(d)
+    for k in range(1, lags + 1):
+        v += 2 * (1 - k / (lags + 1)) * (d[k:] @ d[:-k]) / len(d)
+    return float(np.sqrt(v / len(d)))
+
+
+def fig_fm(save_it=True):
+    df, org, res = baseline_backtest()
+    y = df['y'].values
+    days = df.index[org + 1]
+    A = np.stack([y[t + 1:t + 25] for t in org])                   # realised load of each target day
+    F = {'Seasonal naive (168)': res[res.model == 'Seasonal naive (168)'].sort_values(['origin', 'h'])['yhat'].values.reshape(len(org), 24)}
+    F.update(fm_dayahead_forecasts())
+    F[FM_OP] = ro_load_forecast_hourly().reindex(days).values
+    order = ['Seasonal naive (168)', 'TimesFM 2.5', 'TiRex', 'Chronos-2', FM_CAL, FM_OP]
+    ok = ~np.isnan(F[FM_OP]).any(axis=1)                           # days with a complete published forecast
+    hol = df['hol'].values[org + 1].astype(bool)
+    after = days >= pd.Timestamp(FM_AFTER)
+    D = {k: 1000 * np.abs(A - F[k]).mean(axis=1) for k in order}  # daily MAE (MW)
+
+    def wape(k, m):
+        return float(100 * np.abs(A[m] - F[k][m]).sum() / np.abs(A[m]).sum())
+
+    def diff(k, m):
+        d = D[k][m] - D[FM_OP][m]
+        se = hac_se(d, FM_HAC)
+        return {'d': float(d.mean()), 'lo': float(d.mean() - 1.96 * se), 'hi': float(d.mean() + 1.96 * se),
+                'share_better': float(np.mean(d < 0))}
+    tab = {}
+    for k in order:
+        tab[k] = {'mae': float(D[k][ok].mean()), 'wape': wape(k, ok), 'mae_hol': float(D[k][ok & hol].mean()),
+                  'mae_work': float(D[k][ok & ~hol].mean()), 'mae_after': float(D[k][ok & after].mean()),
+                  'wape_hol': wape(k, ok & hol), 'wape_work': wape(k, ok & ~hol)}
+        if k != FM_OP:
+            tab[k]['diff'] = diff(k, ok)
+            tab[k]['diff_after'] = diff(k, ok & after)
+            tab[k]['diff_work'] = diff(k, ok & ~hol)
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    w = 0.38
+    x = np.arange(len(order))
+    ax.bar(x - w / 2, [tab[k]['mae_work'] for k in order], w, color=st.MainBlue, label='Days that are not public holidays')
+    ax.bar(x + w / 2, [tab[k]['mae_hol'] for k in order], w, color=st.IDAred, label='Public holidays')
+    ax.set_xticks(x)
+    ax.set_xticklabels(['Seasonal naive\n(lag 168)', 'TimesFM 2.5', 'TiRex', 'Chronos-2', 'Chronos-2,\ncalendar inputs', 'Operator\nforecast'])
+    ax.set_ylabel('MAE (MW)')
+    st.legend_outside_bottom(ax, ncol=2)
+    plt.tight_layout()
+    save('aits_ch1_fm_dayahead', save_it)
+    best = min(FM_NAMES + [FM_CAL], key=lambda k: tab[k]['mae'])
+    return {'n_days': int(ok.sum()), 'n_hol': int((ok & hol).sum()), 'n_work': int((ok & ~hol).sum()), 'n_after': int((ok & after).sum()),
+            'first': day_str(days[ok][0]), 'last': day_str(days[ok][-1]), 'after': FM_AFTER, 'ctx_days': FM_CTX // 24,
+            'release': FM_RELEASE, 'best': best, 'table': tab,
+            'rel_best_op': tab[best]['mae'] / tab[FM_OP]['mae'], 'rel_best_snaive': tab[best]['mae'] / tab['Seasonal naive (168)']['mae'],
+            'hol_ratio': {k: tab[k]['mae_hol'] / tab[k]['mae_work'] for k in order}}
+
+
+# =============================================================================
 # MAIN
 # =============================================================================
 STEPS = [('overview', fig_overview), ('week', fig_week), ('acf', fig_acf), ('multistep', fig_multistep), ('baselines', fig_baselines), ('daily', fig_daily), ('smape', fig_smape),
          ('metrics', fig_metrics), ('laws', fig_error_laws), ('elicit', fig_elicit), ('holdout', fig_holdout), ('bhk', fig_bhk),
          ('purge', fig_purge), ('leak_load', fig_leak_load), ('leak_fredmd', fig_leak_fredmd),
-         ('realtime', fig_realtime)]
+         ('realtime', fig_realtime), ('fm', fig_fm)]
 
 if __name__ == '__main__':
     st.apply()

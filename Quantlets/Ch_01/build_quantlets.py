@@ -75,6 +75,16 @@ VALID = [g.baseline_backtest, g.fig_holdout, g.purge_data, g.knn, g.cv_mae, g.fi
 BHK = [g.usaccdeaths, g.random_roots, g.bhk_series, g.sar_params, g.embed, g.LinAR, g.MLP, g.errs, g.bhk_trial,
        g.bhk_run, g.fig_bhk]
 LEAK = [g.load_features, g.ridge_backtest, g.fig_leak_load, g.alfred_vintage, g.ar_next, g.fig_realtime]
+FMQ = [g.baseline_backtest, g.fm_zero_shot, g.fm_dayahead_forecasts, g.hac_se, g.fig_fm]
+FMCONSTS = CONSTS + [
+    'import urllib.request', f'FORECAST_API = {dmod.FORECAST_API!r}', f'FORECAST_START = {dmod.FORECAST_START!r}',
+    src(dmod.download_ro_load_forecast, dmod.ro_load_forecast_hourly),
+    f'FM_CTX = {g.FM_CTX!r}', f'FM_NAMES = {g.FM_NAMES!r}', f'FM_CAL = {g.FM_CAL!r}', f'FM_OP = {g.FM_OP!r}',
+    f'FM_RELEASE = {g.FM_RELEASE!r}', f'FM_AFTER = {g.FM_AFTER!r}', f'FM_HAC = {g.FM_HAC!r}', f'FM_FILE = {g.FM_FILE!r}',
+]
+FMDATA = ('Romanian hourly electricity load and the day-ahead load forecast of the transmission system operator '
+          '(Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data; saved once in data/energy of the AITS repository); '
+          'saved median forecasts of the foundation models (data/energy/ro_load_fm_forecasts.npz)')
 
 QUANTLETS = [
     dict(name='AITS_ch1_task_multistep',
@@ -126,6 +136,17 @@ QUANTLETS = [
          consts=CONSTS, funcs=CORE + LEAK,
          run='print(fig_leak_load())\nprint(fig_realtime())',
          charts=['aits_ch1_leak_load', 'aits_ch1_realtime'], data=DATA),
+    dict(name='AITS_ch1_fm_dayahead',
+         desc='Zero-shot foundation models on the Romanian day-ahead load: median forecasts of Chronos-2, TimesFM 2.5 and '
+              'TiRex (and Chronos-2 with holiday and weekend flags), issued at 12:00 of the previous day from the last 56 '
+              'days of load, against the seasonal naive forecast (lag 168) and the day-ahead forecast of the transmission '
+              'system operator; MAE and WAPE on all days, on public holidays and on the days after the release of the '
+              'weights; mean daily MAE difference from the operator forecast with a Newey-West confidence interval. The '
+              'saved forecasts are read from data/energy; recomputing them needs the chronos, timesfm and tirex libraries '
+              '(CPU, about five minutes).',
+         keywords='foundation model, zero-shot, Chronos-2, TimesFM, TiRex, day-ahead load, system operator forecast, public holidays',
+         consts=FMCONSTS, funcs=CORE + FMQ, run='print(json.dumps(fig_fm(), indent=1))',
+         charts=['aits_ch1_fm_dayahead'], data=FMDATA),
 ]
 
 if __name__ == '__main__':
