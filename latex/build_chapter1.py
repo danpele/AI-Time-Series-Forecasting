@@ -1703,6 +1703,55 @@ F('Common pitfalls in forecast evaluation', L(
       'conclusions from many comparisons without a statistical test']),
     ('Each item maps to one line of the protocol', [])), 'small')
 
+F('Foundation models on the Belgian day-ahead load (1/2)', L(
+    ('Public benchmark of \\refHam',
+     ['Belgian load at 15-minute steps, open data of the operator Elia',
+      'origin 18:00 of day $d-1$, target the 96 quarter-hours of day $d$',
+      '365 origins: every day of 2025']),
+    ('Zero-shot foundation models',
+     ['zero-shot: no parameter is fitted on the target series',
+      'Timestral (Mistral), t0-gamma (The Forecasting Company), Chronos-2 (Amazon)',
+      'inputs: past load, calendar, holiday flag, temperature forecast']),
+    ('Comparators',
+     ['five naive and seasonal baselines',
+      'the day-ahead forecast published by Elia']),
+    ('Weighted absolute percentage error (WAPE)',
+     [Eq('\\mathrm{WAPE} = 100 \\, \\frac{\\sum_{t} |y_t - \\hat y_t|}{\\sum_{t} |y_t|}'),
+      'sums over all scored quarter-hours $t$ of 2025',
+      '$y_t$: observed load, $\\hat y_t$: forecast'])), 'footnotesize')
+
+F('Foundation models on the Belgian day-ahead load (2/2)', table(
+    'lrrrr', '\\textbf{Forecast} & \\textbf{WAPE (\\%)} & \\textbf{95\\% CI} & \\textbf{Difference from Elia} & \\textbf{Weekday holidays (\\%)}',
+    ['Timestral 123M & 2.88 & [2.67, 3.09] & \\ensuremath{-}0.16 [\\ensuremath{-}0.36, +0.04] & 7.78',
+     't0-gamma & 2.88 & [2.68, 3.10] & \\ensuremath{-}0.15 [\\ensuremath{-}0.35, +0.04] & 7.16',
+     'Chronos-2 & 2.96 & [2.75, 3.17] & \\ensuremath{-}0.07 [\\ensuremath{-}0.27, +0.12] & 7.06',
+     '\\midrule Elia, published forecast & 3.04 & [2.85, 3.23] & reference & 3.42',
+     '\\midrule Best seasonal baseline & 3.84 & [3.57, 4.12] & +0.80 [+0.56, +1.04] & 4.07',
+     'Seasonal naive, lag one week & 4.99 & [4.60, 5.39] & +1.95 [+1.59, +2.31] & 13.07'],
+    size='footnotesize') + L(
+    ('Reading of the table',
+     ['numbers reported by \\refHam',
+      'CI: bootstrap confidence interval over the 365 days',
+      'difference from Elia: paired over the same days, in percentage points',
+      'weekday holidays: the 9 Belgian public holidays on Monday to Friday'])), 'footnotesize')
+
+interp('the Belgian benchmark', [
+    ('The comparison is checkable',
+     ['origins, cut-off, measure and baselines are stated',
+      'the comparator is the forecast of the system operator',
+      'differences come with confidence intervals']),
+    ('No model is separated from the operator',
+     ['all three intervals of the difference contain zero',
+      'Chronos-2: \\ensuremath{-}0.07 points, interval [\\ensuremath{-}0.27, +0.12]']),
+    ('Public holidays carry the failure',
+     ['models: 7.1\\% to 7.8\\% on the 9 weekday holidays, Elia 3.4\\%',
+      'other days: models 2.8\\% to 2.9\\%, Elia 3.0\\%',
+      'the lag-168 failure of Section 2, here on foundation models']),
+    ('Two protocol lines are broken',
+     ['context length and inputs were chosen on the 2025 test year',
+      'Timestral and t0-gamma weights were released after 2025',
+      'their pretraining data are not disclosed: overlap is not excluded'])])
+
 recap('the backtest protocol', [
     ('Fix the design first',
      ['task, origins, horizons, baselines and measures']),

@@ -164,7 +164,7 @@ Here $t$ is the forecast origin, $h$ the horizon, $H$ the largest horizon and $\
 
 The distinction between publication time and time stamp is the source of most leakage in Section 5. A day-ahead load forecast is issued at 12:00 of the previous day. The last complete hour is then 11:00–12:00, and the load of the afternoon and evening of that day is not yet observed. The origin of the day-ahead task is therefore the issue time, and the 24 target hours of the next day lie 13 to 36 hours ahead of it. Macroeconomic data are harder still: they are published with a lag and revised afterwards, so the value of a month stored in today's database is not the value that was known at the time.
 
-## Forecast targets: point, quantile, density {h=7b42372f}
+## Forecast targets: point, quantile, density {h=7fd17d1f}
 A forecast reports a functional of the predictive distribution
 
 $$ F_{t+h|t}(y) = P\left(y_{t+h} \le y \mid \mathcal{F}_t\right), $$ {#eq:predictive}
@@ -553,7 +553,7 @@ where $F$ is the distribution function of $Y$. Laplace studied estimation by min
 
 The MAPE is consistent for a less familiar functional. @Gneiting2011 shows that it rewards the "median of order −1", which for positive data lies below the median. This is the formal version of the downward bias of the MAPE noted earlier in the section.
 
-## Pinball loss and quantiles {h=0ce7c56c}
+## Pinball loss and quantiles {h=aeffad1b}
 The pinball loss of a forecast $q$ at level $\tau$ is
 
 $$ \rho_\tau(y, q) = \left(\tau - \mathbf{1}\{y < q\}\right)(y - q), \qquad \tau \in (0, 1), $$ {#eq:pinball}
@@ -833,6 +833,31 @@ Foundation models add one rule. Before any zero-shot comparison, the overlap bet
 @HewamalageAckermannBergmeir2023 list the pitfalls that recur in published forecast evaluations: benchmarks that are missing or too weak; error measures that are undefined for the data, or summaries that mix scales; leakage through pre-processing, features or overlapping windows; a single test split, or non-stationary test periods summarised by one number; and conclusions drawn from many comparisons without a statistical test.
 
 Each pitfall corresponds to one line of the protocol: the registered baselines, the registered measures and aggregation, the training-only decisions, the rolling origin with per-horizon reporting, and the report of the number of models together with a statistical comparison.
+
+## Foundation models on the Belgian day-ahead load (1/2) {h=dfa47753}
+A public benchmark shows what a comparison looks like when it is reported under such a protocol. @Hamataj2026 forecasts the Belgian electricity load, published at 15-minute steps by the transmission system operator Elia. The forecast is issued at 18:00 of day $d-1$ and covers the 96 quarter-hours of day $d$; there is one origin for every day of 2025, so 365 origins.
+
+Three foundation models are evaluated zero-shot, which means that no parameter is fitted on the target series: Timestral (Mistral), t0-gamma (The Forecasting Company) and Chronos-2 (Amazon). They receive the past load, the calendar, a public-holiday flag and a temperature forecast. They are compared with five naive and seasonal baselines and with the day-ahead forecast that Elia itself publishes.
+
+The measure is the weighted absolute percentage error,
+
+$$ \mathrm{WAPE} = 100 \, \frac{\sum_{t} |y_t - \hat y_t|}{\sum_{t} |y_t|}, $$
+
+where the sums run over all scored quarter-hours $t$ of 2025, $y_t$ is the observed load and $\hat y_t$ the forecast. Unlike the mean absolute percentage error, it divides the total absolute error by the total load, so hours with a low load do not receive a larger weight.
+
+## Foundation models on the Belgian day-ahead load (2/2) {h=e8384dc1}
+The table gives the numbers reported by @Hamataj2026. The three foundation models have a WAPE between 2.88% and 2.96%, against 3.04% for the forecast published by Elia. The best seasonal baseline reaches 3.84%, and the seasonal naive forecast with a lag of one week 4.99%.
+
+Each WAPE comes with a bootstrap confidence interval over the 365 days. The column of differences is paired: for every day the error of a method is compared with the error of the Elia forecast on the same day, and the difference is given in percentage points. The last column restricts the sample to the 9 Belgian public holidays of 2025 that fall on Monday to Friday.
+
+## Interpretation of the Belgian benchmark {h=e3d447bf}
+The comparison can be checked. The origins, the cut-off, the measure and the baselines are stated, the comparator is the forecast of the system operator, a far stronger null than a seasonal naive, and every difference comes with a confidence interval.
+
+On this evidence no model is separated from the operator. All three intervals of the difference from Elia contain zero; for Chronos-2 the difference is −0.07 percentage points, with the interval [−0.27, +0.12]. A lower WAPE on the full year is therefore not a demonstrated gain.
+
+The average also hides where the models fail. On the 9 weekday holidays their WAPE is between 7.1% and 7.8%, against 3.4% for Elia, although the models receive a holiday flag; on the other days they are at 2.8% to 2.9%, against 3.0%. It is the failure of the lag-168 forecast on public holidays seen in Section 2, now in pretrained models.
+
+Two lines of the protocol are broken, and the author states both. The context length and the set of inputs of each model were chosen on the 2025 test year, so the reported WAPE of the models is optimistic. The weights of Timestral and t0-gamma were released after 2025 and their pretraining data are not disclosed, so an overlap between the pretraining data and the test year is not excluded.
 
 ## Recap: the backtest protocol {h=42fd0fac}
 The protocol fixes the task, the origins, the horizons, the baselines and the measures first; makes every other choice on training data; and reports per horizon, against the baselines, with the number of models tried. It is short because each rule answers one failure mode documented in the previous sections.

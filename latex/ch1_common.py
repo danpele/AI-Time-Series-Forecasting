@@ -69,6 +69,8 @@ R = {
            r'Gneiting, T. (2011). Making and evaluating point forecasts. \textit{Journal of the American Statistical Association}, 106(494), 746--762.'),
     'GL': ('10.1016/S0169-2070(99)00007-2', 'Goodwin and Lawton (1999)',
            r'Goodwin, P., \& Lawton, R. (1999). On the asymmetry of the symmetric MAPE. \textit{International Journal of Forecasting}, 15(4), 405--408.'),
+    'Ham': ('https://github.com/KlitiHamataj/tsfm-belgian-load-forecast', 'Hamataj (2026)',
+            r'Hamataj, K. (2026). \textit{TSFM Belgian load benchmark}. Code and results, github.com/KlitiHamataj/tsfm-belgian-load-forecast.'),
     'HAB': ('10.1007/s10618-022-00894-5', 'Hewamalage, Ackermann and Bergmeir (2023)',
             r'Hewamalage, H., Ackermann, K., \& Bergmeir, C. (2023). Forecast evaluation for data scientists: Common pitfalls and best practices. \textit{Data Mining and Knowledge Discovery}, 37(2), 788--832.'),
     'FPP': ('https://otexts.com/fpp3/', 'Hyndman and Athanasopoulos (2021)',

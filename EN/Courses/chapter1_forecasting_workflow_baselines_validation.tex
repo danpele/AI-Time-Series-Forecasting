@@ -23,6 +23,7 @@
 \newcommand{\refDF}{\href{https://doi.org/10.1016/j.ijforecast.2012.09.002}{Davydenko and Fildes (2013)}}
 \newcommand{\refGn}{\href{https://doi.org/10.1198/jasa.2011.r10138}{Gneiting (2011)}}
 \newcommand{\refGL}{\href{https://doi.org/10.1016/S0169-2070(99)00007-2}{Goodwin and Lawton (1999)}}
+\newcommand{\refHam}{\href{https://github.com/KlitiHamataj/tsfm-belgian-load-forecast}{Hamataj (2026)}}
 \newcommand{\refHAB}{\href{https://doi.org/10.1007/s10618-022-00894-5}{Hewamalage, Ackermann and Bergmeir (2023)}}
 \newcommand{\refFPP}{\href{https://otexts.com/fpp3/}{Hyndman and Athanasopoulos (2021)}}
 \newcommand{\refHK}{\href{https://doi.org/10.1016/j.ijforecast.2006.03.001}{Hyndman and Koehler (2006)}}
@@ -80,16 +81,17 @@ MSCA Digital Finance}
     \item \textbf{APE}: Absolute Percentage Error
     \item \textbf{AR}: AutoRegressive (model)
     \item \textbf{ATS}: Advanced Time Series Analysis and Forecasting
+    \item \textbf{CI}: Confidence Interval
     \item \textbf{CRPS}: Continuous Ranked Probability Score
     \item \textbf{CV}: Cross-Validation
     \item \textbf{DGP}: Data-Generating Process
     \item \textbf{DIRMO}: DIRect Multiple-Output (multi-step forecast strategy)
     \item \textbf{DirRec}: DIRect-RECursive (multi-step forecast strategy)
-    \item \textbf{DM}: Diebold–Mariano (test)
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
+    \item \textbf{DM}: Diebold–Mariano (test)
     \item \textbf{DOI}: Digital Object Identifier
     \item \textbf{ENIAC}: Electronic Numerical Integrator and Computer
     \item \textbf{ENTSO-E}: European Network of Transmission System Operators for Electricity
@@ -100,7 +102,6 @@ MSCA Digital Finance}
     \item \textbf{GWh}: Gigawatt-hour
     \item \textbf{IP}: Industrial Production (index)
     \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
-    \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
 \end{itemize}
 \end{column}
 \end{columns}
@@ -110,6 +111,7 @@ MSCA Digital Finance}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
+    \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
     \item \textbf{M3}: the third Makridakis forecasting competition (3003 series, 2000)
     \item \textbf{MA}: Moving Average
     \item \textbf{MAE}: Mean Absolute Error
@@ -137,6 +139,7 @@ MSCA Digital Finance}
     \item \textbf{sMAPE}: symmetric Mean Absolute Percentage Error
     \item \textbf{TSA}: Time Series Analysis (the prerequisite course)
     \item \textbf{US}: United States
+    \item \textbf{WAPE}: Weighted Absolute Percentage Error (sum of absolute errors over the sum of absolute values)
 \end{itemize}
 \end{column}
 \end{columns}
@@ -692,7 +695,7 @@ F_{t+h|t}(y) = P\left(y_{t+h} \le y \mid \mathcal{F}_t\right)
     \end{itemize}
     \item This chapter: point forecasts
     \begin{itemize}
-        \item probabilistic forecasts and their scores: Chapter 4
+        \item probabilistic forecasts and their scores: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf}{Chapter 4}
         \item conformal intervals: Chapter 5
     \end{itemize}
 \end{itemize}
@@ -1910,7 +1913,7 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
     \item Probabilistic scores built on it
     \begin{itemize}
         \item interval and quantile scores
-        \item CRPS (continuous ranked probability score): Chapter 4
+        \item CRPS (continuous ranked probability score): \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf}{Chapter 4}
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2773,6 +2776,94 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Foundation models on the Belgian day-ahead load (1/2)}
+\itemsize{\footnotesize}
+\begin{itemize}
+    \item Public benchmark of \refHam
+    \begin{itemize}
+        \item Belgian load at 15-minute steps, open data of the operator Elia
+        \item origin 18:00 of day $d-1$, target the 96 quarter-hours of day $d$
+        \item 365 origins: every day of 2025
+    \end{itemize}
+    \item Zero-shot foundation models
+    \begin{itemize}
+        \item zero-shot: no parameter is fitted on the target series
+        \item Timestral (Mistral), t0-gamma (The Forecasting Company), Chronos-2 (Amazon)
+        \item inputs: past load, calendar, holiday flag, temperature forecast
+    \end{itemize}
+    \item Comparators
+    \begin{itemize}
+        \item five naive and seasonal baselines
+        \item the day-ahead forecast published by Elia
+    \end{itemize}
+    \item Weighted absolute percentage error (WAPE)
+\[
+\mathrm{WAPE} = 100 \, \frac{\sum_{t} |y_t - \hat y_t|}{\sum_{t} |y_t|}
+\]
+    \begin{itemize}
+        \item sums over all scored quarter-hours $t$ of 2025
+        \item $y_t$: observed load, $\hat y_t$: forecast
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Foundation models on the Belgian day-ahead load (2/2)}
+\itemsize{\footnotesize}
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Forecast} & \textbf{WAPE (\%)} & \textbf{95\% CI} & \textbf{Difference from Elia} & \textbf{Weekday holidays (\%)} \\
+\midrule
+Timestral 123M & 2.88 & [2.67, 3.09] & \ensuremath{-}0.16 [\ensuremath{-}0.36, +0.04] & 7.78 \\
+t0-gamma & 2.88 & [2.68, 3.10] & \ensuremath{-}0.15 [\ensuremath{-}0.35, +0.04] & 7.16 \\
+Chronos-2 & 2.96 & [2.75, 3.17] & \ensuremath{-}0.07 [\ensuremath{-}0.27, +0.12] & 7.06 \\
+\midrule Elia, published forecast & 3.04 & [2.85, 3.23] & reference & 3.42 \\
+\midrule Best seasonal baseline & 3.84 & [3.57, 4.12] & +0.80 [+0.56, +1.04] & 4.07 \\
+Seasonal naive, lag one week & 4.99 & [4.60, 5.39] & +1.95 [+1.59, +2.31] & 13.07 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+    \item Reading of the table
+    \begin{itemize}
+        \item numbers reported by \refHam
+        \item CI: bootstrap confidence interval over the 365 days
+        \item difference from Elia: paired over the same days, in percentage points
+        \item weekday holidays: the 9 Belgian public holidays on Monday to Friday
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Interpretation of the Belgian benchmark}
+\itemsize{\small}
+\begin{itemize}
+    \item The comparison is checkable
+    \begin{itemize}
+        \item origins, cut-off, measure and baselines are stated
+        \item the comparator is the forecast of the system operator
+        \item differences come with confidence intervals
+    \end{itemize}
+    \item No model is separated from the operator
+    \begin{itemize}
+        \item all three intervals of the difference contain zero
+        \item Chronos-2: \ensuremath{-}0.07 points, interval [\ensuremath{-}0.27, +0.12]
+    \end{itemize}
+    \item Public holidays carry the failure
+    \begin{itemize}
+        \item models: 7.1\% to 7.8\% on the 9 weekday holidays, Elia 3.4\%
+        \item other days: models 2.8\% to 2.9\%, Elia 3.0\%
+        \item the lag-168 failure of Section 2, here on foundation models
+    \end{itemize}
+    \item Two protocol lines are broken
+    \begin{itemize}
+        \item context length and inputs were chosen on the 2025 test year
+        \item Timestral and t0-gamma weights were released after 2025
+        \item their pretraining data are not disclosed: overlap is not excluded
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Recap: the backtest protocol}
 \itemsize{\small}
 \begin{itemize}
@@ -2973,19 +3064,20 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Davydenko, A., \& Fildes, R. (2013). Measuring forecasting accuracy: The case of judgmental adjustments to SKU-level demand forecasts. \textit{International Journal of Forecasting}, 29(3), 510--522. \href{https://doi.org/10.1016/j.ijforecast.2012.09.002}{doi:10.1016/j.ijforecast.2012.09.002}
     \item Gneiting, T. (2011). Making and evaluating point forecasts. \textit{Journal of the American Statistical Association}, 106(494), 746--762. \href{https://doi.org/10.1198/jasa.2011.r10138}{doi:10.1198/jasa.2011.r10138}
     \item Goodwin, P., \& Lawton, R. (1999). On the asymmetry of the symmetric MAPE. \textit{International Journal of Forecasting}, 15(4), 405--408. \href{https://doi.org/10.1016/S0169-2070(99)00007-2}{doi:10.1016/S0169-2070(99)00007-2}
+    \item Hamataj, K. (2026). \textit{TSFM Belgian load benchmark}. Code and results, github.com/KlitiHamataj/tsfm-belgian-load-forecast. \href{https://github.com/KlitiHamataj/tsfm-belgian-load-forecast}{link}
     \item Hewamalage, H., Ackermann, K., \& Bergmeir, C. (2023). Forecast evaluation for data scientists: Common pitfalls and best practices. \textit{Data Mining and Knowledge Discovery}, 37(2), 788--832. \href{https://doi.org/10.1007/s10618-022-00894-5}{doi:10.1007/s10618-022-00894-5}
     \item Hyndman, R. J., \& Athanasopoulos, G. (2021). \textit{Forecasting: Principles and Practice} (3rd ed.). OTexts, Melbourne. Online at otexts.com/fpp3. \href{https://otexts.com/fpp3/}{link}
     \item Hyndman, R. J., \& Koehler, A. B. (2006). Another look at measures of forecast accuracy. \textit{International Journal of Forecasting}, 22(4), 679--688. \href{https://doi.org/10.1016/j.ijforecast.2006.03.001}{doi:10.1016/j.ijforecast.2006.03.001}
     \item Kapoor, S., \& Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. \textit{Patterns}, 4(9), 100804. \href{https://doi.org/10.1016/j.patter.2023.100804}{doi:10.1016/j.patter.2023.100804}
     \item Kaufman, S., Rosset, S., Perlich, C., \& Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. \textit{ACM Transactions on Knowledge Discovery from Data}, 6(4), 1--21. \href{https://doi.org/10.1145/2382577.2382579}{doi:10.1145/2382577.2382579}
     \item López de Prado, M. (2018). \textit{Advances in Financial Machine Learning}. Wiley, Hoboken (Chapter 7: cross-validation in finance). \href{https://www.wiley.com/en-us/Advances+in+Financial+Machine+Learning-p-9781119482086}{link}
-    \item Makridakis, S., \& Hibon, M. (2000). The M3-Competition: results, conclusions and implications. \textit{International Journal of Forecasting}, 16(4), 451--476. \href{https://doi.org/10.1016/S0169-2070(00)00057-1}{doi:10.1016/S0169-2070(00)00057-1}
 \end{itemize}
 \end{frame}
 
 \begin{frame}{References (3/3)}
 \itemsize{\tiny}
 \begin{itemize}
+    \item Makridakis, S., \& Hibon, M. (2000). The M3-Competition: results, conclusions and implications. \textit{International Journal of Forecasting}, 16(4), 451--476. \href{https://doi.org/10.1016/S0169-2070(00)00057-1}{doi:10.1016/S0169-2070(00)00057-1}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2018). Statistical and machine learning forecasting methods: Concerns and ways forward. \textit{PLOS ONE}, 13(3), e0194889. \href{https://doi.org/10.1371/journal.pone.0194889}{doi:10.1371/journal.pone.0194889}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2020). The M4 Competition: 100,000 time series and 61 forecasting methods. \textit{International Journal of Forecasting}, 36(1), 54--74. \href{https://doi.org/10.1016/j.ijforecast.2019.04.014}{doi:10.1016/j.ijforecast.2019.04.014}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. \textit{International Journal of Forecasting}, 38(4), 1346--1364. \href{https://doi.org/10.1016/j.ijforecast.2021.11.013}{doi:10.1016/j.ijforecast.2021.11.013}
