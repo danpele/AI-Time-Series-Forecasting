@@ -51,8 +51,8 @@
   <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_01" target="_blank" rel="noopener">Quantlets</a></li>
 </ul></nav>
 <main class="imain">
-<p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same forecasts. The ▶ button moves one parameter of the figure step by step: the profile year, the lag of the autocorrelation, the forecast day, the window of a baseline, the seasonal lag, the summary used for ranking, the forecast, the compared method, the quantile level, the length of a holdout block, the order of the fitted model, the purge gap, the width of a centred window or the last vintage of the evaluation.</p>
-<p class="toc"><a href="#s-task">The forecasting task</a> · <a href="#s-base">Baselines as the null hypothesis</a> · <a href="#s-err">Error measures and their pathologies</a> · <a href="#s-val">Validation for dependent data</a> · <a href="#s-leak">Leakage</a></p>
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same forecasts. The ▶ button moves one parameter of the figure step by step: the profile year, the lag of the autocorrelation, the forecast day, the window of a baseline, the seasonal lag, the summary used for ranking, the forecast, the compared method, the quantile level, the length of a holdout block, the order of the fitted model, the purge gap, the width of a centred window, the last vintage of the evaluation or the first target day of a comparison.</p>
+<p class="toc"><a href="#s-task">The forecasting task</a> · <a href="#s-base">Baselines as the null hypothesis</a> · <a href="#s-err">Error measures and their pathologies</a> · <a href="#s-val">Validation for dependent data</a> · <a href="#s-leak">Leakage</a> · <a href="#s-proto">The AITS backtest protocol</a></p>
 <h2 class="sec" id="s-task">The forecasting task</h2>
 <section class="blk" id="load">
   <h3>Romanian hourly electricity load</h3>
@@ -213,8 +213,18 @@
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> For vintages before 2020, which forecast has the larger RMSE: the one on the real-time vintage or the one on the latest data?</div>
   <details><summary>Answer</summary><p>The real-time forecast: 9.61 against 9.31, 3.3% larger. Over all 84 vintages the two RMSEs are 15.66 and 15.65, because the errors of the 2020 shock dominate both. Revisions of the last published month average 3.77 points against a standard deviation of monthly growth of 15.0.</p></details>
+</section><h2 class="sec" id="s-proto">The AITS backtest protocol</h2>
+<section class="blk" id="fm-dayahead">
+  <h3>Day-ahead errors of foundation models and of the system operator</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf#page=117" target="_blank" rel="noopener"><img src="slides/aits_ch1_fm_dayahead.jpg" alt="Slide 116: Day-ahead errors of foundation models and of the system operator" loading="lazy"></a>
+      <figcaption>Slide 116</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="fm-s">First target day of the evaluation: <b id="fm-s-v"></b></label><input type="range" id="fm-s" min="0" max="653" step="1" value="0"></div><button class="btn play" id="fm-play" type="button"></button></div><div class="charts "><div class="chart" id="fm-c"></div></div><ul class="out" id="fm-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the first target day of the evaluation forward month by month. From 1 November 2025 every target day comes after the first release of the three foundation models. Does the ranking of the forecasts change on these days?</div>
+  <details><summary>Answer</summary><p>No. On the 377 target days from 1 November 2025 the operator forecast has an MAE of 129 MW, Chronos-2 246 MW, TiRex 285 MW, TimesFM 2.5 308 MW and the seasonal naive 406 MW, the same order as on all 681 days (127, 247, 283, 304 and 414 MW). The result does not rest on days the models could have seen during pretraining.</p></details>
 </section>
-<p class="src foot">Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data, 1 January 2023 to 12 November 2026; FRED-MD, vintage of October 2026 (McCracken and Ng 2016); US industrial production, ALFRED and FRED (St. Louis Fed). The estimated models (recursive, direct and MIMO autoregressions, calendar regression, ridge pipelines, real-time AR(3)), the Monte Carlo study and the random forests come from the code of the chapter; baselines, error measures and their aggregates are computed in the browser.</p>
+<p class="src foot">Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data, 1 January 2023 to 12 November 2026; FRED-MD, vintage of October 2026 (McCracken and Ng 2016); US industrial production, ALFRED and FRED (St. Louis Fed). The estimated models (recursive, direct and MIMO autoregressions, calendar regression, ridge pipelines, real-time AR(3)), the Monte Carlo study, the random forests and the zero-shot forecasts of the foundation models come from the code of the chapter; the day-ahead forecast of the system operator is the one published by ENTSO-E; baselines, error measures and their aggregates are computed in the browser.</p>
 </main>
 </body>
 </html>

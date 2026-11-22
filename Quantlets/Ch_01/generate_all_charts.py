@@ -1210,8 +1210,9 @@ def fm_zero_shot(name, ctx, H, cov=None, batch=64):
 
 def fm_dayahead_forecasts():
     """Median day-ahead forecasts (GW; days x 24) of the zero-shot foundation models, issued at 12:00 of d-1 from the
-    last FM_CTX hours. They are computed once (CPU, about five minutes) and saved in data/energy; the saved file is
-    read when it covers the same forecast days (locally, or from the raw GitHub URL of the AITS repository)."""
+    last FM_CTX hours. They are computed once (CPU, about five minutes) and saved in data/energy. A saved file (local,
+    or from the raw GitHub URL of the AITS repository) is always used: a forecast day that is not in it gets NaN and
+    is not scored. To forecast new days, delete the file and run again with the model libraries installed."""
     df = load_frame()
     y = df['y'].values
     org = day_ahead_origins(df)
@@ -1226,8 +1227,8 @@ def fm_dayahead_forecasts():
             pass
     if os.path.exists(path):
         z = np.load(path, allow_pickle=False)
-        if list(z['days']) == list(days):
-            return {k: z[k] for k in z.files if k != 'days'}
+        saved = pd.Index(z['days'])
+        return {k: pd.DataFrame(z[k], index=saved).reindex(days).values for k in z.files if k != 'days'}
     last = org - ISSUE_GAP                                         # hour 11 of d-1: the last complete hour at 12:00
     H = 24 + ISSUE_GAP
     ctx = [y[t - FM_CTX + 1:t + 1] for t in last]
@@ -1250,7 +1251,12 @@ def hac_se(d, lags):
     return float(np.sqrt(v / len(d)))
 
 
-def fig_fm(save_it=True):
+FM_ORDER = ['Seasonal naive (168)', 'TimesFM 2.5', 'TiRex', 'Chronos-2', FM_CAL, FM_OP]
+
+
+def fm_day_forecasts():
+    """Target days, realised load A and the forecasts F (days x 24, GW) of the day-ahead comparison; ok marks the days
+    with a complete published operator forecast, hol the public holidays."""
     df, org, res = baseline_backtest()
     y = df['y'].values
     days = df.index[org + 1]
@@ -1258,9 +1264,14 @@ def fig_fm(save_it=True):
     F = {'Seasonal naive (168)': res[res.model == 'Seasonal naive (168)'].sort_values(['origin', 'h'])['yhat'].values.reshape(len(org), 24)}
     F.update(fm_dayahead_forecasts())
     F[FM_OP] = ro_load_forecast_hourly().reindex(days).values
-    order = ['Seasonal naive (168)', 'TimesFM 2.5', 'TiRex', 'Chronos-2', FM_CAL, FM_OP]
-    ok = ~np.isnan(F[FM_OP]).any(axis=1)                           # days with a complete published forecast
+    ok = ~np.any([np.isnan(F[k]).any(axis=1) for k in F], axis=0)  # days with every forecast (operator: complete published day)
     hol = df['hol'].values[org + 1].astype(bool)
+    return days, A, F, ok, hol
+
+
+def fig_fm(save_it=True):
+    days, A, F, ok, hol = fm_day_forecasts()
+    order = FM_ORDER
     after = days >= pd.Timestamp(FM_AFTER)
     D = {k: 1000 * np.abs(A - F[k]).mean(axis=1) for k in order}  # daily MAE (MW)
 

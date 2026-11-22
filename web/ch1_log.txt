@@ -1,4 +1,4 @@
-[ch1] {'frames': 130, 'converted': 126, 'fallback': 4, 'text': 120, 'equations': 28, 'citations': 30, 'pdf_pages': 130, 'nav_frames': 130, 'live_blocks': 16}
+[ch1] {'frames': 130, 'converted': 126, 'fallback': 4, 'text': 120, 'equations': 28, 'citations': 30, 'pdf_pages': 130, 'nav_frames': 130, 'live_blocks': 17}
   fallback p. 5 (Roadmap of the chapter): environment tikzpicture
   fallback p. 29 (Recursive, direct and MIMO strategies): environment tikzpicture
   fallback p. 87 (Expanding and sliding training windows): environment tikzpicture

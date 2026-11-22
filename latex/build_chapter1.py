@@ -393,8 +393,9 @@ D.frame("Today's question", EPI + L(
      ['origins, horizons, baselines and error measures registered in advance',
       'every other choice made on training data only',
       'the same protocol is used in every later chapter']),
-    ('Not covered here: statistical tests',
-     ['Diebold--Mariano (DM) tests and the model confidence set (MCS)',
+    ('Statistical tests',
+     ['here: one confidence interval of a mean loss difference (Section 6)',
+      'Diebold--Mariano (DM) tests and the model confidence set (MCS)',
       'see ATS, Chapter 1, and Chapter 13 of this course'])), 'footnotesize')
 
 ROAD = r'''

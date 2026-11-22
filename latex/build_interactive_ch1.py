@@ -29,25 +29,26 @@ BLOCKS = [('load', 'aits_ch1_load_overview', 'task'), ('week', 'aits_ch1_load_we
           ('ranks', 'aits_ch1_metric_ranks', 'err'), ('smape', 'aits_ch1_smape', 'err'), ('relmae', 'aits_ch1_relmae', 'err'),
           ('elicit', 'aits_ch1_elicit', 'err'),
           ('holdout', 'aits_ch1_holdout', 'val'), ('bhk', 'aits_ch1_bhk', 'val'), ('purge', 'aits_ch1_purge', 'val'),
-          ('leak-load', 'aits_ch1_leak_load', 'leak'), ('realtime', 'aits_ch1_realtime', 'leak')]
+          ('leak-load', 'aits_ch1_leak_load', 'leak'), ('realtime', 'aits_ch1_realtime', 'leak'),
+          ('fm-dayahead', 'aits_ch1_fm_dayahead', 'proto')]
 
 PFX = {'load': 'ov', 'week': 'wk', 'acf': 'ac', 'rec-direct': 'rd', 'base-hour': 'bh', 'base-dow': 'bd', 'daily': 'dl', 'ranks': 'rk', 'smape': 'sm',
-       'relmae': 'rm', 'elicit': 'el', 'holdout': 'ho', 'bhk': 'bk', 'purge': 'pg', 'leak-load': 'll', 'realtime': 'rt'}
+       'relmae': 'rm', 'elicit': 'el', 'holdout': 'ho', 'bhk': 'bk', 'purge': 'pg', 'leak-load': 'll', 'realtime': 'rt', 'fm-dayahead': 'fm'}
 
 SECTIONS = dict(task='The forecasting task', base='Baselines as the null hypothesis', err='Error measures and their pathologies',
-                val='Validation for dependent data', leak='Leakage')
+                val='Validation for dependent data', leak='Leakage', proto='The AITS backtest protocol')
 
 L = dict(h1='Chapter 1 · Forecasting workflow, baselines and validation',
          note='The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data '
               'and the same forecasts. The ▶ button moves one parameter of the figure step by step: the profile year, the '
               'lag of the autocorrelation, the forecast day, the window of a baseline, the seasonal lag, the summary used for ranking, the forecast, the '
               'compared method, the quantile level, the length of a holdout block, the order of the fitted model, the purge '
-              'gap, the width of a centred window or the last vintage of the evaluation.',
+              'gap, the width of a centred window, the last vintage of the evaluation or the first target day of a comparison.',
          src='Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data, 1 January 2023 '
              'to 12 November 2026; FRED-MD, vintage of October 2026 (McCracken and Ng 2016); US industrial production, ALFRED '
              'and FRED (St. Louis Fed). The estimated models (recursive, direct and MIMO autoregressions, calendar regression, ridge '
-             'pipelines, real-time AR(3)), the Monte Carlo study and the random forests come from the code '
-             'of the chapter; baselines, error measures and their aggregates are computed in the browser.')
+             'pipelines, real-time AR(3)), the Monte Carlo study, the random forests and the zero-shot forecasts of the foundation models '
+             'come from the code of the chapter; the day-ahead forecast of the system operator is the one published by ENTSO-E; baselines, error measures and their aggregates are computed in the browser.')
 
 
 def widgets():
@@ -74,6 +75,7 @@ def widgets():
      'purge': (slider('pg-g', 'Purge and embargo gap', 0, 9, 1, 0) + play('pg'), charts('pg-a', 'pg-b')),
      'leak-load': (slider('ll-w', 'Width w of the centred moving average', 1, 24, 1, 3) + play('ll'), charts('ll-c')),
      'realtime': (slider('rt-e', 'Last vintage date included in the RMSE', 0, 83, 1, 83) + play('rt'), charts('rt-c')),
+     'fm-dayahead': (slider('fm-s', 'First target day of the evaluation', 0, 653, 1, 0) + play('fm'), charts('fm-c')),
     }
 
 
@@ -152,6 +154,13 @@ QA = {
 }
 
 # predictions: (index of the correct option, options); every wrong option encodes one misconception (see the answers)
+QA['fm-dayahead'] = (
+    '▶ moves the first target day of the evaluation forward month by month. From 1 November 2025 every target day comes after '
+    'the first release of the three foundation models. Does the ranking of the forecasts change on these days?',
+    'No. On the 377 target days from 1 November 2025 the operator forecast has an MAE of 129 MW, Chronos-2 246 MW, TiRex '
+    '285 MW, TimesFM 2.5 308 MW and the seasonal naive 406 MW, the same order as on all 681 days (127, 247, 283, 304 and '
+    '414 MW). The result does not rest on days the models could have seen during pretraining.')
+
 PREDICT = {
  'load': (1, ['2023: the annual mean falls from 2023 to 2026.',
               '2024.',
@@ -199,6 +208,10 @@ PREDICT = {
                   'The forecast on the latest data, because revised data are noisier.',
                   'Neither: the same AR(3) gives the same forecast on any vintage.']),
 }
+PREDICT['fm-dayahead'] = (0, ['No: the operator stays first and Chronos-2 stays ahead of the seasonal naive.',
+                              'Yes: on days the models cannot have seen, they lose their lead over the seasonal naive.',
+                              'Yes: on the most recent days the models catch up with the operator.'])
+
 VEIL = {'rec-direct': {'out': True, 'charts': True}, 'ranks': {'out': True, 'charts': True}, 'relmae': {'out': True},
         'realtime': {'out': True}, 'load': {'out': True}, 'week': {'out': True}, 'acf': {'out': True, 'charts': True},
         'smape': {'out': True}}
@@ -262,6 +275,12 @@ TEXT_JS = r"""window.CH1_TEXT = {
     `MAE over ${o.n} target hours: seasonal naive ${o.sn} MW, clean pipeline ${o.clean} MW (${o.gClean}% lower)`,
     `Centred ${w}-hour mean: ${o.cw} MW, ${o.gW}% below the seasonal naive; the window covers ${o.past} hour${o.past === 1 ? '' : 's'} before the target, the target and ${o.fut} hour${o.fut === 1 ? '' : 's'} after it`,
     `Full-sample scaling changes the MAE of the clean pipeline by ${o.scale}%`],
+  fm: (day, o) => [
+    `Target days from ${day}: ${o.n}, of which ${o.nh} public holiday${o.nh === 1 ? '' : 's'}`,
+    `MAE: operator forecast ${o.mae[5]} MW, Chronos-2 ${o.mae[3]} MW (with calendar inputs ${o.mae[4]} MW), TiRex ${o.mae[2]} MW, TimesFM 2.5 ${o.mae[1]} MW, seasonal naive (lag 168) ${o.mae[0]} MW`,
+    `Chronos-2 against the operator: MAE ${o.ratio} times higher; mean daily difference ${o.d} MW, 95% interval [${o.lo}, ${o.hi}]`,
+    o.nh ? `Public holidays: Chronos-2 ${o.hol[3]} MW, with calendar inputs ${o.hol[4]} MW, operator ${o.hol[5]} MW, seasonal naive ${o.hol[0]} MW` :
+      `No public holiday among these target days`],
   realtime: (end, o) => [
     `Vintages 1 January 2005 to ${end} (${o.n}): RMSE ${o.rt} (real time) and ${o.ps} (latest data), percentage points of annualised growth; ${o.diff === null ? 'they differ by less than 0.1%' : 'the real-time RMSE is ' + o.diff + '% ' + o.dir}`,
     `Revision of the last published monthly growth: ${o.rev} points on average, largest ${o.max} (${o.maxM}); standard deviation of monthly growth ${o.sd}`]

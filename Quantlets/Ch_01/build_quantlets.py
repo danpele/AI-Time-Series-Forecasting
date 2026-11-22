@@ -75,13 +75,14 @@ VALID = [g.baseline_backtest, g.fig_holdout, g.purge_data, g.knn, g.cv_mae, g.fi
 BHK = [g.usaccdeaths, g.random_roots, g.bhk_series, g.sar_params, g.embed, g.LinAR, g.MLP, g.errs, g.bhk_trial,
        g.bhk_run, g.fig_bhk]
 LEAK = [g.load_features, g.ridge_backtest, g.fig_leak_load, g.alfred_vintage, g.ar_next, g.fig_realtime]
-FMQ = [g.baseline_backtest, g.fm_zero_shot, g.fm_dayahead_forecasts, g.hac_se, g.fig_fm]
-FMCONSTS = CONSTS + [
+FMQ = [g.baseline_backtest, g.fm_zero_shot, g.fm_dayahead_forecasts, g.hac_se, g.fm_day_forecasts, g.fig_fm]
+FM_EXTRA = [
     'import urllib.request', f'FORECAST_API = {dmod.FORECAST_API!r}', f'FORECAST_START = {dmod.FORECAST_START!r}',
     src(dmod.download_ro_load_forecast, dmod.ro_load_forecast_hourly),
     f'FM_CTX = {g.FM_CTX!r}', f'FM_NAMES = {g.FM_NAMES!r}', f'FM_CAL = {g.FM_CAL!r}', f'FM_OP = {g.FM_OP!r}',
-    f'FM_RELEASE = {g.FM_RELEASE!r}', f'FM_AFTER = {g.FM_AFTER!r}', f'FM_HAC = {g.FM_HAC!r}', f'FM_FILE = {g.FM_FILE!r}',
+    f'FM_RELEASE = {g.FM_RELEASE!r}', f'FM_AFTER = {g.FM_AFTER!r}', f'FM_HAC = {g.FM_HAC!r}', f'FM_FILE = {g.FM_FILE!r}', f'FM_ORDER = {g.FM_ORDER!r}',
 ]
+FMCONSTS = CONSTS + FM_EXTRA
 FMDATA = ('Romanian hourly electricity load and the day-ahead load forecast of the transmission system operator '
           '(Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data; saved once in data/energy of the AITS repository); '
           'saved median forecasts of the foundation models (data/energy/ro_load_fm_forecasts.npz)')

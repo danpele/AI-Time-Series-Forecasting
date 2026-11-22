@@ -432,8 +432,13 @@ def ro_load_forecast_hourly(unit='GW'):
     if key in _CACHE:
         return _CACHE[key]
     path = os.path.join(DATA_DIR, 'energy', 'ro_load_forecast_hourly.csv')
-    tab = pd.read_csv(path if os.path.exists(path) else DATA_RAW + 'energy/ro_load_forecast_hourly.csv',
-                      index_col='date', parse_dates=True)
+    if os.path.exists(path):
+        tab = pd.read_csv(path, index_col='date', parse_dates=True)
+    else:
+        try:
+            tab = pd.read_csv(DATA_RAW + 'energy/ro_load_forecast_hourly.csv', index_col='date', parse_dates=True)
+        except Exception:                                   # noqa: BLE001
+            tab = download_ro_load_forecast(path=path)
     tab.columns = range(24)
     _CACHE[key] = tab / (1000.0 if unit == 'GW' else 1.0)
     return _CACHE[key]

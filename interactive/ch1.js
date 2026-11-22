@@ -465,6 +465,32 @@ function drawRealtime() {
     max: nf(r.max, 1), maxM: monthName(r.maxM + '-01'), sd: nf(RT.sd_growth, 1) }));
 }
 
+// ---------------------------------------------------------------- 13. zero-shot foundation models and the operator forecast
+const FM = D.fm;
+function hacSe(d, lags) {              // standard error of the mean with the Bartlett (Newey-West) long-run variance
+  const n = d.length, m = mean(d), x = d.map(v => v - m);
+  let v = sum(x.map(u => u * u)) / n;
+  for (let k = 1; k <= lags && k < n; k++) { let c = 0; for (let t = k; t < n; t++) c += x[t] * x[t - k]; v += 2 * (1 - k / (lags + 1)) * c / n; }
+  return Math.sqrt(Math.max(v, 0) / n);
+}
+function fmStats(s) {                  // the comparison on the target days from index s on
+  const idx = range(s, FM.days.length - 1, 1), h = idx.filter(i => FM.hol[i] === 1), w = idx.filter(i => FM.hol[i] === 0);
+  const m = sel => FM.mae.map(a => (sel.length ? mean(sel.map(i => a[i])) : null));
+  const d = idx.map(i => FM.mae[3][i] - FM.mae[5][i]), se = hacSe(d, FM.hac);
+  return { n: idx.length, nh: h.length, all: m(idx), hol: m(h), work: m(w), d: mean(d), lo: mean(d) - 1.96 * se, hi: mean(d) + 1.96 * se };
+}
+function drawFm() {
+  const s = +$('fm-s').value, r = fmStats(s);
+  $('fm-s-v').textContent = longIso(FM.days[s]);
+  const X = ['Seasonal naive<br>(lag 168)', 'TimesFM 2.5', 'TiRex', 'Chronos-2', 'Chronos-2,<br>calendar inputs', 'Operator<br>forecast'];
+  plot('fm-c', [{ x: X, y: r.work, name: 'Days that are not public holidays', type: 'bar', marker: { color: K.blue } },
+    { x: X, y: r.hol, name: 'Public holidays', type: 'bar', marker: { color: K.red } }],
+  lay({ barmode: 'group', xaxis: AX(''), yaxis: AX('MAE (MW)') }));
+  const f0 = a => a.map(v => (v === null ? '–' : nf(v, 0)));
+  out('fm-out', T.fm(longIso(FM.days[s]), { n: r.n, nh: r.nh, mae: f0(r.all), hol: f0(r.hol), ratio: nf(r.all[3] / r.all[5], 2),
+    d: nf(r.d, 0), lo: nf(r.lo, 0), hi: nf(r.hi, 0) }));
+}
+
 // ---------------------------------------------------------------- wiring
 const players = {};
 function init() {
@@ -487,13 +513,15 @@ function init() {
   on(['ll-w'], drawLeakLoad); P('ll-play', 'll-w', range(1, 24, 1), 450);
   $('rt-e').max = RT.vintage.length - 1; $('rt-e').value = RT.vintage.length - 1;
   on(['rt-e'], drawRealtime); P('rt-play', 'rt-e', range(3, RT.vintage.length - 1, 1), 200);
+  $('fm-s').max = FM.days.length - 28;
+  on(['fm-s'], drawFm); P('fm-play', 'fm-s', range(0, FM.days.length - 28, 1).filter(i => FM.days[i].slice(8) === '01'), 900);
   const PFX = { load: 'ov', week: 'wk', acf: 'ac', 'rec-direct': 'rd', 'base-hour': 'bh', 'base-dow': 'bd', daily: 'dl', ranks: 'rk', smape: 'sm', relmae: 'rm', elicit: 'el',
-    holdout: 'ho', bhk: 'bk', purge: 'pg', 'leak-load': 'll', realtime: 'rt' };
+    holdout: 'ho', bhk: 'bk', purge: 'pg', 'leak-load': 'll', realtime: 'rt', 'fm-dayahead': 'fm' };
   if (T.predict && predict) Object.entries(T.predict).forEach(([b, sp]) => { if ($(b)) predict(b, Object.assign({ player: players[PFX[b] + '-play'] }, sp)); });
   [drawOverview, drawWeek, drawAcf, drawMultistep, drawBaseHour, drawBaseDow, drawDaily, drawRanks, drawSmape, drawRelmae, drawElicit, drawHoldout, drawBhk, drawPurge,
-    drawLeakLoad, drawRealtime].forEach(f => f());
+    drawLeakLoad, drawRealtime, drawFm].forEach(f => f());
 }
-window.CH1 = { overview, week, acfOf, multistep, byHour, weekday, daily, summaries, ape, sape, relMae, elicit, elicitData, holdout, trainRows, realtime };
+window.CH1 = { overview, week, acfOf, multistep, byHour, weekday, daily, summaries, ape, sape, relMae, elicit, elicitData, holdout, trainRows, realtime, fmStats };
 if (typeof document !== 'undefined' && document.getElementById && document.getElementById('load')) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 }

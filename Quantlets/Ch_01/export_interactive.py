@@ -146,6 +146,15 @@ def purge_part():
             'oos': p['oos'], 'ntr_shuffled': p['ntr_shuffled'], 'ntr_blocked': p['ntr_blocked']}
 
 
+def fm_part():
+    """Daily MAE (MW) of the day-ahead comparison of Section 6 (seasonal naive, three zero-shot foundation models, Chronos-2
+    with calendar inputs, operator forecast) on the days with a complete operator forecast, with the holiday flag."""
+    days, A, F, ok, hol = g.fm_day_forecasts()
+    return {'days': [g.day_str(d) for d in days[ok]], 'hol': [int(v) for v in hol[ok]], 'names': g.FM_ORDER,
+            'mae': [r(1000 * np.abs(A[ok] - F[k][ok]).mean(axis=1), 2) for k in g.FM_ORDER], 'hac': g.FM_HAC,
+            'after': g.FM_AFTER}
+
+
 def main():
     steps = sys.argv[1:]
     old = {}
@@ -171,10 +180,12 @@ def main():
             print('realtime: FRED not reachable, part kept from the previous export:', e)
     if want('leak_load'):
         D['leak_load'] = leak_load_part(df); print('leak_load', round(time.time() - t0))
+    if want('fm'):
+        D['fm'] = fm_part(); print('fm', round(time.time() - t0))
     D['bhk'] = {k: NUM['bhk'][k] for k in ('linear', 'mlp', 'paper', 'reps_lin', 'reps_mlp')}
     D.pop('leak_fredmd', None)                                       # the diffusion-index case is no longer in the deck
     D['numbers'] = {k: NUM[k] for k in ('overview', 'week', 'acf', 'multistep', 'baselines', 'daily', 'metrics', 'elicit',
-                                        'holdout', 'leak_load', 'realtime', 'smape')}
+                                        'holdout', 'leak_load', 'realtime', 'smape', 'fm')}
     s = json.dumps(clean(D), separators=(',', ':'), allow_nan=False, default=float)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('// Data of the Chapter 1 interactive page, written by Quantlets/Ch_01/export_interactive.py.\n'
