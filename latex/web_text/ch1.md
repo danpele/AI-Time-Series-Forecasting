@@ -62,7 +62,7 @@ The outcomes are operational. A reader who has worked through the chapter can wr
 
 On the validation side, the reader can design a rolling-origin evaluation, state the condition under which $K$-fold CV is valid for an autoregression, and choose a purge and embargo gap for overlapping targets. Finally, the reader can audit a pipeline for leakage by checking the time stamp of every input, every pre-processing step, every model choice and every data vintage against the forecast origin.
 
-## Data used in this chapter {h=4bece7e4}
+## Data used in this chapter {h=94fa8992}
 The main series is the hourly electricity load of Romania from 1 January 2023 to 12 November 2026, published on the ENTSO-E transparency platform and redistributed by Energy-Charts (Fraunhofer ISE). The source reports quarter-hour values; they are averaged within each local hour, and the days of the daylight-saving changes are mapped to 24 hours, so that every day has exactly 24 values. The load is used for the baselines, the multi-step strategies, the validation designs and the leakage experiments.
 
 The macroeconomic examples use FRED-MD, the monthly US panel of @McCrackenNg2016, in its vintage of October 2026, and the real-time vintages of US industrial production from ALFRED. The Monte Carlo study of Section 4 simulates AR(3), MA(1) and seasonal AR(12) series with the design of @BergmeirHyndmanKoo2018. All sources are public and need no account or key.
@@ -330,10 +330,10 @@ A practitioner post on LinkedIn, from November 2026, shows a time series foundat
 
 The elements of the previous frames apply directly: which baseline was used, whether it is a strong null for this task, and whether the comparison has the task, origins, error measure and test period that make a claim checkable.
 
-## Answer {h=4579a2fe}
+## Answer {h=2a1e5a09}
 The comparator is not defined. "Rolling weekly average" does not state the averaging rule, and on the chart the comparator overshoots both weekday peaks by about 20 kW. For hourly site load the null hypothesis is the seasonal naive forecast with lag 168 hours, which reproduces the weekly cycle without any learning; a method that beats an unspecified average has not been compared with it.
 
-The comparison also lacks the elements of a test: it concerns one site, reports no error measure, and states no origins and no test period. Four days cannot support a claim about all sites; in the sense of this chapter the post is not evidence, and Section 6 lists what such a claim would need. The next frames show on the Romanian daily load how much the choice of comparator decides the apparent gain, with one weak and two strong baselines.
+The comparison also lacks the elements of a test: it concerns one site, reports no error measure, and states no origins and no test period. Four days cannot support a claim about all sites; in the sense of this chapter the post is not evidence, and Section 6 lists what such a claim would need and then tests it on the Romanian load. The next frames show on the Romanian daily load how much the choice of comparator decides the apparent gain, with one weak and two strong baselines.
 
 ## Calendar regression for daily load {h=f0b2ce72}
 The calendar regression explains the daily load by variables known in advance:
@@ -814,10 +814,10 @@ Every leak in this section is a violation of @eq:task: a feature, a scaling cons
 # The AITS backtest protocol
 The sixth section writes the answers of the previous sections as a protocol. It lists what is registered before any model is fitted, what is decided on training data only, and what is reported; every chapter, seminar and project of the course follows it.
 
-## Purpose of the backtest protocol {h=21ea9cdd}
+## Purpose of the backtest protocol {h=cff9d078}
 A forecasting claim is checkable when another researcher can reproduce the comparison and verify that no choice depended on the test results. The protocol collects the conditions that make this possible: the task of Section 1, the baselines of Section 2, the measures of Section 3, the validation design of Section 4 and the leakage rules of Section 5.
 
-The protocol is applied throughout the course. Every chapter reports its results under it, every seminar exercise that evaluates a forecaster uses it, and the projects are pre-registered with it.
+The protocol is applied throughout the course. Every chapter reports its results under it, every seminar exercise that evaluates a forecaster uses it, and the projects are pre-registered with it. The section ends with an application: the claim of Section 2 about foundation models is tested on the Romanian load.
 
 ## The AITS backtest protocol (1/2) {h=2afff8df}
 Before any model is fitted, the following are registered: the target, its frequency and the information set; the horizons $1, \dots, H$ and the set of origins $\mathcal{O}$; the test period; the baselines, at least the naive forecast and the seasonal naive forecast for every relevant period; and the error measures together with their aggregation across series. These choices define the comparison and cannot be revised after the results are seen.
@@ -834,8 +834,8 @@ Foundation models add one rule. Before any zero-shot comparison, the overlap bet
 
 Each pitfall corresponds to one line of the protocol: the registered baselines, the registered measures and aggregation, the training-only decisions, the rolling origin with per-horizon reporting, and the report of the number of models together with a statistical comparison.
 
-## Zero-shot foundation models on the Romanian day-ahead load {h=dc1f9e5f}
-The protocol is now applied to a claim of the kind met in Section 2: that pretrained models forecast the load without any training on it. The design is the day-ahead design of Section 2, unchanged: the forecast is issued at 12:00 of day $d-1$ and its targets are the 24 hours of day $d$, for 681 origins from 1 January 2025 to 12 November 2026.
+## Zero-shot foundation models on the Romanian day-ahead load {h=92a69c3f}
+The protocol is now applied to the claim met in Section 2: that pretrained models forecast the load without any training on it. The post quoted there gave one site and four days; here the claim receives a design. The design is the day-ahead design of Section 2, unchanged: the forecast is issued at 12:00 of day $d-1$ and its targets are the 24 hours of day $d$, for 681 origins from 1 January 2025 to 12 November 2026.
 
 Three foundation models are evaluated zero-shot, which means that no parameter is fitted on the target series: Chronos-2 (Amazon), TimesFM 2.5 (Google) and TiRex (NX-AI). Each receives the last 56 days of load, a length fixed before the evaluation, and its point forecast is the median of its predictive distribution, the consistent forecast under absolute loss (Section 3). A fourth variant gives Chronos-2 two calendar inputs, a holiday flag and a weekend flag, for the past and for the target day.
 
@@ -844,21 +844,21 @@ There are two comparators. The seasonal naive forecast with lag 168 hours is the
 ## Day-ahead errors of foundation models and of the system operator {h=7f141440}
 The chart gives the mean absolute error of each forecast, separately for the 652 target days that are not public holidays and for the 29 public holidays of the sample.
 
-## Interpretation of the day-ahead comparison {h=ad56cf0c}
+## Interpretation of the day-ahead comparison {h=0c195420}
 The foundation models beat the seasonal naive. Chronos-2 has a mean absolute error of 247 MW against 414 MW, which is 40% lower, without any training on the Romanian load; TiRex reaches 283 MW and TimesFM 2.5 304 MW. Against the null of Section 2 the claim holds.
 
-Against the system operator it does not. The operator forecast has a mean absolute error of 127 MW, and the error of Chronos-2 is 1.94 times higher. The mean daily difference is 120 MW, with a 95% interval of [104, 135] computed from a standard error that is robust to autocorrelation over 7 days; the interval is far from zero. The conclusion depends on the comparator, as it did for the daily load in Section 2.
+Against the system operator it does not. The operator forecast has a mean absolute error of 127 MW, and the error of Chronos-2 is 1.94 times higher. The mean daily difference is 120 MW, with a 95% interval of [104, 135] computed from a standard error that is robust to autocorrelation over 7 days; the interval, the mean plus and minus 1.96 standard errors, is far from zero. The comparator decides the conclusion, as it did for the daily load in Section 2.
 
 Public holidays double the errors of the models. Chronos-2 has 233 MW on the other days and 546 MW on holidays, while the operator has 126 MW and 156 MW. The calendar inputs change little: on holidays Chronos-2 has 528 MW with the two flags and 546 MW without them.
 
-## Information sets and pretraining overlap {h=620aace8}
-The comparison is between different information sets, and the report must say so. The models use the past load and the calendar flags only; temperature, a main driver of the load, is not among their inputs. The operator forecast is the published product, built with the operator's own inputs.
+## Protocol check of the day-ahead comparison {h=a5f8c9f6}
+The comparison is read against the protocol. The origins, the measure and the 56-day input of the models were fixed before the evaluation, and four model forecasts were tried, all four reported.
 
-The protocol also asks for a pretraining-overlap check. The weights of TiRex were first released in May 2025, those of TimesFM 2.5 in September 2025 and those of Chronos-2 in October 2025, so the first part of the test period precedes the releases. The 377 target days from 1 November 2025 come after all three.
+The information sets differ, and the report must say so. The models use the past load and the calendar flags only; temperature, a main driver of the load, is not among their inputs. The operator forecast is the published product, built with the operator's own inputs.
 
-On these days Chronos-2 has a mean absolute error of 246 MW, TiRex 285 MW and TimesFM 2.5 308 MW, against 129 MW for the operator and 406 MW for the seasonal naive. The ranking of the full sample is unchanged, so the result does not rest on days the models could have seen during pretraining.
+The protocol also asks for a pretraining-overlap check. The weights of TiRex were first released in May 2025, those of TimesFM 2.5 in September 2025 and those of Chronos-2 in October 2025, so the first part of the test period precedes the releases. The 377 target days from 1 November 2025 come after all three. On these days Chronos-2 has a mean absolute error of 246 MW, against 129 MW for the operator and 406 MW for the seasonal naive. The ranking of the full sample is unchanged, so the result does not rest on days the models could have seen during pretraining.
 
-## Evidence from the Belgian load {h=81360b09}
+## Evidence from the Belgian load {h=751af69e}
 A public benchmark gives a second country. @Hamataj2026 forecasts the Belgian load, published at 15-minute steps, for the 365 days of 2025, with the forecast issued at 18:00 of the previous day. The models receive the past load, the calendar, a holiday flag and a temperature forecast, and the comparator is the day-ahead forecast published by the operator Elia.
 
 The benchmark reports the weighted absolute percentage error,
@@ -871,8 +871,10 @@ One finding is common to both countries. On the 9 Belgian public holidays that f
 
 The author states two limits. The context length and the inputs of each model were chosen on the 2025 test year, and two of the three models were released after 2025.
 
-## Recap: the backtest protocol {h=42fd0fac}
+## Recap: the backtest protocol {h=c5bc6ab8}
 The protocol fixes the task, the origins, the horizons, the baselines and the measures first; makes every other choice on training data; and reports per horizon, against the baselines, with the number of models tried. It is short because each rule answers one failure mode documented in the previous sections.
+
+Applied to zero-shot foundation models on the Romanian load, the protocol gives a two-sided answer: the models are ahead of the seasonal naive and behind the system operator, and public holidays double their errors.
 
 The same rules apply when the pipeline is not written by the researcher. The last section asks how they apply when an AI assistant writes the code.
 
@@ -910,7 +912,7 @@ A forecast is a function of the information set at the origin, and data enter th
 
 The seasonal naive forecast with the right period is a strong null: on the Romanian load, lag 168 has a MASE of 0.969, and lag 24 wins only from Wednesday to Friday. A rolling weekly mean, by contrast, is a weak comparator for daily load. Among the error measures, the loss fixes the functional that is rewarded, the mean, the median or a quantile; percentage measures need positive data with a natural zero; and relative errors are aggregated with the geometric mean.
 
-## Conclusions (2/2) {h=60e7de3b}
+## Conclusions (2/2) {h=1ecedc0a}
 On validation, a single holdout can reverse a ranking, as the Easter block of 2025 did on the load, while rolling origins average over many test periods. $K$-fold CV is valid for autoregressions with uncorrelated errors, and overlapping targets need purging and embargo. On leakage, a centred 3-hour mean turned a real gain of 24.9% into a false one of 91.8%, while other leaks, such as full-sample scaling and revised data, move results in either direction and cannot be detected from the results.
 
 The protocol fixes the task, the origins, the baselines and the measures before any fit and makes every other choice on training data; the same rules apply in every chapter. Chapter 2 applies them at scale: statistical benchmarks on the thousands of series of the M competitions.

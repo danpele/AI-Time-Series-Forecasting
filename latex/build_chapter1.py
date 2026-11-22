@@ -463,6 +463,7 @@ F('Data used in this chapter', table(
     TB + 'p{4.1cm}' + TB + 'p{4.9cm}' + TB + 'p{2.6cm}',
     '\\textbf{Series} & \\textbf{Source} & \\textbf{Use}',
     ['Electricity load, Romania (hourly), @{o.first} to @{o.last} & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & baselines, leakage',
+     'Day-ahead load forecast of the system operator, Romania, @{fm.first} to @{fm.last} & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & foundation models',
      'FRED-MD, US monthly macro panel (vintage of October 2026) & Federal Reserve Bank of St.\\ Louis, \\refMN & error measures',
      'US industrial production, real-time vintages & ALFRED (St.\\ Louis Fed) & revisions',
      'Simulated AR(3), MA(1) and seasonal AR(12) series & design of \\refBHK, Section 4 & CV validity'],
@@ -915,7 +916,7 @@ qa([('The question',
     ('One site, no measure, no test period',
      ['no error measure, no origins, no test period are reported',
       'four days cannot support a claim about all sites',
-      'Section 6 lists what a comparison must report']),
+      'Section 6 lists what a comparison must report and tests the claim']),
     ('Next slides: the comparator decides the gain',
      ['Romanian daily load, a weak and two strong baselines'])])
 
@@ -1695,7 +1696,9 @@ F('Purpose of the backtest protocol', L(
     ('Question: what makes a claim checkable?',
      ['the answers of Sections 1--5, written as a protocol']),
     ('Use in the course',
-     ['every chapter, seminar and project reports results under this protocol'])))
+     ['every chapter, seminar and project reports results under this protocol']),
+    ('Application at the end of the section',
+     ['the claim of Section 2 about foundation models, on the Romanian load'])))
 
 F('The AITS backtest protocol (1/2)', L(
     ('Registered before any model is fitted',
@@ -1730,6 +1733,9 @@ F('Common pitfalls in forecast evaluation', L(
     ('Each item maps to one line of the protocol', [])), 'small')
 
 F('Zero-shot foundation models on the Romanian day-ahead load', L(
+    ('Claim under test',
+     ['pretrained models forecast the load without training on it',
+      'the post of Section 2 gave one site and four days']),
     ('The day-ahead design of Section 2',
      ['issue at 12:00 of day $d-1$, targets: the 24 hours of day $d$',
       '@{fm.days} origins, @{fm.first} to @{fm.last}']),
@@ -1756,14 +1762,18 @@ interp('the day-ahead comparison', [
     ('The system operator is far ahead',
      ['operator: MAE @{fm.op.mae} MW, Chronos-2 is @{fm.c2relop} times higher',
       'mean daily difference: @{fm.c2.d} MW, 95\\% interval [@{fm.c2.lo}, @{fm.c2.hi}]',
-      'interval: standard error robust to autocorrelation over 7 days']),
+      'interval: mean $\\pm$ 1.96 standard errors, robust to autocorrelation',
+      'the comparator decides the conclusion, as in Section 2']),
     ('Public holidays double the model errors',
      ['Chronos-2: @{fm.c2.work} MW on other days, @{fm.c2.hol} MW on holidays',
       'operator: @{fm.op.work} MW and @{fm.op.hol} MW']),
     ('Calendar inputs change little',
      ['Chronos-2 on holidays: @{fm.c2c.hol} MW with the flags, @{fm.c2.hol} MW without'])])
 
-F('Information sets and pretraining overlap', L(
+F('Protocol check of the day-ahead comparison', L(
+    ('Fixed before the evaluation',
+     ['origins, measure and the @{fm.ctx}-day input of the models',
+      'four model forecasts tried, all four reported']),
     ('Information sets differ',
      ['models: past load and calendar flags only',
       'temperature, a main driver of the load, is not an input',
@@ -1771,10 +1781,8 @@ F('Information sets and pretraining overlap', L(
     ('Pretraining overlap',
      ['first release of the weights: TiRex May 2025, TimesFM 2.5 September 2025',
       'Chronos-2: October 2025',
-      'targets from @{fm.after}: @{fm.nafter} days after all three releases']),
-    ('Errors on the days after the releases',
-     ['Chronos-2 @{fm.c2.after} MW, TiRex @{fm.trx.after} MW, TimesFM 2.5 @{fm.tfm.after} MW',
-      'operator @{fm.op.after} MW, seasonal naive @{fm.sn.after} MW',
+      'targets from @{fm.after}: @{fm.nafter} days after all three releases',
+      'there: Chronos-2 @{fm.c2.after} MW, operator @{fm.op.after} MW, seasonal naive @{fm.sn.after} MW',
       'the ranking of the full sample is unchanged'])), 'small')
 
 F('Evidence from the Belgian load', L(
@@ -1785,7 +1793,8 @@ F('Evidence from the Belgian load', L(
     ('Weighted absolute percentage error (WAPE)',
      [Eq('\\mathrm{WAPE} = 100 \\, \\frac{\\sum_{t} |y_t - \\hat y_t|}{\\sum_{t} |y_t|}'),
       'Belgium: Chronos-2 2.96\\%, Elia 3.04\\%, difference within its 95\\% interval',
-      'Romania: Chronos-2 @{fm.c2.wape}\\%, operator @{fm.op.wape}\\%']),
+      'Romania: Chronos-2 @{fm.c2.wape}\\%, operator @{fm.op.wape}\\%',
+      'the designs differ in the issue time and in the temperature input']),
     ('Common finding: public holidays',
      ['Belgium, 9 weekday holidays: models 7.1\\% to 7.8\\%, Elia 3.4\\%']),
     ('Limits stated by the author',
@@ -1799,6 +1808,9 @@ recap('the backtest protocol', [
     ('Report fully',
      ['per horizon and against the baselines',
       'with the number of models tried']),
+    ('Applied to zero-shot foundation models',
+     ['ahead of the seasonal naive, behind the system operator',
+      'public holidays double their errors']),
     ('Next: AI for scientific discovery',
      ['the same protocol applies when an AI assistant writes the pipeline'])])
 
@@ -1885,7 +1897,7 @@ F('Conclusions (2/2)', L(
     ('Protocol',
      ['task, origins, baselines and measures fixed before any fit',
       'every other choice made on training data',
-      'the same rules in every chapter of the course']),
+      'zero-shot foundation models: ahead of the seasonal naive, behind the operator']),
     ('Next: Chapter 2',
      ['statistical benchmarks at scale and the M competitions',
       'the protocol applied to thousands of series'])), 'small')

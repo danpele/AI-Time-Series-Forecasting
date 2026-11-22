@@ -290,6 +290,7 @@ MSCA Digital Finance}
 \textbf{Series} & \textbf{Source} & \textbf{Use} \\
 \midrule
 Electricity load, Romania (hourly), 1 January 2023 to 12 November 2026 & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & baselines, leakage \\
+Day-ahead load forecast of the system operator, Romania, 1 January 2025 to 12 November 2026 & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & foundation models \\
 FRED-MD, US monthly macro panel (vintage of October 2026) & Federal Reserve Bank of St.\ Louis, \refMN{} & error measures \\
 US industrial production, real-time vintages & ALFRED (St.\ Louis Fed) & revisions \\
 Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4 & CV validity \\
@@ -1177,7 +1178,7 @@ Seasonal naive, lag 168 & 414 & 599 \\
     \begin{itemize}
         \item no error measure, no origins, no test period are reported
         \item four days cannot support a claim about all sites
-        \item Section 6 lists what a comparison must report
+        \item Section 6 lists what a comparison must report and tests the claim
     \end{itemize}
     \item Next slides: the comparator decides the gain
     \begin{itemize}
@@ -2719,6 +2720,10 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \begin{itemize}
         \item every chapter, seminar and project reports results under this protocol
     \end{itemize}
+    \item Application at the end of the section
+    \begin{itemize}
+        \item the claim of Section 2 about foundation models, on the Romanian load
+    \end{itemize}
 \end{itemize}
 \end{frame}
 
@@ -2779,6 +2784,11 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \begin{frame}{Zero-shot foundation models on the Romanian day-ahead load}
 \itemsize{\small}
 \begin{itemize}
+    \item Claim under test
+    \begin{itemize}
+        \item pretrained models forecast the load without training on it
+        \item the post of Section 2 gave one site and four days
+    \end{itemize}
     \item The day-ahead design of Section 2
     \begin{itemize}
         \item issue at 12:00 of day $d-1$, targets: the 24 hours of day $d$
@@ -2831,7 +2841,8 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \begin{itemize}
         \item operator: MAE 127 MW, Chronos-2 is 1.94 times higher
         \item mean daily difference: 120 MW, 95\% interval [104, 135]
-        \item interval: standard error robust to autocorrelation over 7 days
+        \item interval: mean $\pm$ 1.96 standard errors, robust to autocorrelation
+        \item the comparator decides the conclusion, as in Section 2
     \end{itemize}
     \item Public holidays double the model errors
     \begin{itemize}
@@ -2845,9 +2856,14 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Information sets and pretraining overlap}
+\begin{frame}{Protocol check of the day-ahead comparison}
 \itemsize{\small}
 \begin{itemize}
+    \item Fixed before the evaluation
+    \begin{itemize}
+        \item origins, measure and the 56-day input of the models
+        \item four model forecasts tried, all four reported
+    \end{itemize}
     \item Information sets differ
     \begin{itemize}
         \item models: past load and calendar flags only
@@ -2859,11 +2875,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
         \item first release of the weights: TiRex May 2025, TimesFM 2.5 September 2025
         \item Chronos-2: October 2025
         \item targets from 1 November 2025: 377 days after all three releases
-    \end{itemize}
-    \item Errors on the days after the releases
-    \begin{itemize}
-        \item Chronos-2 246 MW, TiRex 285 MW, TimesFM 2.5 308 MW
-        \item operator 129 MW, seasonal naive 406 MW
+        \item there: Chronos-2 246 MW, operator 129 MW, seasonal naive 406 MW
         \item the ranking of the full sample is unchanged
     \end{itemize}
 \end{itemize}
@@ -2885,6 +2897,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \begin{itemize}
         \item Belgium: Chronos-2 2.96\%, Elia 3.04\%, difference within its 95\% interval
         \item Romania: Chronos-2 4.13\%, operator 2.12\%
+        \item the designs differ in the issue time and in the temperature input
     \end{itemize}
     \item Common finding: public holidays
     \begin{itemize}
@@ -2910,6 +2923,11 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \begin{itemize}
         \item per horizon and against the baselines
         \item with the number of models tried
+    \end{itemize}
+    \item Applied to zero-shot foundation models
+    \begin{itemize}
+        \item ahead of the seasonal naive, behind the system operator
+        \item public holidays double their errors
     \end{itemize}
     \item Next: AI for scientific discovery
     \begin{itemize}
@@ -3061,7 +3079,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \begin{itemize}
         \item task, origins, baselines and measures fixed before any fit
         \item every other choice made on training data
-        \item the same rules in every chapter of the course
+        \item zero-shot foundation models: ahead of the seasonal naive, behind the operator
     \end{itemize}
     \item Next: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter2_statistical_benchmarks_m_competitions.pdf}{Chapter 2}
     \begin{itemize}
