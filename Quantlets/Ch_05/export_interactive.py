@@ -71,14 +71,16 @@ def export_price():
             'roll': g.ROLL_DAYS, 'rho': g.RHO, 'gamma': g.GAMMA, 'gammas': g.GAMMAS, 'local': g.LOCAL_DAYS}
 
 
-def export_robust():
-    """Second market: the number of covered hours of every test day, for both bidding zones and the six methods."""
-    out = {'names': g.ROBUST, 'z': {}}
-    for zone in ('RO', 'DE'):
-        days, Y, F, S, n0, Q = g.price_thresholds(zone)
-        out['z'][zone] = {'first': str(days[n0].date()), 'n': int(len(days) - n0),
-                          'hit': {k: (S[n0:] <= Q[k][n0:]).sum(1).astype(int).tolist() for k in g.ROBUST}}
-    return out
+def export_de():
+    """German case study: daily mean price, and for every method the covered hours, the summed finite widths and the
+    number of finite intervals of each test day."""
+    out, (days, Y, n0, dt, St, Qt) = g.price_case('DE')
+    m = {}
+    for k in g.PRICE_METHODS:
+        fin = np.isfinite(Qt[k])
+        m[k] = {'hit': (St[k] <= Qt[k]).sum(1).astype(int).tolist(), 'w': flat(np.where(fin, 2 * Qt[k], 0.0).sum(1), 1),
+                'nf': fin.sum(1).astype(int).tolist()}
+    return {'names': g.PRICE_METHODS, 'first': daily(days), 'n0': int(n0), 'pm': flat(Y.mean(1), 2), 'm': m}
 
 
 def export_enbpi():
@@ -124,7 +126,7 @@ def export_fm():
 
 
 if __name__ == '__main__':
-    D = {'alpha': g.ALPHA, 'split': export_split(), 'price': export_price(), 'robust': export_robust(), 'enbpi': export_enbpi(), 'aci': export_aci(),
+    D = {'alpha': g.ALPHA, 'split': export_split(), 'price': export_price(), 'de': export_de(), 'enbpi': export_enbpi(), 'aci': export_aci(),
          'load': export_load(), 'fm': export_fm()}
     s = json.dumps(D, separators=(',', ':'), allow_nan=False)
     with open(OUT, 'w') as fh:

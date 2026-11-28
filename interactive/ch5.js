@@ -391,33 +391,46 @@ function drawPid() {
     mq: nf(v('Quantile tracking').med, 0), mp: nf(v('Conformal PID').med, 0), mr: nf(v('Rolling window').med, 0), xa: nf(v('ACI').max, 0), xp: nf(v('Conformal PID').max, 0) }));
 }
 
-// ---------------------------------------------------------------- the comparison on a second market (Germany-Luxembourg)
-// coverage of a period and the lowest centred 90-day coverage whose centre lies in the period (pandas rolling(90, center=True))
-function robust(year) {
-  const RB = D.robust, W = 90, res = {};
-  ['RO', 'DE'].forEach(z => {
-    const Z = RB.z[z], t0 = Date.parse(Z.first), yr = i => new Date(t0 + i * 864e5).getUTCFullYear();
-    res[z] = RB.names.map(k => { const h = Z.hit[k]; let s = 0, n = 0, mn = Infinity;
-      const cs = [0]; for (let i = 0; i < h.length; i++) cs.push(cs[i] + h[i]);
-      for (let i = 0; i < h.length; i++) { const inP = !year || yr(i) === year;
-        if (inP) { s += h[i]; n += 24; }
-        const a = i - W / 2, b = i + W / 2;                       // window [i - 45, i + 44]
-        if (inP && a >= 0 && b <= h.length) mn = Math.min(mn, (cs[b] - cs[a]) / (24 * W)); }
-      return { cover: s / n, lmin: mn, days: n / 24 }; });
-  });
-  return res;
+// ---------------------------------------------------------------- German case study (Germany-Luxembourg), from daily aggregates
+const GE = D.de, GT0 = Date.parse(GE.first), gday = i => new Date(GT0 + i * 864e5).toISOString().slice(0, 10), gyr = i => +gday(GE.n0 + i).slice(0, 4);
+const GDAYS = GE.m['ACI'].hit.map((_, i) => gday(GE.n0 + i));
+// centred rolling coverage of w days (pandas rolling(w, center=True)): window [i - w/2, i + w/2 - 1] for even w
+function gLocal(k, w) { const h = GE.m[k].hit, cs = [0], a0 = Math.floor(w / 2), out = [];
+  for (let i = 0; i < h.length; i++) cs.push(cs[i] + h[i]);
+  for (let i = 0; i < h.length; i++) { const a = i - a0, b = a + w; out.push(a >= 0 && b <= h.length ? (cs[b] - cs[a]) / (24 * w) : null); }
+  return out; }
+function gEval(k, year) { const M = GE.m[k]; let s = 0, n = 0, w = 0, nf = 0;
+  for (let i = 0; i < M.hit.length; i++) if (!year || gyr(i) === year) { s += M.hit[i]; n += 24; w += M.w[i]; nf += M.nf[i]; }
+  return { cover: s / n, width: w / nf, days: n / 24 }; }
+const gmin = a => Math.min(...a.filter(v => v !== null)), gmax = a => Math.max(...a.filter(v => v !== null));
+function deDrift(w) { const lc = gLocal('Split conformal', w), i = lc.indexOf(gmin(lc));
+  return { lc, min: gmin(lc), max: gmax(lc), day: GDAYS[i], years: [2021, 2022, 2023, 2024, 2025, 2026].map(y => gEval('Split conformal', y).cover) }; }
+function drawDeDrift() {
+  const w = +$('gd-w').value, R = deDrift(w), all = GE.pm.map((_, i) => gday(i)), sm = GE.pm.map((_, i) => i < 3 || i > GE.pm.length - 4 ? null : (GE.pm.slice(i - 3, i + 4).reduce((a, b) => a + b, 0) / 7));
+  plot('gd-a', [{ x: all, y: sm, mode: 'lines', line: { color: K.blue, width: 1.3 }, name: 'Daily mean price, 7-day average', hovertemplate: '%{x}: %{y:.0f} EUR/MWh<extra></extra>' }],
+    lay({ showlegend: false, shapes: [{ type: 'rect', xref: 'x', yref: 'paper', x0: all[0], x1: all[GE.n0 - 1], y0: 0, y1: 1, fillcolor: K.amber, opacity: 0.3, line: { width: 0 } }],
+      xaxis: yearAx(1), yaxis: AX('Price (EUR/MWh)') }));
+  plot('gd-b', [{ x: GDAYS, y: R.lc.map(v => v === null ? null : 100 * v), mode: 'lines', line: { color: K.red, width: 1.8 }, name: 'Split conformal, calibrated on 2020', hovertemplate: '%{x}: %{y:.1f}%<extra></extra>' }],
+    lay({ shapes: [hline(90, K.navy, 'dash')], xaxis: yearAx(1, { range: [all[0], all[all.length - 1]] }), yaxis: AX('Local coverage (%)', { range: [0, 100] }) }));
+  out('gd-out', T.deDrift(w, R.years.map((c, i) => `${2021 + i} ${nf(100 * c, 1)}%`).join(', '), nf(100 * R.min, 1), dfmt(R.day), nf(100 * R.max, 1), nf(100 * gEval('Split conformal', 0).cover, 1)));
 }
-function drawRobust() {
-  const year = +$('rb-y').value, R = robust(year), nm = D.robust.names, colr = nm.map(k => COL[k]), lab = { RO: 'Romania', DE: 'Germany-Luxembourg' };
-  const panel = (id, key, xl) => plot(id, ['RO', 'DE'].map(z => ({ type: 'bar', orientation: 'h', name: lab[z], y: nm, x: R[z].map(r => 100 * r[key]),
-      marker: { color: colr, opacity: z === 'RO' ? 1 : 0.45 }, text: R[z].map(r => nf(100 * r[key], 1)), textposition: 'outside', cliponaxis: false,
-      hovertemplate: lab[z] + ', %{y}: %{x:.1f}%<extra></extra>' })),
-    lay({ barmode: 'group', showlegend: false, margin: { l: id === 'rb-a' ? 120 : 20, r: 30, t: 14, b: 44 }, shapes: [vref(90)],
-      xaxis: AX(xl, { range: [0, 118] }), yaxis: AX('', { autorange: 'reversed', showticklabels: id === 'rb-a' }) }));
-  panel('rb-a', 'cover', 'Coverage (%)');
-  panel('rb-b', 'lmin', 'Lowest 90-day coverage (%)');
-  const pr = z => nm.map((k, i) => `${low(k)} ${nf(100 * R[z][i].cover, 1)}%`).join(', '), pl = z => nm.map((k, i) => `${low(k)} ${nf(100 * R[z][i].lmin, 1)}%`).join(', ');
-  out('rb-out', T.robust(year ? String(year) : `${TYEARS[0]} to ${TYEARS[TYEARS.length - 1]}`, big(R.RO[0].days), pr('RO'), pr('DE'), pl('RO'), pl('DE')));
+function deCompare(year) { return GE.names.map(k => gEval(k, year)); }
+function drawDeCompare() {
+  const year = +$('gc-y').value, R = deCompare(year), nm = GE.names, c = R.map(r => 100 * r.cover), w = R.map(r => r.width), colr = nm.map(k => COL[k]);
+  plot('gc-a', [{ type: 'bar', orientation: 'h', y: nm, x: c, marker: { color: colr }, hovertemplate: '%{y}: %{x:.1f}%<extra></extra>' }, barText(nm, c.map(v => Math.max(v, 90) + 1), c.map(v => nf(v, 1) + '%'))],
+    lay({ showlegend: false, margin: { l: 120, r: 14, t: 14, b: 44 }, shapes: [vref(90)],
+      xaxis: AX('Coverage of the 90% interval (%)', { range: [Math.min(...c) < 45 ? 0 : 40, 112] }), yaxis: AX('', { autorange: 'reversed' }) }));
+  plot('gc-b', [{ type: 'bar', orientation: 'h', y: nm, x: w, marker: { color: colr }, text: w.map(v => nf(v, 0)), textposition: 'outside', cliponaxis: false }],
+    lay({ showlegend: false, xaxis: AX('Mean width of the finite intervals (EUR/MWh)', { range: [0, 1.18 * Math.max(...w)] }), yaxis: AX('', { autorange: 'reversed', showticklabels: false }) }));
+  out('gc-out', T.deCompare(year ? String(year) : '2021 to 2026', big(R[0].days), nm.map((k, i) => `${low(k)} ${nf(c[i], 1)}%`).join(', '), nm.map((k, i) => `${low(k)} ${nf(w[i], 0)}`).join(', ')));
+}
+const GLOC = ['Rolling window', 'ACI', 'Quantile tracking', 'Conformal PID', 'EnbPI'];
+function deLocal(w) { return GLOC.map(k => { const lc = gLocal(k, w); return { k, lc, min: gmin(lc), max: gmax(lc) }; }); }
+function drawDeLocal() {
+  const w = +$('gl-w').value, R = deLocal(w);
+  plot('gl-c', R.map(r => ({ x: GDAYS, y: r.lc.map(v => v === null ? null : 100 * v), mode: 'lines', name: r.k, line: { color: COL[r.k], width: 1.5 }, hovertemplate: r.k + ', %{x}: %{y:.1f}%<extra></extra>' })),
+    lay({ shapes: [hline(90, K.navy, 'dash')], xaxis: yearAx(1), yaxis: AX(`Local coverage, ${w} days (%)`) }));
+  out('gl-out', T.deLocal(w, R.map(r => `${low(r.k)} ${nf(100 * r.min, 1)}%`).join(', '), R.map(r => `${low(r.k)} ${nf(100 * r.max, 1)}%`).join(', ')));
 }
 
 // ---------------------------------------------------------------- 11-13. all methods on the prices
@@ -578,7 +591,9 @@ function init() {
   on(['ga-g', 'ga-h'], drawGamma); Pl('ga-play', 'ga-g', G8, 1500);
   on(['pi-h', 'pi-e'], drawPid); Pl('pi-play', 'pi-e', [0.01, 0.02, 0.05, 0.1, 0.2], 1300);
   on(['cp-y'], drawComparePrice); Pl('cp-play', 'cp-y', [0].concat(TYEARS), 1400);
-  on(['rb-y'], drawRobust); Pl('rb-play', 'rb-y', [0].concat(TYEARS), 1400);
+  on(['gd-w'], drawDeDrift); Pl('gd-play', 'gd-w', [30, 60, 90, 120, 180], 1200);
+  on(['gc-y'], drawDeCompare); Pl('gc-play', 'gc-y', [0, 2021, 2022, 2023, 2024, 2025, 2026], 1400);
+  on(['gl-w'], drawDeLocal); Pl('gl-play', 'gl-w', [30, 60, 90, 120, 180], 1200);
   on(['lo-w'], drawLocal); Pl('lo-play', 'lo-w', [30, 60, 90, 120, 180], 1200);
   on(['rg-k'], drawRegime); Pl('rg-play', 'rg-k', [1, 3, 7, 14, 28], 1300);
   on(['cl-w'], drawLoad); Pl('cl-play', 'cl-w', [28, 56, 91, 182, 364], 1500);
@@ -586,7 +601,7 @@ function init() {
   on(['fc-w', 'fc-m', 'fc-p'], drawFmCover); Pl('fc-play', 'fc-w', [7, 14, 28, 56, 91, 182], 1400);
   on(['mi-g'], drawMini); Pl('mi-play', 'mi-g', G8, 1400);
   [drawSplit, drawDrift, drawScoresYear, drawWeighted, drawEnbpi, drawEnbpiLocal, drawAci, drawAciAlpha, drawGamma, drawPid, drawComparePrice, drawLocal,
-    drawRegime, drawRobust, drawLoad, drawFmHour, drawFmCover, drawMini].forEach(f => f());
+    drawRegime, drawDeDrift, drawDeCompare, drawDeLocal, drawLoad, drawFmHour, drawFmCover, drawMini].forEach(f => f());
   // the pinned side menu narrows <main> without a window resize: redraw the charts at the new width
   const main = document.querySelector('main');
   if (main && typeof ResizeObserver !== 'undefined') {
@@ -595,7 +610,7 @@ function init() {
       tm = setTimeout(() => document.querySelectorAll('.chart.js-plotly-plot').forEach(c => Plotly.Plots.resize(c)), 150); }).observe(main);
   }
 }
-window.CH5 = { robust, cq, onlineCP, weightedCP, aciGC, rollCentre, split, drift, scoresYear, weighted, enbpi, enbpiLocal, aciRun, gammaRun, pidRun, comparePrice, localRun,
+window.CH5 = { deDrift, deCompare, deLocal, cq, onlineCP, weightedCP, aciGC, rollCentre, split, drift, scoresYear, weighted, enbpi, enbpiLocal, aciRun, gammaRun, pidRun, comparePrice, localRun,
   regime, loadRun, fmRun, mini, priceQ, priceM, evalM, byYear };
 if (typeof document !== 'undefined' && document.getElementById && document.getElementById('split')) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

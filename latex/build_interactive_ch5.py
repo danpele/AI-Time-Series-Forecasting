@@ -30,18 +30,20 @@ BLOCKS = [('split', 'aits_ch5_split', 'split'),
           ('enbpi', 'aits_ch5_enbpi', 'enbpi'), ('enbpi_local', 'aits_ch5_enbpi_local', 'enbpi'),
           ('aci', 'aits_ch5_aci', 'aci'), ('aci_alpha', 'aits_ch5_aci_alpha', 'aci'), ('gamma', 'aits_ch5_gamma', 'aci'),
           ('pid', 'aits_ch5_pid', 'pid'),
-          ('compare_price', 'aits_ch5_compare_price', 'compare'), ('local', 'aits_ch5_local', 'compare'),
-          ('regime', 'aits_ch5_regime', 'compare'), ('robust', 'aits_ch5_robust', 'compare'), ('compare_load', 'aits_ch5_compare_load', 'compare'),
-          ('fm_hour', 'aits_ch5_fm_hour', 'fm'), ('fm_cover', 'aits_ch5_fm_cover', 'fm'),
+          ('compare_price', 'aits_ch5_compare_price', 'ro'), ('local', 'aits_ch5_local', 'ro'),
+          ('regime', 'aits_ch5_regime', 'ro'),
+          ('de_drift', 'aits_ch5_de_drift', 'de'), ('de_compare', 'aits_ch5_de_compare', 'de'), ('de_local', 'aits_ch5_de_local', 'de'),
+          ('compare_load', 'aits_ch5_compare_load', 'fm'), ('fm_hour', 'aits_ch5_fm_hour', 'fm'), ('fm_cover', 'aits_ch5_fm_cover', 'fm'),
           ('mini', 'aits_ch5_mini', 'disc')]
 
 PFX = {'split': 'sp', 'drift': 'dr', 'scores_year': 'sy', 'weighted': 'we', 'enbpi': 'en', 'enbpi_local': 'el', 'aci': 'ac',
-       'aci_alpha': 'aa', 'gamma': 'ga', 'pid': 'pi', 'compare_price': 'cp', 'local': 'lo', 'regime': 'rg', 'robust': 'rb', 'compare_load': 'cl',
+       'aci_alpha': 'aa', 'gamma': 'ga', 'pid': 'pi', 'compare_price': 'cp', 'local': 'lo', 'regime': 'rg', 'de_drift': 'gd', 'de_compare': 'gc', 'de_local': 'gl', 'compare_load': 'cl',
        'fm_hour': 'fh', 'fm_cover': 'fc', 'mini': 'mi'}
 
 SECTIONS = dict(split='Split conformal prediction', exch='Exchangeability and its failure', enbpi='Case study: EnbPI',
                 aci='Case study: adaptive conformal inference', pid='Quantile tracking and conformal PID control',
-                compare='Coverage under drift: comparison of the methods', fm='Conformalising foundation-model quantiles',
+                ro='Case study: Romanian day-ahead prices', de='Case study: German–Luxembourg day-ahead prices',
+                fm='Day-ahead load and foundation-model quantiles',
                 disc='AI for scientific discovery')
 
 L = dict(h1='Chapter 5 · Conformal prediction for time series',
@@ -86,8 +88,10 @@ def widgets():
                + play('ga'), charts('ga-a', 'ga-b')),
      'pid': (select('pi-h', 'Hour', HOURS, '18') + slider('pi-e', 'Step η of quantile tracking, as a share of the largest calibration score', 0.01, 0.2, 0.01, 0.05)
              + play('pi'), charts('pi-c')),
-     'robust': (select('rb-y', 'Test period', [('0', '2021 to 2026')] + [(str(y), str(y)) for y in range(2021, 2027)], '0')
-                + play('rb'), charts('rb-a', 'rb-b')),
+     'de_drift': (slider('gd-w', 'Window of the local coverage (days)', 30, 180, 10, 90) + play('gd'), stack('gd-a', 'gd-b')),
+     'de_compare': (select('gc-y', 'Test period', [('0', '2021 to 2026')] + [(str(y), str(y)) for y in range(2021, 2027)], '0')
+                    + play('gc'), charts('gc-a', 'gc-b')),
+     'de_local': (slider('gl-w', 'Window of the local coverage (days)', 30, 180, 10, 90) + play('gl'), charts('gl-c')),
      'compare_price': (select('cp-y', 'Test period', [('0', '2021 to 2026')] + [(str(y), str(y)) for y in range(2021, 2027)], '0')
                        + play('cp'), charts('cp-a', 'cp-b')),
      'local': (slider('lo-w', 'Window of the local coverage (days)', 30, 180, 10, 90) + play('lo'), charts('lo-c')),
@@ -107,6 +111,7 @@ def _qa():
     f = lambda x, d=0: f'{x:,.{d}f}'                                       # noqa: E731
     p = lambda x, d=1: f'{100 * x:.{d}f}%'                                 # noqa: E731
     sp, dr, we, en, ac, ga, pi = NUM['split'], NUM['drift'], NUM['weighted'], NUM['enbpi'], NUM['aci'], NUM['gamma'], NUM['pid']
+    de = NUM['de']
     cp, cl, lp, fm, mi = NUM['compare']['price'], NUM['compare']['load'], NUM['compare']['load_pooled'], NUM['fm']['m'], NUM['mini']
     em, nv, bt = en['m'], ac['NVIDIA'], ac['Bitcoin']
     return {
@@ -163,12 +168,21 @@ def _qa():
              f"{p(pi['Quantile tracking']['cover'])}. The rolling quantile lags behind the scores ({p(pi['Rolling window']['cover'])}); "
              f"ACI jumps to high quantiles of the stored scores (largest threshold {f(pi['ACI']['q_max'])} EUR/MWh, coverage "
              f"{p(pi['ACI']['cover'])})."),
-     'robust': ('Does the ranking of the methods depend on the market?',
-                f"No. With the same design on the Germany-Luxembourg prices, split conformal covers {p(NUM['robust']['DE']['m']['Split conformal']['cover'])} "
-                f"(Romania {p(NUM['robust']['RO']['m']['Split conformal']['cover'])}), the rolling window {p(NUM['robust']['DE']['m']['Rolling window']['cover'])} "
-                f"({p(NUM['robust']['RO']['m']['Rolling window']['cover'])}) and ACI {p(NUM['robust']['DE']['m']['ACI']['cover'])} "
-                f"({p(NUM['robust']['RO']['m']['ACI']['cover'])}); the lowest 90-day coverage of ACI is {p(NUM['robust']['DE']['m']['ACI']['local_min'])} "
-                f"and {p(NUM['robust']['RO']['m']['ACI']['local_min'])}."),
+     'de_drift': ('Does the interval calibrated on 2020 fail on the German prices as it did on the Romanian ones?',
+                  f"Yes. It covers {p(de['m']['Split conformal']['cover'])} of the hours from 2021 to 2026 (Romania "
+                  f"{p(de['ro']['m']['Split conformal']['cover'])}) and {p(de['m']['Split conformal']['year']['2022'])} in 2022; the 0.9 quantile "
+                  f"of the errors rose from {f(de['q90']['2020'])} EUR/MWh in 2020 to {f(de['q90']['2022'])} in 2022."),
+     'de_compare': ('Is the ranking of the methods on the German prices the same as on the Romanian prices?',
+                    f"Yes. ACI covers {p(de['m']['ACI']['cover'])} (Romania {p(de['ro']['m']['ACI']['cover'])}), the PID controller "
+                    f"{p(de['m']['Conformal PID']['cover'])} ({p(de['ro']['m']['Conformal PID']['cover'])}), the rolling window "
+                    f"{p(de['m']['Rolling window']['cover'])} ({p(de['ro']['m']['Rolling window']['cover'])}) and split conformal "
+                    f"{p(de['m']['Split conformal']['cover'])} ({p(de['ro']['m']['Split conformal']['cover'])}). The intervals are narrower: "
+                    f"{f(de['m']['ACI']['width'])} against {f(de['ro']['m']['ACI']['width'])} EUR/MWh for ACI."),
+     'de_local': ('When is the coverage of ACI lowest in each market?',
+                  f"On the German prices at the start of the crisis: {p(de['m']['ACI']['local_min'])} in the 90-day window around "
+                  f"{MONTHS[int(de['m']['ACI']['local_min_day'][5:7]) - 1]} {de['m']['ACI']['local_min_day'][:4]}. On the Romanian prices the lowest "
+                  f"window, {p(de['ro']['m']['ACI']['local_min'])}, lies around {MONTHS[int(de['ro']['m']['ACI']['local_min_day'][5:7]) - 1]} "
+                  f"{de['ro']['m']['ACI']['local_min_day'][:4]}."),
      'compare_price': ('Which methods reach the 90% target on the prices, and at what width?',
                        f"The feedback methods and the weighted calibration: ACI {p(cp['ACI']['cover'])}, quantile tracking "
                        f"{p(cp['Quantile tracking']['cover'])}, conformal PID {p(cp['Conformal PID']['cover'])}, weighted "
@@ -254,12 +268,15 @@ TEXT_JS = r"""window.CH5_TEXT = {
     `Hour ${h}, ${a} to ${b}, coverage: rolling window ${o.cr}, ACI ${o.ca}, quantile tracking ${o.cq}, conformal PID ${o.cp}`,
     `Median threshold (EUR/MWh): rolling window ${o.mr}, quantile tracking ${o.mq}, conformal PID ${o.mp}; largest threshold: ACI ${o.xa}, conformal PID ${o.xp}`,
     `Quantile tracking: η = ${o.f} × the largest calibration score = ${o.eta} EUR/MWh; the threshold rises by ${o.up} after a miss and falls by ${o.down} after a covered hour`],
-  robust: (period, days, cr, cd, lr, ld) => [
-    `${period}, ${days} test days in each market; full bars: Romania, light bars: Germany-Luxembourg`,
-    `Coverage of the 90% interval, Romania: ${cr}`,
-    `Germany-Luxembourg: ${cd}`,
-    `Lowest coverage of a centred 90-day window, Romania: ${lr}`,
-    `Germany-Luxembourg: ${ld}`],
+  deDrift: (w, years, mn, day, mx, all) => [
+    `Germany-Luxembourg, calibration on the 366 days of 2020. Coverage of the 90% interval by year: ${years}; 2021 to 2026: ${all}%`,
+    `Coverage in a centred window of ${w} days: lowest ${mn}%, around ${day}; highest ${mx}%`],
+  deCompare: (period, days, cov, wid) => [
+    `Germany-Luxembourg, ${period}, ${days} days. Coverage of the 90% interval: ${cov}`,
+    `Mean width of the finite intervals (EUR/MWh): ${wid}`],
+  deLocal: (w, mins, maxs) => [
+    `Germany-Luxembourg, lowest coverage of a centred window of ${w} days: ${mins}`,
+    `Highest: ${maxs}`],
   comparePrice: (period, days, cov, wid) => [
     `${period}, ${days} days. Coverage of the 90% interval: ${cov}`,
     `Mean width of the finite intervals (EUR/MWh): ${wid}`],

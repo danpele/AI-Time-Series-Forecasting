@@ -55,6 +55,7 @@ Reused: ch1_pylon_predelus.jpg (Chapter 1), ch2_walmart.jpg (Chapter 2).
 | File | Source | Author | Licence |
 |---|---|---|---|
 | ch5_royal_holloway.jpg | https://commons.wikimedia.org/wiki/File:Founder%27s_Building,_Royal_Holloway,_University_of_London_-_Diliff.jpg | Diliff (2015) | CC BY-SA 3.0 |
+| ch5_eex.jpg | https://commons.wikimedia.org/wiki/File:City-Hochhaus_Leipzig_EEX.jpg | Dirk Bindmann (2022) | CC BY-SA 4.0 |
 | ch5_candes.jpg | https://commons.wikimedia.org/wiki/File:Emmanuel_Cand%C3%A8s_in_2026_02.jpg | Cmichel67 (2026) | CC BY-SA 4.0 |
 | ch5_nvidia.jpg | https://commons.wikimedia.org/wiki/File:NVIDIA_Headquarters.jpg | Coolcaesar (2018) | CC BY-SA 4.0 |
 | ch5_governor.jpg | https://commons.wikimedia.org/wiki/File:Boulton_and_Watt_centrifugal_governor-MJ.jpg | Mirko Junge (2008) | CC BY 3.0 |

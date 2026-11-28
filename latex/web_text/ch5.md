@@ -35,23 +35,24 @@ Daily mean Romanian day-ahead price, 7-day average, with the calibration year 20
 - Case study: EnbPI | The bootstrap ensemble with leave-one-out residuals of Xu and Xie, replicated on the Romanian hourly load.
 - Case study: adaptive conformal inference | The update of the miscoverage level of Gibbs and Candès, its long-run bound, and the replication on NVIDIA and Bitcoin.
 - Quantile tracking and conformal PID control | Feedback applied to the threshold itself, with an integrator and a forecaster of the scores.
-- Coverage under drift: comparison of the methods | Seven methods on the prices and five on the load: local coverage, regimes, tests of the misses, delayed feedback.
-- Conformalising foundation-model quantiles | Zero-shot deciles of Chronos-2, TimesFM 2.5 and TiRex on the load, calibrated by hour.
+- Case study: Romanian day-ahead prices | Seven methods on the same scores: coverage, width, interval score, local coverage, regimes, tests of the misses.
+- Case study: German–Luxembourg day-ahead prices | The same design on a second market, and a comparison of the two markets.
+- Day-ahead load and foundation-model quantiles | Delayed feedback and thresholds by hour on the load; zero-shot deciles of Chronos-2, TimesFM 2.5 and TiRex, calibrated by hour.
 - AI for scientific discovery | Which guarantee matters for a decision, and what the human checks in an assistant's claim of coverage.
 
-## Today's question {h=cf7c864b}
+## Today's question {h=d54a43a1}
 The question of the chapter is whether a forecast interval can be trusted, that is, whether an interval announced at 90% contains the outcome in about 90% of the cases. Chapter 4 showed that the answer depends on how the interval was built. The spread that quantile LightGBM learned on its training rows was too small for new days, whereas the past out-of-sample errors of the point forecast described the new errors well.
 
 Conformal prediction formalises the second route. The forecaster is treated as given, its errors on cases outside the training set are collected, and a quantile of these errors calibrates the interval. The reward is a coverage guarantee that requires no model of the data. Its single assumption is exchangeability, a symmetry condition on the calibration cases and the new case.
 
 Forecast errors of time series violate that condition, and most of the chapter is about what can be done then. Weighted, adaptive and ensemble versions of conformal prediction restore coverage under drift, each with a guarantee of a different kind. All of them are tested on real series: Romanian day-ahead electricity prices, the Romanian load, and the volatility of NVIDIA and Bitcoin.
 
-## Roadmap of the chapter {h=bc6ce58d}
+## Roadmap of the chapter {h=c630802e}
 The chapter has three parts. The first section presents the guarantee and its assumption: split conformal prediction, exchangeability and the coverage theorem with its proof.
 
 The next four sections treat the failure of the assumption in time series and the repairs. Section 2 documents the failure on electricity prices and introduces weighted calibration with the coverage-gap bound of @BarberEtAl2023. Sections 3 and 4 are case studies of two landmark papers, EnbPI of @XuXie2021 and adaptive conformal inference of @GibbsCandEs2021, each replicated with its published specification. Section 5 presents quantile tracking and conformal PID control.
 
-The last part is evidence and application. Section 6 runs all methods on the same price and load scores, Section 7 calibrates the quantiles of three foundation models, and Section 8 discusses how AI tools fit into research on the open question of the chapter.
+The last part is evidence and application. Sections 6 and 7 are two case studies that run all methods on the same scores, first on the Romanian and then on the German–Luxembourg day-ahead prices. Section 8 treats the day-ahead load and calibrates the quantiles of three foundation models, and Section 9 discusses how AI tools fit into research on the open question of the chapter.
 
 ## Prerequisites for Today (1/2) {h=8d95c87a}
 The load forecasts follow the day-ahead protocol of Chapter 1. A forecast is issued at 12:00 of day $d-1$ for the 24 hours of day $d$, the origins roll forward day by day, and no information from the test period enters the features, the scaling or the model selection. The same discipline will apply to calibration: every threshold of this chapter is computed from scores that were known at the issue time.
@@ -70,8 +71,8 @@ The first two outcomes are theoretical. A reader should be able to state the spl
 
 The other outcomes are applied. They cover the use of EnbPI, adaptive conformal inference (ACI), quantile tracking and conformal PID control with the specifications of @XuXie2021 and @GibbsCandEs2021; the evaluation of intervals under drift by local coverage, width, the interval score and tests of the sequence of misses; and the calibration of the zero-shot quantiles of a foundation model on the Romanian load.
 
-## Data used in this chapter {h=627a819f}
-Four data sets carry the chapter. The hourly Romanian day-ahead electricity price, from 1 October 2018 to 12 November 2026, is published by Energy-Charts (Fraunhofer ISE) from the ENTSO-E transparency data. It contains the energy crisis of 2021 to 2023 and serves to study drift with every method. The hourly day-ahead price of the Germany–Luxembourg bidding zone over the same period, published by Energy-Charts from the data of Bundesnetzagentur, SMARD.de, serves as a second market on which the comparison of the methods is repeated. The hourly Romanian load from 1 January 2023, from Energy-Charts and the ENTSO-E transparency data, is used for split conformal prediction, EnbPI and the foundation models. The daily open prices of NVIDIA, from 22 January 1999, and of Bitcoin, from 17 September 2014, come from EODHD and are used for adaptive conformal inference.
+## Data used in this chapter {h=ba58508f}
+Four data sets carry the chapter. The hourly Romanian day-ahead electricity price, from 1 October 2018 to 12 November 2026, is published by Energy-Charts (Fraunhofer ISE) from the ENTSO-E transparency data. It contains the energy crisis of 2021 to 2023 and serves to study drift with every method. The hourly day-ahead price of the Germany–Luxembourg bidding zone over the same period, published by Energy-Charts from the data of Bundesnetzagentur, SMARD.de, is the subject of a second case study with the same design. The hourly Romanian load from 1 January 2023, from Energy-Charts and the ENTSO-E transparency data, is used for split conformal prediction, EnbPI and the foundation models. The daily open prices of NVIDIA, from 22 January 1999, and of Bitcoin, from 17 September 2014, come from EODHD and are used for adaptive conformal inference.
 
 Every interval in the chapter is evaluated out of sample. The scores that calibrate the interval of a target day come from days before that day, and for the day-ahead load from days whose outcomes were already observed when the forecast was issued.
 
@@ -176,7 +177,7 @@ Two calibrated 90% intervals of the load can be compared, both calibrated on the
 
 Both intervals are valid, and the second is the better forecast. The width of CQR follows the hour and the day, narrower at night and wider at midday, where the load is harder to forecast, while the absolute-residual interval has the same width at every hour. An interval that places its width where the errors are large achieves a lower interval score at the same coverage. The quantile model, although badly calibrated in its raw form, has learned a useful shape, and calibration corrects only its level.
 
-## Marginal and conditional coverage {h=2271ff32}
+## Marginal and conditional coverage {h=e70604a7}
 The coverage theorem is marginal: it is an average over all cases and all calibration sets. A user usually wants more, namely conditional coverage,
 
 $$ P\left(Y_{n+1} \in \hat C_n(X_{n+1}) \mid X_{n+1} = x\right) \ge 1 - \alpha \quad \text{for all } x , $$ {#eq:conditional}
@@ -559,7 +560,7 @@ The derivative term, the scorecaster, anticipates predictable changes of the sco
 
 ACI appears in this framework as a special case. It is quantile tracking applied to the level instead of the threshold, the update @eq:aci having the same form as @eq:qt with $\alpha_t$ in the place of $q_t$ and the sign reversed, since a miss lowers the level and raises the threshold.
 
-## Recap: quantile tracking and PID control {h=be5303ac}
+## Recap: quantile tracking and PID control {h=955bf3a3}
 Quantile tracking applies the feedback to the threshold instead of the level, $q_{t+1} = q_t + \eta(\mathrm{err}_t - \alpha)$. For bounded scores the long-run miss rate converges to $\alpha$ with the bound $(b+\eta)/(\eta T)$, under no distributional assumption, and the threshold is always finite. The integrator and the scorecaster refine the tracker, with faster recovery after a break and thresholds that follow the scores.
 
 The methods of the chapter have so far been shown on different data. The next section runs all of them on the same scores, of the prices and of the load, and compares coverage and width.
@@ -567,15 +568,17 @@ The methods of the chapter have so far been shown on different data. The next se
 ## @end
 The control view unifies the online methods. ACI, quantile tracking and the PID controller are feedback rules driven by the same signal, $\mathrm{err}_t - \alpha$, and they share the same type of guarantee, a long-run miss rate obtained from the boundedness of an accumulator. They differ in the variable they move and in how much structure of the scores they use.
 
-# Coverage under drift: comparison of the methods
-The previous sections introduced the methods one at a time, each on the data of its own study. This section asks which method keeps coverage under drift at the lowest width, on the same streams of scores. It defines the measures and tests used for the comparison, applies seven methods to the electricity prices and five to the Romanian load, and treats two practical points: the delay of the feedback in day-ahead forecasting and the choice between one pooled threshold and one threshold per hour.
+# Case study: Romanian day-ahead prices
+The previous sections introduced the methods one at a time, each on the data of its own study. This section asks which method keeps coverage under drift at the lowest width, on the same streams of scores. It is the first of two case studies on day-ahead prices: it defines the measures and tests used for the comparison and applies seven methods to the Romanian prices, the series on which the failure of a fixed calibration set was documented in Section 2.
 
-## Design of the comparison {h=733f015d}
+## The Romanian market and the design of the comparison {h=2fae5ce2}
+The Romanian market went through the regime change described in Section 2. The mean price was 39 EUR/MWh in 2020, 265 EUR/MWh in 2022 and 104 EUR/MWh in 2024, and the 0.9 quantile of the errors of the expert model moved from 13 to 95 and then 48 EUR/MWh. Neither the level nor the scale of the errors returned to the values of the calibration year.
+
 The comparison on the Romanian prices uses 2142 test days from 2021 to 2026. All methods receive the same scores, the absolute errors of the expert model, as one stream per hour of the day, and every method is initialised on the scores of 2020. Differences in the results are then due to the calibration method alone, since the point forecast and the score are common.
 
 Seven methods are compared: split conformal prediction with the fixed calibration of 2020, the rolling window, the weighted calibration, ACI, quantile tracking, conformal PID control and EnbPI. EnbPI is the exception to the common design, because it brings its own forecaster: 30 ridge models with the regressors of the expert model, fitted on bootstrap samples of the days before 2021 and never refitted. Its results therefore combine the effect of the sliding residual window with the effect of a point forecast that is not updated.
 
-## Coverage and width of seven methods on the prices {h=297d6203}
+## Coverage and width of seven methods on the Romanian prices {h=952a6c62}
 The chart summarises the comparison for the 90% intervals of the price over 2021 to 2026. The left panel gives the coverage of all hours for each method, with the nominal level as a reference, and the right panel the mean width of the intervals.
 
 The two panels have to be read jointly. A method is acceptable when its coverage is close to 90%, and among acceptable methods the narrower interval is preferred. The fixed calibration has by far the narrowest interval and a coverage far below the target, so its width cannot be compared with the others. The widths are means over the finite intervals.
@@ -611,13 +614,13 @@ The independence test of @Christoffersen1998 asks whether a miss changes the pro
 
 The two tests address different failures. An interval can have the correct number of misses and still deliver them in clusters, which matters for a user who must survive a run of bad days. Under drift the cluster is the typical failure: the misses concentrate in the weeks after a change of the error law. In the comparison the tests are applied to each of the 24 hourly streams, and the result is the number of hours in which the null hypothesis is rejected at the 5% level.
 
-## Local coverage of the adaptive methods on the prices {h=a4eba00f}
+## Local coverage of the adaptive methods on the Romanian prices {h=50183e78}
 The chart shows the local coverage @eq:localcov of five methods on the prices, in a centred window of 90 days with all hours pooled. Split conformal prediction and the weighted calibration were shown in Section 2; the lines here are those of the rolling window, EnbPI and the three feedback methods.
 
 The reader should look at three periods: the onset of the crisis in the second half of 2021, when the errors rise; the year 2023, when they fall; and the calmer years after it. A method with good local coverage has a line that stays near 90% in all three.
 
-## Interpretation of the local coverage of the methods {h=fd1d86a8}
-Every method dips at the start of the crisis. The lowest 90-day window has a coverage of 75.3% for ACI, 75.6% for the PID controller and 74.2% for quantile tracking. Feedback needs misses in order to react, so some under-coverage after a break is the cost of learning about it. The window methods dip much deeper, to 57.5% for the rolling window and 37.8% for EnbPI.
+## Interpretation of the local coverage of the methods {h=0e8ef57a}
+Every method has windows far below 90%. The lowest 90-day window has a coverage of 75.3% for ACI, 75.6% for the PID controller and 74.2% for quantile tracking. For quantile tracking it lies around November 2021, at the start of the crisis; for ACI it lies around July 2024, long after it. Feedback needs misses in order to react, so some under-coverage after a break is the cost of learning about it. The window methods dip much deeper, to 57.5% for the rolling window and 37.8% for EnbPI.
 
 Over-coverage follows. In 2023 the thresholds learned in the crisis stay too wide for the falling errors, and the local coverage of all methods rises above the target.
 
@@ -633,22 +636,82 @@ Coverage depends on the regime. The rolling window covers 90.1% of the hours on 
 
 The feedback methods are more even. ACI covers 90.6%, 90.6% and 88.1% in the three regimes, and the PID controller 91.6%, 90.4% and 85.3%. Their reaction to recent misses gives them a degree of conditional validity with respect to recent volatility, although none of their guarantees promises it.
 
-The tests of the misses complete the picture. The test of unconditional coverage is rejected in 0 of 24 hours for ACI and in all 24 for the rolling window, so the miss rate of ACI is not separated from 10% by this test in any hourly stream. Independence is rejected at the 5% level in 24 of 24 hours for ACI and in 9 of 24 for the PID controller. The misses of ACI still cluster: its long-run rate is correct, and its misses arrive in runs. The scorecaster of the PID controller, which anticipates persistent scores, removes much of this dependence.
+The tests of the misses complete the picture. The test of unconditional coverage is rejected in 0 of 24 hours for ACI and in all 24 for the rolling window, so the miss rate of ACI is not separated from 10% by this test in any hourly stream. Independence is rejected at the 5% level in 24 of 24 hours for ACI and in 9 of 24 for the PID controller. The misses of ACI still cluster: its long-run rate is correct, and its misses arrive in runs. The scorecaster of the PID controller, which anticipates persistent scores, reduces this dependence without removing it: independence is still rejected in 9 of the 24 hours.
 
-## The comparison on Romanian and German prices {h=a9a0e996}
-A result obtained on one series may reflect the particular history of that series. The comparison is therefore repeated on a second market, the day-ahead prices of the Germany–Luxembourg bidding zone, with nothing changed in the design: the same expert model refitted every day on 364 days, the same calibration year 2020, the same 2142 test days from 2021 to 2026 and the same settings of the six online methods.
+## Question for the room #4 {h=1a889cfd}
+A paper reports a coverage of 90.1% for a conformal method on a test set of five years. The question is which further numbers decide whether the intervals are usable.
 
-The left panel shows the coverage of the 90% intervals over the whole test period, with full bars for Romania and light bars for Germany–Luxembourg. The right panel shows, for each method, the lowest coverage of a centred 90-day window, which measures how far a method falls behind in its worst period.
+## Answer #4 {h=eaf432b1}
+Coverage over time, coverage within groups, and width. The local coverage shows the lowest window in addition to the mean; on the prices a method with 89.8% on average had a window at 75.3%. Coverage by hour, season or volatility regime shows whether the average hides groups with far lower coverage, as the pooled threshold on the load did at midday.
 
-## Interpretation of the second market {h=270e9ff6}
-The two markets went through the same crisis. The mean price rose from 39 EUR/MWh in 2020 to 265 EUR/MWh in 2022 in Romania, and from 30 to 235 EUR/MWh in Germany–Luxembourg. They differ in other respects: prices are negative in 1.0% of the hours since 2021 in Romania and in 3.9% in Germany–Luxembourg.
+The mean width and the interval score, compared with a baseline, show whether the coverage was obtained with informative intervals. The share of infinite or empty sets belongs to the same check, since an adaptive method can reach its long-run rate with sets that carry no information.
 
-The ranking of the methods is the same on both. Split conformal prediction with a fixed calibration set covers 41.1% of the Romanian hours and 47.4% of the German ones, and the rolling window 86.6% and 86.8%. ACI covers 89.8% and 89.6%, and the PID controller 89.1% and 89.2%. The lowest 90-day windows are also close: 75.3% and 76.0% for ACI, 57.5% and 47.0% for the rolling window.
+## Recap: the Romanian case study {h=dab245b3}
+Static calibration failed on the Romanian prices and the feedback methods held: 41.1% for split conformal prediction against 89.8% for ACI and 89.1% for the PID controller. No method was valid in every window, and the lowest 90-day coverage of ACI was 75.3%.
 
-The clustering of the misses is found on the second market as well: the independence test rejects for ACI in 24 of the 24 German hourly streams. The conclusions of the section, the failure of a fixed calibration set, the delay of equal-weight windows and the long-run validity of the feedback methods together with their local shortfalls, do not depend on the choice of the market.
+Coverage also depends on the volatility regime, and the misses of every method cluster. The next section repeats the design on a second market, the day-ahead prices of Germany–Luxembourg.
+
+## @end
+On common scores, the ranking of the methods under drift is clear. A fixed calibration set fails, equal-weight windows adapt with a long delay, and weights and feedback restore the average coverage at similar widths. The remaining differences appear in the local coverage, in the coverage by regime and in the clustering of the misses, where the methods that use the dependence of the scores do best. An average coverage near the nominal level is a necessary property of a usable interval, and the section has shown how much it can leave undetected.
+
+# Case study: German–Luxembourg day-ahead prices
+A result obtained on one series may reflect the particular history of that series. This section is a second case study with the design of the first one, on the day-ahead prices of the Germany–Luxembourg bidding zone. It presents the market and its regime change, the failure of a fixed calibration set, the comparison of the seven methods and their local coverage, and then compares the two markets.
+
+## The German–Luxembourg market {h=e4e07c15}
+The second series is the hourly day-ahead price of the Germany–Luxembourg bidding zone over the same period as the Romanian one. Prices fall below zero in 3.9% of the hours since 2021, against 1.0% in Romania, and the hourly price ranges from -500 to 936 EUR/MWh.
+
+The market went through the same regime change. The mean price was 30 EUR/MWh in 2020, 235 EUR/MWh in 2022 and 79 EUR/MWh in 2024. The design is that of the Romanian case study: the expert model refitted every day on 364 days, calibration on 2020, 2142 test days from 2021 to 2026 and the same seven methods with the same settings. Any difference in the results is then due to the market.
+
+## A fixed calibration set on the German prices {h=26c699d5}
+The chart has the layout of the Romanian one in Section 2. The top panel shows the daily mean price as a 7-day average, with the calibration year 2020 shaded. The bottom panel shows the coverage, in a centred 90-day window, of the 90% split conformal interval whose thresholds, one per hour, are computed on the scores of 2020 and then kept fixed.
+
+## Interpretation of the German drift {h=4b3cc905}
+The scores drift as in Romania. The 0.9 quantile of the absolute errors is 15 EUR/MWh in 2020 and 97 EUR/MWh in 2022, a factor of 6.7, against a factor of 7.5 in Romania.
+
+The fixed interval fails in the same way. It covers 64.7% of the hours in 2021, 24.9% in 2022 and 53.1% in 2024, and its lowest 90-day window has a coverage of 18.3%.
+
+Its thresholds are slightly larger than the Romanian ones, between 6.2 and 21.7 EUR/MWh by hour against 4.2 to 17.6, because the errors of 2020 were larger. This is why the coverage over the test period, 47.4%, is somewhat higher than the 41.1% of Romania, although both are far from the nominal level.
+
+## Coverage and width of seven methods on the German prices {h=a35fcd7d}
+The chart gives, for the seven methods, the coverage of the 90% intervals over all hours from 2021 to 2026 on the left and the mean width of the finite intervals on the right, as in the Romanian case study.
+
+## Interpretation of the German comparison {h=c7f33fb8}
+The feedback methods and the weighted calibration reach the target: ACI covers 89.6%, quantile tracking 89.1%, the PID controller 89.2% and the weighted calibration 89.5%. The window methods fall short, with 86.8% for the rolling window, 82.1% for EnbPI without refit and 47.4% for split conformal prediction.
+
+The widths of the valid methods lie between 104 EUR/MWh for the PID controller and 114 EUR/MWh for ACI. The interval score, which combines width and misses, is 157 EUR/MWh for the PID controller, 161 for quantile tracking, 162 for the weighted calibration and 164 for ACI, against 174 for the rolling window, 228 for EnbPI and 305 for split conformal prediction.
+
+## Local coverage of the adaptive methods on the German prices {h=fd6fda47}
+The chart shows the coverage of five methods in a centred window of 90 days, with all hours pooled, over the test period.
+
+## Interpretation of the German local coverage {h=eb7d81d8}
+On this market the lowest windows come at the start of the crisis: 76.0% for ACI around September 2021 and 74.8% for the PID controller around October 2021. The window methods dip much deeper, to 47.0% for the rolling window and 31.8% for EnbPI.
+
+Of the 71 months of the test period, the coverage is below 85% in 20 months for ACI, 16 for the PID controller, 22 for the rolling window and 67 for split conformal prediction. The test of unconditional coverage rejects in 0 of the 24 hourly streams for ACI and in 24 for the rolling window; the independence test rejects in 24 of 24 for ACI and in 7 for the PID controller. The misses cluster here as they do in Romania.
+
+## The two markets compared {h=c97eb3de}
+The table sets the two case studies next to each other: for each method, the coverage of the 90% interval from 2021 to 2026, the mean width in EUR/MWh and the lowest coverage of a 90-day window, in Romania and in Germany–Luxembourg.
+
+## Interpretation of the two markets {h=ff13448f}
+The ranking of the methods is the same in both markets: the feedback methods and the weights are near 90%, the equal-weight windows are below, and the fixed calibration set is far below.
+
+Three things differ. The fixed set fails more in Romania, 41.1% against 47.4%, because the errors of the calibration year were smaller there: the 0.9 quantile of 2020 is 13 EUR/MWh against 15. The intervals are wider in Romania, 120 against 114 EUR/MWh for ACI, in line with the larger error of the point model, 25.4 against 24.5 EUR/MWh. And the worst period of ACI differs: 75.3% around July 2024 in Romania, 76.0% around September 2021 in Germany–Luxembourg, which points to a second break in the Romanian errors after the crisis.
+
+## Recap: the German case study {h=3e0f84ce}
+The findings do not depend on one market: on the German prices the fixed set covers 47.4%, ACI 89.6% and the PID controller 89.2%. What differs with the market is the level: the width of the intervals, the size of the failure of the fixed set and the date of the worst window.
+
+Both markets show long-run validity with local shortfalls, with a lowest 90-day coverage of ACI of 75.3% and 76.0%. The next section turns to the day-ahead load, where the feedback is delayed, and to the quantiles of pretrained models.
+
+## @end
+Two markets with different price levels, different shares of negative prices and different errors of the same point model give the same conclusions about the methods. The differences between them are differences of degree, and each can be traced to a number: the size of the calibration errors, the error of the point forecast, the timing of the breaks in the scores.
+
+# Day-ahead load and foundation-model quantiles
+The last empirical section moves from prices to the Romanian day-ahead load. It first treats two practical points that the prices did not raise, the delay of the feedback in day-ahead forecasting and the choice between one pooled threshold and one threshold per hour. It then asks whether the zero-shot quantiles of three foundation models are calibrated on the load: it examines the coverage by hour, checks the overlap between the pretraining data and the evaluation period, applies online conformalized quantile regression per hour, and compares the calibrated intervals with those of a trained model.
+
+## Intervals for the day-ahead load {h=1d231211}
+The section has two questions: what changes when the last outcome is not yet known at the time of the forecast, and whether zero-shot quantiles are calibrated on the Romanian load. For the first, the online methods are applied to the absolute errors of the pooled LightGBM of Chapter 3, with scores from 10 January 2024 for calibration and 681 test days from 1 January 2025. For the second, the quantiles of three foundation models are examined by hour and then calibrated by hour.
 
 ## Online conformal methods on the Romanian load {h=fedbf71e}
-The second comparison uses the Romanian day-ahead load, with the absolute errors of the pooled LightGBM as scores, over 681 forecast days from 1 January 2025. The left panel gives the coverage and the mean width of the 90% intervals of five methods: split conformal prediction, the rolling window, the weighted calibration, ACI and quantile tracking, each with one stream of scores per hour.
+The comparison on the load uses the Romanian day-ahead load, with the absolute errors of the pooled LightGBM as scores, over 681 forecast days from 1 January 2025. The left panel gives the coverage and the mean width of the 90% intervals of five methods: split conformal prediction, the rolling window, the weighted calibration, ACI and quantile tracking, each with one stream of scores per hour.
 
 The right panel addresses a design choice. It shows the coverage by hour of the day of a rolling-window calibration in two versions, one threshold pooled over the 24 hours and one threshold per hour. The pooled version has 24 times as many scores per threshold; the per-hour version calibrates each hour on its own errors.
 
@@ -666,26 +729,7 @@ Every update must be shifted accordingly. ACI becomes $\alpha_d = \alpha_{d-1} +
 
 The prices need no delay, because the prices of day $d-1$ are published on day $d-2$ and are known when the forecast of day $d$ is made. The distinction has to be checked for every application. Using the score of day $d-1$ for the load is an information leak: it produces intervals that could not have been issued, with a coverage that flatters the method.
 
-## Question for the room #4 {h=1a889cfd}
-A paper reports a coverage of 90.1% for a conformal method on a test set of five years. The question is which further numbers decide whether the intervals are usable.
-
-## Answer #4 {h=eaf432b1}
-Coverage over time, coverage within groups, and width. The local coverage shows the lowest window in addition to the mean; on the prices a method with 89.8% on average had a window at 75.3%. Coverage by hour, season or volatility regime shows whether the average hides groups with far lower coverage, as the pooled threshold on the load did at midday.
-
-The mean width and the interval score, compared with a baseline, show whether the coverage was obtained with informative intervals. The share of infinite or empty sets belongs to the same check, since an adaptive method can reach its long-run rate with sets that carry no information.
-
-## Recap: coverage under drift {h=eb55678a}
-Static calibration failed on the prices and the feedback methods held: 41.1% for split conformal prediction against 89.8% for ACI and 89.1% for the PID controller. No method was valid in every window, and the lowest 90-day coverage of ACI was 75.3%.
-
-Groups need their own calibration. On the load, one pooled threshold covered 64.8% of the midday hours while the overall coverage was close to nominal. The next section applies these lessons to intervals that come from pretrained models, the zero-shot quantiles of foundation models.
-
-## @end
-On common scores, the ranking of the methods under drift is clear. A fixed calibration set fails, equal-weight windows adapt with a long delay, and weights and feedback restore the average coverage at similar widths. The remaining differences appear in the local coverage, in the coverage by regime and in the clustering of the misses, where the methods that use the dependence of the scores do best. An average coverage near the nominal level is a necessary property of a usable interval, and the section has shown how much it can leave undetected.
-
-# Conformalising foundation-model quantiles
-Foundation models return quantile forecasts without any training on the target series. The section asks whether the zero-shot quantiles of three such models are calibrated on the Romanian load, and whether the conformal methods of the chapter can repair them. It examines the coverage by hour, checks the overlap between the pretraining data and the evaluation period, applies online conformalized quantile regression per hour, and compares the calibrated intervals with those of a trained model.
-
-## Quantile forecasts of foundation models {h=5a77e27a}
+## Quantile forecasts of foundation models {h=e17d9b92}
 Three pretrained models are used: Chronos-2 [@AnsariEtAl2025], TimesFM 2.5 [@DasEtAl2024] and TiRex [@AuerEtAl2025]. Each returns the deciles 0.1 to 0.9 of every forecast horizon. The protocol is that of Chapter 1: the forecast is issued at 12:00 of day $d-1$ with a context of the last 56 days, and the horizons 13 to 36 hours ahead are the 24 hours of day $d$.
 
 The interval studied is $[\hat q_{0.1}, \hat q_{0.9}]$, with a nominal coverage of 80%, the widest central interval that the deciles provide. The models have never been fitted to the Romanian load, so their quantiles reflect patterns learned from other series and the 56 days of context. Whether such quantiles are calibrated is an empirical question; the calibration of such models is studied by @AdlerEtAl2025.
@@ -744,7 +788,7 @@ Calibration also acts on one level at a time. A calibrated 80% interval says not
 
 Finally, calibration acts on one horizon at a time. Twenty-four hourly intervals, each calibrated at 80%, do not form an 80% band for the whole day: the probability that all 24 hours fall inside their intervals is lower and depends on the dependence between the hours. Joint coverage requires that dependence, which was treated with sample paths in Chapter 4.
 
-## Recap: conformalising foundation-model quantiles {h=437a2a50}
+## Recap: load and foundation-model quantiles {h=71162310}
 The zero-shot intervals are near 80% on average and far from it by hour, from 60.5% to 92.4% for TimesFM 2.5. Online CQR by hour, with a rolling window of 91 days and a one-day delay, repairs the profile.
 
 The calibration is cheap and model-free. It needs only past forecasts and outcomes, and neither access to the model nor any retraining. The last section considers how AI tools fit into research on the questions that the chapter leaves open.
@@ -760,7 +804,7 @@ The guarantees of the chapter differ in what they promise. Long-run coverage hol
 
 Three directions are candidates. The first is coverage within regimes known in advance, the group-conditional route. The second is faster feedback, with step sizes that adapt to the drift. The third is better scores, built with a forecaster of the error scale, so that less is left for the feedback to correct.
 
-An answer requires a common design: the same streams of scores for every method, and an evaluation by local and conditional coverage, width and tests of the misses, as in Section 6.
+An answer requires a common design: the same streams of scores for every method, and an evaluation by local and conditional coverage, width and tests of the misses, as in Sections 6 and 7.
 
 ## What AI can contribute: the discovery loop {h=8efd7937}
 An assistant can contribute at each step of the discovery loop. For the literature, a prompt such as "List conformal methods with guarantees under distribution shift" returns candidates quickly; every DOI and every theorem number it returns is then checked against the source.
@@ -793,7 +837,7 @@ A project can build conformal intervals for a European series, a price or a load
 
 A doctoral extension can construct intervals for the 24 hours jointly, or study conditional coverage by regime with a proof or a counterexample. The data are public: Energy-Charts for prices and load, and the EODHD series of the course.
 
-## Key takeaways {h=3f35115f}
+## Key takeaways {h=792d2dba}
 Split conformal prediction calibrates any forecast and gives marginal coverage $1-\alpha$ under exchangeability. Time series are not exchangeable, and a fixed calibration set covered 41.1% on the prices. Weights bound the coverage gap by weighted total variation distances [@BarberEtAl2023].
 
 Feedback gives long-run coverage for any data, with bounds of order $1/T$ for ACI and quantile tracking. Long-run coverage is a weaker property than local or conditional coverage, so coverage has to be reported over time and by group, together with the width. Zero-shot quantiles of foundation models need calibration by hour.

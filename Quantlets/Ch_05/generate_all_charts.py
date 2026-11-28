@@ -17,7 +17,7 @@ the slides comes from here (Quantlets/Ch_05/ch5_numbers.json).
   * pid       -- quantile tracking and conformal PID control (Angelopoulos, Candes and Tibshirani 2023) on the prices;
   * compare   -- all methods on the prices and on the load: coverage, width, interval score, local coverage, coverage
                  by hour and by volatility regime, Kupiec and Christoffersen tests of the misses;
-  * robust    -- the same comparison on a second market, the day-ahead prices of the bidding zone Germany-Luxembourg;
+  * de        -- second case study: the comparison on the day-ahead prices of the bidding zone Germany-Luxembourg;
   * fm        -- zero-shot quantiles of Chronos-2, TimesFM 2.5 and TiRex on the day-ahead load: raw coverage of the
                  0.1-0.9 interval and its conformalised versions (rolling CQR, ACI);
   * mini      -- the mini-case of the last section: long-run coverage of ACI against its worst month.
@@ -911,10 +911,10 @@ def fig_pid(save_it=True):
     return out
 
 
-def price_enbpi():
+def price_enbpi(zone='RO'):
     """EnbPI on the prices: for each hour, the regressors of the expert model, B = 30 ridge models on bootstrap samples
     of the days before the test period (never refitted), residual window updated every day (s = 1)."""
-    P, F, S, c0, c1 = price_setup()
+    P, F, S, c0, c1 = price_setup(zone)
 
     def run():
         Yv = P.values
@@ -931,7 +931,7 @@ def price_enbpi():
             L = enbpi_fit(X, y, T, 'Ridge', seed=SEED + h)
             C[:, h], Hw[:, h] = enbpi_intervals(L, y, T, ALPHA)
         return {'C': C, 'H': Hw}
-    R = _npz('price_enbpi', run)
+    R = _npz('price_enbpi' + ('' if zone == 'RO' else '_' + zone), run)
     Se = np.abs(P.values[c1:] - R['C'])
     return Se, R['H']
 
@@ -1078,50 +1078,93 @@ def fig_compare(save_it=True):
     return out
 
 
-ROBUST = ['Split conformal', 'Rolling window', 'Weighted', 'ACI', 'Quantile tracking', 'Conformal PID']
+PRICE_METHODS = ['Split conformal', 'Rolling window', 'Weighted', 'ACI', 'Quantile tracking', 'Conformal PID', 'EnbPI']
 
 
-def fig_robust(save_it=True):
-    """The comparison repeated on a second market: the same expert model, calibration year and methods on the
-    day-ahead prices of the bidding zone Germany-Luxembourg, next to the Romanian results."""
-    out = {}
-    for zone in ('RO', 'DE'):
-        days, Y, F, S, n0, Q = price_thresholds(zone)
-        dt = days[n0:]
-        yr = dt.year.values
-        o = {'mae': float(S[n0:].mean()), 'n_days': int(len(dt)), 'first': str(dt[0].date()), 'last': str(dt[-1].date()),
-             'price_2020': float(Y[days.year == 2020].mean()), 'price_2022': float(Y[days.year == 2022].mean()),
-             'q90_2020': float(np.quantile(S[days.year == 2020], 0.9)), 'q90_2022': float(np.quantile(S[days.year == 2022], 0.9)),
-             'neg_share': float((Y[n0:] < 0).mean()), 'm': {}}
-        for k in ROBUST:
-            e = evaluate(S[n0:], Q[k][n0:])
-            lc = local_coverage(S[n0:], Q[k][n0:])
-            ku, ch = _tests(S[n0:], Q[k][n0:])
-            e.update(local_min=float(np.nanmin(lc)), kupiec_rej=ku, christ_rej=ch,
-                     c2022=float((S[n0:] <= Q[k][n0:])[yr == 2022].mean()))
-            o['m'][k] = e
-        out[zone] = o
-    fig, axs = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
-    yy = np.arange(len(ROBUST))[::-1]
-    lab = {'RO': 'Romania', 'DE': 'Germany-Luxembourg'}
-    for ax, key, xl in ((axs[0], 'cover', 'Coverage of the 90% interval (%)'), (axs[1], 'local_min', 'Lowest 90-day coverage (%)')):
-        vals = {}
-        for zone, off, a in (('RO', 0.2, 1.0), ('DE', -0.2, 0.45)):
-            vals[zone] = [100 * out[zone]['m'][k][key] for k in ROBUST]
-            ax.barh(yy + off, vals[zone], height=0.38, color=[COL[k] for k in ROBUST], alpha=a)
-        for yi, v1, v2 in zip(yy, vals['RO'], vals['DE']):
-            ax.text(max(v1, v2, 90) + 1.5, yi, f'{v1:.1f} / {v2:.1f}', va='center', fontsize=9)
-        ax.axvline(90, color=st.DarkText, ls='--', lw=1)
-        ax.set_xlim(0, 122)
-        ax.set_xlabel(xl)
-    axs[0].set_yticks(yy)
-    axs[0].set_yticklabels(ROBUST)
-    from matplotlib.patches import Patch
-    fig.legend([Patch(color=st.MainBlue), Patch(color=st.MainBlue, alpha=0.45)],
-               ['Romania (full shade)', 'Germany-Luxembourg (light shade)'], loc='upper center',
-               bbox_to_anchor=(0.5, -0.02), ncol=2, frameon=False)
+def price_case(zone):
+    """The coverage-under-drift comparison of one market: scores and thresholds of the seven methods on the test days,
+    and the table of results (coverage, width, interval score, local and monthly coverage, tests of the misses)."""
+    days, Y, F, S, n0, Q = price_thresholds(zone)
+    Se, He = price_enbpi(zone)
+    St = {k: S[n0:] for k in PRICE_METHODS[:-1]}
+    Qt = {k: Q[k][n0:] for k in PRICE_METHODS[:-1]}
+    St['EnbPI'], Qt['EnbPI'] = Se, He
+    dt = days[n0:]
+    month = dt.strftime('%Y-%m')
+    yr = days.year.values
+    out = {'m': {}, 'first': str(dt[0].date()), 'last': str(dt[-1].date()), 'n_days': int(len(dt)),
+           'mae': float(S[n0:].mean()), 'mae_enbpi': float(Se.mean()),
+           'price': {str(y): float(Y[yr == y].mean()) for y in sorted(set(yr))},
+           'q90': {str(y): float(np.quantile(S[yr == y], 0.9)) for y in sorted(set(yr))},
+           'neg_share': float((Y[n0:] < 0).mean()), 'price_max': float(Y.max()), 'price_min': float(Y.min()),
+           'qhat_min': float(Q['Split conformal'][n0].min()), 'qhat_max': float(Q['Split conformal'][n0].max())}
+    for k in PRICE_METHODS:
+        e = evaluate(St[k], Qt[k])
+        lc = local_coverage(St[k], Qt[k])
+        cm = pd.Series((St[k] <= Qt[k]).mean(1)).groupby(month).mean()
+        ku, ch = _tests(St[k], Qt[k])
+        kmin = int(np.nanargmin(lc))
+        e.update(local_min=float(np.nanmin(lc)), local_max=float(np.nanmax(lc)), local_min_day=str(dt[kmin].date()),
+                 month_min=float(cm.min()), month_min_name=str(cm.idxmin()), months_below85=int((cm < 0.85).sum()),
+                 n_months=int(len(cm)), kupiec_rej=ku, christ_rej=ch,
+                 year={str(y): float((St[k] <= Qt[k])[dt.year == y].mean()) for y in sorted(set(dt.year))})
+        out['m'][k] = e
+    return out, (days, Y, n0, dt, St, Qt)
+
+
+def fig_de(save_it=True):
+    """Second case study: the day-ahead prices of the bidding zone Germany-Luxembourg. The same expert model,
+    calibration year 2020 and methods as for Romania: drift chart, comparison of the methods, local coverage."""
+    out, (days, Y, n0, dt, St, Qt) = price_case('DE')
+    # chart 1: the price and the local coverage of the interval calibrated on 2020
+    lc = local_coverage(St['Split conformal'], Qt['Split conformal'])
+    fig, axs = plt.subplots(2, 1, figsize=(10, 4.2), sharex=True, gridspec_kw={'height_ratios': [1, 1.15]})
+    axs[0].plot(days, pd.Series(Y.mean(1)).rolling(7, center=True).mean().values, color=st.MainBlue, lw=1.1)
+    axs[0].axvspan(days[0], days[n0 - 1], color=st.Amber, alpha=0.30, lw=0)
+    axs[0].set_ylabel('Price (EUR/MWh)')
+    axs[1].plot(dt, 100 * lc, color=st.IDAred, lw=1.6, label='Split conformal, calibrated on 2020')
+    axs[1].axhline(90, color=st.DarkText, ls='--', lw=1, label='Nominal 90%')
+    axs[1].set_ylabel('Local coverage (%)')
+    axs[1].set_ylim(0, 100)
+    axs[1].xaxis.set_major_locator(matplotlib.dates.YearLocator())
+    axs[1].xaxis.set_major_formatter(matplotlib.dates.DateFormatter('%Y'))
+    st.legend_outside_bottom(axs[1], ncol=2, y=-0.28)
     plt.tight_layout()
-    save('aits_ch5_robust', save_it)
+    save('aits_ch5_de_drift', save_it)
+    # chart 2: coverage and width of the seven methods
+    names = PRICE_METHODS
+    cols = [COL[k] for k in names]
+    yy = np.arange(len(names))[::-1]
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
+    c = [100 * out['m'][k]['cover'] for k in names]
+    w = [out['m'][k]['width'] for k in names]
+    axs[0].barh(yy, c, color=cols)
+    axs[0].axvline(90, color=st.DarkText, ls='--', lw=1)
+    for yi, ci in zip(yy, c):
+        axs[0].text(max(ci, 90) + 0.8, yi, f'{ci:.1f}%', va='center', fontsize=9.5)
+    axs[0].set_xlim(40, 108)
+    axs[0].set_xlabel('Coverage of the 90% interval (%)')
+    axs[1].barh(yy, w, color=cols)
+    for yi, wi in zip(yy, w):
+        axs[1].text(wi + 1.5, yi, f'{wi:.0f}', va='center', fontsize=9.5)
+    axs[1].set_xlim(0, 1.18 * max(w))
+    axs[1].set_xlabel('Mean width of the finite intervals (EUR/MWh)')
+    axs[0].set_yticks(yy)
+    axs[0].set_yticklabels(names)
+    plt.tight_layout()
+    save('aits_ch5_de_compare', save_it)
+    # chart 3: local coverage of the adaptive methods
+    fig, ax = plt.subplots(figsize=(10, 3.4))
+    for k in ['Rolling window', 'ACI', 'Quantile tracking', 'Conformal PID', 'EnbPI']:
+        ax.plot(dt, 100 * local_coverage(St[k], Qt[k]), color=COL[k], lw=1.4, label=k)
+    ax.axhline(90, color=st.DarkText, ls='--', lw=1)
+    ax.set_ylabel('Local coverage, 90 days (%)')
+    ax.xaxis.set_major_locator(matplotlib.dates.YearLocator())
+    ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter('%Y'))
+    st.legend_outside_bottom(ax, ncol=5)
+    plt.tight_layout()
+    save('aits_ch5_de_local', save_it)
+    out['ro'] = price_case('RO')[0]                                  # the Romanian table, for the synthesis of the two markets
     return out
 
 
@@ -1281,7 +1324,7 @@ def fig_mini(save_it=True):
 # 10. MAIN
 # =============================================================================
 STEPS = [('split', fig_split), ('drift', fig_drift), ('weighted', fig_weighted), ('enbpi', fig_enbpi), ('aci', fig_aci),
-         ('gamma', fig_gamma), ('pid', fig_pid), ('compare', fig_compare), ('robust', fig_robust), ('fm', fig_fm), ('mini', fig_mini)]
+         ('gamma', fig_gamma), ('pid', fig_pid), ('compare', fig_compare), ('de', fig_de), ('fm', fig_fm), ('mini', fig_mini)]
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--data']:                        # the saved data files of the chapter (run once)

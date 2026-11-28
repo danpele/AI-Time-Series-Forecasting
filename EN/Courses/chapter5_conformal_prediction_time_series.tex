@@ -116,7 +116,7 @@ MSCA Digital Finance}
     \item Time series break exchangeability
     \begin{itemize}
         \item weighted, adaptive and ensemble versions restore the coverage under drift
-        \item tested on Romanian electricity prices and load, NVIDIA and Bitcoin
+        \item tested on Romanian and German prices, the Romanian load, NVIDIA and Bitcoin
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -124,17 +124,18 @@ MSCA Digital Finance}
 \begin{frame}{Roadmap of the chapter}
 \itemsize{\footnotesize}
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=0.22cm,
-  box/.style={draw=MainBlue, fill=MainBlue!8, rounded corners, align=center, minimum width=1.25cm, minimum height=0.95cm}]
+\begin{tikzpicture}[font=\scriptsize, node distance=0.14cm,
+  box/.style={draw=MainBlue, fill=MainBlue!8, rounded corners, align=center, minimum width=1.12cm, minimum height=0.95cm, inner sep=1.5pt}]
 \node[box] (a) {\textbf{1. Split}\\conformal};
 \node[box, right=of a] (b) {\textbf{2. Drift,}\\weights};
 \node[box, right=of b, fill=IDAred!10, draw=IDAred] (c) {\textbf{3. Case}\\EnbPI};
 \node[box, right=of c, fill=IDAred!10, draw=IDAred] (d) {\textbf{4. Case}\\ACI};
 \node[box, right=of d] (e) {\textbf{5. PID}\\control};
-\node[box, right=of e] (f) {\textbf{6. Com-}\\parison};
-\node[box, right=of f] (g) {\textbf{7. Foun-}\\dation\\models};
-\node[box, right=of g] (h) {\textbf{8. AI}\\discovery};
-\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f, f/g, g/h} \draw[-{Latex}, thick, MainBlue] (\x) -- (\y);
+\node[box, right=of e, fill=IDAred!10, draw=IDAred] (f) {\textbf{6. Case}\\Romania};
+\node[box, right=of f, fill=IDAred!10, draw=IDAred] (g) {\textbf{7. Case}\\Germany};
+\node[box, right=of g] (h) {\textbf{8. Load,}\\models};
+\node[box, right=of h] (k) {\textbf{9. AI}\\discovery};
+\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f, f/g, g/h, h/k} \draw[-{Latex}, thick, MainBlue] (\x) -- (\y);
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
@@ -149,8 +150,8 @@ MSCA Digital Finance}
     \end{itemize}
     \item Evidence and application
     \begin{itemize}
-        \item all methods on electricity prices and on the load
-        \item calibration of the quantiles of foundation models
+        \item two case studies: Romanian and German--Luxembourg prices
+        \item the day-ahead load and the quantiles of foundation models
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -231,7 +232,7 @@ MSCA Digital Finance}
 \textbf{Series} & \textbf{Source} & \textbf{Use} \\
 \midrule
 Day-ahead electricity price, Romania, hourly, 1 October 2018 to 12 November 2026 & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & drift, all methods \\
-Day-ahead electricity price, Germany--Luxembourg, hourly, the same period & Energy-Charts, data of Bundesnetzagentur, SMARD.de & second market \\
+Day-ahead electricity price, Germany--Luxembourg, hourly, the same period & Energy-Charts, data of Bundesnetzagentur, SMARD.de & second case study \\
 Electricity load, Romania, hourly, from 1 January 2023 & Energy-Charts, ENTSO-E transparency data & split conformal, EnbPI, foundation models \\
 NVIDIA (from 22 January 1999) and Bitcoin (from 17 September 2014), daily open prices & EODHD (EOD Historical Data) & adaptive inference \\
 \bottomrule
@@ -619,7 +620,7 @@ P\left(Y_{n+1} \in \hat C_n(X_{n+1}) \mid X_{n+1} = x\right) \ge 1 - \alpha \qua
     \item Practical route
     \begin{itemize}
         \item coverage within groups: one calibration set per hour or regime
-        \item checked empirically in Section 6
+        \item checked empirically in Sections 6 to 8
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1887,42 +1888,42 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
     \end{itemize}
     \item Next: all methods on the same data
     \begin{itemize}
-        \item prices and load, coverage and width
+        \item two case studies on day-ahead prices
     \end{itemize}
 \end{itemize}
 \end{frame}
 
 
 %=============================================================================
-\section{Coverage under drift: comparison of the methods}
+\section{Case study: Romanian day-ahead prices}
 %=============================================================================
 
-\begin{frame}{Design of the comparison}
+\begin{frame}{The Romanian market and the design of the comparison}
 \itemsize{\small}
 \begin{itemize}
     \item Question of this section
     \begin{itemize}
         \item which method keeps coverage under drift at the lowest width?
     \end{itemize}
-    \item Romanian prices: 2\,142 test days, 2021 to 2026
+    \item The regime change of Section 2
+    \begin{itemize}
+        \item mean price 39 EUR/MWh in 2020, 265 in 2022, 104 in 2024
+        \item 0.9 quantile of the forecast errors: 13, 95 and 48 EUR/MWh
+    \end{itemize}
+    \item Design: 2\,142 test days, 2021 to 2026
     \begin{itemize}
         \item scores of the expert model, one stream per hour
         \item every method initialised on the scores of 2020
     \end{itemize}
     \item Seven methods
     \begin{itemize}
-        \item split conformal, rolling window, weighted, ACI
-        \item quantile tracking, conformal PID, EnbPI
-    \end{itemize}
-    \item EnbPI on the prices
-    \begin{itemize}
-        \item 30 ridge models with the regressors of the expert model
-        \item fitted on the days before 2021, never refitted
+        \item split conformal, rolling window, weighted, ACI, quantile tracking, conformal PID
+        \item EnbPI: 30 ridge models on the days before 2021, never refitted
     \end{itemize}
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Coverage and width of seven methods on the prices}
+\begin{frame}{Coverage and width of seven methods on the Romanian prices}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.54\textheight,keepaspectratio]{aits_ch5_compare_price.pdf}
@@ -2007,7 +2008,7 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Local coverage of the adaptive methods on the prices}
+\begin{frame}{Local coverage of the adaptive methods on the Romanian prices}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.54\textheight,keepaspectratio]{aits_ch5_local.pdf}
@@ -2025,9 +2026,10 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \begin{frame}{Interpretation of the local coverage of the methods}
 \itemsize{\footnotesize}
 \begin{itemize}
-    \item Every method dips at the start of the crisis
+    \item Every method has windows far below 90\%
     \begin{itemize}
         \item lowest 90-day window: ACI 75.3\%, PID 75.6\%, quantile tracking 74.2\%
+        \item around November 2021 for quantile tracking, July 2024 for ACI
     \end{itemize}
     \item Window methods dip much deeper
     \begin{itemize}
@@ -2085,44 +2087,299 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The comparison on Romanian and German prices}
+\begin{frame}{Question for the room}
+\itemsize{\small}
+\begin{itemize}
+    \item Reported coverage of a conformal method
+    \begin{itemize}
+        \item a paper reports 90.1\% coverage on a test set of five years
+        \item which further numbers decide whether the intervals are usable?
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Answer}
+\itemsize{\small}
+\begin{itemize}
+    \item Coverage over time, within groups, and width
+    \begin{itemize}
+        \item local coverage: the lowest window, not only the mean
+        \item coverage by hour, season or volatility regime
+        \item mean width and interval score against a baseline
+        \item the share of infinite or empty sets
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Recap: the Romanian case study}
+\itemsize{\small}
+\begin{itemize}
+    \item Static calibration failed, feedback methods held
+    \begin{itemize}
+        \item 41.1\% against 89.8\% (ACI) and 89.1\% (PID)
+    \end{itemize}
+    \item No method was valid in every window
+    \begin{itemize}
+        \item lowest 90-day coverage of ACI: 75.3\%
+    \end{itemize}
+    \item Coverage depends on the volatility regime
+    \begin{itemize}
+        \item misses cluster for every method
+    \end{itemize}
+    \item Next: the same design on a second market
+    \begin{itemize}
+        \item the day-ahead prices of Germany--Luxembourg
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+%=============================================================================
+\section{Case study: German--Luxembourg day-ahead prices}
+%=============================================================================
+
+\begin{frame}{The German--Luxembourg market}
+\itemsize{\small}
+\begin{columns}[T]
+\begin{column}{0.60\textwidth}
+\begin{itemize}
+    \item Question of this section
+    \begin{itemize}
+        \item do the findings of the Romanian case hold on a second market?
+    \end{itemize}
+    \item Bidding zone Germany--Luxembourg
+    \begin{itemize}
+        \item hourly day-ahead prices over the same period as for Romania
+        \item prices below zero in 3.9\% of the hours since 2021, Romania: 1.0\%
+    \end{itemize}
+    \item The same regime change
+    \begin{itemize}
+        \item mean price 30 EUR/MWh in 2020, 235 in 2022, 79 in 2024
+        \item range of the hourly price: \ensuremath{-}500 to 936 EUR/MWh
+    \end{itemize}
+    \item The same design as for Romania
+    \begin{itemize}
+        \item expert model, calibration on 2020, 2\,142 test days, seven methods
+    \end{itemize}
+\end{itemize}
+\end{column}
+\begin{column}{0.36\textwidth}
+\centering
+\includegraphics[height=0.38\textheight]{ch5_eex.jpg}\\[1mm]
+\imgcap{Seat of the European Energy Exchange, Leipzig}
+\imgcredit{https://commons.wikimedia.org/wiki/File:City-Hochhaus_Leipzig_EEX.jpg}{Photo: Dirk Bindmann (2022); CC BY-SA 4.0; Wikimedia Commons}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{A fixed calibration set on the German prices}
 \itemsize{\footnotesize}
 \begin{center}
-\includegraphics[width=0.97\textwidth,height=0.52\textheight,keepaspectratio]{aits_ch5_robust.pdf}
+\includegraphics[width=0.97\textwidth,height=0.60\textheight,keepaspectratio]{aits_ch5_de_drift.pdf}
 \end{center}
 \vspace{-0.25cm}
 \begin{itemize}
-    \item The same design on a second market
+    \item Top: daily mean price, 7-day average
     \begin{itemize}
-        \item day-ahead prices of the Germany--Luxembourg zone, 2\,142 test days
-        \item the same expert model, calibration year 2020 and settings of the methods
-        \item full bars: Romania, light bars: Germany--Luxembourg
+        \item shaded: the calibration year 2020
+        \item bottom: coverage of the 90\% interval in a centred 90-day window
     \end{itemize}
 \end{itemize}
-\quantlet{AITS\_ch5\_compare}{\qlurl{AITS_ch5_compare}}
+\quantlet{AITS\_ch5\_de}{\qlurl{AITS_ch5_de}}
 \end{frame}
 
-\begin{frame}{Interpretation of the second market}
+\begin{frame}{Interpretation of the German drift}
+\itemsize{\small}
+\begin{itemize}
+    \item The scores drift as in Romania
+    \begin{itemize}
+        \item 0.9 quantile of the errors: 15 EUR/MWh in 2020, 97 in 2022
+        \item a factor of 6.7, against 7.5 in Romania
+    \end{itemize}
+    \item The fixed interval fails in the same way
+    \begin{itemize}
+        \item 64.7\% in 2021, 24.9\% in 2022, 53.1\% in 2024
+        \item lowest 90-day window: 18.3\%
+    \end{itemize}
+    \item Its thresholds are slightly larger
+    \begin{itemize}
+        \item 6.2 to 21.7 EUR/MWh by hour, Romania: 4.2 to 17.6
+        \item coverage over the test period: 47.4\%, Romania: 41.1\%
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Coverage and width of seven methods on the German prices}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.54\textheight,keepaspectratio]{aits_ch5_de_compare.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item 90\% intervals of the price, 2021 to 2026
+    \begin{itemize}
+        \item left: coverage of all hours, right: mean width
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch5\_de}{\qlurl{AITS_ch5_de}}
+\end{frame}
+
+\begin{frame}{Interpretation of the German comparison}
 \itemsize{\footnotesize}
 \begin{itemize}
-    \item The two markets went through the same crisis
+    \item Feedback methods reach the target
     \begin{itemize}
-        \item mean price 2020 and 2022: 39 and 265 EUR/MWh in Romania
-        \item 30 and 235 EUR/MWh in Germany--Luxembourg
+        \item ACI 89.6\%, quantile tracking 89.1\%, PID 89.2\%, weighted 89.5\%
     \end{itemize}
-    \item The ranking of the methods is the same
+    \item Window methods fall short
     \begin{itemize}
-        \item split conformal: 41.1\% and 47.4\%, rolling window: 86.6\% and 86.8\%
-        \item ACI: 89.8\% and 89.6\%, PID: 89.1\% and 89.2\%
+        \item rolling window 86.8\%, EnbPI 82.1\%, split conformal 47.4\%
     \end{itemize}
-    \item The lowest 90-day windows are also close
+    \item Widths of the valid methods
     \begin{itemize}
-        \item ACI: 75.3\% and 76.0\%, rolling window: 57.5\% and 47.0\%
+        \item from 104 (PID) to 114 (ACI) EUR/MWh
     \end{itemize}
+    \item Interval score, in EUR/MWh
+    \begin{itemize}
+        \item PID 157, quantile tracking 161, weighted 162, ACI 164
+        \item rolling window 174, EnbPI 228, split conformal 305
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Local coverage of the adaptive methods on the German prices}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.54\textheight,keepaspectratio]{aits_ch5_de_local.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item 90\% intervals, centred window of 90 days
+    \begin{itemize}
+        \item five methods, all hours pooled
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch5\_de}{\qlurl{AITS_ch5_de}}
+\end{frame}
+
+\begin{frame}{Interpretation of the German local coverage}
+\itemsize{\footnotesize}
+\begin{itemize}
+    \item The lowest windows open the crisis
+    \begin{itemize}
+        \item ACI 76.0\% around September 2021, PID 74.8\% around October 2021
+    \end{itemize}
+    \item Window methods dip much deeper
+    \begin{itemize}
+        \item rolling window 47.0\%, EnbPI 31.8\%
+    \end{itemize}
+    \item Months below 85\% coverage, of 71
+    \begin{itemize}
+        \item ACI 20, PID 16, rolling window 22, split conformal 67
+    \end{itemize}
+    \item Tests of the misses, hours rejected of 24
+    \begin{itemize}
+        \item unconditional coverage: ACI 0, rolling window 24
+        \item independence: ACI 24, PID 7
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The two markets compared}
+\itemsize{\footnotesize}
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Romania}} & \multicolumn{3}{c}{\textbf{Germany--Luxembourg}} \\
+\textbf{Method} & \textbf{Cov.} & \textbf{Width} & \textbf{Low} & \textbf{Cov.} & \textbf{Width} & \textbf{Low} \\
+\midrule
+Split conformal & 41.1 & 25 & 14.2 & 47.4 & 29 & 18.3 \\
+Rolling window & 86.6 & 106 & 57.5 & 86.8 & 102 & 47.0 \\
+Weighted & 89.6 & 113 & 73.6 & 89.5 & 107 & 68.4 \\
+ACI & 89.8 & 120 & 75.3 & 89.6 & 114 & 76.0 \\
+Quantile tracking & 89.1 & 109 & 74.2 & 89.1 & 106 & 71.2 \\
+Conformal PID & 89.1 & 107 & 75.6 & 89.2 & 104 & 74.8 \\
+EnbPI & 82.2 & 120 & 37.8 & 82.1 & 114 & 31.8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+    \item 90\% intervals, 2021 to 2026
+    \begin{itemize}
+        \item Cov.: coverage in \%, Width: mean width in EUR/MWh
+        \item Low: lowest coverage of a 90-day window, in \%
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Interpretation of the two markets}
+\itemsize{\footnotesize}
+\begin{itemize}
+    \item The same ranking of the methods
+    \begin{itemize}
+        \item feedback and weights near 90\%, windows below, the fixed set far below
+    \end{itemize}
+    \item The fixed set fails more in Romania
+    \begin{itemize}
+        \item 41.1\% against 47.4\%: the calibration errors of 2020 were smaller
+        \item 0.9 quantile in 2020: 13 against 15 EUR/MWh
+    \end{itemize}
+    \item Intervals are wider in Romania
+    \begin{itemize}
+        \item ACI: 120 against 114 EUR/MWh, model error 25.4 against 24.5 EUR/MWh
+    \end{itemize}
+    \item The worst period of ACI differs
+    \begin{itemize}
+        \item Romania: 75.3\% around July 2024, Germany--Luxembourg: 76.0\% around September 2021
+        \item a second break in Romania after the crisis
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Recap: the German case study}
+\itemsize{\small}
+\begin{itemize}
     \item The findings do not depend on one market
     \begin{itemize}
-        \item negative prices: 1.0\% of the hours in Romania, 3.9\% in Germany--Luxembourg
-        \item independence of the misses rejected for ACI in 24 of 24 German hours
+        \item fixed set 47.4\%, ACI 89.6\%, PID 89.2\%
+    \end{itemize}
+    \item Levels differ with the market
+    \begin{itemize}
+        \item width, the size of the failure, the date of the worst window
+    \end{itemize}
+    \item Long-run validity with local shortfalls in both
+    \begin{itemize}
+        \item lowest 90-day coverage of ACI: 75.3\% and 76.0\%
+    \end{itemize}
+    \item Next: the day-ahead load and pretrained models
+    \begin{itemize}
+        \item delayed feedback, pooled thresholds, zero-shot quantiles
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+%=============================================================================
+\section{Day-ahead load and foundation-model quantiles}
+%=============================================================================
+
+\begin{frame}{Intervals for the day-ahead load}
+\itemsize{\small}
+\begin{itemize}
+    \item Questions of this section
+    \begin{itemize}
+        \item what changes when the last outcome is not yet known?
+        \item are zero-shot quantiles calibrated on the Romanian load?
+    \end{itemize}
+    \item Online methods on the load
+    \begin{itemize}
+        \item pooled LightGBM of \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter3_machine_learning_global_models_boosting.pdf}{Chapter 3}, absolute errors as scores
+        \item calibration from 10 January 2024, 681 test days from 1 January 2025
+    \end{itemize}
+    \item Quantiles of three foundation models
+    \begin{itemize}
+        \item raw coverage by hour, then calibration by hour
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2198,64 +2455,9 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Question for the room}
-\itemsize{\small}
-\begin{itemize}
-    \item Reported coverage of a conformal method
-    \begin{itemize}
-        \item a paper reports 90.1\% coverage on a test set of five years
-        \item which further numbers decide whether the intervals are usable?
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Answer}
-\itemsize{\small}
-\begin{itemize}
-    \item Coverage over time, within groups, and width
-    \begin{itemize}
-        \item local coverage: the lowest window, not only the mean
-        \item coverage by hour, season or volatility regime
-        \item mean width and interval score against a baseline
-        \item the share of infinite or empty sets
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Recap: coverage under drift}
-\itemsize{\small}
-\begin{itemize}
-    \item Static calibration failed, feedback methods held
-    \begin{itemize}
-        \item prices: 41.1\% against 89.8\% (ACI) and 89.1\% (PID)
-    \end{itemize}
-    \item No method was valid in every window
-    \begin{itemize}
-        \item lowest 90-day coverage of ACI: 75.3\%
-    \end{itemize}
-    \item Groups need their own calibration
-    \begin{itemize}
-        \item load: 64.8\% at midday with one pooled threshold
-    \end{itemize}
-    \item Next: intervals from pretrained models
-    \begin{itemize}
-        \item zero-shot quantiles and their calibration
-    \end{itemize}
-\end{itemize}
-\end{frame}
-
-
-%=============================================================================
-\section{Conformalising foundation-model quantiles}
-%=============================================================================
-
 \begin{frame}{Quantile forecasts of foundation models}
 \itemsize{\small}
 \begin{itemize}
-    \item Question of this section
-    \begin{itemize}
-        \item are zero-shot quantiles calibrated on the Romanian load?
-    \end{itemize}
     \item Three pretrained models
     \begin{itemize}
         \item Chronos-2 \refChrTwo, TimesFM 2.5 \refDKS, TiRex \refAPK
@@ -2455,7 +2657,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Recap: conformalising foundation-model quantiles}
+\begin{frame}{Recap: load and foundation-model quantiles}
 \itemsize{\small}
 \begin{itemize}
     \item Zero-shot intervals: near 80\% on average
@@ -2621,7 +2823,8 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
     \end{itemize}
     \item Time series are not exchangeable
     \begin{itemize}
-        \item a fixed calibration set covered 41.1\% on the prices
+        \item a fixed calibration set covered 41.1\% of the Romanian prices
+        \item and 47.4\% of the German--Luxembourg prices
     \end{itemize}
     \item Weights bound the coverage gap
     \begin{itemize}

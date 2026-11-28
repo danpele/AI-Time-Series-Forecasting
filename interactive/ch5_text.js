@@ -39,12 +39,15 @@ window.CH5_TEXT = {
     `Hour ${h}, ${a} to ${b}, coverage: rolling window ${o.cr}, ACI ${o.ca}, quantile tracking ${o.cq}, conformal PID ${o.cp}`,
     `Median threshold (EUR/MWh): rolling window ${o.mr}, quantile tracking ${o.mq}, conformal PID ${o.mp}; largest threshold: ACI ${o.xa}, conformal PID ${o.xp}`,
     `Quantile tracking: η = ${o.f} × the largest calibration score = ${o.eta} EUR/MWh; the threshold rises by ${o.up} after a miss and falls by ${o.down} after a covered hour`],
-  robust: (period, days, cr, cd, lr, ld) => [
-    `${period}, ${days} test days in each market; full bars: Romania, light bars: Germany-Luxembourg`,
-    `Coverage of the 90% interval, Romania: ${cr}`,
-    `Germany-Luxembourg: ${cd}`,
-    `Lowest coverage of a centred 90-day window, Romania: ${lr}`,
-    `Germany-Luxembourg: ${ld}`],
+  deDrift: (w, years, mn, day, mx, all) => [
+    `Germany-Luxembourg, calibration on the 366 days of 2020. Coverage of the 90% interval by year: ${years}; 2021 to 2026: ${all}%`,
+    `Coverage in a centred window of ${w} days: lowest ${mn}%, around ${day}; highest ${mx}%`],
+  deCompare: (period, days, cov, wid) => [
+    `Germany-Luxembourg, ${period}, ${days} days. Coverage of the 90% interval: ${cov}`,
+    `Mean width of the finite intervals (EUR/MWh): ${wid}`],
+  deLocal: (w, mins, maxs) => [
+    `Germany-Luxembourg, lowest coverage of a centred window of ${w} days: ${mins}`,
+    `Highest: ${maxs}`],
   comparePrice: (period, days, cov, wid) => [
     `${period}, ${days} days. Coverage of the 90% interval: ${cov}`,
     `Mean width of the finite intervals (EUR/MWh): ${wid}`],

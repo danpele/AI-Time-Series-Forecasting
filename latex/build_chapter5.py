@@ -81,6 +81,7 @@ PH = {   # file, Commons page, credit (licences checked with the Wikimedia Commo
     'holloway': ('ch5_royal_holloway.jpg', C + 'Founder\\%27s_Building,_Royal_Holloway,_University_of_London_-_Diliff.jpg',
                  'Photo: Diliff (2015); CC BY-SA 3.0; Wikimedia Commons'),
     'candes': ('ch5_candes.jpg', C + 'Emmanuel_Cand\\%C3\\%A8s_in_2026_02.jpg', 'Photo: Cmichel67 (2026); CC BY-SA 4.0; Wikimedia Commons'),
+    'eex': ('ch5_eex.jpg', C + 'City-Hochhaus_Leipzig_EEX.jpg', 'Photo: Dirk Bindmann (2022); CC BY-SA 4.0; Wikimedia Commons'),
     'pylon': ('ch1_pylon_predelus.jpg', C + 'Delta_pylon_Pasul_Predelu\\%C8\\%99_RO_2018_-_1.jpg', 'Photo: Drprv (2018); CC BY-SA 3.0; Wikimedia Commons'),
     'governor': ('ch5_governor.jpg', C + 'Boulton_and_Watt_centrifugal_governor-MJ.jpg',
                  'Photo: Mirko Junge (2008); CC BY 3.0; Wikimedia Commons'),
@@ -340,22 +341,34 @@ for k, t in FT.items():
     if k in ('Chronos-2', 'TimesFM 2.5', 'TiRex', 'LightGBM + conformal'):
         P(f'fm.{t}.mae', m['mae_median'], 0)
 
-RB = N['robust']
-for z in ('RO', 'DE'):
-    zz = z.lower()
-    P(f'rb.{zz}.mae', RB[z]['mae'], 1)
-    P(f'rb.{zz}.p20', RB[z]['price_2020'], 0)
-    P(f'rb.{zz}.p22', RB[z]['price_2022'], 0)
-    P(f'rb.{zz}.neg', 100 * RB[z]['neg_share'], 1)
+DE = N['de']
+for zz, T in (('de', DE), ('ro', DE['ro'])):
+    P(f'{zz}.mae', T['mae'], 1)
+    P(f'{zz}.maeen', T['mae_enbpi'], 1)
+    P(f'{zz}.neg', 100 * T['neg_share'], 1)
+    P(f'{zz}.pmin', T['price_min'], 0)
+    P(f'{zz}.pmax', T['price_max'], 0)
+    P(f'{zz}.qmin', T['qhat_min'], 1)
+    P(f'{zz}.qmax', T['qhat_max'], 1)
+    for y in ('2020', '2021', '2022', '2023', '2024', '2026'):
+        P(f'{zz}.p{y}', T['price'][y], 0)
+        P(f'{zz}.q90.{y}', T['q90'][y], 0)
+    P(f'{zz}.ratio', T['q90']['2022'] / T['q90']['2020'], 1)
     for k, t in CT.items():
-        if k in RB[z]['m']:
-            m = RB[z]['m'][k]
-            P(f'rb.{zz}.{t}.c', 100 * m['cover'], 1)
-            P(f'rb.{zz}.{t}.lmin', 100 * m['local_min'], 1)
-            P(f'rb.{zz}.{t}.w', m['width'], 0)
-            P(f'rb.{zz}.{t}.is', m['is'], 0)
-            V.int(f'rb.{zz}.{t}.ch', m['christ_rej'])
-V.int('rb.nd', RB['DE']['n_days'])
+        m = T['m'][k]
+        P(f'{zz}.{t}.c', 100 * m['cover'], 1)
+        P(f'{zz}.{t}.w', m['width'], 0)
+        P(f'{zz}.{t}.is', m['is'], 0)
+        P(f'{zz}.{t}.lmin', 100 * m['local_min'], 1)
+        V.raw(f'{zz}.{t}.lminday', month(m['local_min_day']))
+        P(f'{zz}.{t}.mmin', 100 * m['month_min'], 1)
+        V.int(f'{zz}.{t}.m85', m['months_below85'])
+        V.int(f'{zz}.{t}.ku', m['kupiec_rej'])
+        V.int(f'{zz}.{t}.ch', m['christ_rej'])
+        for y in ('2021', '2022', '2023', '2024', '2026'):
+            P(f'{zz}.{t}.y{y}', 100 * m['year'][y], 1)
+V.int('de.nd', DE['n_days'])
+V.int('de.nm', DE['m']['ACI']['n_months'])
 
 MI = N['mini']
 P('mi.long', 100 * MI['long_run'], 1)
@@ -381,21 +394,22 @@ D.frame("Today's question", L(
       'a coverage guarantee without a model of the data, under exchangeability']),
     ('Time series break exchangeability',
      ['weighted, adaptive and ensemble versions restore the coverage under drift',
-      'tested on Romanian electricity prices and load, NVIDIA and Bitcoin'])), 'small')
+      'tested on Romanian and German prices, the Romanian load, NVIDIA and Bitcoin'])), 'small')
 
 ROAD = r'''
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=0.22cm,
-  box/.style={draw=MainBlue, fill=MainBlue!8, rounded corners, align=center, minimum width=1.25cm, minimum height=0.95cm}]
+\begin{tikzpicture}[font=\scriptsize, node distance=0.14cm,
+  box/.style={draw=MainBlue, fill=MainBlue!8, rounded corners, align=center, minimum width=1.12cm, minimum height=0.95cm, inner sep=1.5pt}]
 \node[box] (a) {\textbf{1. Split}\\conformal};
 \node[box, right=of a] (b) {\textbf{2. Drift,}\\weights};
 \node[box, right=of b, fill=IDAred!10, draw=IDAred] (c) {\textbf{3. Case}\\EnbPI};
 \node[box, right=of c, fill=IDAred!10, draw=IDAred] (d) {\textbf{4. Case}\\ACI};
 \node[box, right=of d] (e) {\textbf{5. PID}\\control};
-\node[box, right=of e] (f) {\textbf{6. Com-}\\parison};
-\node[box, right=of f] (g) {\textbf{7. Foun-}\\dation\\models};
-\node[box, right=of g] (h) {\textbf{8. AI}\\discovery};
-\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f, f/g, g/h} \draw[-{Latex}, thick, MainBlue] (\x) -- (\y);
+\node[box, right=of e, fill=IDAred!10, draw=IDAred] (f) {\textbf{6. Case}\\Romania};
+\node[box, right=of f, fill=IDAred!10, draw=IDAred] (g) {\textbf{7. Case}\\Germany};
+\node[box, right=of g] (h) {\textbf{8. Load,}\\models};
+\node[box, right=of h] (k) {\textbf{9. AI}\\discovery};
+\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f, f/g, g/h, h/k} \draw[-{Latex}, thick, MainBlue] (\x) -- (\y);
 \end{tikzpicture}
 \end{center}
 '''
@@ -406,8 +420,8 @@ F('Roadmap of the chapter', ROAD + L(
      ['weighted calibration, EnbPI of \\refXX, adaptive inference of \\refGC',
       'quantile tracking and conformal PID control']),
     ('Evidence and application',
-     ['all methods on electricity prices and on the load',
-      'calibration of the quantiles of foundation models'])), 'footnotesize')
+     ['two case studies: Romanian and German--Luxembourg prices',
+      'the day-ahead load and the quantiles of foundation models'])), 'footnotesize')
 
 F('Prerequisites for Today (1/2)', L(
     ('Day-ahead protocol (Chapter 1)',
@@ -446,7 +460,7 @@ F('Data used in this chapter', table(
     TB + 'p{4.6cm}' + TB + 'p{4.5cm}' + TB + 'p{2.5cm}',
     '\\textbf{Series} & \\textbf{Source} & \\textbf{Use}',
     ['Day-ahead electricity price, Romania, hourly, @{dr.first} to @{dr.last} & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & drift, all methods',
-     'Day-ahead electricity price, Germany--Luxembourg, hourly, the same period & Energy-Charts, data of Bundesnetzagentur, SMARD.de & second market',
+     'Day-ahead electricity price, Germany--Luxembourg, hourly, the same period & Energy-Charts, data of Bundesnetzagentur, SMARD.de & second case study',
      'Electricity load, Romania, hourly, from 1 January 2023 & Energy-Charts, ENTSO-E transparency data & split conformal, EnbPI, foundation models',
      'NVIDIA (from @{ac.nv.p0}) and Bitcoin (from @{ac.bt.p0}), daily open prices & EODHD (EOD Historical Data) & adaptive inference'],
     size='footnotesize') + L(
@@ -629,7 +643,7 @@ F('Marginal and conditional coverage', L(
       'for continuous inputs']),
     ('Practical route',
      ['coverage within groups: one calibration set per hour or regime',
-      'checked empirically in Section 6'])), 'small')
+      'checked empirically in Sections 6 to 8'])), 'small')
 
 qa([('A colleague calibrates on the training rows',
      ['scores: the residuals of the rows used to fit LightGBM',
@@ -1205,27 +1219,27 @@ recap('quantile tracking and PID control', [
     ('Integrator and scorecaster refine the tracker',
      ['faster recovery, thresholds that follow the scores']),
     ('Next: all methods on the same data',
-     ['prices and load, coverage and width'])])
+     ['two case studies on day-ahead prices'])])
 
 # =============================================================================
-# 6. COVERAGE UNDER DRIFT: COMPARISON
+# 6. CASE STUDY: ROMANIAN DAY-AHEAD PRICES
 # =============================================================================
-D.section('Coverage under drift: comparison of the methods')
+D.section('Case study: Romanian day-ahead prices')
 
-F('Design of the comparison', L(
+F('The Romanian market and the design of the comparison', L(
     ('Question of this section',
      ['which method keeps coverage under drift at the lowest width?']),
-    ('Romanian prices: @{cp.nd} test days, 2021 to 2026',
+    ('The regime change of Section 2',
+     ['mean price @{ro.p2020} EUR/MWh in 2020, @{ro.p2022} in 2022, @{ro.p2024} in 2024',
+      '0.9 quantile of the forecast errors: @{ro.q90.2020}, @{ro.q90.2022} and @{ro.q90.2024} EUR/MWh']),
+    ('Design: @{cp.nd} test days, 2021 to 2026',
      ['scores of the expert model, one stream per hour',
       'every method initialised on the scores of 2020']),
     ('Seven methods',
-     ['split conformal, rolling window, weighted, ACI',
-      'quantile tracking, conformal PID, EnbPI']),
-    ('EnbPI on the prices',
-     ['30 ridge models with the regressors of the expert model',
-      'fitted on the days before 2021, never refitted'])), 'small')
+     ['split conformal, rolling window, weighted, ACI, quantile tracking, conformal PID',
+      'EnbPI: 30 ridge models on the days before 2021, never refitted'])), 'small')
 
-chart('Coverage and width of seven methods on the prices', 'aits_ch5_compare_price', 'AITS_ch5_compare', [
+chart('Coverage and width of seven methods on the Romanian prices', 'aits_ch5_compare_price', 'AITS_ch5_compare', [
     ('90\\% intervals of the price, 2021 to 2026',
      ['left: coverage of all hours, right: mean width'])],
     h='0.54\\textheight')
@@ -1262,14 +1276,15 @@ F('Tests of the sequence of misses', L(
       '$L$: likelihood of the miss sequence as a Markov chain',
       '$H_0$: a miss does not change the probability of the next miss'])), 'footnotesize')
 
-chart('Local coverage of the adaptive methods on the prices', 'aits_ch5_local', 'AITS_ch5_compare', [
+chart('Local coverage of the adaptive methods on the Romanian prices', 'aits_ch5_local', 'AITS_ch5_compare', [
     ('90\\% intervals, centred window of 90 days',
      ['five methods, all hours pooled'])],
     h='0.54\\textheight')
 
 interp('the local coverage of the methods', [
-    ('Every method dips at the start of the crisis',
-     ['lowest 90-day window: ACI @{cp.ac.lmin}\\%, PID @{cp.pd.lmin}\\%, quantile tracking @{cp.qt.lmin}\\%']),
+    ('Every method has windows far below 90\\%',
+     ['lowest 90-day window: ACI @{cp.ac.lmin}\\%, PID @{cp.pd.lmin}\\%, quantile tracking @{cp.qt.lmin}\\%',
+      'around @{ro.qt.lminday} for quantile tracking, @{ro.ac.lminday} for ACI']),
     ('Window methods dip much deeper',
      ['rolling window @{cp.ro.lmin}\\%, EnbPI @{cp.en.lmin}\\%']),
     ('Over-coverage follows',
@@ -1296,25 +1311,143 @@ interp('the regimes', [
     ('Test of unconditional coverage by hour',
      ['rejected in @{cp.ac.ku} of 24 hours for ACI, @{cp.ro.ku} for the rolling window'])], 'footnotesize')
 
-chart('The comparison on Romanian and German prices', 'aits_ch5_robust', 'AITS_ch5_compare', [
-    ('The same design on a second market',
-     ['day-ahead prices of the Germany--Luxembourg zone, @{rb.nd} test days',
-      'the same expert model, calibration year 2020 and settings of the methods',
-      'full bars: Romania, light bars: Germany--Luxembourg'])],
-    h='0.52\\textheight')
+qa([('Reported coverage of a conformal method',
+     ['a paper reports 90.1\\% coverage on a test set of five years',
+      'which further numbers decide whether the intervals are usable?'])],
+   [('Coverage over time, within groups, and width',
+     ['local coverage: the lowest window, not only the mean',
+      'coverage by hour, season or volatility regime',
+      'mean width and interval score against a baseline',
+      'the share of infinite or empty sets'])])
 
-interp('the second market', [
-    ('The two markets went through the same crisis',
-     ['mean price 2020 and 2022: @{rb.ro.p20} and @{rb.ro.p22} EUR/MWh in Romania',
-      '@{rb.de.p20} and @{rb.de.p22} EUR/MWh in Germany--Luxembourg']),
-    ('The ranking of the methods is the same',
-     ['split conformal: @{rb.ro.st.c}\\% and @{rb.de.st.c}\\%, rolling window: @{rb.ro.ro.c}\\% and @{rb.de.ro.c}\\%',
-      'ACI: @{rb.ro.ac.c}\\% and @{rb.de.ac.c}\\%, PID: @{rb.ro.pd.c}\\% and @{rb.de.pd.c}\\%']),
-    ('The lowest 90-day windows are also close',
-     ['ACI: @{rb.ro.ac.lmin}\\% and @{rb.de.ac.lmin}\\%, rolling window: @{rb.ro.ro.lmin}\\% and @{rb.de.ro.lmin}\\%']),
+recap('the Romanian case study', [
+    ('Static calibration failed, feedback methods held',
+     ['@{cp.st.c}\\% against @{cp.ac.c}\\% (ACI) and @{cp.pd.c}\\% (PID)']),
+    ('No method was valid in every window',
+     ['lowest 90-day coverage of ACI: @{cp.ac.lmin}\\%']),
+    ('Coverage depends on the volatility regime',
+     ['misses cluster for every method']),
+    ('Next: the same design on a second market',
+     ['the day-ahead prices of Germany--Luxembourg'])])
+
+# =============================================================================
+# 7. CASE STUDY: GERMAN-LUXEMBOURG DAY-AHEAD PRICES
+# =============================================================================
+D.section('Case study: German--Luxembourg day-ahead prices')
+
+pframe('The German--Luxembourg market', [
+    ('Question of this section',
+     ['do the findings of the Romanian case hold on a second market?']),
+    ('Bidding zone Germany--Luxembourg',
+     ['hourly day-ahead prices over the same period as for Romania',
+      'prices below zero in @{de.neg}\\% of the hours since 2021, Romania: @{ro.neg}\\%']),
+    ('The same regime change',
+     ['mean price @{de.p2020} EUR/MWh in 2020, @{de.p2022} in 2022, @{de.p2024} in 2024',
+      'range of the hourly price: @{de.pmin} to @{de.pmax} EUR/MWh']),
+    ('The same design as for Romania',
+     ['expert model, calibration on 2020, @{de.nd} test days, seven methods'])],
+    'eex', 'Seat of the European Energy Exchange, Leipzig', h='0.38\\textheight')
+
+chart('A fixed calibration set on the German prices', 'aits_ch5_de_drift', 'AITS_ch5_de', [
+    ('Top: daily mean price, 7-day average',
+     ['shaded: the calibration year 2020',
+      'bottom: coverage of the 90\\% interval in a centred 90-day window'])],
+    h='0.60\\textheight')
+
+interp('the German drift', [
+    ('The scores drift as in Romania',
+     ['0.9 quantile of the errors: @{de.q90.2020} EUR/MWh in 2020, @{de.q90.2022} in 2022',
+      'a factor of @{de.ratio}, against @{ro.ratio} in Romania']),
+    ('The fixed interval fails in the same way',
+     ['@{de.st.y2021}\\% in 2021, @{de.st.y2022}\\% in 2022, @{de.st.y2024}\\% in 2024',
+      'lowest 90-day window: @{de.st.lmin}\\%']),
+    ('Its thresholds are slightly larger',
+     ['@{de.qmin} to @{de.qmax} EUR/MWh by hour, Romania: @{ro.qmin} to @{ro.qmax}',
+      'coverage over the test period: @{de.st.c}\\%, Romania: @{ro.st.c}\\%'])])
+
+chart('Coverage and width of seven methods on the German prices', 'aits_ch5_de_compare', 'AITS_ch5_de', [
+    ('90\\% intervals of the price, 2021 to 2026',
+     ['left: coverage of all hours, right: mean width'])],
+    h='0.54\\textheight')
+
+interp('the German comparison', [
+    ('Feedback methods reach the target',
+     ['ACI @{de.ac.c}\\%, quantile tracking @{de.qt.c}\\%, PID @{de.pd.c}\\%, weighted @{de.we.c}\\%']),
+    ('Window methods fall short',
+     ['rolling window @{de.ro.c}\\%, EnbPI @{de.en.c}\\%, split conformal @{de.st.c}\\%']),
+    ('Widths of the valid methods',
+     ['from @{de.pd.w} (PID) to @{de.ac.w} (ACI) EUR/MWh']),
+    ('Interval score, in EUR/MWh',
+     ['PID @{de.pd.is}, quantile tracking @{de.qt.is}, weighted @{de.we.is}, ACI @{de.ac.is}',
+      'rolling window @{de.ro.is}, EnbPI @{de.en.is}, split conformal @{de.st.is}'])], 'footnotesize')
+
+chart('Local coverage of the adaptive methods on the German prices', 'aits_ch5_de_local', 'AITS_ch5_de', [
+    ('90\\% intervals, centred window of 90 days',
+     ['five methods, all hours pooled'])],
+    h='0.54\\textheight')
+
+interp('the German local coverage', [
+    ('The lowest windows open the crisis',
+     ['ACI @{de.ac.lmin}\\% around @{de.ac.lminday}, PID @{de.pd.lmin}\\% around @{de.pd.lminday}']),
+    ('Window methods dip much deeper',
+     ['rolling window @{de.ro.lmin}\\%, EnbPI @{de.en.lmin}\\%']),
+    ('Months below 85\\% coverage, of @{de.nm}',
+     ['ACI @{de.ac.m85}, PID @{de.pd.m85}, rolling window @{de.ro.m85}, split conformal @{de.st.m85}']),
+    ('Tests of the misses, hours rejected of 24',
+     ['unconditional coverage: ACI @{de.ac.ku}, rolling window @{de.ro.ku}',
+      'independence: ACI @{de.ac.ch}, PID @{de.pd.ch}'])], 'footnotesize')
+
+F('The two markets compared', table(
+    'lrrrrrr',
+    ' & \\multicolumn{3}{c}{\\textbf{Romania}} & \\multicolumn{3}{c}{\\textbf{Germany--Luxembourg}} \\\\\n\\textbf{Method} & \\textbf{Cov.} & \\textbf{Width} & \\textbf{Low} & \\textbf{Cov.} & \\textbf{Width} & \\textbf{Low}',
+    ['Split conformal & @{ro.st.c} & @{ro.st.w} & @{ro.st.lmin} & @{de.st.c} & @{de.st.w} & @{de.st.lmin}',
+     'Rolling window & @{ro.ro.c} & @{ro.ro.w} & @{ro.ro.lmin} & @{de.ro.c} & @{de.ro.w} & @{de.ro.lmin}',
+     'Weighted & @{ro.we.c} & @{ro.we.w} & @{ro.we.lmin} & @{de.we.c} & @{de.we.w} & @{de.we.lmin}',
+     'ACI & @{ro.ac.c} & @{ro.ac.w} & @{ro.ac.lmin} & @{de.ac.c} & @{de.ac.w} & @{de.ac.lmin}',
+     'Quantile tracking & @{ro.qt.c} & @{ro.qt.w} & @{ro.qt.lmin} & @{de.qt.c} & @{de.qt.w} & @{de.qt.lmin}',
+     'Conformal PID & @{ro.pd.c} & @{ro.pd.w} & @{ro.pd.lmin} & @{de.pd.c} & @{de.pd.w} & @{de.pd.lmin}',
+     'EnbPI & @{ro.en.c} & @{ro.en.w} & @{ro.en.lmin} & @{de.en.c} & @{de.en.w} & @{de.en.lmin}'],
+    size='footnotesize') + L(
+    ('90\\% intervals, 2021 to 2026',
+     ['Cov.: coverage in \\%, Width: mean width in EUR/MWh',
+      'Low: lowest coverage of a 90-day window, in \\%'])), 'footnotesize')
+
+interp('the two markets', [
+    ('The same ranking of the methods',
+     ['feedback and weights near 90\\%, windows below, the fixed set far below']),
+    ('The fixed set fails more in Romania',
+     ['@{ro.st.c}\\% against @{de.st.c}\\%: the calibration errors of 2020 were smaller',
+      '0.9 quantile in 2020: @{ro.q90.2020} against @{de.q90.2020} EUR/MWh']),
+    ('Intervals are wider in Romania',
+     ['ACI: @{ro.ac.w} against @{de.ac.w} EUR/MWh, model error @{ro.mae} against @{de.mae} EUR/MWh']),
+    ('The worst period of ACI differs',
+     ['Romania: @{ro.ac.lmin}\\% around @{ro.ac.lminday}, Germany--Luxembourg: @{de.ac.lmin}\\% around @{de.ac.lminday}',
+      'a second break in Romania after the crisis'])], 'footnotesize')
+
+recap('the German case study', [
     ('The findings do not depend on one market',
-     ['negative prices: @{rb.ro.neg}\\% of the hours in Romania, @{rb.de.neg}\\% in Germany--Luxembourg',
-      'independence of the misses rejected for ACI in @{rb.de.ac.ch} of 24 German hours'])], 'footnotesize')
+     ['fixed set @{de.st.c}\\%, ACI @{de.ac.c}\\%, PID @{de.pd.c}\\%']),
+    ('Levels differ with the market',
+     ['width, the size of the failure, the date of the worst window']),
+    ('Long-run validity with local shortfalls in both',
+     ['lowest 90-day coverage of ACI: @{ro.ac.lmin}\\% and @{de.ac.lmin}\\%']),
+    ('Next: the day-ahead load and pretrained models',
+     ['delayed feedback, pooled thresholds, zero-shot quantiles'])])
+
+# =============================================================================
+# 8. DAY-AHEAD LOAD AND FOUNDATION-MODEL QUANTILES
+# =============================================================================
+D.section('Day-ahead load and foundation-model quantiles')
+
+F('Intervals for the day-ahead load', L(
+    ('Questions of this section',
+     ['what changes when the last outcome is not yet known?',
+      'are zero-shot quantiles calibrated on the Romanian load?']),
+    ('Online methods on the load',
+     ['pooled LightGBM of Chapter 3, absolute errors as scores',
+      'calibration from @{cl.c0}, @{cl.nd} test days from @{cl.first}']),
+    ('Quantiles of three foundation models',
+     ['raw coverage by hour, then calibration by hour'])), 'small')
 
 chart('Online conformal methods on the Romanian load', 'aits_ch5_compare_load', 'AITS_ch5_compare', [
     ('Pooled LightGBM, 90\\% intervals',
@@ -1347,33 +1480,8 @@ F('Delayed feedback in day-ahead forecasting', L(
     ('A leak to avoid',
      ['using the score of $d - 1$ gives intervals that cannot be issued'])), 'small')
 
-qa([('Reported coverage of a conformal method',
-     ['a paper reports 90.1\\% coverage on a test set of five years',
-      'which further numbers decide whether the intervals are usable?'])],
-   [('Coverage over time, within groups, and width',
-     ['local coverage: the lowest window, not only the mean',
-      'coverage by hour, season or volatility regime',
-      'mean width and interval score against a baseline',
-      'the share of infinite or empty sets'])])
-
-recap('coverage under drift', [
-    ('Static calibration failed, feedback methods held',
-     ['prices: @{cp.st.c}\\% against @{cp.ac.c}\\% (ACI) and @{cp.pd.c}\\% (PID)']),
-    ('No method was valid in every window',
-     ['lowest 90-day coverage of ACI: @{cp.ac.lmin}\\%']),
-    ('Groups need their own calibration',
-     ['load: @{cl.pool.min}\\% at midday with one pooled threshold']),
-    ('Next: intervals from pretrained models',
-     ['zero-shot quantiles and their calibration'])])
-
-# =============================================================================
-# 7. CONFORMALISING FOUNDATION-MODEL QUANTILES
-# =============================================================================
-D.section('Conformalising foundation-model quantiles')
 
 F('Quantile forecasts of foundation models', L(
-    ('Question of this section',
-     ['are zero-shot quantiles calibrated on the Romanian load?']),
     ('Three pretrained models',
      ['Chronos-2 \\refChrTwo, TimesFM 2.5 \\refDKS, TiRex \\refAPK',
       'each returns the deciles 0.1 to 0.9 of every horizon']),
@@ -1473,7 +1581,7 @@ F('Limits of conformal calibration', L(
      ['24 calibrated hours do not give a 80\\% band for the whole day',
       'joint coverage needs the dependence between hours (Chapter 4)'])), 'small')
 
-recap('conformalising foundation-model quantiles', [
+recap('load and foundation-model quantiles', [
     ('Zero-shot intervals: near 80\\% on average',
      ['and far from it by hour: @{fm.tf.h12}\\% to @{fm.tf.h3}\\% for TimesFM 2.5']),
     ('Online CQR by hour repairs the profile',
@@ -1484,7 +1592,7 @@ recap('conformalising foundation-model quantiles', [
      ['the discovery loop of the chapter'])])
 
 # =============================================================================
-# 8. AI FOR SCIENTIFIC DISCOVERY
+# 9. AI FOR SCIENTIFIC DISCOVERY
 # =============================================================================
 D.section('AI for scientific discovery')
 
@@ -1556,7 +1664,8 @@ F('Key takeaways', L(
     ('Split conformal calibrates any forecast',
      ['marginal coverage $1 - \\alpha$ under exchangeability']),
     ('Time series are not exchangeable',
-     ['a fixed calibration set covered @{dr.call}\\% on the prices']),
+     ['a fixed calibration set covered @{dr.call}\\% of the Romanian prices',
+      'and @{de.st.c}\\% of the German--Luxembourg prices']),
     ('Weights bound the coverage gap',
      ['by weighted total variation distances \\refBCRT']),
     ('Feedback gives long-run coverage for any data',

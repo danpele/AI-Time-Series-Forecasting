@@ -10,6 +10,6 @@ Author: 'Daniel Traian Pele'
 
 Submitted: 'Saturday, 28 November 2026'
 
-Datafile: 'Romanian day-ahead electricity prices (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data), downloaded at run time and cached locally; day-ahead prices of the bidding zone Germany-Luxembourg (Energy-Charts; Bundesnetzagentur, SMARD.de, CC BY 4.0), saved in data/energy of the AITS repository'
+Datafile: 'Romanian day-ahead electricity prices (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data), downloaded at run time and cached locally'
 
 Output: 'aits_ch5_drift.pdf, aits_ch5_scores_year.pdf, aits_ch5_weighted.pdf'

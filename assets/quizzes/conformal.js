@@ -116,15 +116,15 @@ window.AITS_DATA.quizzes['conformal'] = {
         {
             "correct": 1,
             "en": {
-                "title": "A fixed calibration set on the day-ahead prices",
-                "text": "The split conformal threshold of the expert price model is calibrated on 2020 and kept fixed. The 90% interval covers 60.4% of the hours in 2021 and 21.7% in 2022, while the 0.9 quantile of the scores rises from 13 EUR/MWh in 2020 to 95 in 2022. Which reading is correct?",
+                "title": "A fixed calibration set on two markets",
+                "text": "The same expert model and the same split conformal design (thresholds calibrated on 2020, kept fixed) are applied to the Romanian and the German-Luxembourg day-ahead prices. From 2021 to 2026 the 90% interval covers 41.1% of the Romanian hours and 47.4% of the German ones; the 0.9 quantile of the scores in 2020 is 13 EUR/MWh in Romania and 15 in Germany-Luxembourg, and 95 and 97 in 2022. Which reading is correct?",
                 "options": [
                     "The coverage theorem is contradicted, since it holds for any data",
                     "The law of the scores changed after the calibration year, so calibration and test scores are not exchangeable and the theorem makes no claim",
                     "One year of calibration scores is too few for alpha = 0.1",
                     "The forecaster is misspecified; with a correctly specified model a fixed calibration set would keep its coverage"
                 ],
-                "correctExplanation": "The guarantee is distribution-free but it assumes exchangeability. A threshold equal to a quantile of the 2020 scores is far below the scores of the energy crisis, so the new score is no longer a typical member of the calibration set.",
+                "correctExplanation": "The guarantee is distribution-free but it assumes exchangeability. In both markets a threshold equal to a quantile of the 2020 scores is far below the scores of the energy crisis, so the new score is no longer a typical member of the calibration set. The failure is larger in Romania because the calibration errors of 2020 were smaller there, while the errors of 2022 were about the same.",
                 "incorrectExplanation": "The theorem needs at least (1 - alpha)/alpha = 9 scores for alpha = 0.1, far fewer than one year. It places no condition on the forecaster: a poor model gives wide, valid intervals under exchangeability. The failure comes from the drift of the score law, which violates the assumption of the theorem."
             }
         },
@@ -191,16 +191,16 @@ window.AITS_DATA.quizzes['conformal'] = {
         {
             "correct": 1,
             "en": {
-                "title": "EnbPI without refitting",
-                "text": "In EnbPI the bootstrap models are fitted once; at test time only the window of residuals moves, after every batch of s points. What follows for the intervals over a long test period?",
+                "title": "The comparison between the two markets",
+                "text": "With the same design on both markets, ACI covers 89.8% of the Romanian and 89.6% of the German-Luxembourg hours (nominal 90%), with mean widths of 120 and 114 EUR/MWh; the mean absolute error of the expert model is 25.4 and 24.5 EUR/MWh. The lowest 90-day coverage of ACI is 75.3% in Romania and 76.0% in Germany-Luxembourg. What do the two case studies show together?",
                 "options": [
-                    "The centre and the width of the interval both adapt to the new data",
-                    "The width follows the recent errors, but the point forecast ages, and local coverage deviates when the model misses a change of level",
-                    "Neither the centre nor the width adapts, so EnbPI coincides with split conformal prediction on a fixed calibration set",
-                    "Coverage holds in every window of the test period, because the residuals are out-of-sample errors"
+                    "ACI is conditionally valid in the market with the narrower intervals, since its width is closer to the error of the point model",
+                    "The long-run coverage of ACI does not depend on the market, while the width follows the error of the point forecast and local shortfalls occur in both",
+                    "The agreement of the two coverages shows that the scores of the two markets are exchangeable with each other",
+                    "The Romanian intervals are miscalibrated, because a valid 90% interval must have the same width in both markets"
                 ],
-                "correctExplanation": "Only the width adapts, and a model that misses the level makes the residuals non-stationary. On the prices, EnbPI fitted before 2021 has a mean absolute error of 31.1 EUR/MWh against 25.4 for the expert model refitted daily, and covers 66.7% in 2021. On the load, the weak random forest gives 30-day coverage between 68.6% and 99.2%.",
-                "incorrectExplanation": "The sliding window distinguishes EnbPI from a fixed calibration set and repairs the average coverage, but the centre is never updated and single periods still deviate. The batch size matters little on the load: s = 24 and s = 1 both give 89.3% coverage, with widths of 361 and 360 MW."
+                "correctExplanation": "Proposition 4.1 of Gibbs and Candes (2021) bounds the long-run miss rate for any data, so both coverages are near 90%. Conformal calibration fixes the coverage; the width reflects the scores, here the larger errors of the Romanian forecasts. In both markets the lowest 90-day window is far below 90%: the guarantee is an average over time.",
+                "incorrectExplanation": "Equal coverage at different widths is what calibration produces when the forecast errors differ. No guarantee of ACI is conditional, and the low 90-day windows show local shortfalls in both markets. Similar results on two series say nothing about exchangeability, which concerns the order of the scores within a series."
             }
         },
         {

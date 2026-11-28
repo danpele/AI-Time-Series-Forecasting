@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch5_de'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Second case study of coverage under drift: day-ahead electricity prices of the bidding zone Germany-Luxembourg with the design of the Romanian case study (autoregressive expert model refitted daily, calibration on 2020, test 2021 to 2026): local coverage of a fixed calibration set, coverage, width and interval score of split conformal, rolling window, weighted conformal, ACI, quantile tracking, conformal PID and EnbPI, local coverage of the adaptive methods, tests of the misses, and the same table for Romania.'
+
+Keywords: 'conformal prediction, coverage under drift, electricity price, Germany-Luxembourg, Romania, ACI, conformal PID, EnbPI, local coverage'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Day-ahead prices of the bidding zone Germany-Luxembourg (Energy-Charts; Bundesnetzagentur, SMARD.de, CC BY 4.0), saved in data/energy of the AITS repository; Romanian day-ahead electricity prices (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data), downloaded at run time and cached locally'
+
+Output: 'aits_ch5_de_drift.pdf, aits_ch5_de_compare.pdf, aits_ch5_de_local.pdf'

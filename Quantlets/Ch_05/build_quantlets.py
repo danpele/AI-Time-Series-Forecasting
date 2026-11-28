@@ -22,8 +22,7 @@ from aits_quantlets import build_all, src, module_body       # noqa: E402
 
 SUBMITTED = 'Saturday, 28 November 2026'
 PRICEDATA = ('Romanian day-ahead electricity prices (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data), '
-             'downloaded at run time and cached locally; day-ahead prices of the bidding zone Germany-Luxembourg '
-             '(Energy-Charts; Bundesnetzagentur, SMARD.de, CC BY 4.0), saved in data/energy of the AITS repository')
+             'downloaded at run time and cached locally')
 LOADDATA = ('Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data) and its '
             'day-ahead forecasts of Chapters 3 and 4 and of three foundation models, saved once in data/energy')
 MARKETDATA = 'Daily open prices of NVIDIA and Bitcoin (EODHD, EOD Historical Data), saved once in data/market'
@@ -51,7 +50,7 @@ CH5_CONSTS = module_body(g, 'SEED = 2026', 'def save(')
 TMPCACHE = ("# intermediate results are kept in a temporary folder\n"
             "CACHE = os.path.join(tempfile.gettempdir(), 'aits_ch5_cache')")
 CONSTS = DATA_CONSTS + [src(*DATAF), src(*FMF), FMNS, CH5_CONSTS, TMPCACHE,
-                        "ROBUST = ['Split conformal', 'Rolling window', 'Weighted', 'ACI', 'Quantile tracking', 'Conformal PID']"]
+                        "PRICE_METHODS = ['Split conformal', 'Rolling window', 'Weighted', 'ACI', 'Quantile tracking', 'Conformal PID', 'EnbPI']"]
 
 BASE = [g.save, g._npz, g._data_file, g.download_ro_price, g.ro_price_hourly, g.de_price_hourly, g.open_prices, g.load_forecasts, g.online_cp, g.stream,
         g.evaluate, g.local_coverage, g.cqr_scores]
@@ -124,17 +123,30 @@ QUANTLETS = [
               'conformal PID and EnbPI on the day-ahead electricity prices (2021 to 2026) and five online methods on '
               'the Romanian day-ahead load (feedback delayed by one day); coverage, width, interval score, local '
               'coverage, coverage by volatility regime and by hour, Kupiec and Christoffersen tests of the misses; '
-              'the price comparison repeated on the bidding zone Germany-Luxembourg; monthly coverage of ACI against its '
-              'long-run guarantee.',
+              'monthly coverage of ACI against its long-run guarantee.',
          keywords='conformal prediction, coverage under drift, interval score, local coverage, conditional coverage, '
                   'Kupiec test, Christoffersen test, electricity price, electricity load',
-         consts=CONSTS, funcs=BASE + PRICE + ENB + [g.price_enbpi, g._tests, g.fig_compare, g.fig_robust, g.fig_mini],
+         consts=CONSTS, funcs=BASE + PRICE + ENB + [g.price_enbpi, g._tests, g.fig_compare, g.fig_mini],
          run="R = fig_compare()\nprint(json.dumps({k: {m: v[m] for m in ('cover', 'width', 'is')} for k, v in R['price'].items()}, indent=1))\n"
              "print(json.dumps({k: {m: v[m] for m in ('cover', 'width', 'is')} for k, v in R['load'].items()}, indent=1))\n"
-             "print(json.dumps({z: {k: v['cover'] for k, v in fig_robust()[z]['m'].items()} for z in ('RO', 'DE')}, indent=1))\n"
              "print(json.dumps(fig_mini(), indent=1))" + NOTE,
-         charts=['aits_ch5_compare_price', 'aits_ch5_local', 'aits_ch5_regime', 'aits_ch5_robust', 'aits_ch5_compare_load', 'aits_ch5_mini'],
+         charts=['aits_ch5_compare_price', 'aits_ch5_local', 'aits_ch5_regime', 'aits_ch5_compare_load', 'aits_ch5_mini'],
          data=PRICEDATA + '; ' + LOADDATA),
+    dict(name='AITS_ch5_de',
+         desc='Second case study of coverage under drift: day-ahead electricity prices of the bidding zone '
+              'Germany-Luxembourg with the design of the Romanian case study (autoregressive expert model refitted '
+              'daily, calibration on 2020, test 2021 to 2026): local coverage of a fixed calibration set, coverage, '
+              'width and interval score of split conformal, rolling window, weighted conformal, ACI, quantile '
+              'tracking, conformal PID and EnbPI, local coverage of the adaptive methods, tests of the misses, and the '
+              'same table for Romania.',
+         keywords='conformal prediction, coverage under drift, electricity price, Germany-Luxembourg, Romania, ACI, '
+                  'conformal PID, EnbPI, local coverage',
+         consts=CONSTS, funcs=BASE + PRICE + ENB + [g.price_enbpi, g._tests, g.price_case, g.fig_de],
+         run="R = fig_de()\nfor z, T in (('Germany-Luxembourg', R), ('Romania', R['ro'])):\n"
+             "    print(z)\n    print(pd.DataFrame(T['m']).T[['cover', 'width', 'is', 'local_min']].round(3))" + NOTE,
+         charts=['aits_ch5_de_drift', 'aits_ch5_de_compare', 'aits_ch5_de_local'],
+         data=('Day-ahead prices of the bidding zone Germany-Luxembourg (Energy-Charts; Bundesnetzagentur, SMARD.de, '
+               'CC BY 4.0), saved in data/energy of the AITS repository; ' + PRICEDATA)),
     dict(name='AITS_ch5_fm',
          desc='Conformalising the quantiles of foundation models: zero-shot deciles of Chronos-2, TimesFM 2.5 and TiRex '
               'for the Romanian day-ahead load (issue at 12:00 of the previous day, context of 56 days), coverage of '

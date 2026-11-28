@@ -52,7 +52,7 @@
 </ul></nav>
 <main class="imain">
 <p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the scores of the same models. The ▶ button moves one parameter of the figure step by step: the size of the calibration set, the calibration year, the hour of the day, the decay of the weights, the target coverage, the window of the local coverage, the step size of adaptive conformal inference, the step of quantile tracking, the test year or the length of the calibration window.</p>
-<p class="toc"><a href="#s-split">Split conformal prediction</a> · <a href="#s-exch">Exchangeability and its failure</a> · <a href="#s-enbpi">Case study: EnbPI</a> · <a href="#s-aci">Case study: adaptive conformal inference</a> · <a href="#s-pid">Quantile tracking and conformal PID control</a> · <a href="#s-compare">Coverage under drift: comparison of the methods</a> · <a href="#s-fm">Conformalising foundation-model quantiles</a> · <a href="#s-disc">AI for scientific discovery</a></p>
+<p class="toc"><a href="#s-split">Split conformal prediction</a> · <a href="#s-exch">Exchangeability and its failure</a> · <a href="#s-enbpi">Case study: EnbPI</a> · <a href="#s-aci">Case study: adaptive conformal inference</a> · <a href="#s-pid">Quantile tracking and conformal PID control</a> · <a href="#s-ro">Case study: Romanian day-ahead prices</a> · <a href="#s-de">Case study: German–Luxembourg day-ahead prices</a> · <a href="#s-fm">Day-ahead load and foundation-model quantiles</a> · <a href="#s-disc">AI for scientific discovery</a></p>
 <h2 class="sec" id="s-split">Split conformal prediction</h2>
 <section class="blk" id="split">
   <h3>Quantile LightGBM intervals before and after split conformal</h3>
@@ -153,11 +153,11 @@
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> Which threshold stays closest to the scores during the crisis, at a similar coverage?</div>
   <details><summary>Answer</summary><p>That of the conformal PID controller: median threshold 83 EUR/MWh against 82 for quantile tracking, with coverage 87.3% and 87.1%. The rolling quantile lags behind the scores (81.4%); ACI jumps to high quantiles of the stored scores (largest threshold 167 EUR/MWh, coverage 91.6%).</p></details>
-</section><h2 class="sec" id="s-compare">Coverage under drift: comparison of the methods</h2>
+</section><h2 class="sec" id="s-ro">Case study: Romanian day-ahead prices</h2>
 <section class="blk" id="compare_price">
-  <h3>Coverage and width of seven methods on the prices</h3>
+  <h3>Coverage and width of seven methods on the Romanian prices</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=80" target="_blank" rel="noopener"><img src="slides/aits_ch5_compare_price.jpg" alt="Slide 79: Coverage and width of seven methods on the prices" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=80" target="_blank" rel="noopener"><img src="slides/aits_ch5_compare_price.jpg" alt="Slide 79: Coverage and width of seven methods on the Romanian prices" loading="lazy"></a>
       <figcaption>Slide 79</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="cp-y">Test period</label><select id="cp-y"><option value="0" selected>2021 to 2026</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div><button class="btn play" id="cp-play" type="button"></button></div><div class="charts "><div class="chart" id="cp-a"></div><div class="chart" id="cp-b"></div></div><ul class="out" id="cp-out"></ul></div>
   </div>
@@ -165,9 +165,9 @@
   <details><summary>Answer</summary><p>The feedback methods and the weighted calibration: ACI 89.8%, quantile tracking 89.1%, conformal PID 89.1%, weighted 89.6%, with mean widths from 107 to 120 EUR/MWh. The rolling window covers 86.6%, EnbPI without refit 82.2%, split conformal 41.1%.</p></details>
 </section>
 <section class="blk" id="local">
-  <h3>Local coverage of the adaptive methods on the prices</h3>
+  <h3>Local coverage of the adaptive methods on the Romanian prices</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=84" target="_blank" rel="noopener"><img src="slides/aits_ch5_local.jpg" alt="Slide 83: Local coverage of the adaptive methods on the prices" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=84" target="_blank" rel="noopener"><img src="slides/aits_ch5_local.jpg" alt="Slide 83: Local coverage of the adaptive methods on the Romanian prices" loading="lazy"></a>
       <figcaption>Slide 83</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="lo-w">Window of the local coverage (days): <b id="lo-w-v"></b></label><input type="range" id="lo-w" min="30" max="180" step="10" value="90"></div><button class="btn play" id="lo-play" type="button"></button></div><div class="charts "><div class="chart" id="lo-c"></div></div><ul class="out" id="lo-out"></ul></div>
   </div>
@@ -183,32 +183,52 @@
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> Is the coverage the same on calm and on volatile days?</div>
   <details><summary>Answer</summary><p>No. The rolling window covers 90.1% in the calm third and 80.3% in the volatile third, split conformal 58.2% and 26.2%. The feedback methods are more even: ACI 90.6%, 90.6%, 88.1%; the PID controller 91.6%, 90.4%, 85.3%.</p></details>
-</section>
-<section class="blk" id="robust">
-  <h3>The comparison on Romanian and German prices</h3>
+</section><h2 class="sec" id="s-de">Case study: German–Luxembourg day-ahead prices</h2>
+<section class="blk" id="de_drift">
+  <h3>A fixed calibration set on the German prices</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=88" target="_blank" rel="noopener"><img src="slides/aits_ch5_robust.jpg" alt="Slide 87: The comparison on Romanian and German prices" loading="lazy"></a>
-      <figcaption>Slide 87</figcaption></figure>
-    <div class="live"><div class="ctls"><div class="ctl"><label for="rb-y">Test period</label><select id="rb-y"><option value="0" selected>2021 to 2026</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div><button class="btn play" id="rb-play" type="button"></button></div><div class="charts "><div class="chart" id="rb-a"></div><div class="chart" id="rb-b"></div></div><ul class="out" id="rb-out"></ul></div>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=92" target="_blank" rel="noopener"><img src="slides/aits_ch5_de_drift.jpg" alt="Slide 91: A fixed calibration set on the German prices" loading="lazy"></a>
+      <figcaption>Slide 91</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="gd-w">Window of the local coverage (days): <b id="gd-w-v"></b></label><input type="range" id="gd-w" min="30" max="180" step="10" value="90"></div><button class="btn play" id="gd-play" type="button"></button></div><div class="charts" style="grid-template-columns:1fr"><div class="chart" id="gd-a" style="height:250px"></div><div class="chart" id="gd-b" style="height:250px"></div></div><ul class="out" id="gd-out"></ul></div>
   </div>
-  <div class="ask"><span class="ask-tag">Question for the room</span> Does the ranking of the methods depend on the market?</div>
-  <details><summary>Answer</summary><p>No. With the same design on the Germany-Luxembourg prices, split conformal covers 47.4% (Romania 41.1%), the rolling window 86.8% (86.6%) and ACI 89.6% (89.8%); the lowest 90-day coverage of ACI is 76.0% and 75.3%.</p></details>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the interval calibrated on 2020 fail on the German prices as it did on the Romanian ones?</div>
+  <details><summary>Answer</summary><p>Yes. It covers 47.4% of the hours from 2021 to 2026 (Romania 41.1%) and 24.9% in 2022; the 0.9 quantile of the errors rose from 15 EUR/MWh in 2020 to 97 in 2022.</p></details>
 </section>
+<section class="blk" id="de_compare">
+  <h3>Coverage and width of seven methods on the German prices</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=94" target="_blank" rel="noopener"><img src="slides/aits_ch5_de_compare.jpg" alt="Slide 93: Coverage and width of seven methods on the German prices" loading="lazy"></a>
+      <figcaption>Slide 93</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="gc-y">Test period</label><select id="gc-y"><option value="0" selected>2021 to 2026</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div><button class="btn play" id="gc-play" type="button"></button></div><div class="charts "><div class="chart" id="gc-a"></div><div class="chart" id="gc-b"></div></div><ul class="out" id="gc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is the ranking of the methods on the German prices the same as on the Romanian prices?</div>
+  <details><summary>Answer</summary><p>Yes. ACI covers 89.6% (Romania 89.8%), the PID controller 89.2% (89.1%), the rolling window 86.8% (86.6%) and split conformal 47.4% (41.1%). The intervals are narrower: 114 against 120 EUR/MWh for ACI.</p></details>
+</section>
+<section class="blk" id="de_local">
+  <h3>Local coverage of the adaptive methods on the German prices</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=96" target="_blank" rel="noopener"><img src="slides/aits_ch5_de_local.jpg" alt="Slide 95: Local coverage of the adaptive methods on the German prices" loading="lazy"></a>
+      <figcaption>Slide 95</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="gl-w">Window of the local coverage (days): <b id="gl-w-v"></b></label><input type="range" id="gl-w" min="30" max="180" step="10" value="90"></div><button class="btn play" id="gl-play" type="button"></button></div><div class="charts "><div class="chart" id="gl-c"></div></div><ul class="out" id="gl-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> When is the coverage of ACI lowest in each market?</div>
+  <details><summary>Answer</summary><p>On the German prices at the start of the crisis: 76.0% in the 90-day window around September 2021. On the Romanian prices the lowest window, 75.3%, lies around July 2024.</p></details>
+</section><h2 class="sec" id="s-fm">Day-ahead load and foundation-model quantiles</h2>
 <section class="blk" id="compare_load">
   <h3>Online conformal methods on the Romanian load</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=90" target="_blank" rel="noopener"><img src="slides/aits_ch5_compare_load.jpg" alt="Slide 89: Online conformal methods on the Romanian load" loading="lazy"></a>
-      <figcaption>Slide 89</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=102" target="_blank" rel="noopener"><img src="slides/aits_ch5_compare_load.jpg" alt="Slide 101: Online conformal methods on the Romanian load" loading="lazy"></a>
+      <figcaption>Slide 101</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="cl-w">Rolling calibration window (days)</label><select id="cl-w"><option value="28">28</option><option value="56">56</option><option value="91">91</option><option value="182">182</option><option value="364" selected>364</option></select></div><button class="btn play" id="cl-play" type="button"></button></div><div class="charts "><div class="chart" id="cl-a"></div><div class="chart" id="cl-b"></div></div><ul class="out" id="cl-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> One rolling threshold for all 24 hours covers close to 90% overall. Is that sufficient?</div>
   <details><summary>Answer</summary><p>No: overall it covers 88.3%, but 64.8% at 12:00 and 99.9% at 01:00. With one threshold per hour the coverage by hour lies between 86.3% and 91.0%.</p></details>
-</section><h2 class="sec" id="s-fm">Conformalising foundation-model quantiles</h2>
+</section>
 <section class="blk" id="fm_hour">
   <h3>Coverage by hour of the zero-shot quantiles</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=97" target="_blank" rel="noopener"><img src="slides/aits_ch5_fm_hour.jpg" alt="Slide 96: Coverage by hour of the zero-shot quantiles" loading="lazy"></a>
-      <figcaption>Slide 96</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=106" target="_blank" rel="noopener"><img src="slides/aits_ch5_fm_hour.jpg" alt="Slide 105: Coverage by hour of the zero-shot quantiles" loading="lazy"></a>
+      <figcaption>Slide 105</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="fh-w">Calibration window (days)</label><select id="fh-w"><option value="7">7</option><option value="14">14</option><option value="28">28</option><option value="56">56</option><option value="91" selected>91</option><option value="182">182</option></select></div><button class="btn play" id="fh-play" type="button"></button></div><div class="charts "><div class="chart" id="fh-a"></div><div class="chart" id="fh-b"></div></div><ul class="out" id="fh-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> The zero-shot intervals cover close to 80% overall. What does the coverage by hour show?</div>
@@ -217,8 +237,8 @@
 <section class="blk" id="fm_cover">
   <h3>Coverage and interval score before and after calibration</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=101" target="_blank" rel="noopener"><img src="slides/aits_ch5_fm_cover.jpg" alt="Slide 100: Coverage and interval score before and after calibration" loading="lazy"></a>
-      <figcaption>Slide 100</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=110" target="_blank" rel="noopener"><img src="slides/aits_ch5_fm_cover.jpg" alt="Slide 109: Coverage and interval score before and after calibration" loading="lazy"></a>
+      <figcaption>Slide 109</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="fc-w">Calibration window (days)</label><select id="fc-w"><option value="7">7</option><option value="14">14</option><option value="28">28</option><option value="56">56</option><option value="91" selected>91</option><option value="182">182</option></select></div><div class="ctl"><label for="fc-m">Calibration</label><select id="fc-m"><option value="cqr" selected>Rolling CQR</option><option value="aci">ACI on the same window</option></select></div><div class="ctl"><label for="fc-p">Forecast days</label><select id="fc-p"><option value="all" selected>From 2 April 2025</option><option value="after">From 1 November 2025</option></select></div><button class="btn play" id="fc-play" type="button"></button></div><div class="charts "><div class="chart" id="fc-a"></div><div class="chart" id="fc-b"></div></div><ul class="out" id="fc-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> Does conformal calibration change which model has the lowest interval score?</div>
@@ -227,8 +247,8 @@
 <section class="blk" id="mini">
   <h3>Mini-case: monthly coverage of ACI on the prices</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=109" target="_blank" rel="noopener"><img src="slides/aits_ch5_mini.jpg" alt="Slide 108: Mini-case: monthly coverage of ACI on the prices" loading="lazy"></a>
-      <figcaption>Slide 108</figcaption></figure>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=118" target="_blank" rel="noopener"><img src="slides/aits_ch5_mini.jpg" alt="Slide 117: Mini-case: monthly coverage of ACI on the prices" loading="lazy"></a>
+      <figcaption>Slide 117</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="mi-g">Step size γ of ACI</label><select id="mi-g"><option value="0.0005">0.0005</option><option value="0.001">0.001</option><option value="0.002">0.002</option><option value="0.005" selected>0.005</option><option value="0.01">0.01</option><option value="0.02">0.02</option><option value="0.05">0.05</option><option value="0.1">0.1</option></select></div><button class="btn play" id="mi-play" type="button"></button></div><div class="charts "><div class="chart" id="mi-c"></div></div><ul class="out" id="mi-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ACI covers close to 90% over the whole test period. Is every month covered at 90%?</div>
