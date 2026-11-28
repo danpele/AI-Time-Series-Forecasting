@@ -36,8 +36,8 @@
         // Chapters (num) whose web lecture (web/chN.html) and interactive page (interactive/chN.html) are published:
         // site.js shows the "Web page" and "Interactive" buttons after the slides only for these. Add N when the page is
         // built and checked (latex/WEB_GUIDE.md, latex/INTERACTIVE_GUIDE.md), then bump the ?v= keys in index.html.
-        webReady: [1, 2, 3, 4, 5],
-        interactiveReady: [1, 2, 3, 4, 5],
+        webReady: [1, 2, 3, 4, 5, 6],
+        interactiveReady: [1, 2, 3, 4, 5, 6],
 
         // ---------------------------------------------------------------
         // UI strings
@@ -207,7 +207,12 @@
                 id: 'neural-seq', num: 6,
                 title: { en: 'Neural networks for sequences: RNN, LSTM, TCN and DeepAR' },
                 topics: { en: ['MLP refresher; RNN, LSTM and GRU; TCN; sequence-to-sequence models', 'DeepAR: likelihood training, scaling and covariates; global deep models'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter6_neural_networks_sequences_deepar.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar6_neural_networks_sequences_deepar.pdf'),
+                        nb('notebooks/EN/chapter6_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter6_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_06')]
+                }
             },
             {
                 id: 'basis-expansion', num: 7,

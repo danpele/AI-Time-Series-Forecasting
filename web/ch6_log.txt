@@ -1,0 +1,4 @@
+[ch6] {'frames': 117, 'converted': 116, 'fallback': 1, 'text': 112, 'equations': 18, 'citations': 23, 'pdf_pages': 117, 'nav_frames': 117, 'live_blocks': 15}
+  fallback p. 4 (Roadmap of the chapter): environment tikzpicture
+equations: (6.1) seqmap, (6.2) rnn, (6.3) bptt, (6.4) jac, (6.5) bound, (6.6) gates, (6.7) lstm, (6.8) cellgrad, (6.9) gru, (6.10) dilconv, (6.11) rf, (6.12) dec, (6.13) deepar, (6.14) deeparh, (6.15) deeparlik, (6.16) scale, (6.17) nd, (6.18) nrmse
+cited: BaiKolterKoltun2018, BengioEtAl2015, BengioSimardFrasconi1994, BenidisEtAl2022, ChoEtAl2014, Elman1990, GersSchmidhuberCummins2000, GreffEtAl2017, HarveyLeybourneNewbold1997, HewamalageBergmeirBandara2021, HochreiterSchmidhuber1997, KingmaBa2015, MakridakisSpiliotisAssimakopoulos2022, PascanuMikolovBengio2013, RumelhartHintonWilliams1986, SalimansKingma2016, SalinasEtAl2020, Smyl2020, SutskeverVinyalsLe2014, Trindade2015, VanDenOordEtAl2016, Werbos1990, YuRaoDhillon2016

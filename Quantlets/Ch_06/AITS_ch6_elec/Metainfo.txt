@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch6_elec'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of the electricity experiment of Salinas, Flunkert, Gasthaus and Januschowski (2020): 370 customers, training range 1 January to 31 August 2014, seven rolling day-ahead windows with one model, conditioning range 168 hours, three LSTM layers of 40 cells, customer embedding, Gaussian likelihood, scaling by the mean and weighted sampling, 500,000 training windows, 200 sample paths; ND, NRMSE and rho-risks against the seasonal naive, a global LightGBM and DeepAR without scale handling; coverage of the forecast quantiles; Diebold-Mariano tests on the hourly losses.'
+
+Keywords: 'DeepAR, electricity, global model, scale handling, normalised deviation, rho-risk, calibration, LightGBM'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'UCI ElectricityLoadDiagrams20112014 (Trindade 2015, CC BY 4.0): hourly load of 370 customers, 1 January to 7 September 2014 (saved once in data/electricity of the AITS repository)'
+
+Output: 'aits_ch6_elec_data.pdf, aits_ch6_elec_scores.pdf, aits_ch6_elec_calib.pdf'

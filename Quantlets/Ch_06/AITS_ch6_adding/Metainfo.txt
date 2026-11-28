@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch6_adding'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'The adding problem of Hochreiter and Schmidhuber (1997) with the settings of Bai, Kolter and Koltun (2018, Section 5.2 and Tables 2-3 of the supplement), sequence length 200: a TCN (kernel 6, 7 blocks, 27 channels), an LSTM (2 layers of 77 units, SGD and Adam), a GRU and a recurrent network of about 70,000 weights; test mean squared error against the training iteration (batches of 32, 7,000 iterations).'
+
+Keywords: 'adding problem, long memory, temporal convolutional network, LSTM, GRU, recurrent neural network'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Simulated data: the adding problem of Hochreiter and Schmidhuber (1997), sequences of 200 steps'
+
+Output: 'aits_ch6_adding.pdf'

@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch6_tcn'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Receptive field of temporal convolutional networks: residual blocks with two causal convolutions of kernel size k, with dilation doubling in each block (1 + 2 (k - 1)(2^n - 1)) and without dilation (1 + 2 (k - 1) n); the depth needed to see a day, a week and a year of hourly data.'
+
+Keywords: 'temporal convolutional network, dilated causal convolution, receptive field, WaveNet'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Formulas only (no data)'
+
+Output: 'aits_ch6_tcn.pdf'

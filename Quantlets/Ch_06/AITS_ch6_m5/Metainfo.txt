@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch6_m5'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'DeepAR with the negative binomial likelihood on the M5 sales of store CA_1, department FOODS_3 (823 products, 28 test days): conditioning range 56 days, three LSTM layers of 40 cells, product embedding, calendar, price and age covariates, 200 sample paths; WRMSSE of the mean forecast and the weighted scaled pinball loss of the quantiles against the global LightGBM (Tweedie) of Chapter 3 and the count laws of Chapter 4; paired comparison across products; randomised PIT.'
+
+Keywords: 'DeepAR, negative binomial, M5, intermittent demand, WRMSSE, scaled pinball loss, randomised PIT, global model'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'M5 competition (Walmart unit sales, Kaggle 2020): store CA_1, department FOODS_3, sales, calendar and prices (saved once in data/m5 of the AITS repository)'
+
+Output: 'aits_ch6_m5_scores.pdf, aits_ch6_m5_pit.pdf'

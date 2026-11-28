@@ -1,0 +1,20 @@
+"""Acronyms specific to Chapter 6 of AITS (same format as A in latex/acronyms.py)."""
+EXTRA = {
+    'RNN': ('Recurrent Neural Network', 'en', None, None),
+    'LSTM': ('Long Short-Term Memory (Hochreiter and Schmidhuber 1997)', 'en', None, None),
+    'GRU': ('Gated Recurrent Unit (Cho et al. 2014)', 'en', None, None),
+    'TCN': ('Temporal Convolutional Network (Bai, Kolter and Koltun 2018)', 'en', None, None),
+    'MLP': ('MultiLayer Perceptron', 'en', None, None),
+    'BPTT': ('BackPropagation Through Time', 'en', None, None),
+    'SGD': ('Stochastic Gradient Descent', 'en', None, None),
+    'ND': ('Normalised Deviation (summed absolute errors over summed absolute values)', 'en', None, None),
+    'NRMSE': ('Normalised Root Mean Squared Error', 'en', None, None),
+    'UCI': ('University of California, Irvine (Machine Learning Repository)', 'en', None, None),
+    'HLN': ('Harvey, Leybourne and Newbold (1997) small-sample correction of the Diebold-Mariano test', 'en', None, None),
+    'SPL': ('Scaled Pinball Loss (M5 uncertainty competition)', 'en', None, None),
+    'WSPL': ('Weighted Scaled Pinball Loss (M5 uncertainty competition)', 'en', None, None),
+    'SNAP': ('Supplemental Nutrition Assistance Program (US food stamps; SNAP days in the M5 calendar)', 'en', None, None),
+    'NLL': ('Negative Log-Likelihood', 'en', None, None),
+    'GPU': ('Graphics Processing Unit', 'en', None, None),
+    'CPU': ('Central Processing Unit', 'en', None, None),
+}

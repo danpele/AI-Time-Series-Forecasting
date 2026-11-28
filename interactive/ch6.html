@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 6 · Neural networks for sequences: RNN, LSTM, TCN and DeepAR</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch6.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch6_data.js?v=20261114a", "ch6_text.js?v=20261114a", "common.js?v=20261114a"], "ch6.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 6 · Neural networks for sequences: RNN, LSTM, TCN and DeepAR</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch6.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_06" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same model outputs. The ▶ button moves one parameter of the figure step by step: the week shown, the number of steps back in time, the length of the input window, the number of residual blocks, the training iteration, the last month scored, the forecast day, the customer, the number of test days, the number of seeds averaged or the group of products.</p>
+<p class="toc"><a href="#s-intro">Neural networks for sequences</a> · <a href="#s-rnn">Recurrent networks and backpropagation through time</a> · <a href="#s-gated">Gated recurrent networks: LSTM and GRU</a> · <a href="#s-tcn">Temporal convolutional networks</a> · <a href="#s-adding">Case study: long memory in the adding problem</a> · <a href="#s-encdec">Encoder–decoder models</a> · <a href="#s-deepar">DeepAR: an autoregressive recurrent network</a> · <a href="#s-elec">Case study: DeepAR on the electricity data</a> · <a href="#s-load">Deep models against the benchmarks on the Romanian load</a> · <a href="#s-m5">Global deep models: DeepAR on the M5 sales</a></p>
+<h2 class="sec" id="s-intro">Neural networks for sequences</h2>
+<section class="blk" id="week">
+  <h3>A week of day-ahead forecasts by neural networks</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch6_week.jpg" alt="Slide 9: A week of day-ahead forecasts by neural networks" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="wk-w">Week</label><select id="wk-w"><option value="0" selected>Week from 5 October 2026</option><option value="1">Week from 12 January 2026</option><option value="2">Week from 6 April 2026</option><option value="3">Week from 13 July 2026</option></select></div><div class="ctl"><label for="wk-s">Forecasts shown</label><select id="wk-s"><option value="slide" selected>LightGBM, LSTM, TCN, DeepAR</option><option value="rec">RNN, LSTM, GRU</option><option value="other">MLP, TCN, encoder-decoder LSTM</option><option value="bench">Seasonal naive, LightGBM</option></select></div><button class="btn play" id="wk-play" type="button"></button></div><div class="charts "><div class="chart" id="wk-c"></div></div><ul class="out" id="wk-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the week from 5 October 2026 show which model forecasts the load best?</div>
+  <details><summary>Answer</summary><p>No. In this week the MAE is 249 MW for LightGBM, 320 MW for the LSTM, 308 MW for the TCN and 278 MW for the median of DeepAR, and the seasonal naive forecast has 224 MW. One week of 168 hours ranks nothing: over the 681 forecast days the seasonal naive has 414 MW and LightGBM 292 MW.</p></details>
+</section><h2 class="sec" id="s-rnn">Recurrent networks and backpropagation through time</h2>
+<section class="blk" id="bptt">
+  <h3>Gradient norms through time</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=20" target="_blank" rel="noopener"><img src="slides/aits_ch6_bptt.jpg" alt="Slide 19: Gradient norms through time" loading="lazy"></a>
+      <figcaption>Slide 19</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bp-l">Steps back from the last hidden state: <b id="bp-l-v"></b></label><input type="range" id="bp-l" min="0" max="167" step="1" value="24"></div><button class="btn play" id="bp-play" type="button"></button></div><div class="charts "><div class="chart" id="bp-a"></div><div class="chart" id="bp-b"></div></div><ul class="out" id="bp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the lag. How much of the gradient norm of the last step is left 24 and 167 steps back after training?</div>
+  <details><summary>Answer</summary><p>24 steps back: RNN 5.3 × 10<sup>−2</sup>, LSTM 2.2 × 10<sup>−2</sup>, GRU 3.6 × 10<sup>−1</sup> of the last-step norm. 167 steps back: RNN 2.6 × 10<sup>−11</sup>, LSTM 2.1 × 10<sup>−9</sup>, GRU 1.3 × 10<sup>−4</sup>. The norm shrinks geometrically with the distance (a straight line on the logarithmic scale), so the inputs of a week ago barely influence the weights.</p></details>
+</section><h2 class="sec" id="s-gated">Gated recurrent networks: LSTM and GRU</h2>
+<section class="blk" id="context">
+  <h3>Validation error against the length of the input window</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=32" target="_blank" rel="noopener"><img src="slides/aits_ch6_context.jpg" alt="Slide 31: Validation error against the length of the input window" loading="lazy"></a>
+      <figcaption>Slide 31</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cx-s">Runs</label><select id="cx-s"><option value="mean" selected>Mean of three seeds, with their range</option><option value="0">Seed 2026</option><option value="1">Seed 2027</option><option value="2">Seed 2028</option></select></div><div class="ctl"><label for="cx-l">Input window: <b id="cx-l-v"></b></label><input type="range" id="cx-l" min="0" max="4" step="1" value="3"></div><button class="btn play" id="cx-play" type="button"></button></div><div class="charts "><div class="chart" id="cx-c"></div></div><ul class="out" id="cx-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does a longer input window always lower the validation error of the recurrent networks?</div>
+  <details><summary>Answer</summary><p>No. With 24 hours the mean validation MAE is RNN 307, LSTM 331, GRU 311 MW; with 168 hours 304, 321 and 316 MW; with 336 hours 303, 319 and 319 MW. The lowest mean error is at 96 hours for the RNN, at 96 hours for the LSTM and at 24 hours for the GRU.</p></details>
+</section><h2 class="sec" id="s-tcn">Temporal convolutional networks</h2>
+<section class="blk" id="tcn">
+  <h3>Receptive field of causal convolutions</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=44" target="_blank" rel="noopener"><img src="slides/aits_ch6_tcn.jpg" alt="Slide 43: Receptive field of causal convolutions" loading="lazy"></a>
+      <figcaption>Slide 43</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tc-k">Kernel size k of the second pair of curves: <b id="tc-k-v"></b></label><input type="range" id="tc-k" min="2" max="9" step="1" value="7"></div><div class="ctl"><label for="tc-n">Residual blocks n: <b id="tc-n-v"></b></label><input type="range" id="tc-n" min="1" max="10" step="1" value="6"></div><button class="btn play" id="tc-play" type="button"></button></div><div class="charts "><div class="chart" id="tc-c"></div></div><ul class="out" id="tc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How many residual blocks with kernel size 3 does the network need to see one week of hourly data, with and without dilation?</div>
+  <details><summary>Answer</summary><p>Six blocks with dilation, R = 1 + 2 · 2 · (2<sup>6</sup> − 1) = 253 hours, against 42 blocks without dilation, where R = 1 + 4n. One year of hours needs 12 dilated blocks (16,381 hours) or 2,190 blocks without dilation: the dilated field grows exponentially with the depth, the plain one linearly.</p></details>
+</section><h2 class="sec" id="s-adding">Case study: long memory in the adding problem</h2>
+<section class="blk" id="adding">
+  <h3>Test error on the adding problem</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=55" target="_blank" rel="noopener"><img src="slides/aits_ch6_adding.jpg" alt="Slide 54: Test error on the adding problem" loading="lazy"></a>
+      <figcaption>Slide 54</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ad-i">Training iteration: <b id="ad-i-v"></b></label><input type="range" id="ad-i" min="0" max="7000" step="100" value="7000"></div><button class="btn play" id="ad-play" type="button"></button></div><div class="charts "><div class="chart" id="ad-c"></div></div><ul class="out" id="ad-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which networks solve the adding problem with T = 200, and after how many iterations?</div>
+  <details><summary>Answer</summary><p>The GRU and the TCN: their test MSE falls below 0.01 after 800 iterations (GRU) and 1,200 (TCN); after 7,000 iterations it is 1.2 × 10<sup>−5</sup> and 2.2 × 10<sup>−4</sup>. The LSTM (0.168 with SGD, 0.168 with Adam) and the RNN (0.171) stay at the error of always predicting 1, although the five networks have a comparable size (58,051 to 73,074 weights).</p></details>
+</section><h2 class="sec" id="s-encdec">Encoder–decoder models</h2>
+<section class="blk" id="hour">
+  <h3>Error by hour of the forecast day</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=59" target="_blank" rel="noopener"><img src="slides/aits_ch6_hour.jpg" alt="Slide 58: Error by hour of the forecast day" loading="lazy"></a>
+      <figcaption>Slide 58</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lh-e">Last month scored (from January 2025): <b id="lh-e-v"></b></label><input type="range" id="lh-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="lh-play" type="button"></button></div><div class="charts "><div class="chart" id="lh-c"></div></div><ul class="out" id="lh-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> At which hours is LightGBM ahead of the networks, and when is the error of every model largest?</div>
+  <details><summary>Answer</summary><p>LightGBM is ahead at night: 128 MW at 03:00 against 192 MW for the LSTM and 169 MW for the TCN. The error peaks at midday for every model: at 12:00 LightGBM 549, LSTM 512, TCN 505 MW, when the load depends on rooftop solar output. The step-by-step decoders have 145 and 542 MW (encoder-decoder LSTM) and 158 and 570 MW (DeepAR) at the two hours.</p></details>
+</section><h2 class="sec" id="s-deepar">DeepAR: an autoregressive recurrent network</h2>
+<section class="blk" id="deepar_fan">
+  <h3>DeepAR forecast of one week of the load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=65" target="_blank" rel="noopener"><img src="slides/aits_ch6_deepar_fan.jpg" alt="Slide 64: DeepAR forecast of one week of the load" loading="lazy"></a>
+      <figcaption>Slide 64</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="df-d">Day of the sample paths</label><select id="df-d"><option value="0" selected>5 October 2026</option><option value="1">6 October 2026</option><option value="2">7 October 2026</option><option value="3">8 October 2026</option><option value="4">9 October 2026</option><option value="5">10 October 2026</option><option value="6">11 October 2026</option></select></div><button class="btn play" id="df-play" type="button"></button></div><div class="charts "><div class="chart" id="df-a"></div><div class="chart" id="df-b"></div></div><ul class="out" id="df-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is the spread of the DeepAR forecast the same at every hour of the forecast day?</div>
+  <details><summary>Answer</summary><p>No: over the 681 forecast days the mean width of the 90% interval is 313 MW at 00:00, 984 MW at 12:00 and 388 MW at 23:00; the pattern is learned, not assumed. In this week 58.3% of the 168 hours fall inside the 90% interval. Each sample path is one possible day: every draw is fed back into the network, so the hours of a path move together.</p></details>
+</section><h2 class="sec" id="s-elec">Case study: DeepAR on the electricity data</h2>
+<section class="blk" id="elec_data">
+  <h3>Scale of the 370 customers</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=79" target="_blank" rel="noopener"><img src="slides/aits_ch6_elec_data.jpg" alt="Slide 78: Scale of the 370 customers" loading="lazy"></a>
+      <figcaption>Slide 78</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ed-a">First customer</label><select id="ed-a"></select></div><div class="ctl"><label for="ed-b">Second customer</label><select id="ed-b"></select></div><button class="btn play" id="ed-play" type="button"></button></div><div class="charts "><div class="chart" id="ed-h"></div><div class="chart" id="ed-w"></div></div><ul class="out" id="ed-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Why does one network for the 370 customers need to handle the scale of each series?</div>
+  <details><summary>Answer</summary><p>The scales span four orders of magnitude: the smallest active customer has a mean load of 1.7 kW, the median customer 123 kW and the largest 48,727 kW, and the ten largest carry 54% of the total load. After division by the mean load the daily and weekly cycles have a similar relative size, and this is what one network can share across customers.</p></details>
+</section>
+<section class="blk" id="elec_scores">
+  <h3>Accuracy on the seven test days</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=83" target="_blank" rel="noopener"><img src="slides/aits_ch6_elec_scores.jpg" alt="Slide 82: Accuracy on the seven test days" loading="lazy"></a>
+      <figcaption>Slide 82</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="es-d">Test days scored (from 1 September 2014): <b id="es-d-v"></b></label><input type="range" id="es-d" min="1" max="7" step="1" value="7"></div><div class="ctl"><label for="es-g">Customers</label><select id="es-g"><option value="all" selected>All 370 customers</option><option value="0">Smallest third (123 customers)</option><option value="1">Middle third (124 customers)</option><option value="2">Largest third (123 customers)</option></select></div><button class="btn play" id="es-play" type="button"></button></div><div class="charts "><div class="chart" id="es-a"></div><div class="chart" id="es-b"></div></div><ul class="out" id="es-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is DeepAR the most accurate of the four methods on the seven test days?</div>
+  <details><summary>Answer</summary><p>No: the global LightGBM has ND 0.062 against 0.074 for DeepAR (Diebold–Mariano statistic +4.42 on the 168 hourly losses, p &lt; 0.001). DeepAR beats the seasonal naive forecast (0.091; p = 0.008) and is close to the ND of 0.07 of the paper. Without scale handling the ND is 0.762; on the largest third of the customers it is 0.821, against 0.070 with scaling.</p></details>
+</section>
+<section class="blk" id="elec_calib">
+  <h3>Calibration and one customer</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=86" target="_blank" rel="noopener"><img src="slides/aits_ch6_elec_calib.jpg" alt="Slide 85: Calibration and one customer" loading="lazy"></a>
+      <figcaption>Slide 85</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ec-c">Customer</label><select id="ec-c"></select></div><div class="ctl"><label for="ec-m">Forecast shown</label><select id="ec-m"><option value="deepar" selected>DeepAR</option><option value="noscale">DeepAR without scale handling</option></select></div><button class="btn play" id="ec-play" type="button"></button></div><div class="charts "><div class="chart" id="ec-a"></div><div class="chart" id="ec-b"></div></div><ul class="out" id="ec-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How close are the quantiles of DeepAR to the diagonal?</div>
+  <details><summary>Answer</summary><p>The shares of observations below the 0.1, 0.5 and 0.9 quantiles are 0.14, 0.53 and 0.87, and the 80% interval covers 72.7%. Without scale handling the shares are 0.11, 0.47 and 0.77, and the coverage is 66.4%. Seven days are a short test period.</p></details>
+</section><h2 class="sec" id="s-load">Deep models against the benchmarks on the Romanian load</h2>
+<section class="blk" id="load_scores">
+  <h3>Accuracy of the nine methods</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=92" target="_blank" rel="noopener"><img src="slides/aits_ch6_load_scores.jpg" alt="Slide 91: Accuracy of the nine methods" loading="lazy"></a>
+      <figcaption>Slide 91</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lo-e">Last month scored (from January 2025): <b id="lo-e-v"></b></label><input type="range" id="lo-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="lo-play" type="button"></button></div><div class="charts "><div class="chart" id="lo-a"></div><div class="chart" id="lo-b"></div></div><ul class="out" id="lo-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does any network beat LightGBM on the 681 forecast days?</div>
+  <details><summary>Answer</summary><p>Not in MAE: LightGBM has 292 MW and the closest networks are the RNN (295 MW), the GRU (296 MW) and the TCN (297 MW); the Diebold–Mariano test does not separate them from LightGBM (p = 0.747, 0.654 and 0.579). In RMSE the three are below LightGBM: 393, 399 and 402 MW against 414 MW (the LSTM has 412 MW). Every network beats the seasonal naive forecast (414 MW).</p></details>
+</section>
+<section class="blk" id="seeds">
+  <h3>Spread across random seeds</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=96" target="_blank" rel="noopener"><img src="slides/aits_ch6_seeds.jpg" alt="Slide 95: Spread across random seeds" loading="lazy"></a>
+      <figcaption>Slide 95</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="se-m">Seeds averaged: <b id="se-m-v"></b></label><input type="range" id="se-m" min="1" max="5" step="1" value="5"></div><div class="ctl"><label for="se-e">Last month scored (from January 2025): <b id="se-e-v"></b></label><input type="range" id="se-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="se-play" type="button"></button></div><div class="charts "><div class="chart" id="se-c"></div></div><ul class="out" id="se-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ increases the number of seeds averaged. What does averaging the five runs change?</div>
+  <details><summary>Answer</summary><p>Single runs of one architecture differ: RNN from 291 to 311 MW, LSTM 310 to 322 MW, TCN 288 to 308 MW; for the first two seeds of the RNN the mean difference is −16.0 MW (Diebold–Mariano p = 0.006). The average of the five runs has 281 MW (RNN), 280 MW (TCN) and 298 MW (LSTM), against 292 MW for LightGBM; the test does not separate the averaged networks from LightGBM (p = 0.279, 0.231 and 0.559).</p></details>
+</section>
+<section class="blk" id="load_prob">
+  <h3>Probabilistic forecasts of DeepAR</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=98" target="_blank" rel="noopener"><img src="slides/aits_ch6_load_prob.jpg" alt="Slide 97: Probabilistic forecasts of DeepAR" loading="lazy"></a>
+      <figcaption>Slide 97</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lp-e">Last month scored (from January 2025): <b id="lp-e-v"></b></label><input type="range" id="lp-e" min="0" max="22" step="1" value="22"></div><button class="btn play" id="lp-play" type="button"></button></div><div class="charts three"><div class="chart" id="lp-a"></div><div class="chart" id="lp-b"></div><div class="chart" id="lp-c"></div></div><ul class="out" id="lp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Are the intervals of DeepAR calibrated on the Romanian load?</div>
+  <details><summary>Answer</summary><p>No, they are too narrow: the 90% interval covers 53.8% of the observations with a mean width of 574 MW, against 88.2% and 1,126 MW for LightGBM with past errors. The PIT histogram is U-shaped: 46.2% of the observations fall outside the 90% interval. The CRPS is 260 MW against 217 MW (Diebold–Mariano statistic +3.67 on the daily CRPS, p &lt; 0.001).</p></details>
+</section><h2 class="sec" id="s-m5">Global deep models: DeepAR on the M5 sales</h2>
+<section class="blk" id="m5_scores">
+  <h3>Point and quantile accuracy on M5</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=104" target="_blank" rel="noopener"><img src="slides/aits_ch6_m5_scores.jpg" alt="Slide 103: Point and quantile accuracy on M5" loading="lazy"></a>
+      <figcaption>Slide 103</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ms-n">Products scored (largest by revenue): <b id="ms-n-v"></b></label><input type="range" id="ms-n" min="10" max="823" step="1" value="823"></div><button class="btn play" id="ms-play" type="button"></button></div><div class="charts "><div class="chart" id="ms-a"></div><div class="chart" id="ms-b"></div></div><ul class="out" id="ms-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> From which products does the lower WRMSSE of DeepAR come?</div>
+  <details><summary>Answer</summary><p>From the fast-selling ones: the mean RMSSE of the faster half is 0.810 against 0.833 for LightGBM, that of the slower half 0.737 against 0.739. Over the 823 products the WRMSSE is 0.910 against 0.962 (difference −0.052, bootstrap 95% interval [−0.108, −0.010]). For the quantiles the WSPL of DeepAR is 0.2809, that of the negative binomial law around the 28-day mean 0.2814; the difference to the law around LightGBM (0.2961) is −0.015 with the interval [−0.057, +0.022], which contains zero.</p></details>
+</section>
+<section class="blk" id="m5_pit">
+  <h3>Randomised PIT on M5</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=106" target="_blank" rel="noopener"><img src="slides/aits_ch6_m5_pit.jpg" alt="Slide 105: Randomised PIT on M5" loading="lazy"></a>
+      <figcaption>Slide 105</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mq-b">Bins</label><select id="mq-b"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></div><div class="ctl"><label for="mq-g">Products</label><select id="mq-g"><option value="0" selected>All 823 products</option><option value="1">Slower-selling half (411 products)</option><option value="2">Faster-selling half (412 products)</option></select></div><button class="btn play" id="mq-play" type="button"></button></div><div class="charts "><div class="chart" id="mq-0"></div><div class="chart" id="mq-1"></div></div><ul class="out" id="mq-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> What do the first bins of the two randomised PIT histograms show?</div>
+  <details><summary>Answer</summary><p>Both laws put too much mass in the first bin: 1.35 for DeepAR and 1.37 for the law around LightGBM, so low outcomes are more frequent than forecast. The last bins are 1.14 and 1.08; the 95% interval covers 95.8% and 96.9% of the observations.</p></details>
+</section>
+<p class="src foot">Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data; hourly load of 370 customers, UCI Machine Learning Repository (ElectricityLoadDiagrams20112014); M5, store CA_1, department FOODS_3; the adding problem with the settings of Bai, Kolter and Koltun (2018). The forecasts, quantiles and sample paths of the networks, the gradient norms and the training curves come from the code of the chapter; scores over a span of months, test days, customer groups or products and the receptive field are computed in the browser.</p>
+</main>
+</body>
+</html>

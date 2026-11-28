@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch6_load'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Day-ahead forecasts of the Romanian hourly load on the rolling origins of Chapters 3 and 4 (issue at 12:00 of the previous day, the 24 hours of the next day, sliding 364-day window, refit every 28 days): a multilayer perceptron, a recurrent network, LSTM, GRU, a temporal convolutional network, an encoder-decoder LSTM and DeepAR, against the seasonal naive and the pooled LightGBM; MAE, RMSE, MASE, MAE by hour, Diebold-Mariano tests with the Bonferroni correction, the spread across five random seeds and the forecast averaged over them; quantiles and sample paths of DeepAR: CRPS, coverage and PIT against the past-error methods of Chapter 4.'
+
+Keywords: 'LSTM, GRU, temporal convolutional network, encoder-decoder, DeepAR, LightGBM, electricity load, day-ahead forecast, Diebold-Mariano, random seeds, CRPS'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch6_week.pdf, aits_ch6_load_scores.pdf, aits_ch6_hour.pdf, aits_ch6_seeds.pdf, aits_ch6_deepar_fan.pdf, aits_ch6_load_prob.pdf'

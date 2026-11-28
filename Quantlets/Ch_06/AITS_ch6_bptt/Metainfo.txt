@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch6_bptt'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Backpropagation through time on the Romanian hourly load: norm of the gradient of the loss with respect to the hidden state k steps back for a recurrent network, an LSTM and a GRU of 64 units (explicit unrolling of the recursions), at initialisation and after training on the first training window; the scalar recursion as a worked example; validation error of the three networks against the length of the input window (24 to 336 hours, three seeds).'
+
+Keywords: 'recurrent neural network, backpropagation through time, vanishing gradient, LSTM, GRU, input window, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch6_bptt.pdf, aits_ch6_context.pdf'
