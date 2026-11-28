@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch5_enbpi'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of EnbPI (Xu and Xie 2021, Algorithm 1 and Section 5.1) on the Romanian hourly load of 2025: B = 30 bootstrap models (ridge with generalised cross-validation, random forest of ten trees of depth 2), leave-one-out ensemble residuals, the first 20% of the year for training, feedback after every hour, ten trials; coverage and width for five target coverages against split conformal with a 50:50 split; local coverage over the test period; batches of 24 hours and the mean as centre.'
+
+Keywords: 'EnbPI, ensemble prediction intervals, bootstrap, leave-one-out residuals, conformal prediction, time series, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data) and its day-ahead forecasts of Chapters 3 and 4 and of three foundation models, saved once in data/energy'
+
+Output: 'aits_ch5_enbpi.pdf, aits_ch5_enbpi_local.pdf'

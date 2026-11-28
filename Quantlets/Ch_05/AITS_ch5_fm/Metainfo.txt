@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch5_fm'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Conformalising the quantiles of foundation models: zero-shot deciles of Chronos-2, TimesFM 2.5 and TiRex for the Romanian day-ahead load (issue at 12:00 of the previous day, context of 56 days), coverage of the 0.1-0.9 interval overall and by hour, online conformalized quantile regression with a rolling window of 91 days per hour and a one-day delay, ACI; interval score and Diebold-Mariano tests against the pooled LightGBM with conformal intervals; results on the days after the release of all models.'
+
+Keywords: 'foundation model, Chronos-2, TimesFM, TiRex, zero-shot, conformalized quantile regression, calibration, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data) and its day-ahead forecasts of Chapters 3 and 4 and of three foundation models, saved once in data/energy'
+
+Output: 'aits_ch5_fm_cover.pdf, aits_ch5_fm_hour.pdf'

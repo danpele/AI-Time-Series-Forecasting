@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch5_split'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Split conformal prediction on the Romanian day-ahead load: the 0.05-0.95 interval of the quantile LightGBM of Chapter 4 before and after conformalized quantile regression (Romano, Patterson and Candes 2019) calibrated once on 182 days; coverage by month, width and interval score; the absolute-residual version around the point forecast; a worked example of the conformal quantile; the Beta law of the coverage given the calibration set.'
+
+Keywords: 'conformal prediction, split conformal, conformalized quantile regression, coverage, exchangeability, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data) and its day-ahead forecasts of Chapters 3 and 4 and of three foundation models, saved once in data/energy'
+
+Output: 'aits_ch5_split.pdf'

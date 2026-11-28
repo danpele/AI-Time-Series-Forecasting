@@ -378,5 +378,85 @@
 "aits_ch4_sem_b4": [
 5.52,
 1.074
+],
+"aits_ch5_aci": [
+5.52,
+1.611
+],
+"aits_ch5_aci_alpha": [
+5.52,
+1.492
+],
+"aits_ch5_compare_load": [
+5.52,
+1.551
+],
+"aits_ch5_compare_price": [
+5.52,
+1.611
+],
+"aits_ch5_drift": [
+5.52,
+1.551
+],
+"aits_ch5_enbpi": [
+5.52,
+1.551
+],
+"aits_ch5_enbpi_local": [
+5.52,
+1.492
+],
+"aits_ch5_fm_cover": [
+5.52,
+1.611
+],
+"aits_ch5_fm_hour": [
+5.52,
+1.611
+],
+"aits_ch5_gamma": [
+5.52,
+1.551
+],
+"aits_ch5_local": [
+5.52,
+1.611
+],
+"aits_ch5_mini": [
+5.52,
+1.432
+],
+"aits_ch5_pid": [
+5.52,
+1.611
+],
+"aits_ch5_regime": [
+5.52,
+1.492
+],
+"aits_ch5_scores_year": [
+5.52,
+1.492
+],
+"aits_ch5_sem_b1": [
+5.52,
+1.492
+],
+"aits_ch5_sem_b2": [
+5.52,
+1.014
+],
+"aits_ch5_sem_b4": [
+5.52,
+1.014
+],
+"aits_ch5_split": [
+5.52,
+1.611
+],
+"aits_ch5_weighted": [
+5.52,
+1.85
 ]
 }

@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch5_pid'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Quantile tracking and conformal PID control (Angelopoulos, Candes and Tibshirani 2023) on the scores of the day-ahead electricity price: thresholds of the rolling window, ACI, quantile tracking and the PID controller (tangent integrator, AR(1) scorecaster) at 18:00 during the energy crisis; the bound of the long-run coverage gap of quantile tracking.'
+
+Keywords: 'conformal PID control, quantile tracking, online conformal prediction, scorecaster, electricity price'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Day-ahead electricity prices of the bidding zone Germany-Luxembourg (Energy-Charts, Fraunhofer ISE; source Bundesnetzagentur, SMARD.de, CC BY 4.0), saved once in data/energy of the AITS repository'
+
+Output: 'aits_ch5_pid.pdf'

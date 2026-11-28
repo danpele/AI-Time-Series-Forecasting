@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch5_aci'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of adaptive conformal inference (Gibbs and Candes 2021, Section 2.2) on NVIDIA and Bitcoin: squared daily returns of open prices, a GARCH(1,1) fitted every day on the last 1250 days, scores |V - s2| / s2, the empirical quantile of the last 1250 scores, alpha = 0.1, gamma = 0.005; local coverage over 500 days of the adaptive and the fixed level against a Bernoulli sequence; the path of the level; the step size gamma on the electricity-price scores.'
+
+Keywords: 'adaptive conformal inference, ACI, GARCH, volatility, distribution shift, long-run coverage, step size'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Daily open prices of NVIDIA and Bitcoin (EODHD, EOD Historical Data), saved once in data/market; Day-ahead electricity prices of the bidding zone Germany-Luxembourg (Energy-Charts, Fraunhofer ISE; source Bundesnetzagentur, SMARD.de, CC BY 4.0), saved once in data/energy of the AITS repository'
+
+Output: 'aits_ch5_aci.pdf, aits_ch5_aci_alpha.pdf, aits_ch5_gamma.pdf'

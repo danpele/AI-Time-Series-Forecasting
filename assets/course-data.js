@@ -36,8 +36,8 @@
         // Chapters (num) whose web lecture (web/chN.html) and interactive page (interactive/chN.html) are published:
         // site.js shows the "Web page" and "Interactive" buttons after the slides only for these. Add N when the page is
         // built and checked (latex/WEB_GUIDE.md, latex/INTERACTIVE_GUIDE.md), then bump the ?v= keys in index.html.
-        webReady: [1, 2, 3, 4],
-        interactiveReady: [1, 2, 3, 4],
+        webReady: [1, 2, 3, 4, 5],
+        interactiveReady: [1, 2, 3, 4, 5],
 
         // ---------------------------------------------------------------
         // UI strings
@@ -196,7 +196,12 @@
                 id: 'conformal', num: 5,
                 title: { en: 'Conformal prediction for time series' },
                 topics: { en: ['Split conformal prediction, exchangeability and its failure', 'EnbPI, ACI, weighted conformal prediction and conformal PID', 'Conformalising the quantiles of foundation models'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter5_conformal_prediction_time_series.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar5_conformal_prediction_time_series.pdf'),
+                        nb('notebooks/EN/chapter5_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter5_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_05')]
+                }
             },
             {
                 id: 'neural-seq', num: 6,

@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch5_compare'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Coverage under drift: split conformal, rolling window, weighted conformal, ACI, quantile tracking, conformal PID and EnbPI on the day-ahead electricity prices (2021 to 2026) and five online methods on the Romanian day-ahead load (feedback delayed by one day); coverage, width, interval score, local coverage, coverage by volatility regime and by hour, Kupiec and Christoffersen tests of the misses; monthly coverage of ACI against its long-run guarantee.'
+
+Keywords: 'conformal prediction, coverage under drift, interval score, local coverage, conditional coverage, Kupiec test, Christoffersen test, electricity price, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 28 November 2026'
+
+Datafile: 'Day-ahead electricity prices of the bidding zone Germany-Luxembourg (Energy-Charts, Fraunhofer ISE; source Bundesnetzagentur, SMARD.de, CC BY 4.0), saved once in data/energy of the AITS repository; Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data) and its day-ahead forecasts of Chapters 3 and 4 and of three foundation models, saved once in data/energy'
+
+Output: 'aits_ch5_compare_price.pdf, aits_ch5_local.pdf, aits_ch5_regime.pdf, aits_ch5_compare_load.pdf, aits_ch5_mini.pdf'
