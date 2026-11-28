@@ -116,7 +116,7 @@ MSCA Digital Finance}
     \item Time series break exchangeability
     \begin{itemize}
         \item weighted, adaptive and ensemble versions restore the coverage under drift
-        \item tested on electricity prices, the Romanian load, NVIDIA and Bitcoin
+        \item tested on Romanian electricity prices and load, NVIDIA and Bitcoin
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -230,7 +230,8 @@ MSCA Digital Finance}
 \toprule
 \textbf{Series} & \textbf{Source} & \textbf{Use} \\
 \midrule
-Day-ahead electricity price, Germany--Luxembourg, hourly, 1 October 2018 to 12 November 2026 & Energy-Charts (Fraunhofer ISE), data of Bundesnetzagentur, SMARD.de & drift, all methods \\
+Day-ahead electricity price, Romania, hourly, 1 October 2018 to 12 November 2026 & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & drift, all methods \\
+Day-ahead electricity price, Germany--Luxembourg, hourly, the same period & Energy-Charts, data of Bundesnetzagentur, SMARD.de & second market \\
 Electricity load, Romania, hourly, from 1 January 2023 & Energy-Charts, ENTSO-E transparency data & split conformal, EnbPI, foundation models \\
 NVIDIA (from 22 January 1999) and Bitcoin (from 17 September 2014), daily open prices & EODHD (EOD Historical Data) & adaptive inference \\
 \bottomrule
@@ -683,14 +684,14 @@ P\left(Y_{n+1} \in \hat C_n(X_{n+1}) \mid X_{n+1} = x\right) \ge 1 - \alpha \qua
     \begin{itemize}
         \item what happens to the guarantee when the data drift?
     \end{itemize}
-    \item Day-ahead auction of the German--Luxembourg zone
+    \item Day-ahead auction of the Romanian bidding zone
     \begin{itemize}
-        \item 24 hourly prices of day $d$, fixed at noon of day $d - 1$
-        \item prices fall below zero in 3.9\% of the hours since 2021
+        \item 24 hourly prices of day $d$, fixed on day $d - 1$
+        \item prices fall below zero in 1.0\% of the hours since 2021
     \end{itemize}
     \item Energy crisis of 2021 to 2023
     \begin{itemize}
-        \item mean price 30 EUR/MWh in 2020, 235 in 2022
+        \item mean price 39 EUR/MWh in 2020, 265 in 2022
     \end{itemize}
     \item Conformal intervals for prices
     \begin{itemize}
@@ -700,9 +701,9 @@ P\left(Y_{n+1} \in \hat C_n(X_{n+1}) \mid X_{n+1} = x\right) \ge 1 - \alpha \qua
 \end{column}
 \begin{column}{0.36\textwidth}
 \centering
-\includegraphics[height=0.40\textheight]{ch5_eex.jpg}\\[1mm]
-\imgcap{Seat of the European Energy Exchange, Leipzig}
-\imgcredit{https://commons.wikimedia.org/wiki/File:City-Hochhaus_Leipzig_EEX.jpg}{Photo: Dirk Bindmann (2022); CC BY-SA 4.0; Wikimedia Commons}
+\includegraphics[height=0.40\textheight]{ch1_pylon_predelus.jpg}\\[1mm]
+\imgcap{400 kV transmission line, Predelu\c{s} pass, Romania}
+\imgcredit{https://commons.wikimedia.org/wiki/File:Delta_pylon_Pasul_Predelu\%C8\%99_RO_2018_-_1.jpg}{Photo: Drprv (2018); CC BY-SA 3.0; Wikimedia Commons}
 \end{column}
 \end{columns}
 \end{frame}
@@ -728,16 +729,16 @@ P\left(Y_{n+1} \in \hat C_n(X_{n+1}) \mid X_{n+1} = x\right) \ge 1 - \alpha \qua
 \begin{itemize}
     \item The interval is valid where it was calibrated
     \begin{itemize}
-        \item threshold $\hat q$ between 6.2 and 21.7 EUR/MWh by hour
+        \item threshold $\hat q$ between 4.2 and 17.6 EUR/MWh by hour
     \end{itemize}
     \item Coverage collapses with the crisis
     \begin{itemize}
-        \item 64.7\% in 2021, 24.9\% in 2022
-        \item lowest 90-day window: 18.3\%, around 15 August 2022
+        \item 60.4\% in 2021, 21.7\% in 2022
+        \item lowest 90-day window: 14.2\%, around 30 August 2022
     \end{itemize}
     \item It never recovers
     \begin{itemize}
-        \item 53.1\% in 2024, 44.8\% in 2026
+        \item 44.9\% in 2024, 38.0\% in 2026
         \item the errors of 2020 do not describe later years
     \end{itemize}
 \end{itemize}
@@ -765,7 +766,7 @@ p_{d,h} = \beta_{h,0} + \beta_{h,1}\, p_{d-1,h} + \beta_{h,2}\, p_{d-2,h} + \bet
     \item Estimation
     \begin{itemize}
         \item least squares on the last 364 days, refitted every day
-        \item mean absolute error since 2021: 24.5 EUR/MWh
+        \item mean absolute error since 2021: 25.4 EUR/MWh
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -791,12 +792,12 @@ p_{d,h} = \beta_{h,0} + \beta_{h,1}\, p_{d-1,h} + \beta_{h,2}\, p_{d-2,h} + \bet
 \begin{itemize}
     \item The law of the scores changes
     \begin{itemize}
-        \item 0.9 quantile: 15 EUR/MWh in 2020, 97 in 2022
-        \item a factor of 6.7 in two years
+        \item 0.9 quantile: 13 EUR/MWh in 2020, 95 in 2022
+        \item a factor of 7.5 in two years
     \end{itemize}
     \item The scores are dependent
     \begin{itemize}
-        \item autocorrelation 0.51 at lag 1, 0.36 at lag 7
+        \item autocorrelation 0.58 at lag 1, 0.47 at lag 7
         \item band of an independent series: $\pm$ 0.04
     \end{itemize}
     \item Both facts contradict exchangeability
@@ -986,21 +987,21 @@ w_i = \rho^{\,n + 1 - i}, \qquad 0 < \rho < 1
 \begin{itemize}
     \item An updated calibration set restores coverage
     \begin{itemize}
-        \item 2021 to 2026: fixed 47.4\%, rolling 86.8\%, weighted 89.5\%
+        \item 2021 to 2026: fixed 41.1\%, rolling 86.6\%, weighted 89.6\%
     \end{itemize}
     \item The rolling window reacts slowly
     \begin{itemize}
-        \item 74.1\% in 2021, lowest 90-day window 47.0\%
+        \item 72.7\% in 2021, lowest 90-day window 57.5\%
         \item a year of calm scores outweighs the first weeks of the crisis
     \end{itemize}
     \item The weights react faster
     \begin{itemize}
-        \item 83.0\% in 2021, lowest window 68.4\%
-        \item width in 2022: 187 against 160 EUR/MWh
+        \item 82.7\% in 2021, lowest window 73.6\%
+        \item width in 2022: 177 against 144 EUR/MWh
     \end{itemize}
     \item Both over-cover after the crisis
     \begin{itemize}
-        \item 2023: 96.9\% and 95.3\%
+        \item 2023: 96.9\% and 94.8\%
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1034,7 +1035,7 @@ w_i = \rho^{\,n + 1 - i}, \qquad 0 < \rho < 1
 \begin{itemize}
     \item A fixed calibration set failed under drift
     \begin{itemize}
-        \item 47.4\% coverage instead of 90\% on the prices
+        \item 41.1\% coverage instead of 90\% on the prices
     \end{itemize}
     \item Weighted distances bound the coverage gap
     \begin{itemize}
@@ -1042,7 +1043,7 @@ w_i = \rho^{\,n + 1 - i}, \qquad 0 < \rho < 1
     \end{itemize}
     \item Rolling and weighted calibration help
     \begin{itemize}
-        \item 86.8\% and 89.5\%, with a delay after each break
+        \item 86.6\% and 89.6\%, with a delay after each break
     \end{itemize}
     \item Next: residuals without a calibration split
     \begin{itemize}
@@ -1623,20 +1624,20 @@ Trials & 10 & 10 \\
 \begin{itemize}
     \item A small step adapts too slowly
     \begin{itemize}
-        \item $\gamma = 0.0005$: lowest 90-day coverage 52.6\%
+        \item $\gamma = 0.0005$: lowest 90-day coverage 62.6\%
     \end{itemize}
     \item A large step tracks the target closely
     \begin{itemize}
-        \item $\gamma = 0.05$: lowest window 84.5\%
-        \item the level swings between \ensuremath{-}0.040 and 0.51
+        \item $\gamma = 0.05$: lowest window 85.9\%
+        \item the level swings between \ensuremath{-}0.040 and 0.54
     \end{itemize}
     \item The price of a large step
     \begin{itemize}
-        \item 5.3\% of the intervals are infinite, 0.0\% for $\gamma = 0.005$
+        \item 5.6\% of the intervals are infinite, 0.0\% for $\gamma = 0.005$
     \end{itemize}
     \item The bound favours large steps, the user does not
     \begin{itemize}
-        \item $\gamma = 0.005$: lowest window 76.0\%, the value of \refGC
+        \item $\gamma = 0.005$: lowest window 75.3\%, the value of \refGC
         \item adaptive step sizes: \refGCb, \refZDF
     \end{itemize}
 \end{itemize}
@@ -1660,7 +1661,7 @@ Trials & 10 & 10 \\
     \begin{itemize}
         \item the bound controls the average over all $T$ days
         \item for $T = 250$ the bound is 0.724: no information
-        \item prices: ACI covered 85.3\% in 2021 and 93.3\% in 2022
+        \item prices: ACI covered 85.2\% in 2021 and 92.6\% in 2022
         \item local coverage must be reported next to the average
     \end{itemize}
 \end{itemize}
@@ -1744,20 +1745,20 @@ Trials & 10 & 10 \\
 \begin{itemize}
     \item The rolling quantile lags behind the scores
     \begin{itemize}
-        \item coverage in this window: 83.3\%
+        \item coverage in this window: 81.4\%
     \end{itemize}
     \item ACI jumps to high quantiles of the stored scores
     \begin{itemize}
-        \item largest threshold 219 EUR/MWh, coverage 92.3\%
+        \item largest threshold 167 EUR/MWh, coverage 91.6\%
     \end{itemize}
     \item Quantile tracking moves by fixed steps
     \begin{itemize}
-        \item learning rate 3.6 EUR/MWh, coverage 88.4\%
+        \item learning rate 2.4 EUR/MWh, coverage 87.1\%
     \end{itemize}
-    \item The PID controller follows the scores
+    \item The PID controller adds a forecast of the scores
     \begin{itemize}
-        \item median threshold 87 against 103 EUR/MWh
-        \item coverage 88.2\%
+        \item median threshold 83 EUR/MWh, largest 173 EUR/MWh
+        \item coverage 87.3\%
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -1803,7 +1804,7 @@ q_{t+1} = q_t + \eta\,(\mathrm{err}_t - \alpha), \qquad \mathrm{err}_t = \mathbf
 \begin{itemize}
     \item The bound $b$ need not be known
     \begin{itemize}
-        \item prices at 18:00: largest score 516 EUR/MWh, bound 0.068
+        \item prices at 18:00: largest score 531 EUR/MWh, bound 0.104
         \item realised gap over 2\,142 days: 0.010
     \end{itemize}
     \item Choice of $\eta$
@@ -1903,7 +1904,7 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
     \begin{itemize}
         \item which method keeps coverage under drift at the lowest width?
     \end{itemize}
-    \item Prices: 2\,142 test days, 2021 to 2026
+    \item Romanian prices: 2\,142 test days, 2021 to 2026
     \begin{itemize}
         \item scores of the expert model, one stream per hour
         \item every method initialised on the scores of 2020
@@ -1941,20 +1942,20 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \begin{itemize}
     \item Feedback methods reach the target
     \begin{itemize}
-        \item ACI 89.6\%, quantile tracking 89.1\%, PID 89.2\%, weighted 89.5\%
+        \item ACI 89.8\%, quantile tracking 89.1\%, PID 89.1\%, weighted 89.6\%
     \end{itemize}
     \item Window methods fall short
     \begin{itemize}
-        \item rolling window 86.8\%, EnbPI 82.1\%, split conformal 47.4\%
+        \item rolling window 86.6\%, EnbPI 82.2\%, split conformal 41.1\%
     \end{itemize}
     \item Widths are similar among the valid methods
     \begin{itemize}
-        \item from 104 (PID) to 114 (ACI) EUR/MWh
+        \item from 107 (PID) to 120 (ACI) EUR/MWh
     \end{itemize}
     \item EnbPI without refit loses accuracy
     \begin{itemize}
-        \item mean absolute error 28.9 against 24.5 EUR/MWh for the daily refit
-        \item coverage 63.8\% in 2021
+        \item mean absolute error 31.1 against 25.4 EUR/MWh for the daily refit
+        \item coverage 66.7\% in 2021
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2026,11 +2027,11 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \begin{itemize}
     \item Every method dips at the start of the crisis
     \begin{itemize}
-        \item lowest 90-day window: ACI 76.0\%, PID 74.8\%, quantile tracking 71.2\%
+        \item lowest 90-day window: ACI 75.3\%, PID 75.6\%, quantile tracking 74.2\%
     \end{itemize}
     \item Window methods dip much deeper
     \begin{itemize}
-        \item rolling window 47.0\%, EnbPI 31.8\%
+        \item rolling window 57.5\%, EnbPI 37.8\%
     \end{itemize}
     \item Over-coverage follows
     \begin{itemize}
@@ -2038,7 +2039,7 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
     \end{itemize}
     \item Months below 85\% coverage, of 71
     \begin{itemize}
-        \item ACI 20, PID 16, rolling window 22, split conformal 67
+        \item ACI 18, PID 18, rolling window 25, split conformal 68
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2052,7 +2053,7 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \begin{itemize}
     \item Test days sorted by the recent mean score
     \begin{itemize}
-        \item mean score of the previous 7 days, cut points 17 and 26 EUR/MWh
+        \item mean score of the previous 7 days, cut points 19 and 26 EUR/MWh
         \item the regime is known when the forecast is issued
     \end{itemize}
 \end{itemize}
@@ -2064,22 +2065,64 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \begin{itemize}
     \item Coverage depends on the regime
     \begin{itemize}
-        \item rolling window: 91.0\% calm, 79.6\% volatile
-        \item split conformal: 65.6\% and 29.6\%
+        \item rolling window: 90.1\% calm, 80.3\% volatile
+        \item split conformal: 58.2\% and 26.2\%
     \end{itemize}
     \item Feedback methods are more even
     \begin{itemize}
-        \item ACI: 90.6\%, 89.1\%, 89.1\%
-        \item PID: 91.1\%, 89.9\%, 86.5\%
+        \item ACI: 90.6\%, 90.6\%, 88.1\%
+        \item PID: 91.6\%, 90.4\%, 85.3\%
     \end{itemize}
     \item Misses still cluster
     \begin{itemize}
         \item independence rejected at 5\% in 24 of 24 hours for ACI
-        \item in 7 of 24 for the PID controller
+        \item in 9 of 24 for the PID controller
     \end{itemize}
     \item Test of unconditional coverage by hour
     \begin{itemize}
         \item rejected in 0 of 24 hours for ACI, 24 for the rolling window
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The comparison on Romanian and German prices}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.52\textheight,keepaspectratio]{aits_ch5_robust.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item The same design on a second market
+    \begin{itemize}
+        \item day-ahead prices of the Germany--Luxembourg zone, 2\,142 test days
+        \item the same expert model, calibration year 2020 and settings of the methods
+        \item full bars: Romania, light bars: Germany--Luxembourg
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch5\_compare}{\qlurl{AITS_ch5_compare}}
+\end{frame}
+
+\begin{frame}{Interpretation of the second market}
+\itemsize{\footnotesize}
+\begin{itemize}
+    \item The two markets went through the same crisis
+    \begin{itemize}
+        \item mean price 2020 and 2022: 39 and 265 EUR/MWh in Romania
+        \item 30 and 235 EUR/MWh in Germany--Luxembourg
+    \end{itemize}
+    \item The ranking of the methods is the same
+    \begin{itemize}
+        \item split conformal: 41.1\% and 47.4\%, rolling window: 86.6\% and 86.8\%
+        \item ACI: 89.8\% and 89.6\%, PID: 89.1\% and 89.2\%
+    \end{itemize}
+    \item The lowest 90-day windows are also close
+    \begin{itemize}
+        \item ACI: 75.3\% and 76.0\%, rolling window: 57.5\% and 47.0\%
+    \end{itemize}
+    \item The findings do not depend on one market
+    \begin{itemize}
+        \item negative prices: 1.0\% of the hours in Romania, 3.9\% in Germany--Luxembourg
+        \item independence of the misses rejected for ACI in 24 of 24 German hours
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2184,11 +2227,11 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \begin{itemize}
     \item Static calibration failed, feedback methods held
     \begin{itemize}
-        \item prices: 47.4\% against 89.6\% (ACI) and 89.2\% (PID)
+        \item prices: 41.1\% against 89.8\% (ACI) and 89.1\% (PID)
     \end{itemize}
     \item No method was valid in every window
     \begin{itemize}
-        \item lowest 90-day coverage of ACI: 76.0\%
+        \item lowest 90-day coverage of ACI: 75.3\%
     \end{itemize}
     \item Groups need their own calibration
     \begin{itemize}
@@ -2445,7 +2488,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
     \item Which guarantee matters for a decision?
     \begin{itemize}
         \item long-run coverage holds for ACI on any data
-        \item its lowest 90-day coverage on the prices was 76.0\%
+        \item its lowest 90-day coverage on the prices was 75.3\%
     \end{itemize}
     \item Candidate answers
     \begin{itemize}
@@ -2526,12 +2569,12 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
 \begin{itemize}
     \item The long-run coverage is as stated
     \begin{itemize}
-        \item 89.6\% over 2\,142 days, bound on the gap 0.085
+        \item 89.8\% over 2\,142 days, bound on the gap 0.085
     \end{itemize}
     \item The monthly coverage is not
     \begin{itemize}
-        \item from 70.7\% (September 2021) to 99.7\%
-        \item 20 of 71 months below 85\%, 7 below 80\%
+        \item from 61.7\% (July 2024) to 99.9\%
+        \item 18 of 71 months below 85\%, 5 below 80\%
     \end{itemize}
     \item The theorem explains why
     \begin{itemize}
@@ -2578,7 +2621,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
     \end{itemize}
     \item Time series are not exchangeable
     \begin{itemize}
-        \item a fixed calibration set covered 47.4\% on the prices
+        \item a fixed calibration set covered 41.1\% on the prices
     \end{itemize}
     \item Weights bound the coverage gap
     \begin{itemize}

@@ -149,3 +149,6 @@ data/m4/_cache/
 charts/aits_ch2_sem_b2.*
 charts/aits_ch2_sem_b4.*
 charts/aits_ch2_sem_b6.*
+
+# Chapter 5: cached forecasts and thresholds (derived from the Romanian price, downloaded at run time)
+Quantlets/Ch_05/_cache/

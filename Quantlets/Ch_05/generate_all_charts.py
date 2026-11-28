@@ -6,7 +6,7 @@ the slides comes from here (Quantlets/Ch_05/ch5_numbers.json).
   * split     -- split conformal calibration of the quantile LightGBM of Chapter 4 on the Romanian day-ahead load
                  (conformalized quantile regression, Romano, Patterson and Candes 2019); worked example of the
                  conformal quantile;
-  * drift     -- day-ahead electricity prices of the German-Luxembourg bidding zone: an autoregressive expert model
+  * drift     -- Romanian day-ahead electricity prices: an autoregressive expert model
                  and a split conformal interval calibrated once; local coverage through the 2021-2023 energy crisis;
   * weighted  -- rolling and weighted (non-exchangeable, Barber et al. 2023) calibration on the same scores;
   * enbpi     -- EnbPI (Xu and Xie 2021, Algorithm 1 and Section 5.1) on the Romanian hourly load of 2025: ridge and
@@ -17,6 +17,7 @@ the slides comes from here (Quantlets/Ch_05/ch5_numbers.json).
   * pid       -- quantile tracking and conformal PID control (Angelopoulos, Candes and Tibshirani 2023) on the prices;
   * compare   -- all methods on the prices and on the load: coverage, width, interval score, local coverage, coverage
                  by hour and by volatility regime, Kupiec and Christoffersen tests of the misses;
+  * robust    -- the same comparison on a second market, the day-ahead prices of the bidding zone Germany-Luxembourg;
   * fm        -- zero-shot quantiles of Chronos-2, TimesFM 2.5 and TiRex on the day-ahead load: raw coverage of the
                  0.1-0.9 interval and its conformalised versions (rolling CQR, ACI);
   * mini      -- the mini-case of the last section: long-run coverage of ACI against its worst month.
@@ -48,11 +49,12 @@ SEED = 2026
 ALPHA = 0.1                            # miscoverage level of the chapter: 90% intervals
 CACHE = os.path.join(HERE, '_cache')   # intermediate results of the chapter
 
-# --- day-ahead electricity prices, bidding zone Germany-Luxembourg (Energy-Charts; Bundesnetzagentur | SMARD.de) ------
-PRICE_API = 'https://api.energy-charts.info/price?bzn=DE-LU&start={a}&end={b}'
-PRICE_START = '2018-10-01'            # first day of the bidding zone Germany-Luxembourg
-PRICE_END = '2026-11-12'               # last day of the saved prices (the last day of the saved load)
-PRICE_FILE = 'energy/de_price_hourly.csv'
+# --- Romanian day-ahead electricity prices (Energy-Charts, Fraunhofer ISE): downloaded at run time, cached locally ----
+PRICE_API = 'https://api.energy-charts.info/price?bzn=RO&start={a}&end={b}'
+PRICE_START = '2018-10-01'            # first day of the prices used (the expert model needs 371 days before 2020)
+PRICE_END = '2026-11-12'               # last day of the prices used (the last day of the saved load)
+PRICE_FILE = os.path.join('energy', '_parts', 'ro_price_hourly.csv')   # local cache, not in the repository
+DE_FILE = 'energy/de_price_hourly.csv'   # second market: bidding zone Germany-Luxembourg (Bundesnetzagentur | SMARD.de, CC BY 4.0)
 PRICE_WIN = 364                        # estimation window of the expert model (days)
 PRICE_CAL = ('2020-01-01', '2020-12-31')   # calibration year of the split conformal interval
 PRICE_TEST = '2021-01-01'              # first test day
@@ -121,26 +123,20 @@ def _data_file(rel):
 # =============================================================================
 # 1. DATA
 # =============================================================================
-def download_de_price(start=PRICE_START, end=PRICE_END, path=None):
-    """Download the day-ahead prices of the bidding zone Germany-Luxembourg from Energy-Charts (EUR/MWh; hourly values,
-    quarter-hourly from 1 October 2025; UTC), convert to local time (Europe/Berlin) and average within each hour. Each
-    local day becomes one row of 24 values: on the spring DST day the missing hour is interpolated from its neighbours,
-    on the autumn DST day the repeated hour is the mean of its two occurrences. Saves the days x 24 table as CSV."""
+def download_ro_price(start=PRICE_START, end=PRICE_END, path=None):
+    """Download the Romanian day-ahead prices from Energy-Charts (EUR/MWh; hourly values, quarter-hourly from 1 October
+    2025; UTC; no key), convert to local time (Europe/Bucharest) and average within each hour. Each local day becomes
+    one row of 24 values: on the spring DST day the missing hour is interpolated from its neighbours, on the autumn
+    DST day the repeated hour is the mean of its two occurrences. The table is kept in a local cache only (the terms of
+    the source for this bidding zone allow private and internal use): it is not part of the course repository."""
     parts = []
     for y in range(int(start[:4]), int(end[:4]) + 1):               # one request per year
         a = f'{y - 1}-12-31' if y > int(start[:4]) else str((pd.Timestamp(start) - pd.Timedelta(days=1)).date())
         b = min(str((pd.Timestamp(end) + pd.Timedelta(days=1)).date()), f'{y + 1}-01-01')
-        cache = os.path.join(DATA_DIR, 'energy', '_parts', f'de_price_{a}_{b}.json')   # resumable download
-        if os.path.exists(cache):
-            raw = open(cache, 'rb').read()
-        else:
-            raw = _get(PRICE_API.format(a=a, b=b))
-            os.makedirs(os.path.dirname(cache), exist_ok=True)
-            open(cache, 'wb').write(raw)
-        d = json.loads(raw)
+        d = json.loads(_get(PRICE_API.format(a=a, b=b)))
         parts.append(pd.Series(d['price'], index=pd.to_datetime(d['unix_seconds'], unit='s', utc=True), dtype=float))
     s = pd.concat(parts).sort_index()
-    s = s[~s.index.duplicated()].dropna().tz_convert('Europe/Berlin')
+    s = s[~s.index.duplicated()].dropna().tz_convert('Europe/Bucharest')
     df = pd.DataFrame({'y': s.values, 'day': s.index.tz_localize(None).normalize(), 'hour': s.index.hour})
     tab = df.groupby(['day', 'hour'])['y'].mean().unstack('hour').loc[start:end]
     tab = tab.interpolate(axis=1, limit_direction='both')
@@ -152,10 +148,19 @@ def download_de_price(start=PRICE_START, end=PRICE_END, path=None):
     return tab
 
 
+def ro_price_hourly():
+    """Romanian day-ahead electricity prices (EUR/MWh), local time: a days x 24 table (columns 0..23). Read from the
+    local cache; downloaded from Energy-Charts on the first call."""
+    path = os.path.join(DATA_DIR, PRICE_FILE)
+    tab = pd.read_csv(path, index_col='date', parse_dates=True) if os.path.exists(path) else download_ro_price()
+    tab.columns = range(24)
+    return tab
+
+
 def de_price_hourly():
     """Day-ahead electricity prices of the bidding zone Germany-Luxembourg (EUR/MWh), local time: a days x 24 table
-    (columns 0..23) from data/energy of the AITS repository."""
-    tab = pd.read_csv(_data_file(PRICE_FILE), index_col='date', parse_dates=True)
+    (columns 0..23) from data/energy of the AITS repository (Energy-Charts; Bundesnetzagentur | SMARD.de, CC BY 4.0)."""
+    tab = pd.read_csv(_data_file(DE_FILE), index_col='date', parse_dates=True)
     tab.columns = range(24)
     return tab
 
@@ -384,21 +389,21 @@ def expert_forecast(P, win=PRICE_WIN):
     return F
 
 
-def price_setup():
+def price_setup(zone='RO'):
     """Prices P (days x 24), expert forecasts F, absolute errors S; index positions of the calibration year and of
-    the first test day."""
-    P = de_price_hourly()
-    F = _npz('price_expert', lambda: {'F': expert_forecast(P)})['F']
+    the first test day. zone: 'RO' (Romania, the main series) or 'DE' (Germany-Luxembourg, the second market)."""
+    P = ro_price_hourly() if zone == 'RO' else de_price_hourly()
+    F = _npz('price_expert' + ('' if zone == 'RO' else '_' + zone), lambda: {'F': expert_forecast(P)})['F']
     S = np.abs(P.values - F)
     c0 = int(np.searchsorted(P.index, pd.Timestamp(PRICE_CAL[0])))
     c1 = int(np.searchsorted(P.index, pd.Timestamp(PRICE_TEST)))
     return P, F, S, c0, c1
 
 
-def price_thresholds():
+def price_thresholds(zone='RO'):
     """Thresholds of every online method on the price scores (rows from the first calibration day; one stream per
     hour): the calibration year 2020 initialises every method, the test period starts on 1 January 2021."""
-    P, F, S, c0, c1 = price_setup()
+    P, F, S, c0, c1 = price_setup(zone)
     s, n0 = S[c0:], c1 - c0
 
     def run():
@@ -412,7 +417,7 @@ def price_thresholds():
             fm.online_threshold(s[:, j], ALPHA, method='pid', start=n0, eta=0.05 * np.max(s[:n0, j]),
                                 KI=np.max(s[:n0, j]), Csat=5.0, scorecaster=sc)[0] for j in range(24)])
         return out
-    Q = _npz('price_thresholds', run)
+    Q = _npz('price_thresholds' + ('' if zone == 'RO' else '_' + zone), run)
     return P.index[c0:], P.values[c0:], F[c0:], s, n0, Q
 
 
@@ -1073,6 +1078,53 @@ def fig_compare(save_it=True):
     return out
 
 
+ROBUST = ['Split conformal', 'Rolling window', 'Weighted', 'ACI', 'Quantile tracking', 'Conformal PID']
+
+
+def fig_robust(save_it=True):
+    """The comparison repeated on a second market: the same expert model, calibration year and methods on the
+    day-ahead prices of the bidding zone Germany-Luxembourg, next to the Romanian results."""
+    out = {}
+    for zone in ('RO', 'DE'):
+        days, Y, F, S, n0, Q = price_thresholds(zone)
+        dt = days[n0:]
+        yr = dt.year.values
+        o = {'mae': float(S[n0:].mean()), 'n_days': int(len(dt)), 'first': str(dt[0].date()), 'last': str(dt[-1].date()),
+             'price_2020': float(Y[days.year == 2020].mean()), 'price_2022': float(Y[days.year == 2022].mean()),
+             'q90_2020': float(np.quantile(S[days.year == 2020], 0.9)), 'q90_2022': float(np.quantile(S[days.year == 2022], 0.9)),
+             'neg_share': float((Y[n0:] < 0).mean()), 'm': {}}
+        for k in ROBUST:
+            e = evaluate(S[n0:], Q[k][n0:])
+            lc = local_coverage(S[n0:], Q[k][n0:])
+            ku, ch = _tests(S[n0:], Q[k][n0:])
+            e.update(local_min=float(np.nanmin(lc)), kupiec_rej=ku, christ_rej=ch,
+                     c2022=float((S[n0:] <= Q[k][n0:])[yr == 2022].mean()))
+            o['m'][k] = e
+        out[zone] = o
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
+    yy = np.arange(len(ROBUST))[::-1]
+    lab = {'RO': 'Romania', 'DE': 'Germany-Luxembourg'}
+    for ax, key, xl in ((axs[0], 'cover', 'Coverage of the 90% interval (%)'), (axs[1], 'local_min', 'Lowest 90-day coverage (%)')):
+        vals = {}
+        for zone, off, a in (('RO', 0.2, 1.0), ('DE', -0.2, 0.45)):
+            vals[zone] = [100 * out[zone]['m'][k][key] for k in ROBUST]
+            ax.barh(yy + off, vals[zone], height=0.38, color=[COL[k] for k in ROBUST], alpha=a)
+        for yi, v1, v2 in zip(yy, vals['RO'], vals['DE']):
+            ax.text(max(v1, v2, 90) + 1.5, yi, f'{v1:.1f} / {v2:.1f}', va='center', fontsize=9)
+        ax.axvline(90, color=st.DarkText, ls='--', lw=1)
+        ax.set_xlim(0, 122)
+        ax.set_xlabel(xl)
+    axs[0].set_yticks(yy)
+    axs[0].set_yticklabels(ROBUST)
+    from matplotlib.patches import Patch
+    fig.legend([Patch(color=st.MainBlue), Patch(color=st.MainBlue, alpha=0.45)],
+               ['Romania (full shade)', 'Germany-Luxembourg (light shade)'], loc='upper center',
+               bbox_to_anchor=(0.5, -0.02), ncol=2, frameon=False)
+    plt.tight_layout()
+    save('aits_ch5_robust', save_it)
+    return out
+
+
 # =============================================================================
 # 8. CONFORMALISING THE QUANTILES OF FOUNDATION MODELS (day-ahead load)
 # =============================================================================
@@ -1229,11 +1281,11 @@ def fig_mini(save_it=True):
 # 10. MAIN
 # =============================================================================
 STEPS = [('split', fig_split), ('drift', fig_drift), ('weighted', fig_weighted), ('enbpi', fig_enbpi), ('aci', fig_aci),
-         ('gamma', fig_gamma), ('pid', fig_pid), ('compare', fig_compare), ('fm', fig_fm), ('mini', fig_mini)]
+         ('gamma', fig_gamma), ('pid', fig_pid), ('compare', fig_compare), ('robust', fig_robust), ('fm', fig_fm), ('mini', fig_mini)]
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--data']:                        # the saved data files of the chapter (run once)
-        print(download_de_price().shape)
+        print(ro_price_hourly().shape)
         print(build_load_file())
         sys.exit(0)
     st.apply()

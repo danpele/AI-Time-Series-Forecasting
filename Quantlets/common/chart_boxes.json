@@ -458,5 +458,65 @@
 "aits_ch5_weighted": [
 5.52,
 1.85
+],
+"aits_ch6_adding": [
+5.52,
+1.492
+],
+"aits_ch6_bptt": [
+5.52,
+1.492
+],
+"aits_ch6_context": [
+5.52,
+1.492
+],
+"aits_ch6_deepar_fan": [
+5.52,
+1.492
+],
+"aits_ch6_elec_calib": [
+5.52,
+1.432
+],
+"aits_ch6_elec_data": [
+5.52,
+1.432
+],
+"aits_ch6_elec_scores": [
+5.52,
+1.372
+],
+"aits_ch6_hour": [
+5.52,
+1.492
+],
+"aits_ch6_load_prob": [
+5.52,
+1.372
+],
+"aits_ch6_load_scores": [
+5.52,
+1.551
+],
+"aits_ch6_m5_pit": [
+5.52,
+1.253
+],
+"aits_ch6_m5_scores": [
+5.52,
+1.372
+],
+"aits_ch6_seeds": [
+5.52,
+1.372
+],
+"aits_ch6_tcn": [
+5.52,
+1.492
+],
+"aits_ch6_week": [
+5.52,
+1.492
 ]
 }

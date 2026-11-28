@@ -71,6 +71,16 @@ def export_price():
             'roll': g.ROLL_DAYS, 'rho': g.RHO, 'gamma': g.GAMMA, 'gammas': g.GAMMAS, 'local': g.LOCAL_DAYS}
 
 
+def export_robust():
+    """Second market: the number of covered hours of every test day, for both bidding zones and the six methods."""
+    out = {'names': g.ROBUST, 'z': {}}
+    for zone in ('RO', 'DE'):
+        days, Y, F, S, n0, Q = g.price_thresholds(zone)
+        out['z'][zone] = {'first': str(days[n0].date()), 'n': int(len(days) - n0),
+                          'hit': {k: (S[n0:] <= Q[k][n0:]).sum(1).astype(int).tolist() for k in g.ROBUST}}
+    return out
+
+
 def export_enbpi():
     idx, X, y, T, R = g.enbpi_runs()
     assert (np.diff(idx[T:].values).astype('timedelta64[h]').astype(int) == 1).all()
@@ -114,7 +124,7 @@ def export_fm():
 
 
 if __name__ == '__main__':
-    D = {'alpha': g.ALPHA, 'split': export_split(), 'price': export_price(), 'enbpi': export_enbpi(), 'aci': export_aci(),
+    D = {'alpha': g.ALPHA, 'split': export_split(), 'price': export_price(), 'robust': export_robust(), 'enbpi': export_enbpi(), 'aci': export_aci(),
          'load': export_load(), 'fm': export_fm()}
     s = json.dumps(D, separators=(',', ':'), allow_nan=False)
     with open(OUT, 'w') as fh:

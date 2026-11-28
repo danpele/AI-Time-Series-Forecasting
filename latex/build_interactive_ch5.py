@@ -31,12 +31,12 @@ BLOCKS = [('split', 'aits_ch5_split', 'split'),
           ('aci', 'aits_ch5_aci', 'aci'), ('aci_alpha', 'aits_ch5_aci_alpha', 'aci'), ('gamma', 'aits_ch5_gamma', 'aci'),
           ('pid', 'aits_ch5_pid', 'pid'),
           ('compare_price', 'aits_ch5_compare_price', 'compare'), ('local', 'aits_ch5_local', 'compare'),
-          ('regime', 'aits_ch5_regime', 'compare'), ('compare_load', 'aits_ch5_compare_load', 'compare'),
+          ('regime', 'aits_ch5_regime', 'compare'), ('robust', 'aits_ch5_robust', 'compare'), ('compare_load', 'aits_ch5_compare_load', 'compare'),
           ('fm_hour', 'aits_ch5_fm_hour', 'fm'), ('fm_cover', 'aits_ch5_fm_cover', 'fm'),
           ('mini', 'aits_ch5_mini', 'disc')]
 
 PFX = {'split': 'sp', 'drift': 'dr', 'scores_year': 'sy', 'weighted': 'we', 'enbpi': 'en', 'enbpi_local': 'el', 'aci': 'ac',
-       'aci_alpha': 'aa', 'gamma': 'ga', 'pid': 'pi', 'compare_price': 'cp', 'local': 'lo', 'regime': 'rg', 'compare_load': 'cl',
+       'aci_alpha': 'aa', 'gamma': 'ga', 'pid': 'pi', 'compare_price': 'cp', 'local': 'lo', 'regime': 'rg', 'robust': 'rb', 'compare_load': 'cl',
        'fm_hour': 'fh', 'fm_cover': 'fc', 'mini': 'mi'}
 
 SECTIONS = dict(split='Split conformal prediction', exch='Exchangeability and its failure', enbpi='Case study: EnbPI',
@@ -50,8 +50,8 @@ L = dict(h1='Chapter 5 · Conformal prediction for time series',
               'set, the calibration year, the hour of the day, the decay of the weights, the target coverage, the window of '
               'the local coverage, the step size of adaptive conformal inference, the step of quantile tracking, the test '
               'year or the length of the calibration window.',
-         src='Data: day-ahead electricity prices of the bidding zone Germany-Luxembourg, Energy-Charts (Fraunhofer ISE), '
-             'Bundesnetzagentur | SMARD.de; Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E '
+         src='Data: Romanian day-ahead electricity prices and Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E '
+             'transparency data; day-ahead prices of the bidding zone Germany-Luxembourg, Energy-Charts, Bundesnetzagentur | SMARD.de; ENTSO-E '
              'transparency data; daily open prices of NVIDIA and Bitcoin, EODHD. The forecasts and scores of the models, the '
              'EnbPI runs and the thresholds of the conformal PID controller come from the code of the chapter; the split, '
              'rolling, weighted, ACI, quantile-tracking and CQR thresholds are computed in the browser from the scores known '
@@ -86,6 +86,8 @@ def widgets():
                + play('ga'), charts('ga-a', 'ga-b')),
      'pid': (select('pi-h', 'Hour', HOURS, '18') + slider('pi-e', 'Step η of quantile tracking, as a share of the largest calibration score', 0.01, 0.2, 0.01, 0.05)
              + play('pi'), charts('pi-c')),
+     'robust': (select('rb-y', 'Test period', [('0', '2021 to 2026')] + [(str(y), str(y)) for y in range(2021, 2027)], '0')
+                + play('rb'), charts('rb-a', 'rb-b')),
      'compare_price': (select('cp-y', 'Test period', [('0', '2021 to 2026')] + [(str(y), str(y)) for y in range(2021, 2027)], '0')
                        + play('cp'), charts('cp-a', 'cp-b')),
      'local': (slider('lo-w', 'Window of the local coverage (days)', 30, 180, 10, 90) + play('lo'), charts('lo-c')),
@@ -161,6 +163,12 @@ def _qa():
              f"{p(pi['Quantile tracking']['cover'])}. The rolling quantile lags behind the scores ({p(pi['Rolling window']['cover'])}); "
              f"ACI jumps to high quantiles of the stored scores (largest threshold {f(pi['ACI']['q_max'])} EUR/MWh, coverage "
              f"{p(pi['ACI']['cover'])})."),
+     'robust': ('Does the ranking of the methods depend on the market?',
+                f"No. With the same design on the Germany-Luxembourg prices, split conformal covers {p(NUM['robust']['DE']['m']['Split conformal']['cover'])} "
+                f"(Romania {p(NUM['robust']['RO']['m']['Split conformal']['cover'])}), the rolling window {p(NUM['robust']['DE']['m']['Rolling window']['cover'])} "
+                f"({p(NUM['robust']['RO']['m']['Rolling window']['cover'])}) and ACI {p(NUM['robust']['DE']['m']['ACI']['cover'])} "
+                f"({p(NUM['robust']['RO']['m']['ACI']['cover'])}); the lowest 90-day coverage of ACI is {p(NUM['robust']['DE']['m']['ACI']['local_min'])} "
+                f"and {p(NUM['robust']['RO']['m']['ACI']['local_min'])}."),
      'compare_price': ('Which methods reach the 90% target on the prices, and at what width?',
                        f"The feedback methods and the weighted calibration: ACI {p(cp['ACI']['cover'])}, quantile tracking "
                        f"{p(cp['Quantile tracking']['cover'])}, conformal PID {p(cp['Conformal PID']['cover'])}, weighted "
@@ -246,6 +254,12 @@ TEXT_JS = r"""window.CH5_TEXT = {
     `Hour ${h}, ${a} to ${b}, coverage: rolling window ${o.cr}, ACI ${o.ca}, quantile tracking ${o.cq}, conformal PID ${o.cp}`,
     `Median threshold (EUR/MWh): rolling window ${o.mr}, quantile tracking ${o.mq}, conformal PID ${o.mp}; largest threshold: ACI ${o.xa}, conformal PID ${o.xp}`,
     `Quantile tracking: η = ${o.f} × the largest calibration score = ${o.eta} EUR/MWh; the threshold rises by ${o.up} after a miss and falls by ${o.down} after a covered hour`],
+  robust: (period, days, cr, cd, lr, ld) => [
+    `${period}, ${days} test days in each market; full bars: Romania, light bars: Germany-Luxembourg`,
+    `Coverage of the 90% interval, Romania: ${cr}`,
+    `Germany-Luxembourg: ${cd}`,
+    `Lowest coverage of a centred 90-day window, Romania: ${lr}`,
+    `Germany-Luxembourg: ${ld}`],
   comparePrice: (period, days, cov, wid) => [
     `${period}, ${days} days. Coverage of the 90% interval: ${cov}`,
     `Mean width of the finite intervals (EUR/MWh): ${wid}`],

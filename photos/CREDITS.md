@@ -55,9 +55,20 @@ Reused: ch1_pylon_predelus.jpg (Chapter 1), ch2_walmart.jpg (Chapter 2).
 | File | Source | Author | Licence |
 |---|---|---|---|
 | ch5_royal_holloway.jpg | https://commons.wikimedia.org/wiki/File:Founder%27s_Building,_Royal_Holloway,_University_of_London_-_Diliff.jpg | Diliff (2015) | CC BY-SA 3.0 |
-| ch5_eex.jpg | https://commons.wikimedia.org/wiki/File:City-Hochhaus_Leipzig_EEX.jpg | Dirk Bindmann (2022) | CC BY-SA 4.0 |
 | ch5_candes.jpg | https://commons.wikimedia.org/wiki/File:Emmanuel_Cand%C3%A8s_in_2026_02.jpg | Cmichel67 (2026) | CC BY-SA 4.0 |
 | ch5_nvidia.jpg | https://commons.wikimedia.org/wiki/File:NVIDIA_Headquarters.jpg | Coolcaesar (2018) | CC BY-SA 4.0 |
 | ch5_governor.jpg | https://commons.wikimedia.org/wiki/File:Boulton_and_Watt_centrifugal_governor-MJ.jpg | Mirko Junge (2008) | CC BY 3.0 |
 
-Reused: ch4_scada.jpg (Chapter 4).
+Reused: ch4_scada.jpg (Chapter 4), ch1_pylon_predelus.jpg (Chapter 1).
+
+## Chapter 6 (licences checked with the Wikimedia Commons API, 28 November 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch6_schmidhuber.jpg | https://commons.wikimedia.org/wiki/File:J%C3%BCrgen_Schmidhuber,_2017_(cropped).jpg | ITU/R. Farrell (2017) | CC BY 2.0 |
+| ch6_hochreiter.jpg | https://commons.wikimedia.org/wiki/File:Sepp_Hochreiter.JPG | Eulenreich (2015) | CC BY-SA 4.0 |
+| ch6_bengio.jpg | https://commons.wikimedia.org/wiki/File:ICLR_2025_-_Yoshua_Bengio_02.jpg | Xuthoria (2025) | CC BY-SA 4.0 |
+| ch6_meter.jpg | https://commons.wikimedia.org/wiki/File:Logarex_smart_household_electricity_meter_build_year_2023.jpg | RobbieIanMorrison (2025) | CC BY 4.0 |
+| ch6_amazon.jpg | https://commons.wikimedia.org/wiki/File:Amazon_Fulfillment_Center_MSP1_(48609899896).jpg | Tony Webster (2019) | CC BY 2.0 |
+
+Reused: ch1_pylon_predelus.jpg (Chapter 1), ch2_walmart.jpg (Chapter 2).

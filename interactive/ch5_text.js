@@ -39,6 +39,12 @@ window.CH5_TEXT = {
     `Hour ${h}, ${a} to ${b}, coverage: rolling window ${o.cr}, ACI ${o.ca}, quantile tracking ${o.cq}, conformal PID ${o.cp}`,
     `Median threshold (EUR/MWh): rolling window ${o.mr}, quantile tracking ${o.mq}, conformal PID ${o.mp}; largest threshold: ACI ${o.xa}, conformal PID ${o.xp}`,
     `Quantile tracking: η = ${o.f} × the largest calibration score = ${o.eta} EUR/MWh; the threshold rises by ${o.up} after a miss and falls by ${o.down} after a covered hour`],
+  robust: (period, days, cr, cd, lr, ld) => [
+    `${period}, ${days} test days in each market; full bars: Romania, light bars: Germany-Luxembourg`,
+    `Coverage of the 90% interval, Romania: ${cr}`,
+    `Germany-Luxembourg: ${cd}`,
+    `Lowest coverage of a centred 90-day window, Romania: ${lr}`,
+    `Germany-Luxembourg: ${ld}`],
   comparePrice: (period, days, cov, wid) => [
     `${period}, ${days} days. Coverage of the 90% interval: ${cov}`,
     `Mean width of the finite intervals (EUR/MWh): ${wid}`],

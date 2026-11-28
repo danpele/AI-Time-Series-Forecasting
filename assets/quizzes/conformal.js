@@ -109,7 +109,7 @@ window.AITS_DATA.quizzes['conformal'] = {
                     "Stationarity does not imply exchangeability: for serially dependent scores the joint law depends on their order",
                     "Exchangeability is a condition on the inputs X only, so the behaviour of the scores is irrelevant"
                 ],
-                "correctExplanation": "Exchangeability requires the joint law to be the same under every permutation; without it the rank of the newest score is not uniform. A stationary autocorrelated series fails it, since neighbouring scores are more alike than distant ones. For the expert model the daily mean score has autocorrelation 0.51 at lag 1 and 0.36 at lag 7, against a band of +/- 0.04 for an independent series.",
+                "correctExplanation": "Exchangeability requires the joint law to be the same under every permutation; without it the rank of the newest score is not uniform. A stationary autocorrelated series fails it, since neighbouring scores are more alike than distant ones. For the expert model the daily mean score has autocorrelation 0.58 at lag 1 and 0.47 at lag 7, against a band of +/- 0.04 for an independent series.",
                 "incorrectExplanation": "The coverage theorem assumes that the calibration pairs and the new pair are exchangeable; it makes no assumption on the marginal law, so Gaussianity plays no role. The scores are functions of the pairs (X, Y), and the proof needs the exchangeability of the scores themselves."
             }
         },
@@ -117,7 +117,7 @@ window.AITS_DATA.quizzes['conformal'] = {
             "correct": 1,
             "en": {
                 "title": "A fixed calibration set on the day-ahead prices",
-                "text": "The split conformal threshold of the expert price model is calibrated on 2020 and kept fixed. The 90% interval covers 64.7% of the hours in 2021 and 24.9% in 2022, while the 0.9 quantile of the scores rises from 15 EUR/MWh in 2020 to 97 in 2022. Which reading is correct?",
+                "text": "The split conformal threshold of the expert price model is calibrated on 2020 and kept fixed. The 90% interval covers 60.4% of the hours in 2021 and 21.7% in 2022, while the 0.9 quantile of the scores rises from 13 EUR/MWh in 2020 to 95 in 2022. Which reading is correct?",
                 "options": [
                     "The coverage theorem is contradicted, since it holds for any data",
                     "The law of the scores changed after the calibration year, so calibration and test scores are not exchangeable and the theorem makes no claim",
@@ -162,14 +162,14 @@ window.AITS_DATA.quizzes['conformal'] = {
             "correct": 0,
             "en": {
                 "title": "Geometric weights and the rolling window",
-                "text": "On the day-ahead prices, a rolling calibration window of 364 days covers 74.1% of the hours in 2021, and geometric weights with rho = 0.99 cover 83.0% (nominal 90%). What explains the difference?",
+                "text": "On the day-ahead prices, a rolling calibration window of 364 days covers 72.7% of the hours in 2021, and geometric weights with rho = 0.99 cover 82.7% (nominal 90%). What explains the difference?",
                 "options": [
                     "With rho = 0.99 the weight halves every 69 days, so recent crisis scores gain mass faster than in a window with equal weights",
                     "The geometric weights use a larger effective calibration set than the window of 364 days",
                     "The weighted quantile has an exact 1 - alpha guarantee under drift, which the rolling quantile lacks",
                     "The rolling window excludes the most recent scores, which the weights include"
                 ],
-                "correctExplanation": "A rolling window is the special case with weight 1 on the last 364 scores, so a few weeks of large scores are outweighed by a year of calm ones. Geometric weights concentrate the mass on recent days: the lowest 90-day coverage is 68.4% against 47.0% for the window.",
+                "correctExplanation": "A rolling window is the special case with weight 1 on the last 364 scores, so a few weeks of large scores are outweighed by a year of calm ones. Geometric weights concentrate the mass on recent days: the lowest 90-day coverage is 73.6% against 57.5% for the window.",
                 "incorrectExplanation": "The geometric weights sum to 96 after one year of daily scores, a smaller effective set than 364, which is the price of the faster reaction. Neither method has an exact guarantee under drift: Theorem 2 of Barber et al. (2023) gives a coverage gap for both. Both include the most recent available scores."
             }
         },
@@ -199,7 +199,7 @@ window.AITS_DATA.quizzes['conformal'] = {
                     "Neither the centre nor the width adapts, so EnbPI coincides with split conformal prediction on a fixed calibration set",
                     "Coverage holds in every window of the test period, because the residuals are out-of-sample errors"
                 ],
-                "correctExplanation": "Only the width adapts, and a model that misses the level makes the residuals non-stationary. On the prices, EnbPI fitted before 2021 has a mean absolute error of 28.9 EUR/MWh against 24.5 for the expert model refitted daily, and covers 63.8% in 2021. On the load, the weak random forest gives 30-day coverage between 68.6% and 99.2%.",
+                "correctExplanation": "Only the width adapts, and a model that misses the level makes the residuals non-stationary. On the prices, EnbPI fitted before 2021 has a mean absolute error of 31.1 EUR/MWh against 25.4 for the expert model refitted daily, and covers 66.7% in 2021. On the load, the weak random forest gives 30-day coverage between 68.6% and 99.2%.",
                 "incorrectExplanation": "The sliding window distinguishes EnbPI from a fixed calibration set and repairs the average coverage, but the centre is never updated and single periods still deviate. The batch size matters little on the load: s = 24 and s = 1 both give 89.3% coverage, with widths of 361 and 360 MW."
             }
         },
@@ -244,7 +244,7 @@ window.AITS_DATA.quizzes['conformal'] = {
                     "The bound concerns the average miss rate over all T periods and equals 6.0 for T = 30, which does not constrain a month",
                     "The bound applies only to steps gamma above 0.05"
                 ],
-                "correctExplanation": "The bound (max{alpha_1, 1 - alpha_1} + gamma)/(T gamma) decreases at rate 1/T; for T = 30 it is (0.9 + 0.005)/(30 x 0.005) = 6.0, larger than any possible gap. On the prices ACI covers 89.6% over 2142 days, while monthly coverage ranges from 70.7% to 99.7% and 20 of 71 months are below 85%.",
+                "correctExplanation": "The bound (max{alpha_1, 1 - alpha_1} + gamma)/(T gamma) decreases at rate 1/T; for T = 30 it is (0.9 + 0.005)/(30 x 0.005) = 6.0, larger than any possible gap. On the prices ACI covers 89.8% over 2142 days, while monthly coverage ranges from 61.7% to 99.9% and 18 of 71 months are below 85%.",
                 "incorrectExplanation": "The proposition makes no assumption on the data or the forecaster, holds with probability one for every T and for every gamma > 0. The same long-run rate is reached by a useless rule, an infinite interval on nine days of ten and an empty set on the tenth, so local coverage must be reported next to the average."
             }
         },
@@ -252,14 +252,14 @@ window.AITS_DATA.quizzes['conformal'] = {
             "correct": 3,
             "en": {
                 "title": "The step size of adaptive conformal inference",
-                "text": "On the price scores, the lowest 90-day coverage of ACI is 52.6% for gamma = 0.0005, 76.0% for gamma = 0.005 and 84.5% for gamma = 0.05. Why is the largest step not simply preferred?",
+                "text": "On the price scores, the lowest 90-day coverage of ACI is 62.6% for gamma = 0.0005, 75.3% for gamma = 0.005 and 85.9% for gamma = 0.05. Why is the largest step not simply preferred?",
                 "options": [
                     "A larger gamma loosens the bound of Proposition 4.1, which grows in proportion to gamma",
                     "With a large step the long-run miss rate converges to a value different from alpha",
                     "With a large step the level alpha_t stops reacting to the misses",
-                    "The level reaches alpha_t <= 0 after runs of misses, where the interval is infinite: 5.3% of the intervals for gamma = 0.05"
+                    "The level reaches alpha_t <= 0 after runs of misses, where the interval is infinite: 5.6% of the intervals for gamma = 0.05"
                 ],
-                "correctExplanation": "With gamma = 0.05 the level moves between -0.040 and 0.51. Whenever alpha_t <= 0 the required quantile level is at least 1 and the set is the whole line. The value gamma = 0.005 is the one used by Gibbs and Candes (2021).",
+                "correctExplanation": "With gamma = 0.05 the level moves between -0.040 and 0.54. Whenever alpha_t <= 0 the required quantile level is at least 1 and the set is the whole line. The value gamma = 0.005 is the one used by Gibbs and Candes (2021).",
                 "incorrectExplanation": "The bound (max{alpha_1, 1 - alpha_1} + gamma)/(T gamma) falls as gamma rises, so the theorem favours large steps and the long-run miss rate converges to alpha for every gamma > 0. The cost of a large step is unstable, at times uninformative intervals; a small step adapts too slowly."
             }
         },
@@ -304,7 +304,7 @@ window.AITS_DATA.quizzes['conformal'] = {
                     "The intervals are valid in every period, since the unconditional test is the more demanding of the two",
                     "The overall miss rate is compatible with alpha, but a miss raises the probability of a miss on the next day: the misses cluster"
                 ],
-                "correctExplanation": "The null hypothesis of the first test is that the miss probability equals alpha; that of the second is that a miss does not change the probability of the next miss (equal miss rates after a cover and after a miss). Both statistics are chi-squared(1) under their null. The PID controller is rejected on independence in 7 of 24 hours.",
+                "correctExplanation": "The null hypothesis of the first test is that the miss probability equals alpha; that of the second is that a miss does not change the probability of the next miss (equal miss rates after a cover and after a miss). Both statistics are chi-squared(1) under their null. The PID controller is rejected on independence in 9 of 24 hours.",
                 "incorrectExplanation": "The two tests have different null hypotheses, so a correct frequency with dependent misses is a coherent outcome. Long-run coverage constrains the average only; clustered misses mean that coverage is poor in some periods, which the unconditional test cannot detect."
             }
         },

@@ -391,6 +391,35 @@ function drawPid() {
     mq: nf(v('Quantile tracking').med, 0), mp: nf(v('Conformal PID').med, 0), mr: nf(v('Rolling window').med, 0), xa: nf(v('ACI').max, 0), xp: nf(v('Conformal PID').max, 0) }));
 }
 
+// ---------------------------------------------------------------- the comparison on a second market (Germany-Luxembourg)
+// coverage of a period and the lowest centred 90-day coverage whose centre lies in the period (pandas rolling(90, center=True))
+function robust(year) {
+  const RB = D.robust, W = 90, res = {};
+  ['RO', 'DE'].forEach(z => {
+    const Z = RB.z[z], t0 = Date.parse(Z.first), yr = i => new Date(t0 + i * 864e5).getUTCFullYear();
+    res[z] = RB.names.map(k => { const h = Z.hit[k]; let s = 0, n = 0, mn = Infinity;
+      const cs = [0]; for (let i = 0; i < h.length; i++) cs.push(cs[i] + h[i]);
+      for (let i = 0; i < h.length; i++) { const inP = !year || yr(i) === year;
+        if (inP) { s += h[i]; n += 24; }
+        const a = i - W / 2, b = i + W / 2;                       // window [i - 45, i + 44]
+        if (inP && a >= 0 && b <= h.length) mn = Math.min(mn, (cs[b] - cs[a]) / (24 * W)); }
+      return { cover: s / n, lmin: mn, days: n / 24 }; });
+  });
+  return res;
+}
+function drawRobust() {
+  const year = +$('rb-y').value, R = robust(year), nm = D.robust.names, colr = nm.map(k => COL[k]), lab = { RO: 'Romania', DE: 'Germany-Luxembourg' };
+  const panel = (id, key, xl) => plot(id, ['RO', 'DE'].map(z => ({ type: 'bar', orientation: 'h', name: lab[z], y: nm, x: R[z].map(r => 100 * r[key]),
+      marker: { color: colr, opacity: z === 'RO' ? 1 : 0.45 }, text: R[z].map(r => nf(100 * r[key], 1)), textposition: 'outside', cliponaxis: false,
+      hovertemplate: lab[z] + ', %{y}: %{x:.1f}%<extra></extra>' })),
+    lay({ barmode: 'group', showlegend: false, margin: { l: id === 'rb-a' ? 120 : 20, r: 30, t: 14, b: 44 }, shapes: [vref(90)],
+      xaxis: AX(xl, { range: [0, 118] }), yaxis: AX('', { autorange: 'reversed', showticklabels: id === 'rb-a' }) }));
+  panel('rb-a', 'cover', 'Coverage (%)');
+  panel('rb-b', 'lmin', 'Lowest 90-day coverage (%)');
+  const pr = z => nm.map((k, i) => `${low(k)} ${nf(100 * R[z][i].cover, 1)}%`).join(', '), pl = z => nm.map((k, i) => `${low(k)} ${nf(100 * R[z][i].lmin, 1)}%`).join(', ');
+  out('rb-out', T.robust(year ? String(year) : `${TYEARS[0]} to ${TYEARS[TYEARS.length - 1]}`, big(R.RO[0].days), pr('RO'), pr('DE'), pl('RO'), pl('DE')));
+}
+
 // ---------------------------------------------------------------- 11-13. all methods on the prices
 const NAMES = ['Split conformal', 'Rolling window', 'Weighted', 'ACI', 'Quantile tracking', 'Conformal PID', 'EnbPI'];
 const low = k => (k === 'ACI' || k === 'EnbPI' ? k : k === 'Conformal PID' ? 'conformal PID' : k.toLowerCase());
@@ -549,6 +578,7 @@ function init() {
   on(['ga-g', 'ga-h'], drawGamma); Pl('ga-play', 'ga-g', G8, 1500);
   on(['pi-h', 'pi-e'], drawPid); Pl('pi-play', 'pi-e', [0.01, 0.02, 0.05, 0.1, 0.2], 1300);
   on(['cp-y'], drawComparePrice); Pl('cp-play', 'cp-y', [0].concat(TYEARS), 1400);
+  on(['rb-y'], drawRobust); Pl('rb-play', 'rb-y', [0].concat(TYEARS), 1400);
   on(['lo-w'], drawLocal); Pl('lo-play', 'lo-w', [30, 60, 90, 120, 180], 1200);
   on(['rg-k'], drawRegime); Pl('rg-play', 'rg-k', [1, 3, 7, 14, 28], 1300);
   on(['cl-w'], drawLoad); Pl('cl-play', 'cl-w', [28, 56, 91, 182, 364], 1500);
@@ -556,7 +586,7 @@ function init() {
   on(['fc-w', 'fc-m', 'fc-p'], drawFmCover); Pl('fc-play', 'fc-w', [7, 14, 28, 56, 91, 182], 1400);
   on(['mi-g'], drawMini); Pl('mi-play', 'mi-g', G8, 1400);
   [drawSplit, drawDrift, drawScoresYear, drawWeighted, drawEnbpi, drawEnbpiLocal, drawAci, drawAciAlpha, drawGamma, drawPid, drawComparePrice, drawLocal,
-    drawRegime, drawLoad, drawFmHour, drawFmCover, drawMini].forEach(f => f());
+    drawRegime, drawRobust, drawLoad, drawFmHour, drawFmCover, drawMini].forEach(f => f());
   // the pinned side menu narrows <main> without a window resize: redraw the charts at the new width
   const main = document.querySelector('main');
   if (main && typeof ResizeObserver !== 'undefined') {
@@ -565,7 +595,7 @@ function init() {
       tm = setTimeout(() => document.querySelectorAll('.chart.js-plotly-plot').forEach(c => Plotly.Plots.resize(c)), 150); }).observe(main);
   }
 }
-window.CH5 = { cq, onlineCP, weightedCP, aciGC, rollCentre, split, drift, scoresYear, weighted, enbpi, enbpiLocal, aciRun, gammaRun, pidRun, comparePrice, localRun,
+window.CH5 = { robust, cq, onlineCP, weightedCP, aciGC, rollCentre, split, drift, scoresYear, weighted, enbpi, enbpiLocal, aciRun, gammaRun, pidRun, comparePrice, localRun,
   regime, loadRun, fmRun, mini, priceQ, priceM, evalM, byYear };
 if (typeof document !== 'undefined' && document.getElementById && document.getElementById('split')) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

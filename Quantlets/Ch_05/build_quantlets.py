@@ -21,8 +21,9 @@ import fm_core as fm                            # noqa: E402
 from aits_quantlets import build_all, src, module_body       # noqa: E402
 
 SUBMITTED = 'Saturday, 28 November 2026'
-PRICEDATA = ('Day-ahead electricity prices of the bidding zone Germany-Luxembourg (Energy-Charts, Fraunhofer ISE; '
-             'source Bundesnetzagentur, SMARD.de, CC BY 4.0), saved once in data/energy of the AITS repository')
+PRICEDATA = ('Romanian day-ahead electricity prices (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data), '
+             'downloaded at run time and cached locally; day-ahead prices of the bidding zone Germany-Luxembourg '
+             '(Energy-Charts; Bundesnetzagentur, SMARD.de, CC BY 4.0), saved in data/energy of the AITS repository')
 LOADDATA = ('Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data) and its '
             'day-ahead forecasts of Chapters 3 and 4 and of three foundation models, saved once in data/energy')
 MARKETDATA = 'Daily open prices of NVIDIA and Bitcoin (EODHD, EOD Historical Data), saved once in data/market'
@@ -49,9 +50,10 @@ FMNS = ('import types\n# the functions of fm_core.py under the name fm of the ch
 CH5_CONSTS = module_body(g, 'SEED = 2026', 'def save(')
 TMPCACHE = ("# intermediate results are kept in a temporary folder\n"
             "CACHE = os.path.join(tempfile.gettempdir(), 'aits_ch5_cache')")
-CONSTS = DATA_CONSTS + [src(*DATAF), src(*FMF), FMNS, CH5_CONSTS, TMPCACHE]
+CONSTS = DATA_CONSTS + [src(*DATAF), src(*FMF), FMNS, CH5_CONSTS, TMPCACHE,
+                        "ROBUST = ['Split conformal', 'Rolling window', 'Weighted', 'ACI', 'Quantile tracking', 'Conformal PID']"]
 
-BASE = [g.save, g._npz, g._data_file, g.de_price_hourly, g.open_prices, g.load_forecasts, g.online_cp, g.stream,
+BASE = [g.save, g._npz, g._data_file, g.download_ro_price, g.ro_price_hourly, g.de_price_hourly, g.open_prices, g.load_forecasts, g.online_cp, g.stream,
         g.evaluate, g.local_coverage, g.cqr_scores]
 PRICE = [g.expert_forecast, g.price_setup, g.price_thresholds, g._by_year]
 ENB = [g.lag_matrix, g.make_model, g.enbpi_fit, g.enbpi_intervals, g.icp_intervals]
@@ -73,8 +75,8 @@ QUANTLETS = [
          consts=CONSTS, funcs=BASE + [g.fig_split],
          run='print(json.dumps(fig_split(), indent=1))', charts=['aits_ch5_split'], data=LOADDATA),
     dict(name='AITS_ch5_drift',
-         desc='Failure of a fixed calibration set under drift: day-ahead electricity prices of the bidding zone '
-              'Germany-Luxembourg, an autoregressive expert model (the structure of Ziel and Weron 2018) refitted '
+         desc='Failure of a fixed calibration set under drift: day-ahead electricity prices of '
+              'Romania, an autoregressive expert model (the structure of Ziel and Weron 2018) refitted '
               'daily on 364 days, a split conformal 90% interval calibrated on 2020 and evaluated from 2021 to 2026; '
               'local coverage, scores by year and their autocorrelation; rolling-window and weighted calibration '
               '(non-exchangeable conformal prediction, Barber et al. 2023, weights 0.99^age).',
@@ -122,14 +124,16 @@ QUANTLETS = [
               'conformal PID and EnbPI on the day-ahead electricity prices (2021 to 2026) and five online methods on '
               'the Romanian day-ahead load (feedback delayed by one day); coverage, width, interval score, local '
               'coverage, coverage by volatility regime and by hour, Kupiec and Christoffersen tests of the misses; '
-              'monthly coverage of ACI against its long-run guarantee.',
+              'the price comparison repeated on the bidding zone Germany-Luxembourg; monthly coverage of ACI against its '
+              'long-run guarantee.',
          keywords='conformal prediction, coverage under drift, interval score, local coverage, conditional coverage, '
                   'Kupiec test, Christoffersen test, electricity price, electricity load',
-         consts=CONSTS, funcs=BASE + PRICE + ENB + [g.price_enbpi, g._tests, g.fig_compare, g.fig_mini],
+         consts=CONSTS, funcs=BASE + PRICE + ENB + [g.price_enbpi, g._tests, g.fig_compare, g.fig_robust, g.fig_mini],
          run="R = fig_compare()\nprint(json.dumps({k: {m: v[m] for m in ('cover', 'width', 'is')} for k, v in R['price'].items()}, indent=1))\n"
              "print(json.dumps({k: {m: v[m] for m in ('cover', 'width', 'is')} for k, v in R['load'].items()}, indent=1))\n"
+             "print(json.dumps({z: {k: v['cover'] for k, v in fig_robust()[z]['m'].items()} for z in ('RO', 'DE')}, indent=1))\n"
              "print(json.dumps(fig_mini(), indent=1))" + NOTE,
-         charts=['aits_ch5_compare_price', 'aits_ch5_local', 'aits_ch5_regime', 'aits_ch5_compare_load', 'aits_ch5_mini'],
+         charts=['aits_ch5_compare_price', 'aits_ch5_local', 'aits_ch5_regime', 'aits_ch5_robust', 'aits_ch5_compare_load', 'aits_ch5_mini'],
          data=PRICEDATA + '; ' + LOADDATA),
     dict(name='AITS_ch5_fm',
          desc='Conformalising the quantiles of foundation models: zero-shot deciles of Chronos-2, TimesFM 2.5 and TiRex '

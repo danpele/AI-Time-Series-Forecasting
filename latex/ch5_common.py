@@ -101,7 +101,7 @@ R = {
     'ZW': ('10.1016/j.eneco.2017.12.016', 'Ziel and Weron (2018)',
            r'Ziel, F., \& Weron, R. (2018). Day-ahead electricity price forecasting with high-dimensional structures: Univariate vs. multivariate modeling frameworks. \textit{Energy Economics}, 70, 396--420.'),
     'ECh': ('https://energy-charts.info/', 'Energy-Charts',
-            r'Fraunhofer ISE (2026). \textit{Energy-Charts}: day-ahead prices of the bidding zone Germany--Luxembourg (source: Bundesnetzagentur, SMARD.de, CC BY 4.0) and the Romanian load (ENTSO-E transparency data). Online at energy-charts.info.'),
+            r'Fraunhofer ISE (2026). \textit{Energy-Charts}: Romanian day-ahead electricity prices and load (ENTSO-E transparency data), day-ahead prices of the bidding zone Germany--Luxembourg (Bundesnetzagentur, SMARD.de, CC BY 4.0). Online at energy-charts.info.'),
 }
 
 

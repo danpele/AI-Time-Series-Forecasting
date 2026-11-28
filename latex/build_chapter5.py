@@ -81,7 +81,7 @@ PH = {   # file, Commons page, credit (licences checked with the Wikimedia Commo
     'holloway': ('ch5_royal_holloway.jpg', C + 'Founder\\%27s_Building,_Royal_Holloway,_University_of_London_-_Diliff.jpg',
                  'Photo: Diliff (2015); CC BY-SA 3.0; Wikimedia Commons'),
     'candes': ('ch5_candes.jpg', C + 'Emmanuel_Cand\\%C3\\%A8s_in_2026_02.jpg', 'Photo: Cmichel67 (2026); CC BY-SA 4.0; Wikimedia Commons'),
-    'eex': ('ch5_eex.jpg', C + 'City-Hochhaus_Leipzig_EEX.jpg', 'Photo: Dirk Bindmann (2022); CC BY-SA 4.0; Wikimedia Commons'),
+    'pylon': ('ch1_pylon_predelus.jpg', C + 'Delta_pylon_Pasul_Predelu\\%C8\\%99_RO_2018_-_1.jpg', 'Photo: Drprv (2018); CC BY-SA 3.0; Wikimedia Commons'),
     'governor': ('ch5_governor.jpg', C + 'Boulton_and_Watt_centrifugal_governor-MJ.jpg',
                  'Photo: Mirko Junge (2008); CC BY 3.0; Wikimedia Commons'),
     'nvidia': ('ch5_nvidia.jpg', C + 'NVIDIA_Headquarters.jpg', 'Photo: Coolcaesar (2018); CC BY-SA 4.0; Wikimedia Commons'),
@@ -340,6 +340,23 @@ for k, t in FT.items():
     if k in ('Chronos-2', 'TimesFM 2.5', 'TiRex', 'LightGBM + conformal'):
         P(f'fm.{t}.mae', m['mae_median'], 0)
 
+RB = N['robust']
+for z in ('RO', 'DE'):
+    zz = z.lower()
+    P(f'rb.{zz}.mae', RB[z]['mae'], 1)
+    P(f'rb.{zz}.p20', RB[z]['price_2020'], 0)
+    P(f'rb.{zz}.p22', RB[z]['price_2022'], 0)
+    P(f'rb.{zz}.neg', 100 * RB[z]['neg_share'], 1)
+    for k, t in CT.items():
+        if k in RB[z]['m']:
+            m = RB[z]['m'][k]
+            P(f'rb.{zz}.{t}.c', 100 * m['cover'], 1)
+            P(f'rb.{zz}.{t}.lmin', 100 * m['local_min'], 1)
+            P(f'rb.{zz}.{t}.w', m['width'], 0)
+            P(f'rb.{zz}.{t}.is', m['is'], 0)
+            V.int(f'rb.{zz}.{t}.ch', m['christ_rej'])
+V.int('rb.nd', RB['DE']['n_days'])
+
 MI = N['mini']
 P('mi.long', 100 * MI['long_run'], 1)
 P('mi.min', 100 * MI['month_min'], 1)
@@ -364,7 +381,7 @@ D.frame("Today's question", L(
       'a coverage guarantee without a model of the data, under exchangeability']),
     ('Time series break exchangeability',
      ['weighted, adaptive and ensemble versions restore the coverage under drift',
-      'tested on electricity prices, the Romanian load, NVIDIA and Bitcoin'])), 'small')
+      'tested on Romanian electricity prices and load, NVIDIA and Bitcoin'])), 'small')
 
 ROAD = r'''
 \begin{center}
@@ -428,7 +445,8 @@ F('Learning outcomes', L(
 F('Data used in this chapter', table(
     TB + 'p{4.6cm}' + TB + 'p{4.5cm}' + TB + 'p{2.5cm}',
     '\\textbf{Series} & \\textbf{Source} & \\textbf{Use}',
-    ['Day-ahead electricity price, Germany--Luxembourg, hourly, @{dr.first} to @{dr.last} & Energy-Charts (Fraunhofer ISE), data of Bundesnetzagentur, SMARD.de & drift, all methods',
+    ['Day-ahead electricity price, Romania, hourly, @{dr.first} to @{dr.last} & Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data & drift, all methods',
+     'Day-ahead electricity price, Germany--Luxembourg, hourly, the same period & Energy-Charts, data of Bundesnetzagentur, SMARD.de & second market',
      'Electricity load, Romania, hourly, from 1 January 2023 & Energy-Charts, ENTSO-E transparency data & split conformal, EnbPI, foundation models',
      'NVIDIA (from @{ac.nv.p0}) and Bitcoin (from @{ac.bt.p0}), daily open prices & EODHD (EOD Historical Data) & adaptive inference'],
     size='footnotesize') + L(
@@ -640,14 +658,14 @@ D.section('Exchangeability and its failure')
 pframe('Day-ahead electricity prices', [
     ('Question of this section',
      ['what happens to the guarantee when the data drift?']),
-    ('Day-ahead auction of the German--Luxembourg zone',
-     ['24 hourly prices of day $d$, fixed at noon of day $d - 1$',
+    ('Day-ahead auction of the Romanian bidding zone',
+     ['24 hourly prices of day $d$, fixed on day $d - 1$',
       'prices fall below zero in @{dr.neg}\\% of the hours since 2021']),
     ('Energy crisis of 2021 to 2023',
      ['mean price @{dr.p.2020} EUR/MWh in 2020, @{dr.p.2022} in 2022']),
     ('Conformal intervals for prices',
      ['\\refKZ, \\refZDF'])],
-    'eex', 'Seat of the European Energy Exchange, Leipzig', h='0.40\\textheight')
+    'pylon', '400 kV transmission line, Predelu\\c{s} pass, Romania', h='0.40\\textheight')
 
 chart('A fixed calibration set on day-ahead electricity prices', 'aits_ch5_drift', 'AITS_ch5_drift', [
     ('Top: daily mean price, 7-day average',
@@ -1124,8 +1142,8 @@ interp('the thresholds', [
      ['largest threshold @{pi.ac.max} EUR/MWh, coverage @{pi.ac.c}\\%']),
     ('Quantile tracking moves by fixed steps',
      ['learning rate @{pi.eta} EUR/MWh, coverage @{pi.qt.c}\\%']),
-    ('The PID controller follows the scores',
-     ['median threshold @{pi.pd.med} against @{pi.qt.med} EUR/MWh',
+    ('The PID controller adds a forecast of the scores',
+     ['median threshold @{pi.pd.med} EUR/MWh, largest @{pi.pd.max} EUR/MWh',
       'coverage @{pi.pd.c}\\%'])], 'footnotesize')
 
 F('Quantile tracking', L(
@@ -1197,7 +1215,7 @@ D.section('Coverage under drift: comparison of the methods')
 F('Design of the comparison', L(
     ('Question of this section',
      ['which method keeps coverage under drift at the lowest width?']),
-    ('Prices: @{cp.nd} test days, 2021 to 2026',
+    ('Romanian prices: @{cp.nd} test days, 2021 to 2026',
      ['scores of the expert model, one stream per hour',
       'every method initialised on the scores of 2020']),
     ('Seven methods',
@@ -1277,6 +1295,26 @@ interp('the regimes', [
       'in @{cp.pd.ch} of 24 for the PID controller']),
     ('Test of unconditional coverage by hour',
      ['rejected in @{cp.ac.ku} of 24 hours for ACI, @{cp.ro.ku} for the rolling window'])], 'footnotesize')
+
+chart('The comparison on Romanian and German prices', 'aits_ch5_robust', 'AITS_ch5_compare', [
+    ('The same design on a second market',
+     ['day-ahead prices of the Germany--Luxembourg zone, @{rb.nd} test days',
+      'the same expert model, calibration year 2020 and settings of the methods',
+      'full bars: Romania, light bars: Germany--Luxembourg'])],
+    h='0.52\\textheight')
+
+interp('the second market', [
+    ('The two markets went through the same crisis',
+     ['mean price 2020 and 2022: @{rb.ro.p20} and @{rb.ro.p22} EUR/MWh in Romania',
+      '@{rb.de.p20} and @{rb.de.p22} EUR/MWh in Germany--Luxembourg']),
+    ('The ranking of the methods is the same',
+     ['split conformal: @{rb.ro.st.c}\\% and @{rb.de.st.c}\\%, rolling window: @{rb.ro.ro.c}\\% and @{rb.de.ro.c}\\%',
+      'ACI: @{rb.ro.ac.c}\\% and @{rb.de.ac.c}\\%, PID: @{rb.ro.pd.c}\\% and @{rb.de.pd.c}\\%']),
+    ('The lowest 90-day windows are also close',
+     ['ACI: @{rb.ro.ac.lmin}\\% and @{rb.de.ac.lmin}\\%, rolling window: @{rb.ro.ro.lmin}\\% and @{rb.de.ro.lmin}\\%']),
+    ('The findings do not depend on one market',
+     ['negative prices: @{rb.ro.neg}\\% of the hours in Romania, @{rb.de.neg}\\% in Germany--Luxembourg',
+      'independence of the misses rejected for ACI in @{rb.de.ac.ch} of 24 German hours'])], 'footnotesize')
 
 chart('Online conformal methods on the Romanian load', 'aits_ch5_compare_load', 'AITS_ch5_compare', [
     ('Pooled LightGBM, 90\\% intervals',
