@@ -105,6 +105,12 @@ R = {
            r'Stock, J. H., \& Watson, M. W. (2002). Macroeconomic forecasting using diffusion indexes. \textit{Journal of Business \& Economic Statistics}, 20(2), 147--162.'),
     'Tash': ('10.1016/S0169-2070(00)00065-0', 'Tashman (2000)',
              r'Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: An analysis and review. \textit{International Journal of Forecasting}, 16(4), 437--450.'),
+    'ChrTwo': ('https://arxiv.org/abs/2510.15821', 'Ansari et al.\\ (2025)',
+               r'Ansari, A. F., Shchur, O., K\"uken, J., Auer, A., Han, B., Mercado, P., Rangapuram, S. S., Shen, H., et al. (2025). Chronos-2: From univariate to universal forecasting. arXiv:2510.15821.'),
+    'ChrSrc': ('https://github.com/amazon-science/chronos-forecasting', 'Amazon (2026)',
+               r'Amazon Science (2026). chronos-forecasting: Chronos-2 and Chronos-3 pipelines (source code, Apache-2.0). GitHub repository.'),
+    'LMDW': ('10.1016/j.apenergy.2021.116983', 'Lago et al.\\ (2021)',
+             r'Lago, J., Marcjasz, G., De Schutter, B., \& Weron, R. (2021). Forecasting day-ahead electricity prices: A review of state-of-the-art algorithms, best practices and an open-access benchmark. \textit{Applied Energy}, 293, 116983.'),
     'GIFT': ('https://arxiv.org/abs/2410.10393', 'Aksu et al.\\ (2024)',
              r'Aksu, T., Woo, G., Liu, J., Liu, X., Liu, C., Savarese, S., Xiong, C., \& Sahoo, D. (2024). GIFT-Eval: A benchmark for general time series forecasting model evaluation. arXiv:2410.10393.'),
 }

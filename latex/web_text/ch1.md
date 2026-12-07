@@ -67,7 +67,7 @@ The main series is the hourly electricity load of Romania from 1 January 2023 to
 
 The macroeconomic examples use FRED-MD, the monthly US panel of @McCrackenNg2016, in its vintage of October 2026, and the real-time vintages of US industrial production from ALFRED. The Monte Carlo study of Section 4 simulates AR(3), MA(1) and seasonal AR(12) series with the design of @BergmeirHyndmanKoo2018. All sources are public and need no account or key.
 
-## Reading and tools {h=c7941e39}
+## Reading and tools {h=cd2e2ac1}
 Two surveys frame the chapter. @PetropoulosEtAl2022 review the forecasting process from problem definition to deployment, and @HewamalageAckermannBergmeir2023 list the pitfalls of forecast evaluation that the protocol of Section 6 is designed to avoid. @Tashman2000 remains the reference for out-of-sample tests of forecasting accuracy, including the rolling origin.
 
 Chapter 5 of @HyndmanAthanasopoulos2021, the forecaster's toolbox, covers the baselines and accuracy measures at textbook level. The code of the chapter is in the Quantlets folder Ch_01, and the lecture notebook runs the same computations in Google Colab.
@@ -164,7 +164,7 @@ Here $t$ is the forecast origin, $h$ the horizon, $H$ the largest horizon and $\
 
 The distinction between publication time and time stamp is the source of most leakage in Section 5. A day-ahead load forecast is issued at 12:00 of the previous day. The last complete hour is then 11:00–12:00, and the load of the afternoon and evening of that day is not yet observed. The origin of the day-ahead task is therefore the issue time, and the 24 target hours of the next day lie 13 to 36 hours ahead of it. Macroeconomic data are harder still: they are published with a lag and revised afterwards, so the value of a month stored in today's database is not the value that was known at the time.
 
-## Forecast targets: point, quantile, density {h=7fd17d1f}
+## Forecast targets: point, quantile, density {h=8651eed4}
 A forecast reports a functional of the predictive distribution
 
 $$ F_{t+h|t}(y) = P\left(y_{t+h} \le y \mid \mathcal{F}_t\right), $$ {#eq:predictive}
@@ -803,10 +803,28 @@ The 2020 shock dominates both error series. Over all vintages the RMSE is 15.66 
 
 The revisions are large relative to the signal. The last published monthly growth rate is revised by 3.77 points on average, and by 13.1 points at most, for February 2021, while the standard deviation of monthly growth is 15.0. A model evaluated on revised data is evaluated on a cleaner series than the one it would have to forecast.
 
-## Recap: leakage {h=1c214bb9}
+## Cross-learning in batched foundation-model calls {h=16aed5db}
+Foundation models are usually called on many inputs at once, to save time. In a backtest the inputs of one call are often consecutive forecast days of the same series. Without cross-learning, each forecast depends only on its own input, $\hat y_i = f(x_i)$. With cross-learning, the model attends across all inputs of the call, $\hat y_i = f(x_i; x_1, \dots, x_B)$, through the group attention of @AnsariEtAl2025. This helps when the inputs are related series, such as the sales of many products.
+
+In a rolling-origin backtest the same mechanism opens a leak. If day $d_i$ and a later day $d_j$ share a call, the history of $d_j$ contains the realised prices of $d_i$ whenever the two days are less than the length of the history apart. With 720 hours of history, every earlier day of an 8-day call is exposed. The default matters: in the library of @Amazon2026, cross-learning is off for Chronos-2, while Chronos-3 (December 2026) switches it on and also clips forecasts at zero, which is wrong for prices that can be negative.
+
+## Cross-learning and the day-ahead price forecast {h=d994897a}
+The experiment uses the open benchmark of @LagoEtAl2021: the day-ahead prices of France and Belgium, with the French generation and load forecasts, their difference and a holiday flag as covariates known for the forecast day. Chronos-2 forecasts each day of 2016 from 720 hours of history, zero-shot. Three designs differ only in what shares a call: no cross-learning; cross-learning with 8 consecutive days of one market per call; and cross-learning with 8 days that are 46 days apart, so that no history contains another day of the call. The bars show the change in MAE against the design without cross-learning, by the number of later days of the call whose history contains the prices of the forecast day.
+
+## Interpretation of the cross-learning experiment (1/2) {h=d50825e4}
+Cross-learning changes the forecasts: an hourly forecast moves by 1.94 EUR/MWh on average, and by up to 191 EUR/MWh. The forecast of a day therefore depends on which other days happen to share its call, a property that a forecast should not have.
+
+For Chronos-2 on these prices the change does not pay. The MAE is 4.33 without cross-learning, 4.40 with consecutive calls and 4.53 with spaced calls. The consecutive design is 1.7% worse, with a mean daily difference of 0.07 EUR/MWh and a 95% interval of [−0.06, 0.21]. The spaced design is 4.7% worse, a significant difference of 0.20 [0.06, 0.34]. The intervals use a Bartlett HAC variance of the daily differences, as in the rest of the chapter.
+
+## Interpretation of the cross-learning experiment (2/2) {h=b1f29dea}
+If Chronos-2 read the leaked prices, the days whose prices sit in many later histories would gain most. They do not: these days change by 0.2% ($p$ = 0.938), the days whose prices sit in three or fewer later histories by 3.0% ($p$ = 0.188), and the slope of the daily difference on the number of later days is −0.038 ($p$ = 0.33).
+
+An undetected leak is still a leak. Another model, another market or a longer history may exploit it, and a backtest that lets one forecast read realised values of the test period is no longer a pseudo-out-of-sample forecast, whatever its result. The rule of the course follows: switch cross-learning off in backtests, or put a single forecast origin in each call, and read the defaults of a library before the first run.
+
+## Recap: leakage {h=1ab4764f}
 Leakage, in the definition of @KaufmanEtAl2012 and the survey of @KapoorNarayanan2023, is the use of information not available at prediction time. It enters through features, training rows, pre-processing, modelling choices and data vintages. Centred features produce spectacular false gains: on the load, a real gain of 24.9% becomes 91.8% with a centred 3-hour mean.
 
-Other leaks are small or hard to see: full-sample scaling changed the MAE very little here, and revised data make the errors look smaller than they are in real time. Such leaks cannot be detected from the results and must be prevented by construction. The protocol of the next section turns Sections 1 to 5 into rules that do this.
+Other leaks are small or hard to see: full-sample scaling changed the MAE very little here, and revised data make the errors look smaller than they are in real time. Such leaks cannot be detected from the results and must be prevented by construction. Library defaults can leak as well: with cross-learning, a batched call lets one forecast day read the realised prices of another. The protocol of the next section turns Sections 1 to 5 into rules that do this.
 
 ## @end
 Every leak in this section is a violation of @eq:task: a feature, a scaling constant, a model choice or a data value that depends on information after the origin. The audit that finds them is an audit of time stamps, carried out on the pipeline rather than on its results.

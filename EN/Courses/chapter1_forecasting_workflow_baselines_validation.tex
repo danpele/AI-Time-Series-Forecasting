@@ -41,6 +41,9 @@
 \newcommand{\refRac}{\href{https://doi.org/10.1016/S0304-4076(00)00030-0}{Racine (2000)}}
 \newcommand{\refSW}{\href{https://doi.org/10.1198/073500102317351921}{Stock and Watson (2002)}}
 \newcommand{\refTash}{\href{https://doi.org/10.1016/S0169-2070(00)00065-0}{Tashman (2000)}}
+\newcommand{\refChrTwo}{\href{https://arxiv.org/abs/2510.15821}{Ansari et al.\ (2025)}}
+\newcommand{\refChrSrc}{\href{https://github.com/amazon-science/chronos-forecasting}{Amazon (2026)}}
+\newcommand{\refLMDW}{\href{https://doi.org/10.1016/j.apenergy.2021.116983}{Lago et al.\ (2021)}}
 \newcommand{\refGIFT}{\href{https://arxiv.org/abs/2410.10393}{Aksu et al.\ (2024)}}
 
 \title[AI for Time Series Forecasting]{AI for Time Series Forecasting}
@@ -87,11 +90,11 @@ MSCA Digital Finance}
     \item \textbf{DIRMO}: DIRect Multiple-Output (multi-step forecast strategy)
     \item \textbf{DirRec}: DIRect-RECursive (multi-step forecast strategy)
     \item \textbf{DM}: Diebold–Mariano (test)
+    \item \textbf{DOI}: Digital Object Identifier
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{DOI}: Digital Object Identifier
     \item \textbf{ENIAC}: Electronic Numerical Integrator and Computer
     \item \textbf{ENTSO-E}: European Network of Transmission System Operators for Electricity
     \item \textbf{FRED-MD}: FRED monthly database for macroeconomic research (McCracken and Ng 2016)
@@ -99,6 +102,7 @@ MSCA Digital Finance}
     \item \textbf{GM}: Geometric Mean (of relative errors)
     \item \textbf{GW}: Gigawatt
     \item \textbf{GWh}: Gigawatt-hour
+    \item \textbf{HAC}: Heteroskedasticity and Autocorrelation Consistent (standard errors)
     \item \textbf{IP}: Industrial Production (index)
     \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
     \item \textbf{LOOCV}: Leave-One-Out Cross-Validation
@@ -318,7 +322,7 @@ Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4
     \end{itemize}
     \item Textbook
     \begin{itemize}
-        \item \refFPP, Chapter 5: the forecaster's toolbox
+        \item \refFPP, \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter5_conformal_prediction_time_series.pdf}{Chapter 5}: the forecaster's toolbox
     \end{itemize}
     \item Code of the chapter
     \begin{itemize}
@@ -698,7 +702,7 @@ F_{t+h|t}(y) = P\left(y_{t+h} \le y \mid \mathcal{F}_t\right)
     \item This chapter: point forecasts
     \begin{itemize}
         \item probabilistic forecasts and their scores: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter4_probabilistic_forecasting_scoring_rules.pdf}{Chapter 4}
-        \item conformal intervals: Chapter 5
+        \item conformal intervals: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter5_conformal_prediction_time_series.pdf}{Chapter 5}
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2681,6 +2685,90 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Cross-learning in batched foundation-model calls}
+\itemsize{\small}
+\begin{itemize}
+    \item Independent and joint forecasts of a call
+\[
+\hat y_i = f(x_i) \qquad \text{against} \qquad \hat y_i = f(x_i;\, x_1, \dots, x_B)
+\]
+    \begin{itemize}
+        \item $x_i$: history and covariates of input $i$ of a call with $B$ inputs
+        \item joint form: group attention across all inputs of the call \refChrTwo
+    \end{itemize}
+    \item The leak in a rolling-origin backtest
+    \begin{itemize}
+        \item inputs $i < j$: forecast days $d_i < d_j$ of the same series, in one call
+        \item the history of $x_j$ holds the realised prices of day $d_i$ if $d_j - d_i \le 30$ days
+        \item with 720 hours of history, every earlier day of an 8-day call is exposed
+    \end{itemize}
+    \item Library defaults \refChrSrc
+    \begin{itemize}
+        \item Chronos-2: cross-learning off
+        \item Chronos-3 (December 2026): on, and forecasts clipped at zero
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Cross-learning and the day-ahead price forecast}
+\itemsize{\footnotesize}
+\begin{center}
+\includegraphics[width=0.97\textwidth,height=0.44\textheight,keepaspectratio]{aits_ch1_leak_xl.pdf}
+\end{center}
+\vspace{-0.25cm}
+\begin{itemize}
+    \item Chronos-2, zero-shot, 720 hours of history
+    \begin{itemize}
+        \item day-ahead prices of France and Belgium, every day of 2016 \refLMDW
+        \item covariates: French generation and load forecasts, their difference, holidays
+        \item consecutive calls: 8 consecutive days of one market
+        \item spaced calls: 8 days 46 days apart, no history holds another day
+    \end{itemize}
+\end{itemize}
+\quantlet{AITS\_ch1\_leakage}{\qlurl{AITS_ch1_leakage}}
+\end{frame}
+
+\begin{frame}{Interpretation of the cross-learning experiment (1/2)}
+\itemsize{\small}
+\begin{itemize}
+    \item Cross-learning changes the forecast
+    \begin{itemize}
+        \item mean absolute change of an hourly forecast: 1.94 EUR/MWh
+        \item largest change: 191 EUR/MWh
+        \item the forecast depends on which other days share its call
+    \end{itemize}
+    \item No gain for Chronos-2 on these prices
+    \begin{itemize}
+        \item MAE: 4.33 off, 4.40 with consecutive calls, 4.53 with spaced calls
+        \item consecutive: 1.7\% higher, difference 0.07 [\ensuremath{-}0.06, 0.21]
+        \item spaced: 4.7\% higher, difference 0.20 [0.06, 0.34]
+        \item daily differences in EUR/MWh, 95\% intervals with Bartlett HAC variance
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Interpretation of the cross-learning experiment (2/2)}
+\itemsize{\small}
+\begin{itemize}
+    \item The leak channel is not detected here
+    \begin{itemize}
+        \item prices in 4 or more later histories: 0.2\% change, $p$ = 0.938
+        \item prices in 3 or fewer: 3.0\% change, $p$ = 0.188
+        \item slope of the daily difference on the later days: \ensuremath{-}0.038, $p$ = 0.33
+    \end{itemize}
+    \item An undetected leak is still a leak
+    \begin{itemize}
+        \item another model or another market may exploit it
+        \item the backtest is then no longer a pseudo-out-of-sample forecast
+    \end{itemize}
+    \item Rule of the course
+    \begin{itemize}
+        \item cross-learning off, or one forecast origin per call
+        \item read the defaults of a library before the first run
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Recap: leakage}
 \itemsize{\small}
 \begin{itemize}
@@ -2697,6 +2785,10 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \begin{itemize}
         \item full-sample scaling: a change of 0.0001\% in the MAE here
         \item revised data: real-time errors are larger
+    \end{itemize}
+    \item Library defaults can leak
+    \begin{itemize}
+        \item cross-learning in a batched call lets one day read another day's prices
     \end{itemize}
     \item Next: the course protocol
     \begin{itemize}
@@ -3099,6 +3191,8 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \itemsize{\tiny}
 \begin{itemize}
     \item Aksu, T., Woo, G., Liu, J., Liu, X., Liu, C., Savarese, S., Xiong, C., \& Sahoo, D. (2024). GIFT-Eval: A benchmark for general time series forecasting model evaluation. arXiv:2410.10393. \href{https://arxiv.org/abs/2410.10393}{link}
+    \item Amazon Science (2026). chronos-forecasting: Chronos-2 and Chronos-3 pipelines (source code, Apache-2.0). GitHub repository. \href{https://github.com/amazon-science/chronos-forecasting}{link}
+    \item Ansari, A. F., Shchur, O., K\"uken, J., Auer, A., Han, B., Mercado, P., Rangapuram, S. S., Shen, H., et al. (2025). Chronos-2: From univariate to universal forecasting. arXiv:2510.15821. \href{https://arxiv.org/abs/2510.15821}{link}
     \item Ben Taieb, S., Bontempi, G., Atiya, A. F., \& Sorjamaa, A. (2012). A review and comparison of strategies for multi-step ahead time series forecasting based on the NN5 forecasting competition. \textit{Expert Systems with Applications}, 39(8), 7067--7083. \href{https://doi.org/10.1016/j.eswa.2012.01.039}{doi:10.1016/j.eswa.2012.01.039}
     \item Bergmeir, C., \& Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. \textit{Information Sciences}, 191, 192--213. \href{https://doi.org/10.1016/j.ins.2011.12.028}{doi:10.1016/j.ins.2011.12.028}
     \item Bergmeir, C., Hyndman, R. J., \& Koo, B. (2018). A note on the validity of cross-validation for evaluating autoregressive time series prediction. \textit{Computational Statistics \& Data Analysis}, 120, 70--83. \href{https://doi.org/10.1016/j.csda.2017.11.003}{doi:10.1016/j.csda.2017.11.003}
@@ -3107,13 +3201,13 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Cerqueira, V., Torgo, L., \& Mozetič, I. (2020). Evaluating time series forecasting models: An empirical study on performance estimation methods. \textit{Machine Learning}, 109(11), 1997--2028. \href{https://doi.org/10.1007/s10994-020-05910-7}{doi:10.1007/s10994-020-05910-7}
     \item Charney, J. G., Fjørtoft, R., \& von Neumann, J. (1950). Numerical integration of the barotropic vorticity equation. \textit{Tellus}, 2(4), 237--254. \href{https://doi.org/10.3402/tellusa.v2i4.8607}{doi:10.3402/tellusa.v2i4.8607}
     \item Chevillon, G. (2007). Direct multi-step estimation and forecasting. \textit{Journal of Economic Surveys}, 21(4), 746--785. \href{https://doi.org/10.1111/j.1467-6419.2007.00518.x}{doi:10.1111/j.1467-6419.2007.00518.x}
-    \item Croushore, D., \& Stark, T. (2001). A real-time data set for macroeconomists. \textit{Journal of Econometrics}, 105(1), 111--130. \href{https://doi.org/10.1016/S0304-4076(01)00072-0}{doi:10.1016/S0304-4076(01)00072-0}
 \end{itemize}
 \end{frame}
 
 \begin{frame}{References (2/3)}
 \itemsize{\tiny}
 \begin{itemize}
+    \item Croushore, D., \& Stark, T. (2001). A real-time data set for macroeconomists. \textit{Journal of Econometrics}, 105(1), 111--130. \href{https://doi.org/10.1016/S0304-4076(01)00072-0}{doi:10.1016/S0304-4076(01)00072-0}
     \item Davydenko, A., \& Fildes, R. (2013). Measuring forecasting accuracy: The case of judgmental adjustments to SKU-level demand forecasts. \textit{International Journal of Forecasting}, 29(3), 510--522. \href{https://doi.org/10.1016/j.ijforecast.2012.09.002}{doi:10.1016/j.ijforecast.2012.09.002}
     \item Gneiting, T. (2011). Making and evaluating point forecasts. \textit{Journal of the American Statistical Association}, 106(494), 746--762. \href{https://doi.org/10.1198/jasa.2011.r10138}{doi:10.1198/jasa.2011.r10138}
     \item Goodwin, P., \& Lawton, R. (1999). On the asymmetry of the symmetric MAPE. \textit{International Journal of Forecasting}, 15(4), 405--408. \href{https://doi.org/10.1016/S0169-2070(99)00007-2}{doi:10.1016/S0169-2070(99)00007-2}
@@ -3123,13 +3217,14 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
     \item Hyndman, R. J., \& Koehler, A. B. (2006). Another look at measures of forecast accuracy. \textit{International Journal of Forecasting}, 22(4), 679--688. \href{https://doi.org/10.1016/j.ijforecast.2006.03.001}{doi:10.1016/j.ijforecast.2006.03.001}
     \item Kapoor, S., \& Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. \textit{Patterns}, 4(9), 100804. \href{https://doi.org/10.1016/j.patter.2023.100804}{doi:10.1016/j.patter.2023.100804}
     \item Kaufman, S., Rosset, S., Perlich, C., \& Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. \textit{ACM Transactions on Knowledge Discovery from Data}, 6(4), 1--21. \href{https://doi.org/10.1145/2382577.2382579}{doi:10.1145/2382577.2382579}
-    \item López de Prado, M. (2018). \textit{Advances in Financial Machine Learning}. Wiley, Hoboken (Chapter 7: cross-validation in finance). \href{https://www.wiley.com/en-us/Advances+in+Financial+Machine+Learning-p-9781119482086}{link}
+    \item Lago, J., Marcjasz, G., De Schutter, B., \& Weron, R. (2021). Forecasting day-ahead electricity prices: A review of state-of-the-art algorithms, best practices and an open-access benchmark. \textit{Applied Energy}, 293, 116983. \href{https://doi.org/10.1016/j.apenergy.2021.116983}{doi:10.1016/j.apenergy.2021.116983}
 \end{itemize}
 \end{frame}
 
 \begin{frame}{References (3/3)}
 \itemsize{\tiny}
 \begin{itemize}
+    \item López de Prado, M. (2018). \textit{Advances in Financial Machine Learning}. Wiley, Hoboken (Chapter 7: cross-validation in finance). \href{https://www.wiley.com/en-us/Advances+in+Financial+Machine+Learning-p-9781119482086}{link}
     \item Makridakis, S., \& Hibon, M. (2000). The M3-Competition: results, conclusions and implications. \textit{International Journal of Forecasting}, 16(4), 451--476. \href{https://doi.org/10.1016/S0169-2070(00)00057-1}{doi:10.1016/S0169-2070(00)00057-1}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2018). Statistical and machine learning forecasting methods: Concerns and ways forward. \textit{PLOS ONE}, 13(3), e0194889. \href{https://doi.org/10.1371/journal.pone.0194889}{doi:10.1371/journal.pone.0194889}
     \item Makridakis, S., Spiliotis, E., \& Assimakopoulos, V. (2020). The M4 Competition: 100,000 time series and 61 forecasting methods. \textit{International Journal of Forecasting}, 36(1), 54--74. \href{https://doi.org/10.1016/j.ijforecast.2019.04.014}{doi:10.1016/j.ijforecast.2019.04.014}

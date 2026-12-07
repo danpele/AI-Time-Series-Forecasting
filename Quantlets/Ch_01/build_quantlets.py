@@ -74,7 +74,8 @@ METR = [g.fig_smape, g.fredmd_panel, g.ar1_fit, g.ar1_pred, g.md_models, g.md_ba
 VALID = [g.baseline_backtest, g.fig_holdout, g.purge_data, g.knn, g.cv_mae, g.fig_purge]
 BHK = [g.usaccdeaths, g.random_roots, g.bhk_series, g.sar_params, g.embed, g.LinAR, g.MLP, g.errs, g.bhk_trial,
        g.bhk_run, g.fig_bhk]
-LEAK = [g.load_features, g.ridge_backtest, g.fig_leak_load, g.alfred_vintage, g.ar_next, g.fig_realtime]
+LEAK = [g.load_features, g.ridge_backtest, g.fig_leak_load, g.alfred_vintage, g.ar_next, g.fig_realtime,
+        g.hac_se, g.xl_data, g.xl_calls, g.xl_forecasts, g.xl_ci, g.fig_leak_xl]
 FMQ = [g.baseline_backtest, g.fm_zero_shot, g.fm_dayahead_forecasts, g.hac_se, g.fm_day_forecasts, g.fig_fm]
 FM_EXTRA = [
     'import urllib.request', f'FORECAST_API = {dmod.FORECAST_API!r}', f'FORECAST_START = {dmod.FORECAST_START!r}',
@@ -132,11 +133,13 @@ QUANTLETS = [
     dict(name='AITS_ch1_leakage',
          desc='Leakage: clean and leaky day-ahead ridge pipelines for the Romanian load (full-sample scaling, centred '
               '24-hour and 3-hour moving averages), issued at 12:00 of the previous day; real-time (ALFRED vintages) and '
-              'pseudo-out-of-sample errors of an AR(3) forecast of industrial production growth.',
-         keywords='data leakage, centred moving average, full-sample scaling, real-time data, ALFRED',
-         consts=CONSTS, funcs=CORE + LEAK,
-         run='print(fig_leak_load())\nprint(fig_realtime())',
-         charts=['aits_ch1_leak_load', 'aits_ch1_realtime'], data=DATA),
+              'pseudo-out-of-sample errors of an AR(3) forecast of industrial production growth; cross-learning in batched '
+              'Chronos-2 calls on the French and Belgian day-ahead prices of 2016 (Lago et al. 2021 benchmark).',
+         keywords='data leakage, centred moving average, full-sample scaling, real-time data, ALFRED, cross-learning, Chronos-2',
+         consts=CONSTS + [f'XL_FILE = {g.XL_FILE!r}', f'XL_CTX, XL_K, XL_STRIDE = {g.XL_CTX!r}, {g.XL_K!r}, {g.XL_STRIDE!r}',
+                          f'XL_ARMS = {g.XL_ARMS!r}', f'FM_HAC = {g.FM_HAC!r}'], funcs=CORE + LEAK,
+         run='print(fig_leak_load())\nprint(fig_realtime())\nprint(fig_leak_xl())',
+         charts=['aits_ch1_leak_load', 'aits_ch1_realtime', 'aits_ch1_leak_xl'], data=DATA),
     dict(name='AITS_ch1_fm_dayahead',
          desc='Zero-shot foundation models on the Romanian day-ahead load: median forecasts of Chronos-2, TimesFM 2.5 and '
               'TiRex (and Chronos-2 with holiday and weekend flags), issued at 12:00 of the previous day from the last 56 '

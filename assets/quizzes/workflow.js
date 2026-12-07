@@ -1,6 +1,6 @@
 // ============================================================
 // Chapter 1 quiz bank: Forecasting workflow, baselines and validation (EN)
-// 24 questions, 20 drawn per attempt.
+// 25 questions, 20 drawn per attempt.
 // correct = index (0-3) of the right option in the original order.
 // incorrectExplanation must not name a letter: the engine prepends
 // "The correct answer is X) ..." after shuffling the options.
@@ -366,6 +366,21 @@ window.AITS_DATA.quizzes['workflow'] = {
                 ],
                 "correctExplanation": "Task, origins, horizons, test period, baselines and measures define the comparison and are fixed in advance; features, scaling, hyper-parameters, model choice, window, refit frequency and gap are decided on training data only.",
                 "incorrectExplanation": "Hyper-parameters, scaling, window type and refit frequency are decided on training data, not registered as part of the comparison. Choosing the best model is a training-data decision; on the test set it would be selection bias."
+            }
+        },
+        {
+            "correct": 2,
+            "en": {
+                "title": "Cross-learning in a batched backtest",
+                "text": "To save time, a foundation model forecasts 8 consecutive days of the same day-ahead price in one call, with 720 hours of history per day and cross-learning switched on, so that the inputs of a call attend to each other. With Chronos-2 on the French and Belgian prices of 2016, this design gives MAE 4.40 EUR/MWh against 4.33 without cross-learning, a difference that is not significant. What follows for the backtest?",
+                "options": [
+                    "Nothing: the design does not lower the error, so it cannot contain a leak",
+                    "Cross-learning is legitimate here because all 8 days belong to the test period",
+                    "The design is leaky whatever its result: the history of a later day holds the realised prices of an earlier day of the call, so cross-learning must be off or each call must hold one forecast origin",
+                    "The problem disappears if the 8 days are forecast in random order within the call"
+                ],
+                "correctExplanation": "With cross-learning, the forecast of day d_i may read the history of a later day d_j, which contains the realised prices of d_i. A leak is defined by the information set, not by its effect: another model or another market may exploit it. Rule: cross-learning off in backtests, or one origin per call; check the library default.",
+                "incorrectExplanation": "A leak is a violation of the information set at the origin, whether or not it lowers the error. Belonging to the test period is exactly what makes the realised prices illegitimate. The order of the inputs inside the call does not change what each history contains."
             }
         }
     ]

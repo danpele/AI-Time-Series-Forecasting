@@ -155,6 +155,21 @@ def fm_part():
             'after': g.FM_AFTER}
 
 
+def leak_xl_part():
+    """Daily MAE (EUR/MWh) of the three cross-learning designs (off, consecutive calls, spaced calls) for France and Belgium,
+    2016, and the number of later days of the consecutive call whose history holds the prices of each day."""
+    F, Y, days = g.xl_forecasts()
+    n = len(days)
+    cons, _ = g.xl_calls(n)
+    later = [0] * n
+    for c in cons:
+        for k, i in enumerate(c):
+            later[i] = len(c) - 1 - k
+    ae = np.abs(F - Y[None]).mean(-1)
+    return {'days': [str(d)[:10] for d in days], 'later': later, 'k': g.XL_K, 'hac': g.FM_HAC,
+            'mae': [[r(ae[a, j], 4) for j in range(2)] for a in range(3)]}
+
+
 def main():
     steps = sys.argv[1:]
     old = {}
@@ -180,6 +195,8 @@ def main():
             print('realtime: FRED not reachable, part kept from the previous export:', e)
     if want('leak_load'):
         D['leak_load'] = leak_load_part(df); print('leak_load', round(time.time() - t0))
+    if want('leak_xl'):
+        D['leak_xl'] = leak_xl_part(); print('leak_xl', round(time.time() - t0))
     if want('fm'):
         D['fm'] = fm_part(); print('fm', round(time.time() - t0))
     D['bhk'] = {k: NUM['bhk'][k] for k in ('linear', 'mlp', 'paper', 'reps_lin', 'reps_mlp')}

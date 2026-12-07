@@ -22,6 +22,8 @@ slides comes from here (Quantlets/Ch_01/ch1_numbers.json).
   * leak_fredmd   -- diffusion-index forecasts of industrial production (Stock and Watson 2002): recursive versus
                      full-sample principal components;
   * realtime      -- real-time vintages (ALFRED) versus the latest vintage for industrial production growth.
+  * leak_xl       -- cross-learning in batched Chronos-2 calls on the French and Belgian day-ahead prices of 2016
+                     (Lago et al. 2021 benchmark): calls of 8 consecutive days against days 46 days apart.
   * fm            -- zero-shot foundation models (Chronos-2, TimesFM 2.5, TiRex) against the seasonal naive and the
                      day-ahead forecast published by the transmission system operator, on all days and on public holidays.
 Seminar computations go in Quantlets/Ch_01/seminar1.py (it imports this module and reuses its functions).
@@ -1312,12 +1314,147 @@ def fig_fm(save_it=True):
 
 
 # =============================================================================
+# CROSS-LEARNING IN BATCHED FOUNDATION-MODEL CALLS (day-ahead prices, France and Belgium, 2016)
+# =============================================================================
+XL_FILE = 'electricity/epf_lago/forecasts/ch1_crosslearning.npz'   # saved Chronos-2 forecasts of the three designs
+XL_CTX = 720                           # hours of history per forecast (30 days)
+XL_K = 8                               # forecast days per call
+XL_STRIDE = 46                         # spacing of the days of a call in the spaced design (more than 30 days)
+XL_ARMS = ['off', 'consecutive', 'spaced']
+
+
+def xl_data():
+    """Lago et al. (2021) EPF benchmark: day-ahead prices of France and Belgium, French generation (c) and load (e)
+    forecasts, their difference g and a French holiday flag; hourly, 2011-01-09 to 2016-12-31."""
+    def rd(mk):
+        f = os.path.join(DATA_DIR, 'electricity', 'epf_lago', mk + '.csv')
+        return pd.read_csv(f if os.path.exists(f) else DATA_RAW + f'electricity/epf_lago/{mk}.csv', parse_dates=[0], index_col=0)
+    fr, be = rd('FR'), rd('BE')
+    df = pd.DataFrame({'FR': fr.iloc[:, 0].values, 'BE': be.iloc[:, 0].values,
+                       'c': fr.iloc[:, 1].values, 'e': fr.iloc[:, 2].values}, index=fr.index)
+    df['g'] = df.c - df.e
+    import holidays
+    hol = holidays.France(years=range(2011, 2017))
+    df['hol'] = np.array([d in hol for d in df.index.date], float)
+    return df
+
+
+def xl_calls(n):
+    """Day indices of each call: consecutive blocks of XL_K days, and XL_K days XL_STRIDE days apart."""
+    cons = [list(range(i, min(i + XL_K, n))) for i in range(0, n, XL_K)]
+    spaced = [list(range(i, n, XL_STRIDE)) for i in range(XL_STRIDE)]
+    return cons, spaced
+
+
+def xl_forecasts():
+    """Median Chronos-2 forecasts (arm, market, day, hour) for every day of 2016, 720 hours of history, covariates
+    c, e, g and the holiday flag (past and future). Each call holds the days of one market only."""
+    path = os.path.join(DATA_DIR, XL_FILE)
+    if not os.path.exists(path):
+        try:
+            raw = urllib.request.urlopen(DATA_RAW + XL_FILE, timeout=60).read()
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            open(path, 'wb').write(raw)
+        except Exception:                                          # noqa: BLE001
+            pass
+    if os.path.exists(path):
+        z = np.load(path, allow_pickle=False)
+        return z['F'], z['Y'], pd.DatetimeIndex(z['days'])
+    import torch
+    from chronos import BaseChronosPipeline
+    df = xl_data()
+    days = pd.DatetimeIndex(sorted(set(df.index.normalize())))
+    test = np.where(days.year == 2016)[0]
+    m = BaseChronosPipeline.from_pretrained('amazon/chronos-2', device_map='cpu', torch_dtype=torch.float32)
+    cov = {k: df[k].values.astype(np.float32) for k in ('c', 'e', 'g', 'hol')}
+    cons, spaced = xl_calls(len(test))
+    F = np.zeros((3, 2, len(test), 24))
+    for j, mk in enumerate(['FR', 'BE']):
+        y = df[mk].values.astype(np.float32)
+
+        def item(i):
+            t = 24 * test[i]
+            return {'target': y[t - XL_CTX:t], 'past_covariates': {k: v[t - XL_CTX:t] for k, v in cov.items()},
+                    'future_covariates': {k: v[t:t + 24] for k, v in cov.items()}}
+        for a, (calls, xl) in enumerate([(cons, False), (cons, True), (spaced, True)]):
+            for c in calls:
+                with torch.no_grad():
+                    q, _ = m.predict_quantiles([item(i) for i in c], prediction_length=24, quantile_levels=[0.5],
+                                               cross_learning=xl)
+                for i, qi in zip(c, q):
+                    F[a, j, i] = np.asarray(qi).reshape(-1, 24)[0]
+            print(mk, XL_ARMS[a], flush=True)
+    Y = np.stack([df[mk].values.reshape(-1, 24)[test] for mk in ['FR', 'BE']])
+    np.savez_compressed(path, F=F, Y=Y, days=np.asarray(days[test].strftime('%Y-%m-%d'), dtype='U10'))
+    return F, Y, days[test]
+
+
+def fig_leak_xl(save_it=True):
+    F, Y, days = xl_forecasts()
+    n = len(days)
+    ae = np.abs(F - Y[None]).mean(-1)                                 # arm x market x day: daily MAE
+    d_day = ae.mean(1)                                                 # arm x day, mean of both markets
+    mae = {a: float(d_day[k].mean()) for k, a in enumerate(XL_ARMS)}
+    cons, spaced = xl_calls(n)
+    pos = {}
+    for a, calls in [('consecutive', cons), ('spaced', spaced)]:
+        pos[a] = np.zeros(n, int)
+        for c in calls:
+            for k, i in enumerate(c):
+                pos[a][i] = k + 1
+    shift = {a: np.abs(F[k] - F[0]).mean(axis=(0, 2)) for k, a in [(1, 'consecutive'), (2, 'spaced')]}   # per day
+    rel = {a: 100 * (d_day[k] / d_day[0] - 1) for k, a in [(1, 'consecutive'), (2, 'spaced')]}
+    by_pos = {a: [float(shift[a][pos[a] == p].mean()) for p in range(1, XL_K + 1)] for a in shift}
+    rel_pos = {a: [float(100 * (d_day[k][pos[a] == p].mean() / d_day[0][pos[a] == p].mean() - 1)) for p in range(1, XL_K + 1)]
+               for k, a in [(1, 'consecutive'), (2, 'spaced')]}
+    later = np.zeros(n, int)                                           # later days of the consecutive call
+    for c in cons:
+        for k, i in enumerate(c):
+            later[i] = len(c) - 1 - k
+    dd = d_day[1] - d_day[0]
+    from scipy import stats as sst
+    reg = sst.linregress(later, dd)
+    chg = [float(100 * (d_day[1][later == L].mean() / d_day[0][later == L].mean() - 1)) for L in range(XL_K)]
+    early, late = later >= XL_K // 2, later < XL_K // 2
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    ax.bar(np.arange(XL_K), chg, 0.6, color=st.IDAred, label='Cross-learning, 8 consecutive days per call')
+    ax.axhline(100 * (mae['spaced'] / mae['off'] - 1), color=st.MainBlue, ls='--', lw=1.6,
+               label='Cross-learning, days 46 days apart (all days)')
+    ax.axhline(0, color=st.DarkText, lw=0.8)
+    ax.set_xticks(np.arange(XL_K))
+    ax.set_xlabel('Later days of the call whose history contains the real prices of the forecast day')
+    ax.set_ylabel('MAE change\nagainst off (%)')
+    st.legend_outside_bottom(ax, ncol=2, y=-0.36)
+    plt.tight_layout()
+    save('aits_ch1_leak_xl', save_it)
+    return {'n_days': n, 'first': day_str(days[0]), 'last': day_str(days[-1]), 'mae': mae,
+            'gain_cons': 1 - mae['consecutive'] / mae['off'], 'gain_spaced': 1 - mae['spaced'] / mae['off'],
+            'shift_pos': by_pos, 'rel_pos': rel_pos,
+            'shift_mean': {a: float(shift[a].mean()) for a in shift},
+            'shift_max': {a: float(np.abs(F[k] - F[0]).max()) for k, a in [(1, 'consecutive'), (2, 'spaced')]},
+            'days_better_cons': float((d_day[1] < d_day[0]).mean()), 'chg_later': chg,
+            'slope': float(reg.slope), 'slope_p': float(reg.pvalue),
+            'chg_early': float(100 * (d_day[1][early].mean() / d_day[0][early].mean() - 1)),
+            'chg_late': float(100 * (d_day[1][late].mean() / d_day[0][late].mean() - 1)),
+            'ci': {a: xl_ci(d_day[k] - d_day[0]) for k, a in [(1, 'consecutive'), (2, 'spaced')]},
+            'ci_early': xl_ci(dd[early]), 'ci_late': xl_ci(dd[late])}
+
+
+def xl_ci(d):
+    """Mean daily MAE difference (EUR/MWh), 95% interval and two-sided p-value, Bartlett HAC with FM_HAC lags."""
+    from scipy import stats as sst
+    se = hac_se(d, FM_HAC)
+    m = float(np.mean(d))
+    return {'d': m, 'lo': m - 1.96 * se, 'hi': m + 1.96 * se, 'p': float(2 * sst.norm.sf(abs(m / se)))}
+
+
+# =============================================================================
 # MAIN
 # =============================================================================
 STEPS = [('overview', fig_overview), ('week', fig_week), ('acf', fig_acf), ('multistep', fig_multistep), ('baselines', fig_baselines), ('daily', fig_daily), ('smape', fig_smape),
          ('metrics', fig_metrics), ('laws', fig_error_laws), ('elicit', fig_elicit), ('holdout', fig_holdout), ('bhk', fig_bhk),
          ('purge', fig_purge), ('leak_load', fig_leak_load), ('leak_fredmd', fig_leak_fredmd),
-         ('realtime', fig_realtime), ('fm', fig_fm)]
+         ('realtime', fig_realtime), ('fm', fig_fm), ('leak_xl', fig_leak_xl)]
 
 if __name__ == '__main__':
     st.apply()

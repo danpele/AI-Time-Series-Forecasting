@@ -30,10 +30,11 @@ BLOCKS = [('load', 'aits_ch1_load_overview', 'task'), ('week', 'aits_ch1_load_we
           ('elicit', 'aits_ch1_elicit', 'err'),
           ('holdout', 'aits_ch1_holdout', 'val'), ('bhk', 'aits_ch1_bhk', 'val'), ('purge', 'aits_ch1_purge', 'val'),
           ('leak-load', 'aits_ch1_leak_load', 'leak'), ('realtime', 'aits_ch1_realtime', 'leak'),
+          ('leak-xl', 'aits_ch1_leak_xl', 'leak'),
           ('fm-dayahead', 'aits_ch1_fm_dayahead', 'proto')]
 
 PFX = {'load': 'ov', 'week': 'wk', 'acf': 'ac', 'rec-direct': 'rd', 'base-hour': 'bh', 'base-dow': 'bd', 'daily': 'dl', 'ranks': 'rk', 'smape': 'sm',
-       'relmae': 'rm', 'elicit': 'el', 'holdout': 'ho', 'bhk': 'bk', 'purge': 'pg', 'leak-load': 'll', 'realtime': 'rt', 'fm-dayahead': 'fm'}
+       'relmae': 'rm', 'elicit': 'el', 'holdout': 'ho', 'bhk': 'bk', 'purge': 'pg', 'leak-load': 'll', 'realtime': 'rt', 'leak-xl': 'xl', 'fm-dayahead': 'fm'}
 
 SECTIONS = dict(task='The forecasting task', base='Baselines as the null hypothesis', err='Error measures and their pathologies',
                 val='Validation for dependent data', leak='Leakage', proto='The AITS backtest protocol')
@@ -43,7 +44,7 @@ L = dict(h1='Chapter 1 · Forecasting workflow, baselines and validation',
               'and the same forecasts. The ▶ button moves one parameter of the figure step by step: the profile year, the '
               'lag of the autocorrelation, the forecast day, the window of a baseline, the seasonal lag, the summary used for ranking, the forecast, the '
               'compared method, the quantile level, the length of a holdout block, the order of the fitted model, the purge '
-              'gap, the width of a centred window, the last vintage of the evaluation or the first target day of a comparison.',
+              'gap, the width of a centred window, the last vintage of the evaluation, the exposure of a day in a batched call or the first target day of a comparison.',
          src='Data: Romanian hourly electricity load, Energy-Charts (Fraunhofer ISE), ENTSO-E transparency data, 1 January 2023 '
              'to 12 November 2026; FRED-MD, vintage of October 2026 (McCracken and Ng 2016); US industrial production, ALFRED '
              'and FRED (St. Louis Fed). The estimated models (recursive, direct and MIMO autoregressions, calendar regression, ridge '
@@ -75,6 +76,9 @@ def widgets():
      'purge': (slider('pg-g', 'Purge and embargo gap', 0, 9, 1, 0) + play('pg'), charts('pg-a', 'pg-b')),
      'leak-load': (slider('ll-w', 'Width w of the centred moving average', 1, 24, 1, 3) + play('ll'), charts('ll-c')),
      'realtime': (slider('rt-e', 'Last vintage date included in the RMSE', 0, 83, 1, 83) + play('rt'), charts('rt-c')),
+     'leak-xl': (select('xl-m', 'Market', [('2', 'France and Belgium'), ('0', 'France'), ('1', 'Belgium')], '2')
+                 + slider('xl-l', 'Minimum number of later days whose history holds the prices of the day', 0, 7, 1, 0)
+                 + play('xl'), charts('xl-c')),
      'fm-dayahead': (slider('fm-s', 'First target day of the evaluation', 0, 653, 1, 0) + play('fm'), charts('fm-c')),
     }
 
@@ -152,6 +156,13 @@ QA = {
               'because the errors of the 2020 shock dominate both. Revisions of the last published month average 3.77 points '
               'against a standard deviation of monthly growth of 15.0.'),
 }
+QA['leak-xl'] = (
+    '▶ raises the minimum number of later days of the call whose history holds the prices of the forecast day, from 0 to 7. '
+    'Select Belgium. If Chronos-2 read the leaked prices, the most exposed days should gain most. Is the gain significant?',
+    'No. For Belgium the change in MAE is −0.1% on all 366 days, −3.0% on the 274 days held by at least 2 later histories and '
+    '−8.1% on the 45 days held by all 7, but the 95% interval of the mean daily difference contains zero at every step '
+    '([−1.32, 0.53] EUR/MWh for the 45 days). For France cross-learning is about 4% worse at every step. The leak channel '
+    'exists by construction; this model does not exploit it detectably.')
 
 # predictions: (index of the correct option, options); every wrong option encodes one misconception (see the answers)
 QA['fm-dayahead'] = (
@@ -208,6 +219,9 @@ PREDICT = {
                   'The forecast on the latest data, because revised data are noisier.',
                   'Neither: the same AR(3) gives the same forecast on any vintage.']),
 }
+PREDICT['leak-xl'] = (1, ['Yes: the days held by all 7 later histories gain significantly.',
+                          'No: the change is negative for the most exposed Belgian days, but every interval contains zero.',
+                          'No: with cross-learning the error rises on every subset, for both markets.'])
 PREDICT['fm-dayahead'] = (0, ['No: the operator stays first and Chronos-2 stays ahead of the seasonal naive.',
                               'Yes: on days the models cannot have seen, they lose their lead over the seasonal naive.',
                               'Yes: on the most recent days the models catch up with the operator.'])
@@ -275,6 +289,10 @@ TEXT_JS = r"""window.CH1_TEXT = {
     `MAE over ${o.n} target hours: seasonal naive ${o.sn} MW, clean pipeline ${o.clean} MW (${o.gClean}% lower)`,
     `Centred ${w}-hour mean: ${o.cw} MW, ${o.gW}% below the seasonal naive; the window covers ${o.past} hour${o.past === 1 ? '' : 's'} before the target, the target and ${o.fut} hour${o.fut === 1 ? '' : 's'} after it`,
     `Full-sample scaling changes the MAE of the clean pipeline by ${o.scale}%`],
+  leakXl: (mk, L, o) => [
+    `${mk}, ${o.n} forecast days of 2016 held by at least ${L} later histor${L === 1 ? 'y' : 'ies'} of an 8-day call: MAE ${o.off} without cross-learning, ${o.cons} with it (${o.chg}%)`,
+    `Mean daily difference ${o.d} EUR/MWh, 95% interval [${o.lo}, ${o.hi}] (Bartlett HAC, ${o.hac} lags)`,
+    `All 366 days: ${o.allOff} without cross-learning, ${o.allCons} with consecutive calls, ${o.allSp} with days 46 days apart`],
   fm: (day, o) => [
     `Target days from ${day}: ${o.n}, of which ${o.nh} public holiday${o.nh === 1 ? '' : 's'}`,
     `MAE: operator forecast ${o.mae[5]} MW, Chronos-2 ${o.mae[3]} MW (with calendar inputs ${o.mae[4]} MW), TiRex ${o.mae[2]} MW, TimesFM 2.5 ${o.mae[1]} MW, seasonal naive (lag 168) ${o.mae[0]} MW`,

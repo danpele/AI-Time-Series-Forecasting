@@ -491,6 +491,32 @@ function drawFm() {
     d: nf(r.d, 0), lo: nf(r.lo, 0), hi: nf(r.hi, 0) }));
 }
 
+// ---------------------------------------------------------------- 16. cross-learning in batched foundation-model calls
+const XL = D.leak_xl;
+function xlDaily(m) {                  // daily MAE of each design for the selected market (2: mean of both)
+  return XL.mae.map(a => (m === 2 ? a[0].map((v, i) => (v + a[1][i]) / 2) : a[m]));
+}
+function xlStats(m, L) {
+  const A = xlDaily(m), idx = range(0, XL.later.length - 1, 1).filter(i => XL.later[i] >= L);
+  const d = idx.map(i => A[1][i] - A[0][i]), se = hacSe(d, XL.hac), mo = mean(idx.map(i => A[0][i])), mc = mean(idx.map(i => A[1][i]));
+  return { n: idx.length, off: mo, cons: mc, chg: 100 * (mc / mo - 1), d: mean(d), lo: mean(d) - 1.96 * se, hi: mean(d) + 1.96 * se,
+    all: A.map(a => mean(a)) };
+}
+function drawXl() {
+  const m = +$('xl-m').value, L = +$('xl-l').value, r = xlStats(m, L), A = xlDaily(m);
+  $('xl-l-v').textContent = `${L}`;
+  const X = range(0, XL.k - 1, 1), chg = X.map(k => { const ix = range(0, XL.later.length - 1, 1).filter(i => XL.later[i] === k);
+    return 100 * (mean(ix.map(i => A[1][i])) / mean(ix.map(i => A[0][i])) - 1); });
+  plot('xl-c', [{ x: X, y: chg, type: 'bar', name: '8 consecutive days per call', marker: { color: X.map(k => (k >= L ? K.red : K.peach)) } },
+    { x: [-0.5, XL.k - 0.5], y: [1, 1].map(() => 100 * (r.all[2] / r.all[0] - 1)), mode: 'lines', name: 'Days 46 days apart (all days)',
+      line: { color: K.blue, dash: 'dash', width: 2 } }],
+  lay({ xaxis: AX('Later days holding the prices', { dtick: 1 }), yaxis: AX('MAE change against off (%)'),
+    shapes: [hline(0, K.navy)] }));
+  const MK = ['France', 'Belgium', 'France and Belgium'];
+  out('xl-out', T.leakXl(MK[m], L, { n: r.n, off: nf(r.off, 2), cons: nf(r.cons, 2), chg: (r.chg > 0 ? '+' : '') + nf(r.chg, 1), d: nf(r.d, 2), lo: nf(r.lo, 2), hi: nf(r.hi, 2),
+    hac: XL.hac, allOff: nf(r.all[0], 2), allCons: nf(r.all[1], 2), allSp: nf(r.all[2], 2) }));
+}
+
 // ---------------------------------------------------------------- wiring
 const players = {};
 function init() {
@@ -513,15 +539,16 @@ function init() {
   on(['ll-w'], drawLeakLoad); P('ll-play', 'll-w', range(1, 24, 1), 450);
   $('rt-e').max = RT.vintage.length - 1; $('rt-e').value = RT.vintage.length - 1;
   on(['rt-e'], drawRealtime); P('rt-play', 'rt-e', range(3, RT.vintage.length - 1, 1), 200);
+  on(['xl-m', 'xl-l'], drawXl); P('xl-play', 'xl-l', range(0, 7, 1), 1100);
   $('fm-s').max = FM.days.length - 28;
   on(['fm-s'], drawFm); P('fm-play', 'fm-s', range(0, FM.days.length - 28, 1).filter(i => FM.days[i].slice(8) === '01'), 900);
   const PFX = { load: 'ov', week: 'wk', acf: 'ac', 'rec-direct': 'rd', 'base-hour': 'bh', 'base-dow': 'bd', daily: 'dl', ranks: 'rk', smape: 'sm', relmae: 'rm', elicit: 'el',
-    holdout: 'ho', bhk: 'bk', purge: 'pg', 'leak-load': 'll', realtime: 'rt', 'fm-dayahead': 'fm' };
+    holdout: 'ho', bhk: 'bk', purge: 'pg', 'leak-load': 'll', realtime: 'rt', 'leak-xl': 'xl', 'fm-dayahead': 'fm' };
   if (T.predict && predict) Object.entries(T.predict).forEach(([b, sp]) => { if ($(b)) predict(b, Object.assign({ player: players[PFX[b] + '-play'] }, sp)); });
   [drawOverview, drawWeek, drawAcf, drawMultistep, drawBaseHour, drawBaseDow, drawDaily, drawRanks, drawSmape, drawRelmae, drawElicit, drawHoldout, drawBhk, drawPurge,
-    drawLeakLoad, drawRealtime, drawFm].forEach(f => f());
+    drawLeakLoad, drawRealtime, drawXl, drawFm].forEach(f => f());
 }
-window.CH1 = { overview, week, acfOf, multistep, byHour, weekday, daily, summaries, ape, sape, relMae, elicit, elicitData, holdout, trainRows, realtime, fmStats };
+window.CH1 = { overview, week, acfOf, multistep, byHour, weekday, daily, summaries, ape, sape, relMae, elicit, elicitData, holdout, trainRows, realtime, fmStats, xlStats };
 if (typeof document !== 'undefined' && document.getElementById && document.getElementById('load')) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 }

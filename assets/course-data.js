@@ -241,19 +241,19 @@
             {
                 id: 'tsfm-2', num: 11,
                 title: { en: 'Time series foundation models II: the 2026 generation (multivariate, covariates, scaling, fine-tuning)' },
-                topics: { en: ['Native multivariate and covariate models: TimesFM-3, Chronos-2, TiRex-2, t0-gamma', 'Scaling (Toto 2.0, Timer-S1, Sundial, Time-MoE) and small, fast models (Timestral, TimeH2O, Moirai 2.0); tabular foundation models for time series (TabPFN-TS, TabICLv2)', 'Fine-tuning and zero-shot use, LoRA, in-context fine-tuning; licences, cost and latency'] },
+                topics: { en: ['Native multivariate and covariate models: TimesFM-3, Chronos-2, Chronos-3, TiRex-2, t0-gamma', 'Scaling (Toto 2.0, Timer-S1, Sundial, Time-MoE) and small, fast models (Timestral, TimeH2O, Moirai 2.0); tabular foundation models for time series (TabPFN-TS, TabICLv2)', 'Fine-tuning and zero-shot use, LoRA, in-context fine-tuning; licences, cost and latency'] },
                 links: SOON()
             },
             {
                 id: 'llm-ts', num: 12,
                 title: { en: 'Large language models for time series: prompting, reprogramming, multimodal context and agents' },
-                topics: { en: ['LLMTime, PromptCast, Time-LLM and OFA reprogramming, and the ablation critique', 'Context-aided forecasting (Context is Key, the modality gap); time-series language models (ChatTS, OpenTSLM, PostTime); the LLM as planner for foundation models', 'Reasoning and RL-tuned forecasters; forecasting agents'] },
+                topics: { en: ['LLMTime, PromptCast, Time-LLM and OFA reprogramming, and the ablation critique', 'Context-aided forecasting (Context is Key, the modality gap); time-series language models (ChatTS, OpenTSLM, PostTime); text-steered foundation models (Chronos-3, STRIDE); the LLM as planner for foundation models', 'Reasoning and RL-tuned forecasters; forecasting agents'] },
                 links: SOON()
             },
             {
                 id: 'evaluation', num: 13,
                 title: { en: 'Evaluating AI forecasters: benchmarks, leakage, contamination and statistical comparison' },
-                topics: { en: ['Benchmark design: Monash, GIFT-Eval, fev-bench, BOOM, TIME and living benchmarks', 'Pretraining-data leakage and contamination; vendor claims and independent leaderboards; aggregation of relative scores', 'Diebold–Mariano, the model confidence set and multiple testing; calibration of foundation models'] },
+                topics: { en: ['Benchmark design: Monash, GIFT-Eval, fev-bench, BOOM, TIME and living benchmarks', 'Pretraining-data leakage, contamination and leakage through library defaults (cross-learning in batched calls); evaluation of text-steered forecasts; vendor claims and independent leaderboards; aggregation of relative scores', 'Diebold–Mariano, the model confidence set and multiple testing; calibration of foundation models'] },
                 links: SOON()
             },
             {

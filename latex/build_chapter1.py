@@ -291,6 +291,25 @@ P('pu.n3', PU['ntr_shuffled'][3], 0)
 P('pu.n7', PU['ntr_shuffled'][PU['gaps'].index(7)], 0)
 P('pu.nb7', PU['ntr_blocked'][PU['gaps'].index(7)], 0)
 
+XL = N['leak_xl']
+V.int('xl.n', XL['n_days'])
+V.raw('xl.first', date(XL['first']))
+V.raw('xl.last', date(XL['last']))
+for k, t in [('off', 'off'), ('consecutive', 'cons'), ('spaced', 'sp')]:
+    P(f'xl.{t}', XL['mae'][k], 2)
+P('xl.gcons', -100 * XL['gain_cons'], 1)
+P('xl.gsp', -100 * XL['gain_spaced'], 1)
+P('xl.shc', XL['shift_mean']['consecutive'], 2)
+P('xl.shmax', XL['shift_max']['consecutive'], 0)
+for t, c in [('cons', XL['ci']['consecutive']), ('sp', XL['ci']['spaced']), ('e', XL['ci_early']), ('l', XL['ci_late'])]:
+    P(f'xl.d{t}', c['d'], 2)
+    P(f'xl.lo{t}', c['lo'], 2)
+    P(f'xl.hi{t}', c['hi'], 2)
+    P(f'xl.p{t}', c['p'], 3)
+P('xl.ce', XL['chg_early'], 1)
+P('xl.cl', XL['chg_late'], 1)
+P('xl.slope', XL['slope'], 3)
+P('xl.slp', XL['slope_p'], 2)
 LL = N['leak_load']
 V.int('ll.n', LL['n_hours'])
 for k, t in [('Seasonal naive (168)', 'sn'), ('Clean pipeline', 'clean'), ('Full-sample scaling', 'scale'),
@@ -1676,6 +1695,49 @@ interp('the real-time exercise', [
       'largest revision: @{rt.max} points, for @{rt.maxm}',
       'standard deviation of monthly growth: @{rt.sd}'])])
 
+F('Cross-learning in batched foundation-model calls', L(
+    ('Independent and joint forecasts of a call',
+     [Eq('\\hat y_i = f(x_i) \\qquad \\text{against} \\qquad \\hat y_i = f(x_i;\\, x_1, \\dots, x_B)'),
+      '$x_i$: history and covariates of input $i$ of a call with $B$ inputs',
+      'joint form: group attention across all inputs of the call \\refChrTwo']),
+    ('The leak in a rolling-origin backtest',
+     ['inputs $i < j$: forecast days $d_i < d_j$ of the same series, in one call',
+      'the history of $x_j$ holds the realised prices of day $d_i$ if $d_j - d_i \\le 30$ days',
+      'with 720 hours of history, every earlier day of an 8-day call is exposed']),
+    ('Library defaults \\refChrSrc',
+     ['Chronos-2: cross-learning off',
+      'Chronos-3 (December 2026): on, and forecasts clipped at zero'])), 'small')
+
+chart('Cross-learning and the day-ahead price forecast', 'aits_ch1_leak_xl', 'AITS_ch1_leakage', [
+    ('Chronos-2, zero-shot, 720 hours of history',
+     ['day-ahead prices of France and Belgium, every day of 2016 \\refLMDW',
+      'covariates: French generation and load forecasts, their difference, holidays',
+      'consecutive calls: 8 consecutive days of one market',
+      'spaced calls: 8 days 46 days apart, no history holds another day'])], h='0.44\\textheight')
+
+interp('the cross-learning experiment (1/2)', [
+    ('Cross-learning changes the forecast',
+     ['mean absolute change of an hourly forecast: @{xl.shc} EUR/MWh',
+      'largest change: @{xl.shmax} EUR/MWh',
+      'the forecast depends on which other days share its call']),
+    ('No gain for Chronos-2 on these prices',
+     ['MAE: @{xl.off} off, @{xl.cons} with consecutive calls, @{xl.sp} with spaced calls',
+      'consecutive: @{xl.gcons}\\% higher, difference @{xl.dcons} [@{xl.locons}, @{xl.hicons}]',
+      'spaced: @{xl.gsp}\\% higher, difference @{xl.dsp} [@{xl.losp}, @{xl.hisp}]',
+      'daily differences in EUR/MWh, 95\\% intervals with Bartlett HAC variance'])])
+
+interp('the cross-learning experiment (2/2)', [
+    ('The leak channel is not detected here',
+     ['prices in 4 or more later histories: @{xl.ce}\\% change, $p$ = @{xl.pe}',
+      'prices in 3 or fewer: @{xl.cl}\\% change, $p$ = @{xl.pl}',
+      'slope of the daily difference on the later days: @{xl.slope}, $p$ = @{xl.slp}']),
+    ('An undetected leak is still a leak',
+     ['another model or another market may exploit it',
+      'the backtest is then no longer a pseudo-out-of-sample forecast']),
+    ('Rule of the course',
+     ['cross-learning off, or one forecast origin per call',
+      'read the defaults of a library before the first run'])])
+
 recap('leakage', [
     ('Leakage \\refKRPS, \\refKN',
      ['information not available at prediction time',
@@ -1685,6 +1747,8 @@ recap('leakage', [
     ('Other leaks: small or optimistic',
      ['full-sample scaling: a change of @{ll.gscale}\\% in the MAE here',
       'revised data: real-time errors are larger']),
+    ('Library defaults can leak',
+     ['cross-learning in a batched call lets one day read another day\'s prices']),
     ('Next: the course protocol',
      ['Sections 1--5 become rules applied in every chapter'])])
 
