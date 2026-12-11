@@ -1,0 +1,8 @@
+{
+    "model": "TimesFM_2.5_200M",
+    "tmp_name": "timesfm_2_5_200m",
+    "model_type": "pretrained",
+    "model_dtype": "float32",
+    "model_link": "https://huggingface.co/google/timesfm-2.5-200m-pytorch",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/timesfm2_5.ipynb"
+}

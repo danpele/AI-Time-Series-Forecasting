@@ -1,0 +1,143 @@
+{
+ "n_models": 70,
+ "frontier": {
+  "n_models": 47,
+  "front": [
+   "TimeH2O tiny",
+   "Timestral 5M",
+   "iAmTime",
+   "Chronos-3 tiny",
+   "Chronos-3 mini",
+   "Chronos-3 small",
+   "Chronos-3 base",
+   "Chronos-3 large"
+  ],
+  "non_commercial": [
+   "CITRAS-FM",
+   "ChakraTS-OS-10M",
+   "Moirai-2",
+   "TSFM-1-10M",
+   "TSFM-1-120M",
+   "TSFM-1-224M",
+   "TSFM-1-28M",
+   "TSFM-1-4M",
+   "TiRex",
+   "TimeH2O",
+   "TimeH2O tiny",
+   "TimesFM-3",
+   "Timestral 123M",
+   "Timestral 209M",
+   "Timestral 28M",
+   "Timestral 5M",
+   "pathfm-125m",
+   "pathfm-300m",
+   "tabpfn-ts-3"
+  ],
+  "fastest_front": {
+   "name": "TimeH2O tiny",
+   "time_s": 163.4,
+   "skill": 0.4549
+  },
+  "best": {
+   "name": "Chronos-3 large",
+   "time_s": 9208.5,
+   "skill": 0.535
+  },
+  "stat": {
+   "seasonal_naive": {
+    "time_s": 264.6,
+    "skill": 0.0
+   },
+   "autoets": {
+    "time_s": 4733.9,
+    "skill": -0.2682
+   },
+   "stat_ensemble": {
+    "time_s": 369181.9,
+    "skill": 0.2066
+   }
+  }
+ },
+ "size": {
+  "Chronos-3": {
+   "Chronos-3 tiny": {
+    "params_M": 24.7,
+    "skill": 0.4995
+   },
+   "Chronos-3 mini": {
+    "params_M": 46.4,
+    "skill": 0.5117
+   },
+   "Chronos-3 small": {
+    "params_M": 155.6,
+    "skill": 0.5256
+   },
+   "Chronos-3 base": {
+    "params_M": 473.4,
+    "skill": 0.5313
+   },
+   "Chronos-3 large": {
+    "params_M": 1507.5,
+    "skill": 0.535
+   }
+  },
+  "Toto 2.0": {
+   "Toto 2.0 4M": {
+    "params_M": 4.1,
+    "skill": 0.4071
+   },
+   "Toto 2.0 22M": {
+    "params_M": 21.9,
+    "skill": 0.4291
+   },
+   "Toto 2.0 313M": {
+    "params_M": 312.7,
+    "skill": 0.4423
+   },
+   "Toto 2.0 1B": {
+    "params_M": 1041.0,
+    "skill": 0.4443
+   },
+   "Toto 2.0 2.5B": {
+    "params_M": 2454.3,
+    "skill": 0.4442
+   }
+  },
+  "Timestral": {
+   "Timestral 5M": {
+    "params_M": 5.2,
+    "skill": 0.4619
+   },
+   "Timestral 28M": {
+    "params_M": 27.8,
+    "skill": 0.4842
+   },
+   "Timestral 123M": {
+    "params_M": 122.6,
+    "skill": 0.5018
+   },
+   "Timestral 209M": {
+    "params_M": 209.3,
+    "skill": 0.5039
+   }
+  },
+  "Simons": {
+   "Simons-25M": {
+    "params_M": 25.1,
+    "skill": 0.4774
+   },
+   "Simons-60M": {
+    "params_M": 60.3,
+    "skill": 0.4759
+   },
+   "Simons-178M": {
+    "params_M": 177.7,
+    "skill": 0.4857
+   },
+   "Simons-297M": {
+    "params_M": 297.2,
+    "skill": 0.4841
+   }
+  }
+ }
+}

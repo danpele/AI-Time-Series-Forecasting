@@ -1,0 +1,8 @@
+{
+    "model": "Moirai_1.1_large",
+    "tmp_name": "moirai_1.1_large",
+    "model_type": "pretrained",
+    "model_dtype": "float32",
+    "model_link": "https://huggingface.co/Salesforce/moirai-1.1-R-large",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/moirai.ipynb"
+}

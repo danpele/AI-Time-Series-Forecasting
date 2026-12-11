@@ -1,0 +1,8 @@
+{
+    "model": "Timer",
+    "tmp_name": "timer",
+    "model_type": "pretrained",
+    "model_dtype": "float32",
+    "model_link": "https://github.com/thuml/Large-Time-Series-Model",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/timer.ipynb"
+}

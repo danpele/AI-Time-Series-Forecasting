@@ -235,25 +235,25 @@
             {
                 id: 'tsfm-1', num: 10,
                 title: { en: 'Time series foundation models I: pretraining, tokenisation and zero-shot forecasting' },
-                topics: { en: ['From NLP to time series; pretraining corpora and synthetic data (KernelSynth)', 'Scaling and quantisation tokens (Chronos), patches and decoder-only design (TimesFM), any-variate attention (Moirai); Lag-Llama, TimeGPT, MOMENT, TTM', 'The zero-shot protocol'] },
+                topics: { en: ['From NLP to time series; pretraining corpora and synthetic data (KernelSynth)', 'Scaling and quantisation tokens (Chronos), patches and decoder-only design (TimesFM), any-variate attention (Moirai); Lag-Llama, TimeGPT, MOMENT, TTM', 'The zero-shot protocol; the same zero-shot forecast in the browser (TSFM.ai playground) and in Python'] },
                 links: SOON()
             },
             {
                 id: 'tsfm-2', num: 11,
                 title: { en: 'Time series foundation models II: the 2026 generation (multivariate, covariates, scaling, fine-tuning)' },
-                topics: { en: ['Native multivariate and covariate models: TimesFM-3, Chronos-2, Chronos-3, TiRex-2, t0-gamma', 'Scaling (Toto 2.0, Timer-S1, Sundial, Time-MoE) and small, fast models (Timestral, TimeH2O, Moirai 2.0); tabular foundation models for time series (TabPFN-TS, TabICLv2)', 'Fine-tuning and zero-shot use, LoRA, in-context fine-tuning; licences, cost and latency'] },
+                topics: { en: ['Native multivariate and covariate models: TimesFM-3, Chronos-2, Chronos-3, TiRex-2, t0-gamma', 'Scaling (Toto 2.0, Timer-S1, Sundial, Time-MoE) and small, fast models (Timestral, TimeH2O, Moirai 2.0); tabular foundation models for time series (TabPFN-TS, TabICLv2)', 'Fine-tuning and zero-shot use, LoRA, in-context fine-tuning; licences, cost and latency', 'Model catalogues: licence, size, inference cost and accuracy of the pretrained models of fev-bench; scaling inside a model family'] },
                 links: SOON()
             },
             {
                 id: 'llm-ts', num: 12,
                 title: { en: 'Large language models for time series: prompting, reprogramming, multimodal context and agents' },
-                topics: { en: ['LLMTime, PromptCast, Time-LLM and OFA reprogramming, and the ablation critique', 'Context-aided forecasting (Context is Key, the modality gap); time-series language models (ChatTS, OpenTSLM, PostTime); text-steered foundation models (Chronos-3, STRIDE); the LLM as planner for foundation models', 'Reasoning and RL-tuned forecasters; forecasting agents'] },
+                topics: { en: ['LLMTime, PromptCast, Time-LLM and OFA reprogramming, and the ablation critique', 'Context-aided forecasting (Context is Key, the modality gap); time-series language models (ChatTS, OpenTSLM, PostTime); text-steered foundation models (Chronos-3, STRIDE); the LLM as planner for foundation models', 'Reasoning and RL-tuned forecasters; forecasting agents; foundation models as tools of LLM agents (MCP forecasting servers)'] },
                 links: SOON()
             },
             {
                 id: 'evaluation', num: 13,
                 title: { en: 'Evaluating AI forecasters: benchmarks, leakage, contamination and statistical comparison' },
-                topics: { en: ['Benchmark design: Monash, GIFT-Eval, fev-bench, BOOM, TIME and living benchmarks', 'Pretraining-data leakage, contamination and leakage through library defaults (cross-learning in batched calls); evaluation of text-steered forecasts; vendor claims and independent leaderboards; aggregation of relative scores', 'Diebold–Mariano, the model confidence set and multiple testing; calibration of foundation models'] },
+                topics: { en: ['Benchmark design: Monash, GIFT-Eval, fev-bench, BOOM, TIME, Impermanent (temporal drift), QuitoBench (regimes and context length), ARFBench (anomalies) and living benchmarks; do rankings survive a change of benchmark?', 'Pretraining-data leakage and contamination, including the test-data leakage declared on the leaderboards, and leakage through library defaults (cross-learning in batched calls); evaluation of text-steered forecasts; vendor claims and independent leaderboards; aggregation of relative scores', 'Diebold–Mariano, the model confidence set and multiple testing; calibration of foundation models'] },
                 links: SOON()
             },
             {
@@ -270,7 +270,7 @@
         project: {
             en: [
                 { h: 'The project', p: ['Teams of up to 3 students replicate a landmark paper of the course (one of the landmark readings of the chapters, or another paper approved by the instructor) and extend it, with a leakage-free evaluation against strong statistical baselines.', '<strong>Doctoral students</strong> must add an original extension: for example a new dataset, a new evaluation or a new method.'] },
-                { h: 'Deliverables and weights (70% of the final grade)', p: ['<strong>Proposal and pre-registration: 5%</strong> (team). The research question, the paper to replicate, the data, the baselines and the evaluation design (scores, tests, rolling origins), fixed before any model is trained.', '<strong>Replication and extension: 15%</strong> (team). A GitHub repository whose code reproduces every number and chart (runnable in Colab), a short report in the format of a paper, <code>AI_USE.md</code> and <code>AI_ERRORS.md</code>.', '<strong>Individual oral defence: 50%</strong>. Each member is examined separately (format and rubric below).'] },
+                { h: 'Deliverables and weights (70% of the final grade)', p: ['<strong>Proposal and pre-registration: 5%</strong> (team). The research question, the paper to replicate, the data, the baselines and the evaluation design (scores, tests, rolling origins), fixed before any model is trained. For every foundation model used: its licence (commercial use allowed or not), size, context length and covariate support, taken from the model\'s own page (catalogues such as <a href="https://tsfm.ai/models" target="_blank" rel="noopener">TSFM.ai</a> help to find them).', '<strong>Replication and extension: 15%</strong> (team). A GitHub repository whose code reproduces every number and chart (runnable in Colab), a short report in the format of a paper, <code>AI_USE.md</code> and <code>AI_ERRORS.md</code>.', '<strong>Individual oral defence: 50%</strong>. Each member is examined separately (format and rubric below).'] },
                 { h: 'The oral defence', p: ['Individual, about 15 minutes per student: 5 minutes of presentation of the student\'s own contribution (the part of the project the student led), then 10 minutes of questions on the code, the method and the results.', 'Rubric (100 points; the defence grade is the score divided by 10): mastery of the method 25; ownership of the code and data 20; evaluation and interpretation 25; replication and robustness 20; research integrity and AI use 10.', 'A student who cannot explain the code they submitted cannot pass. No AI tools during the defence.'] },
                 { h: 'Grading criteria', p: ['A faithful replication, or a documented explanation of why a published number cannot be reproduced; an extension that answers a new question; an honest out-of-sample evaluation without leakage, with statistical comparison of the forecasters.', 'Grades can differ between the members of a team, following the oral defence.'] },
                 { h: 'Rest of the grade', p: ['Chapter quizzes: 20% (online, with the ASE account; the first attempt at each quiz is graded).', 'Attendance: 10%.', 'There is no written exam.'] }
@@ -296,6 +296,7 @@
             { icon: '&#128295;', href: 'https://unit8co.github.io/darts/', en: ['Darts', 'Forecasting library with statistical, ML and deep models'] },
             { icon: '&#127942;', href: 'https://huggingface.co/spaces/Salesforce/GIFT-Eval', en: ['GIFT-Eval leaderboard', 'General time series forecasting benchmark'] },
             { icon: '&#127942;', href: 'https://huggingface.co/spaces/autogluon/fev-bench', en: ['fev-bench leaderboard', 'Forecasting benchmark with covariates'] },
+            { icon: '&#129517;', href: 'https://tsfm.ai/', en: ['TSFM.ai', 'Directory of time series foundation models: model cards and licences, side-by-side benchmarks (fev-bench, GIFT-Eval, BOOM, TIME and others) and an in-browser playground'] },
             { icon: '&#127891;', img: 'logos/qr_logo.png', href: 'https://quantinar.com', en: ['Quantinar', 'P2P platform with advanced courses'] },
             { icon: '&#128190;', img: 'logos/ql_logo.png', href: 'https://quantlet.com', en: ['Quantlet', 'Reproducible code for every chart'] },
             { icon: '&#127963;', img: 'logos/ida_square.png', href: 'https://theida.net', en: ['IDA', 'Institute for Digital Assets'] }

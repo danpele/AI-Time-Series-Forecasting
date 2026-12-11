@@ -1,0 +1,8 @@
+{
+    "model": "Toto_2.0_1B",
+    "tmp_name": "toto_2.0_1b",
+    "model_type": "pretrained",
+    "model_dtype": "float32",
+    "model_link": "https://huggingface.co/Datadog/Toto-2.0-1b",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/toto2.ipynb"
+}

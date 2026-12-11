@@ -1,0 +1,8 @@
+{
+    "model": "TimeMoE-200M",
+    "tmp_name": "time-moe-200M",
+    "model_type": "pretrained",
+    "model_dtype": "float32",
+    "model_link": "https://huggingface.co/Maple728/TimeMoE-200M",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/time-moe.ipynb"
+}

@@ -1,0 +1,466 @@
+{
+ "data": {
+  "fev_models": 70,
+  "fev_tasks": 100,
+  "gift_models": 196,
+  "gift_configs": 97,
+  "boom_models": 23,
+  "saved": "11 December 2026"
+ },
+ "agree": {
+  "n_models": 46,
+  "kendall_tau": 0.867,
+  "p_value": 2e-17,
+  "top1_fev": "Chronos-3 large",
+  "top1_gift": "Chronos-3 large",
+  "max_rank_shift": 8,
+  "max_shift_model": "Chronos-2",
+  "ranks": {
+   "Seasonal naive": [
+    45,
+    44
+   ],
+   "AutoARIMA": [
+    43,
+    43
+   ],
+   "AutoTheta": [
+    44,
+    45
+   ],
+   "Chronos-Bolt": [
+    38,
+    39
+   ],
+   "Chronos-2": [
+    22,
+    30
+   ],
+   "TimesFM-2.5": [
+    24,
+    32
+   ],
+   "Moirai-2": [
+    37,
+    34
+   ],
+   "Toto 1.0": [
+    35,
+    35
+   ],
+   "Toto 2.0 4M": [
+    36,
+    36
+   ],
+   "Toto 2.0 22M": [
+    32,
+    33
+   ],
+   "Toto 2.0 313M": [
+    31,
+    29
+   ],
+   "Toto 2.0 1B": [
+    29,
+    27
+   ],
+   "Toto 2.0 2.5B": [
+    30,
+    25
+   ],
+   "Sundial": [
+    39,
+    38
+   ],
+   "TiRex": [
+    33,
+    31
+   ],
+   "TiRex-2": [
+    27,
+    26
+   ],
+   "TimesFM-3": [
+    15,
+    13
+   ],
+   "t0-beta": [
+    25,
+    24
+   ],
+   "t0-gamma": [
+    13,
+    12
+   ],
+   "TabPFN-TS": [
+    34,
+    37
+   ],
+   "TimeH2O": [
+    5,
+    4
+   ],
+   "TimeH2O tiny": [
+    28,
+    23
+   ],
+   "DeepAR": [
+    42,
+    42
+   ],
+   "PatchTST": [
+    41,
+    40
+   ],
+   "TFT": [
+    40,
+    41
+   ],
+   "Naive": [
+    46,
+    46
+   ],
+   "ChakraTS-OS-10M": [
+    11,
+    18
+   ],
+   "iAmTime": [
+    23,
+    19
+   ],
+   "Zitra-Core-3.5": [
+    12,
+    10
+   ],
+   "Zitra-Titan-3.5": [
+    6,
+    6
+   ],
+   "Chronos-3 tiny": [
+    10,
+    15
+   ],
+   "Chronos-3 mini": [
+    4,
+    11
+   ],
+   "Chronos-3 small": [
+    3,
+    5
+   ],
+   "Chronos-3 base": [
+    2,
+    3
+   ],
+   "Chronos-3 large": [
+    1,
+    1
+   ],
+   "Timestral 5M": [
+    26,
+    28
+   ],
+   "Timestral 28M": [
+    17,
+    17
+   ],
+   "Timestral 123M": [
+    9,
+    9
+   ],
+   "Timestral 209M": [
+    7,
+    8
+   ],
+   "PDM-Femto": [
+    19,
+    21
+   ],
+   "PDM-Nano": [
+    8,
+    2
+   ],
+   "PDM-Pico": [
+    14,
+    7
+   ],
+   "Simons-25M": [
+    20,
+    22
+   ],
+   "Simons-60M": [
+    21,
+    20
+   ],
+   "Simons-178M": [
+    16,
+    16
+   ],
+   "Simons-297M": [
+    18,
+    14
+   ]
+  }
+ },
+ "bump": {
+  "n_models": 14,
+  "kendall_tau": {
+   "fev-bench vs GIFT-Eval": 0.78,
+   "fev-bench vs BOOM": 0.67,
+   "GIFT-Eval vs BOOM": 0.802
+  },
+  "top1": {
+   "fev-bench": "Chronos-2",
+   "GIFT-Eval": "Toto 2.0 2.5B",
+   "BOOM": "Toto 2.0 2.5B"
+  },
+  "ranks": {
+   "Seasonal naive": [
+    13,
+    12,
+    12
+   ],
+   "AutoARIMA": [
+    11,
+    11,
+    11
+   ],
+   "AutoETS": [
+    14,
+    14,
+    14
+   ],
+   "AutoTheta": [
+    12,
+    13,
+    13
+   ],
+   "Chronos-Bolt": [
+    10,
+    10,
+    10
+   ],
+   "Chronos-2": [
+    1,
+    4,
+    8
+   ],
+   "TimesFM-2.5": [
+    2,
+    5,
+    7
+   ],
+   "Moirai-2": [
+    9,
+    7,
+    9
+   ],
+   "Toto 1.0": [
+    7,
+    8,
+    5
+   ],
+   "Toto 2.0 4M": [
+    8,
+    9,
+    6
+   ],
+   "Toto 2.0 22M": [
+    6,
+    6,
+    4
+   ],
+   "Toto 2.0 313M": [
+    5,
+    3,
+    3
+   ],
+   "Toto 2.0 1B": [
+    3,
+    2,
+    2
+   ],
+   "Toto 2.0 2.5B": [
+    4,
+    1,
+    1
+   ]
+  }
+ },
+ "boot": {
+  "n_tasks": 100,
+  "n_boot": 2000,
+  "models": {
+   "chronos-3-large": {
+    "skill": 0.535,
+    "p_rank1": 1.0,
+    "rank_90": [
+     1,
+     1
+    ]
+   },
+   "chronos-3-base": {
+    "skill": 0.5313,
+    "p_rank1": 0.001,
+    "rank_90": [
+     2,
+     2
+    ]
+   },
+   "chronos-3-small": {
+    "skill": 0.5256,
+    "p_rank1": 0.0,
+    "rank_90": [
+     3,
+     3
+    ]
+   },
+   "timersi-1_5": {
+    "skill": 0.5182,
+    "p_rank1": 0.0,
+    "rank_90": [
+     4,
+     7
+    ]
+   },
+   "dwabi": {
+    "skill": 0.5159,
+    "p_rank1": 0.0,
+    "rank_90": [
+     4,
+     8
+    ]
+   },
+   "ci-proto": {
+    "skill": 0.5151,
+    "p_rank1": 0.0,
+    "rank_90": [
+     4,
+     9
+    ]
+   },
+   "chakrats_api": {
+    "skill": 0.5145,
+    "p_rank1": 0.0,
+    "rank_90": [
+     4,
+     10
+    ]
+   },
+   "tsfm-1-224m": {
+    "skill": 0.5137,
+    "p_rank1": 0.0,
+    "rank_90": [
+     5,
+     10
+    ]
+   },
+   "TimeRSI": {
+    "skill": 0.5124,
+    "p_rank1": 0.0,
+    "rank_90": [
+     5,
+     10
+    ]
+   },
+   "chronos-3-mini": {
+    "skill": 0.5117,
+    "p_rank1": 0.0,
+    "rank_90": [
+     5,
+     10
+    ]
+   }
+  },
+  "gap_1_2": 0.0038,
+  "gap_1_10": 0.0233
+ },
+ "leak": {
+  "fev": {
+   "moirai-2_0": {
+    "share_tasks": 0.28,
+    "skill_all": 0.4025,
+    "skill_clean": 0.4063,
+    "rank_all": 56,
+    "rank_clean": 55,
+    "n_clean_tasks": 72
+   },
+   "timesfm-2_5": {
+    "share_tasks": 0.1,
+    "skill_all": 0.4668,
+    "skill_clean": 0.4298,
+    "rank_all": 37,
+    "rank_clean": 50,
+    "n_clean_tasks": 90
+   },
+   "flowstate": {
+    "share_tasks": 0.08,
+    "skill_all": 0.4163,
+    "skill_clean": 0.4014,
+    "rank_all": 51,
+    "rank_clean": 56,
+    "n_clean_tasks": 92
+   },
+   "toto-1_0": {
+    "share_tasks": 0.08,
+    "skill_all": 0.4111,
+    "skill_clean": 0.4106,
+    "rank_all": 54,
+    "rank_clean": 53,
+    "n_clean_tasks": 92
+   },
+   "tafsut-fev": {
+    "share_tasks": 0.02,
+    "skill_all": 0.4776,
+    "skill_clean": 0.4774,
+    "rank_all": 30,
+    "rank_clean": 30,
+    "n_clean_tasks": 98
+   },
+   "sundial-base": {
+    "share_tasks": 0.01,
+    "skill_all": 0.3387,
+    "skill_clean": 0.3344,
+    "rank_all": 58,
+    "rank_clean": 58,
+    "n_clean_tasks": 99
+   },
+   "tirex": {
+    "share_tasks": 0.01,
+    "skill_all": 0.4268,
+    "skill_clean": 0.4268,
+    "rank_all": 50,
+    "rank_clean": 50,
+    "n_clean_tasks": 99
+   }
+  },
+  "n_models_fev": 70,
+  "gift_flagged": 19,
+  "gift_models": 196,
+  "gift_by_type": {
+   "agentic / No": 49,
+   "agentic / Yes": 2,
+   "deep-learning / No": 14,
+   "fine-tuned / No": 4,
+   "fine-tuned / Yes": 3,
+   "pretrained / No": 40,
+   "pretrained / Yes": 13,
+   "statistical / No": 6,
+   "statistical / Yes": 1,
+   "zero-shot / No": 64
+  }
+ },
+ "types": {
+  "top20_by_type": {
+   "agentic": 13,
+   "pretrained": 4,
+   "zero-shot": 2,
+   "fine-tuned": 1
+  },
+  "best_pretrained": "Chronos-3 (Large)",
+  "best_pretrained_rank": 9,
+  "top1": "EXAONE-Forecast-Agent",
+  "top1_type": "agentic",
+  "n_models": 196
+ }
+}

@@ -1,0 +1,8 @@
+{
+    "model": "timesfm_2_0_500m",
+    "tmp_name": "timesfm_2_0_500m",
+    "model_type": "pretrained",
+    "model_dtype": "float32",
+    "model_link": "https://huggingface.co/google/timesfm-2.0-500m-jax",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/timesfm.ipynb"
+}

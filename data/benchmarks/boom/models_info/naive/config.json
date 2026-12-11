@@ -1,0 +1,6 @@
+{
+    "model": "Naive",
+    "tmp_name": "naive",
+    "model_type": "statistical",
+    "model_dtype": "float32"
+}

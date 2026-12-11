@@ -1,0 +1,8 @@
+{
+    "model": "chronos_bolt_small",
+    "tmp_name": "chronos_bolt_small",
+    "model_type": "pretrained",
+    "model_dtype": "float32",
+    "model_link": "https://huggingface.co/amazon/chronos-bolt-small",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/chronos.ipynb"
+}

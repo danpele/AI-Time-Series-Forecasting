@@ -1,0 +1,7 @@
+{
+    "model": "Seasonal_Naive",
+    "tmp_name": "seasonalnaive",
+    "model_type": "statistical",
+    "model_dtype": "float32",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/seasonalnaive.ipynb"
+}

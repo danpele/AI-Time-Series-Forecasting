@@ -1,0 +1,8 @@
+{
+    "model": "VisionTS",
+    "tmp_name": "visionts",
+    "model_type": "pretrained",
+    "model_dtype": "float32",
+    "model_link": "https://github.com/Keytoyze/VisionTS",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/visonts.ipynb"
+}

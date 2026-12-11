@@ -1,0 +1,227 @@
+{
+ "chakrats-os-10m": {
+  "repo": "yhatlabs/ChakraTS-OS-10M",
+  "params": 10595753,
+  "license": "other"
+ },
+ "chronos-bolt": {
+  "repo": "amazon/chronos-bolt-base",
+  "params": 205292928,
+  "license": "apache-2.0"
+ },
+ "chronos-2": {
+  "repo": "amazon/chronos-2",
+  "params": 119477664,
+  "license": "apache-2.0"
+ },
+ "chronos-3-tiny": {
+  "repo": "amazon/chronos-3-tiny",
+  "params": 24742254,
+  "license": "apache-2.0"
+ },
+ "chronos-3-mini": {
+  "repo": "amazon/chronos-3-mini",
+  "params": 46430990,
+  "license": "apache-2.0"
+ },
+ "chronos-3-small": {
+  "repo": "amazon/chronos-3-small",
+  "params": 155645134,
+  "license": "apache-2.0"
+ },
+ "chronos-3-base": {
+  "repo": "amazon/chronos-3-base",
+  "params": 473358766,
+  "license": "apache-2.0"
+ },
+ "chronos-3-large": {
+  "repo": "amazon/chronos-3-large",
+  "params": 1507479406,
+  "license": "apache-2.0"
+ },
+ "citras-fm": {
+  "repo": "hitachi-nlp/citras-fm",
+  "params": 7219376,
+  "license": "cc-by-nc-sa-4.0"
+ },
+ "flowstate": {
+  "repo": "ibm-granite/granite-timeseries-flowstate-r1",
+  "params": 9069312,
+  "license": "apache-2.0"
+ },
+ "iamtime": {
+  "repo": "anishsaha/iAmTime-base-forecast",
+  "params": 302139264,
+  "license": "apache-2.0"
+ },
+ "moirai-2_0": {
+  "repo": "Salesforce/moirai-2.0-R-small",
+  "params": 11387208,
+  "license": "cc-by-nc-4.0"
+ },
+ "simons-25m": {
+  "repo": "abel-lab/Simons-25M",
+  "params": 25121568,
+  "license": "openmdw-1.1"
+ },
+ "simons-60m": {
+  "repo": "abel-lab/Simons-60M",
+  "params": 60319008,
+  "license": "openmdw-1.1"
+ },
+ "simons-178m": {
+  "repo": "abel-lab/Simons-178M",
+  "params": 177746208,
+  "license": "openmdw-1.1"
+ },
+ "simons-297m": {
+  "repo": "abel-lab/Simons-297M",
+  "params": 297230368,
+  "license": "openmdw-1.1"
+ },
+ "sundial-base": {
+  "repo": "thuml/sundial-base-128m",
+  "params": 128329680,
+  "license": "apache-2.0"
+ },
+ "t0-beta": {
+  "repo": "theforecastingcompany/t0-beta",
+  "params": 255614293,
+  "license": "apache-2.0"
+ },
+ "t0-gamma": {
+  "repo": "theforecastingcompany/t0-gamma",
+  "params": 255614293,
+  "license": "apache-2.0"
+ },
+ "tabpfn-ts": {
+  "repo": "Prior-Labs/TabPFN-v2-reg",
+  "params": null,
+  "license": "other"
+ },
+ "tabpfn-ts-3": {
+  "repo": "Prior-Labs/tabpfn_3",
+  "params": null,
+  "license": "other"
+ },
+ "tafsut-fev": {
+  "repo": "Tafsut-FM/tafsut-fev",
+  "params": 102904770,
+  "license": "mit"
+ },
+ "timeh2o-v1": {
+  "repo": "h2oai/timeh2o-v1",
+  "params": 108764558,
+  "license": "other"
+ },
+ "timeh2o-v1-tiny": {
+  "repo": "h2oai/timeh2o-v1-tiny",
+  "params": 5825636,
+  "license": "other"
+ },
+ "timesfm-2_5": {
+  "repo": "google/timesfm-2.5-200m-pytorch",
+  "params": 231289280,
+  "license": "apache-2.0"
+ },
+ "timesfm-3": {
+  "repo": "google/timesfm-3.0-pytorch",
+  "params": 330710976,
+  "license": "other"
+ },
+ "timestral-5m": {
+  "repo": "mistralai/Timestral-5M",
+  "params": 5208960,
+  "license": "other"
+ },
+ "timestral-28m": {
+  "repo": "mistralai/Timestral-28M",
+  "params": 27821184,
+  "license": "other"
+ },
+ "timestral-123m": {
+  "repo": "mistralai/Timestral-123M",
+  "params": 122606720,
+  "license": "other"
+ },
+ "timestral-209m": {
+  "repo": "mistralai/Timestral-209M",
+  "params": 209312256,
+  "license": "other"
+ },
+ "tirex": {
+  "repo": "NX-AI/TiRex",
+  "params": null,
+  "license": "other"
+ },
+ "tirex-2": {
+  "repo": "NX-AI/TiRex-2-fevbench",
+  "params": 82501744,
+  "license": "apache-2.0"
+ },
+ "toto-1_0": {
+  "repo": "Datadog/Toto-Open-Base-1.0",
+  "params": 151306080,
+  "license": "apache-2.0"
+ },
+ "toto-2_0-2_5b": {
+  "repo": "Datadog/Toto-2.0-2.5B",
+  "params": 2454281792,
+  "license": "apache-2.0"
+ },
+ "toto-2_0-22m": {
+  "repo": "Datadog/Toto-2.0-22m",
+  "params": 21915584,
+  "license": "apache-2.0"
+ },
+ "toto-2_0-1b": {
+  "repo": "Datadog/Toto-2.0-1B",
+  "params": 1041033024,
+  "license": "apache-2.0"
+ },
+ "toto-2_0-313m": {
+  "repo": "Datadog/Toto-2.0-313m",
+  "params": 312684608,
+  "license": "apache-2.0"
+ },
+ "toto-2_0-4m": {
+  "repo": "Datadog/Toto-2.0-4m",
+  "params": 4144448,
+  "license": "apache-2.0"
+ },
+ "ts-icl": {
+  "repo": "taharnbl/TS-ICL",
+  "params": null,
+  "license": "other"
+ },
+ "chakrats_api": {
+  "repo": "yhatlabs/ChakraTS",
+  "params": null,
+  "license": "other"
+ },
+ "ci-proto": {
+  "repo": "ContinuousIntelligence/ci-proto",
+  "params": null,
+  "license": "other"
+ },
+ "zitra-titan-3_5": {
+  "repo": "tomcupr/Zitra-Titan-3.5",
+  "params": 3516113221,
+  "license": "apache-2.0"
+ },
+ "zitra-core-3_5": {
+  "repo": "tomcupr/Zitra-Core-3.5",
+  "params": 255614293,
+  "license": "apache-2.0"
+ },
+ "pathfm-125m": {
+  "repo": "autogluon/pathfm-125m",
+  "params": 124985665,
+  "license": "cc-by-nc-4.0"
+ },
+ "pathfm-300m": {
+  "repo": "autogluon/pathfm-300m",
+  "params": 294980257,
+  "license": "cc-by-nc-4.0"
+ }
+}

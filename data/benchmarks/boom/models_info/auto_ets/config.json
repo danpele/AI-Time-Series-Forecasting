@@ -1,0 +1,7 @@
+{
+    "model": "Auto_ETS",
+    "tmp_name": "autoets",
+    "model_type": "statistical",
+    "model_dtype": "float32",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/autoets.ipynb"
+}

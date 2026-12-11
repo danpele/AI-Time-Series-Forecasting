@@ -1,0 +1,7 @@
+{
+    "model": "Auto_Theta",
+    "tmp_name": "autotheta",
+    "model_type": "statistical",
+    "model_dtype": "float32",
+    "code_link": "https://github.com/DataDog/toto/blob/main/boom/notebooks/autotheta.ipynb"
+}
