@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch7_ett'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of N-HiTS (Challu et al. 2023) on ETTm2 with the settings of their Table A3: look-back 5H, three stacks of one block with two layers of 512 units, MAE loss, 1,000 steps, kernels and downsampling factors chosen with the seed on the validation part over 20 random draws; N-BEATS without pooling and interpolation as the baseline; horizons 96, 192, 336 and 720; MSE and MAE on the standardised test part against the published values; the stack outputs, the search and the cost in weights and seconds; max-pooling and linear interpolation on a window of the oil temperature.'
+
+Keywords: 'N-HiTS, N-BEATS, long-horizon forecasting, ETTm2, multi-rate sampling, hierarchical interpolation, hyperparameter search'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTm2 (15-minute) and ETTh1 (hourly) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch7_ett_data.pdf, aits_ch7_pool.pdf, aits_ch7_ett_scores.pdf, aits_ch7_nhits_stacks.pdf, aits_ch7_ett_search.pdf, aits_ch7_ett_cost.pdf'

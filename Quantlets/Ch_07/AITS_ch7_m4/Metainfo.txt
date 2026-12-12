@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch7_m4'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of N-BEATS (Oreshkin et al. 2020) on the 414 hourly series of M4, horizon 48: 18 generic networks (30 stacks of one block, four layers of 512) and 18 interpretable networks (trend and seasonality stacks), trained with the sMAPE, MAPE and MASE losses on look-backs of 2H to 7H, combined by the median; sMAPE, MASE and OWA against Naive2, the seasonal naive, Theta, ETS, ARIMA, the global LightGBM of Chapter 3 and the M4 winner; bootstrap intervals over series; the decomposition of the interpretable forecast into level, trend and seasonality; OWA against the size of the ensemble.'
+
+Keywords: 'N-BEATS, M4 competition, hourly data, ensemble, sMAPE, MASE, OWA, interpretable deep learning'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'M4 competition, hourly series (Makridakis, Spyrou and Assimakopoulos 2020): 414 series, horizon 48 (saved once in data/m4 of the AITS repository)'
+
+Output: 'aits_ch7_m4_scores.pdf, aits_ch7_m4_example.pdf, aits_ch7_m4_decomp.pdf, aits_ch7_m4_stacks.pdf, aits_ch7_m4_ensemble.pdf'

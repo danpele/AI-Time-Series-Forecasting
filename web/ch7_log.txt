@@ -1,0 +1,6 @@
+[ch7] {'frames': 126, 'converted': 123, 'fallback': 3, 'text': 121, 'equations': 22, 'citations': 11, 'pdf_pages': 126, 'nav_frames': 126, 'live_blocks': 16}
+  fallback p. 5 (Roadmap of the chapter): environment tikzpicture
+  fallback p. 21 (The N-BEATS block): environment tikzpicture
+  fallback p. 87 (The TiDE architecture): environment tikzpicture
+equations: (7.1) map, (7.2) fc, (7.3) block, (7.4) basis, (7.5) backres, (7.6) forsum, (7.7) nparblock, (7.8) smape, (7.9) mase, (7.10) trend, (7.11) season, (7.12) ampphase, (7.13) owa, (7.14) pool, (7.15) interp, (7.16) lhmse, (7.17) rb, (7.18) proj, (7.19) enc, (7.20) dec, (7.21) tdec, (7.22) revin
+cited: BaKirosHinton2016, ChalluEtAl2023, DasEtAl2023, HarveyLeybourneNewbold1997, KingmaBa2015, MakridakisSpiliotisAssimakopoulos2018, MakridakisSpiliotisAssimakopoulos2020, OlivaresEtAl2023, OreshkinEtAl2020, Smyl2020, ZhouEtAl2021

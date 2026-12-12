@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch7_load'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'N-BEATS-I, N-HiTS and TiDE on the Romanian hourly load with the day-ahead protocol of Chapters 3 to 6 (issue at 12:00 of the previous day, the 24 hours of the next day, sliding 364-day window, refit every 28 days, 681 forecast days from 1 January 2025): MAE, RMSE and MASE against the seasonal naive, the pooled LightGBM of Chapter 3 and the networks of Chapter 6; Diebold-Mariano tests with the Harvey-Leybourne-Newbold correction and the Bonferroni correction; the average of the three networks; the trend and seasonality stacks of N-BEATS-I by hour of the day; one week of forecasts.'
+
+Keywords: 'N-BEATS, N-HiTS, TiDE, electricity load, day-ahead forecast, Diebold-Mariano, LightGBM, interpretable stacks'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'Romanian hourly electricity load (Energy-Charts, Fraunhofer ISE, ENTSO-E transparency data)'
+
+Output: 'aits_ch7_load_scores.pdf, aits_ch7_load_stacks.pdf'

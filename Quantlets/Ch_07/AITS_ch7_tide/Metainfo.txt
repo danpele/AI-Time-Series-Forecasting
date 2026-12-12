@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch7_tide'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of TiDE (Das et al. 2023) on ETTh1 and ETTm2 with the hyperparameters of their Table 8: look-back 720, feature projection of the time covariates, dense encoder and decoder of residual blocks, temporal decoder, global linear residual and reversible instance normalisation; three seeds per horizon (96 to 720); MSE and MAE on the standardised test part against the published values of TiDE, N-HiTS and DLinear, and against the N-HiTS of this chapter.'
+
+Keywords: 'TiDE, dense encoder, MLP, long-horizon forecasting, ETTh1, ETTm2, reversible instance normalisation'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTm2 (15-minute) and ETTh1 (hourly) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch7_tide_scores.pdf, aits_ch7_tide_example.pdf'

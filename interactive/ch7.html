@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 7 · Neural basis expansion: N-BEATS, N-HiTS and TiDE</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch7.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch7_data.js?v=20261114a", "ch7_text.js?v=20261114a", "common.js?v=20261114a"], "ch7.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 7 · Neural basis expansion: N-BEATS, N-HiTS and TiDE</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch7.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_07" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same network outputs. N-BEATS is the neural basis expansion analysis for time series, N-HiTS the neural hierarchical interpolation for time series and TiDE the time-series dense encoder; M4 is the fourth Makridakis forecasting competition and ETTm2 the 15-minute electricity transformer temperature data of transformer 2. The ▶ button moves one parameter of the figure step by step: the series, the number of stacks summed, the harmonic of the seasonality basis, the number of test hours scored, the number of networks in the ensemble, the number of interpolation knots, the channel, the rule that selects a configuration, the search budget or the look-back.</p>
+<p class="toc"><a href="#s-fully_connected_forecasters">Fully connected forecasters</a> · <a href="#s-n_beats_blocks_and_doubly_residual_stack">N-BEATS: blocks and doubly residual stacking</a> · <a href="#s-interpretable_n_beats_trend_and_seasonal">Interpretable N-BEATS: trend and seasonality bases</a> · <a href="#s-case_study_n_beats_on_the_m4_hourly_seri">Case study: N-BEATS on the M4 hourly series</a> · <a href="#s-n_hits_multi_rate_sampling_and_hierarchi">N-HiTS: multi-rate sampling and hierarchical interpolation</a> · <a href="#s-case_study_n_hits_against_n_beats_on_ett">Case study: N-HiTS against N-BEATS on ETTm2</a> · <a href="#s-tide_dense_encoder_and_decoder_with_cova">TiDE: dense encoder and decoder with covariates</a> · <a href="#s-case_study_tide_on_etth1_and_ettm2">Case study: TiDE on ETTh1 and ETTm2</a> · <a href="#s-n_beats_n_hits_and_tide_on_the_romanian_">N-BEATS, N-HiTS and TiDE on the Romanian load</a></p>
+<h2 class="sec" id="s-fully_connected_forecasters">Fully connected forecasters</h2>
+<section class="blk" id="m4_example">
+  <h3>An hourly M4 series and two N-BEATS forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch7_m4_example.jpg" alt="Slide 9: An hourly M4 series and two N-BEATS forecasts" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mx-s">Series</label><select id="mx-s"></select></div><button class="btn play" id="mx-play" type="button"></button></div><div class="charts "><div class="chart" id="mx-c"></div></div><ul class="out" id="mx-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does series H344 show which of the two N-BEATS ensembles is more accurate?</div>
+  <details><summary>Answer</summary><p>No. On this series the symmetric mean absolute percentage error (sMAPE) is 17.5 for N-BEATS-G (generic), 17.7 for N-BEATS-I (interpretable) and 19.3 for Naive2, the naive forecast of the seasonally adjusted series. One series ranks nothing: over the 414 hourly series the sMAPE is 8.25 for the generic and 8.82 for the interpretable ensemble. Neither network was trained on this series alone: each is trained on windows of all 414 series.</p></details>
+</section><h2 class="sec" id="s-n_beats_blocks_and_doubly_residual_stack">N-BEATS: blocks and doubly residual stacking</h2>
+<section class="blk" id="m4_stacks">
+  <h3>Partial forecasts of the generic N-BEATS</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=19" target="_blank" rel="noopener"><img src="slides/aits_ch7_m4_stacks.jpg" alt="Slide 18: Partial forecasts of the generic N-BEATS" loading="lazy"></a>
+      <figcaption>Slide 18</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ms-e">Series</label><select id="ms-e"><option value="0" selected>H344</option><option value="1">H1</option><option value="2">H100</option><option value="3">H200</option></select></div><div class="ctl"><label for="ms-s">Stacks summed: <b id="ms-s-v"></b></label><input type="range" id="ms-s" min="0" max="30" step="1" value="30"></div><button class="btn play" id="ms-play" type="button"></button></div><div class="charts "><div class="chart" id="ms-a"></div><div class="chart" id="ms-b"></div></div><ul class="out" id="ms-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ adds the stacks one at a time. Which stacks change the forecast of H344 most?</div>
+  <details><summary>Answer</summary><p>The first: its mean absolute forecast is 0.79, against 0.22 for stack 30, and the five largest stacks carry 38% of the total. The later stacks refine the daily profile: with doubly residual stacking each block receives the part of the input that the blocks before it did not explain (the backcast is subtracted) and adds its own partial forecast. No stack has a fixed role in the generic network.</p></details>
+</section><h2 class="sec" id="s-interpretable_n_beats_trend_and_seasonal">Interpretable N-BEATS: trend and seasonality bases</h2>
+<section class="blk" id="bases">
+  <h3>Trend and seasonality bases of N-BEATS-I</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=31" target="_blank" rel="noopener"><img src="slides/aits_ch7_bases.jpg" alt="Slide 30: Trend and seasonality bases of N-BEATS-I" loading="lazy"></a>
+      <figcaption>Slide 30</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bs-h">Horizon H: <b id="bs-h-v"></b></label><input type="range" id="bs-h" min="12" max="96" step="2" value="48"></div><div class="ctl"><label for="bs-p">Degree of the trend basis: <b id="bs-p-v"></b></label><input type="range" id="bs-p" min="0" max="4" step="1" value="2"></div><div class="ctl"><label for="bs-i">Harmonic of the second cosine: <b id="bs-i-v"></b></label><input type="range" id="bs-i" min="1" max="23" step="1" value="2"></div><button class="btn play" id="bs-play" type="button"></button></div><div class="charts "><div class="chart" id="bs-a"></div><div class="chart" id="bs-b"></div></div><ul class="out" id="bs-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How many coefficients does a seasonality block output for H = 48, and what is the period of harmonic 2?</div>
+  <details><summary>Answer</summary><p>47: the constant, K = ⌊H/2 − 1⌋ = 23 cosines and 23 sines. Harmonic 2 completes two cycles over the 48 steps, a period of 24 steps: the daily cycle of hourly data. The trend block of degree 2 outputs 3 coefficients, against 48 forecast values of a generic block.</p></details>
+</section>
+<section class="blk" id="m4_decomp">
+  <h3>Decomposition of an hourly forecast by N-BEATS-I</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=38" target="_blank" rel="noopener"><img src="slides/aits_ch7_m4_decomp.jpg" alt="Slide 37: Decomposition of an hourly forecast by N-BEATS-I" loading="lazy"></a>
+      <figcaption>Slide 37</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="dc-s">Series</label><select id="dc-s"></select></div><button class="btn play" id="dc-play" type="button"></button></div><div class="charts three"><div class="chart" id="dc-a"></div><div class="chart" id="dc-b"></div><div class="chart" id="dc-c"></div></div><ul class="out" id="dc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which stack of N-BEATS-I carries the forecast of H344?</div>
+  <details><summary>Answer</summary><p>The seasonality stack: its range over the 48 hours is 58.4 units, against 0.30 for the level and trend stack, which is almost flat (a level, not a trend). Over the 414 series the median share of the forecast variance from the seasonality stack is 99.9%. The split depends on the order of the stacks and on the bases; it describes the network, it does not estimate a trend of the series.</p></details>
+</section><h2 class="sec" id="s-case_study_n_beats_on_the_m4_hourly_seri">Case study: N-BEATS on the M4 hourly series</h2>
+<section class="blk" id="m4_scores">
+  <h3>Accuracy of the N-BEATS ensembles on M4 Hourly</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=45" target="_blank" rel="noopener"><img src="slides/aits_ch7_m4_scores.jpg" alt="Slide 44: Accuracy of the N-BEATS ensembles on M4 Hourly" loading="lazy"></a>
+      <figcaption>Slide 44</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sc-m">Measure</label><select id="sc-m"><option value="0" selected>OWA</option><option value="1">sMAPE</option><option value="2">MASE</option></select></div><div class="ctl"><label for="sc-h">Test hours scored (from the first): <b id="sc-h-v"></b></label><input type="range" id="sc-h" min="1" max="48" step="1" value="48"></div><button class="btn play" id="sc-play" type="button"></button></div><div class="charts "><div class="chart" id="sc-c"></div></div><ul class="out" id="sc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is a single N-BEATS network more accurate than the M4 winner on the hourly series?</div>
+  <details><summary>Answer</summary><p>Not always. The overall weighted average (OWA) of the symmetric mean absolute percentage error and the mean absolute scaled error (MASE), relative to Naive2, is 0.371 for the median of the 18 generic networks, 0.393 for the 18 interpretable ones and 0.374 for all 36, against 0.440 for the M4 winner (Smyl, exponential smoothing with a recurrent neural network, ES-RNN), 0.500 for the global LightGBM (light gradient boosting machine) of Chapter 3 and 0.562 for ARIMA (autoregressive integrated moving average). Single generic networks range from 0.431 to 0.503, single interpretable ones from 0.445 to 0.601: several are worse than the winner, and the ensemble is a central part of the method.</p></details>
+</section>
+<section class="blk" id="m4_ensemble">
+  <h3>Ensemble size, look-back and accuracy</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=51" target="_blank" rel="noopener"><img src="slides/aits_ch7_m4_ensemble.jpg" alt="Slide 50: Ensemble size, look-back and accuracy" loading="lazy"></a>
+      <figcaption>Slide 50</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="en-k">Networks in the median ensemble: <b id="en-k-v"></b></label><input type="range" id="en-k" min="1" max="36" step="1" value="18"></div><div class="ctl"><label for="en-l">Single networks (right)</label><select id="en-l"><option value="0" selected>Mean over the three losses</option><option value="1">sMAPE loss</option><option value="2">MAPE loss</option><option value="3">MASE loss</option></select></div><button class="btn play" id="en-play" type="button"></button></div><div class="charts "><div class="chart" id="en-a"></div><div class="chart" id="en-b"></div></div><ul class="out" id="en-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ increases the number of networks in the median. How many networks bring most of the gain?</div>
+  <details><summary>Answer</summary><p>The first few. Mean OWA over 200 draws: 1 network 0.478, 3 networks 0.424, 6 0.396, 18 0.378, all 36 0.374. The spread of the draws shrinks: 0.445 to 0.534 (5% to 95%) for one network, 0.372 to 0.386 for 18. Short look-backs are worse: the generic networks have 0.494 for L = 2H and 0.443 for L = 6H, the interpretable ones 0.578 for L = 2H and 0.474 for L = 7H.</p></details>
+</section><h2 class="sec" id="s-n_hits_multi_rate_sampling_and_hierarchi">N-HiTS: multi-rate sampling and hierarchical interpolation</h2>
+<section class="blk" id="pool">
+  <h3>Multi-rate sampling and interpolation on ETTm2</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=57" target="_blank" rel="noopener"><img src="slides/aits_ch7_pool.jpg" alt="Slide 56: Multi-rate sampling and interpolation on ETTm2" loading="lazy"></a>
+      <figcaption>Slide 56</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="pl-o">Forecast origin: <b id="pl-o-v"></b></label><input type="range" id="pl-o" min="0" max="11424" step="1" value="2000"></div><div class="ctl"><label for="pl-k1">First kernel</label><select id="pl-k1"><option value="0">2</option><option value="1">4</option><option value="2" selected>8</option><option value="3">16</option><option value="4">32</option><option value="5">48</option><option value="6">96</option></select></div><div class="ctl"><label for="pl-k2">Second kernel</label><select id="pl-k2"><option value="0">2</option><option value="1">4</option><option value="2">8</option><option value="3">16</option><option value="4" selected>32</option><option value="5">48</option><option value="6">96</option></select></div><div class="ctl"><label for="pl-r1">First downsampling factor</label><select id="pl-r1"><option value="0">r = 48 (2 knots)</option><option value="1">r = 32 (3 knots)</option><option value="2" selected>r = 24 (4 knots)</option><option value="3">r = 16 (6 knots)</option><option value="4">r = 12 (8 knots)</option><option value="5">r = 8 (12 knots)</option><option value="6">r = 6 (16 knots)</option><option value="7">r = 4 (24 knots)</option><option value="8">r = 3 (32 knots)</option><option value="9">r = 2 (48 knots)</option><option value="10">r = 1 (96 knots)</option></select></div><div class="ctl"><label for="pl-r2">Second downsampling factor</label><select id="pl-r2"><option value="0">r = 48 (2 knots)</option><option value="1">r = 32 (3 knots)</option><option value="2">r = 24 (4 knots)</option><option value="3">r = 16 (6 knots)</option><option value="4">r = 12 (8 knots)</option><option value="5" selected>r = 8 (12 knots)</option><option value="6">r = 6 (16 knots)</option><option value="7">r = 4 (24 knots)</option><option value="8">r = 3 (32 knots)</option><option value="9">r = 2 (48 knots)</option><option value="10">r = 1 (96 knots)</option></select></div><button class="btn play" id="pl-play" type="button"></button></div><div class="charts "><div class="chart" id="pl-a"></div><div class="chart" id="pl-b"></div></div><ul class="out" id="pl-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How many knots describe the next 96 quarter-hours of the oil temperature (OT) at this origin?</div>
+  <details><summary>Answer</summary><p>Few. The mean absolute error (MAE) of a linear interpolation through the true values is 0.065 with 4 knots, 0.012 with 12 knots and 0.006 with 24 knots (standardised units). MaxPool with kernel 8 keeps 60 of the 480 inputs, and the daily cycle remains. N-HiTS lets each stack read the input at one rate and forecast few knots, at one time scale.</p></details>
+</section>
+<section class="blk" id="nhits_stacks">
+  <h3>Stack outputs of N-HiTS on a long horizon</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=65" target="_blank" rel="noopener"><img src="slides/aits_ch7_nhits_stacks.jpg" alt="Slide 64: Stack outputs of N-HiTS on a long horizon" loading="lazy"></a>
+      <figcaption>Slide 64</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ns-h">Horizon</label><select id="ns-h"><option value="0">H = 96</option><option value="1">H = 192</option><option value="2">H = 336</option><option value="3" selected>H = 720 (7.5 days)</option></select></div><div class="ctl"><label for="ns-s">Stacks of N-HiTS summed: <b id="ns-s-v"></b></label><input type="range" id="ns-s" min="1" max="3" step="1" value="3"></div><button class="btn play" id="ns-play" type="button"></button></div><div class="charts "><div class="chart" id="ns-a"></div><div class="chart" id="ns-b"></div></div><ul class="out" id="ns-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ adds the stacks of N-HiTS one at a time. What does each stack contribute at H = 720?</div>
+  <details><summary>Answer</summary><p>Stack 1 (kernel 8, downsampling factor 64) forecasts 11 knots, range 2.6 degrees; stack 2 (kernel 8, factor 8) 90 knots, range 12.6 degrees; stack 3 (kernel 8, factor 1) all 720 steps, range 4.9 degrees. Stack 1 sets a level, stack 2, with one knot every two hours, carries the daily cycle, and stack 3 adds corrections within the day. Only the number of knots of each stack is fixed; the split by time scale is learned. Both networks follow the daily cycle, with daily peaks somewhat too low.</p></details>
+</section><h2 class="sec" id="s-case_study_n_hits_against_n_beats_on_ett">Case study: N-HiTS against N-BEATS on ETTm2</h2>
+<section class="blk" id="ett_data">
+  <h3>The ETTm2 data and its splits</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=70" target="_blank" rel="noopener"><img src="slides/aits_ch7_ett_data.jpg" alt="Slide 69: The ETTm2 data and its splits" loading="lazy"></a>
+      <figcaption>Slide 69</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ed-c">Channel</label><select id="ed-c"><option value="0">HUFL (high useful load)</option><option value="1">HULL (high useless load)</option><option value="2">MUFL (middle useful load)</option><option value="3">MULL (middle useless load)</option><option value="4">LUFL (low useful load)</option><option value="5">LULL (low useless load)</option><option value="6" selected>OT (oil temperature)</option></select></div><button class="btn play" id="ed-play" type="button"></button></div><div class="charts "><div class="chart" id="ed-c1"></div></div><ul class="out" id="ed-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> The test period runs from late October 2017 to February 2018. What does this mean for the scores at every horizon?</div>
+  <details><summary>Answer</summary><p>All horizons are scored on the same months, autumn and winter. As in the long-horizon benchmark, only the first 20 months of the file are used (57,600 of 69,680 rows), split into 12, 4 and 4 months: training to 26 June 2017 (34,560 observations), validation to 24 October 2017 (11,520) and test (11,520); the oil temperature ranges from −2.6 to 58.9 degrees. The scores describe this season of one transformer, not the whole year.</p></details>
+</section>
+<section class="blk" id="ett_scores">
+  <h3>N-HiTS and N-BEATS on ETTm2 by horizon</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=75" target="_blank" rel="noopener"><img src="slides/aits_ch7_ett_scores.jpg" alt="Slide 74: N-HiTS and N-BEATS on ETTm2 by horizon" loading="lazy"></a>
+      <figcaption>Slide 74</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="es-r">Draw reported for each horizon</label><select id="es-r"><option value="0" selected>Chosen on the validation MAE</option><option value="1">Best draw on the test set</option><option value="2">Mean over the draws</option><option value="3">Worst draw on the test set</option></select></div><button class="btn play" id="es-play" type="button"></button></div><div class="charts "><div class="chart" id="es-a"></div><div class="chart" id="es-b"></div></div><ul class="out" id="es-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is N-HiTS more accurate than N-BEATS at every horizon, as in Table 1 of Challu et al. (2023)?</div>
+  <details><summary>Answer</summary><p>No. The mean squared error (MSE) of N-HiTS is lower only at 96, by 3.1% (0.181 against 0.186); it is higher by 2.5% at 192, 3.2% at 336 and 7.8% at 720 (0.468 against 0.434). Table 1 reports N-HiTS ahead at all four horizons, at 720 with 0.401 against 0.411. The rows, splits and settings are the same here; the published advantage at long horizons is within the spread of the configuration search (N-HiTS draws at 720: 0.434 to 0.557) and does not reproduce.</p></details>
+</section>
+<section class="blk" id="ett_search">
+  <h3>Configuration search on the validation split</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=78" target="_blank" rel="noopener"><img src="slides/aits_ch7_ett_search.jpg" alt="Slide 77: Configuration search on the validation split" loading="lazy"></a>
+      <figcaption>Slide 77</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="eh-n">Draws evaluated (N-BEATS: at most 10 seeds): <b id="eh-n-v"></b></label><input type="range" id="eh-n" min="1" max="20" step="1" value="20"></div><button class="btn play" id="eh-play" type="button"></button></div><div class="charts "><div class="chart" id="eh-0"></div><div class="chart" id="eh-1"></div><div class="chart" id="eh-2"></div><div class="chart" id="eh-3"></div></div><ul class="out" id="eh-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> ▶ increases the number of configuration draws. Does a larger search always give a lower test MSE?</div>
+  <details><summary>Answer</summary><p>No. Validation ranks the draws only roughly: the Spearman correlation of validation MAE and test MSE is 0.47 at 96, 0.57 at 336 and 0.40 at 720. At 192 the draw chosen on validation has test MSE 0.265, the best draw on test 0.246 (N-BEATS 0.259); at 720 the draws range from 0.434 to 0.557. Reporting the best test draw would select on the test set.</p></details>
+</section>
+<section class="blk" id="ett_cost">
+  <h3>Size and training time by horizon</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=80" target="_blank" rel="noopener"><img src="slides/aits_ch7_ett_cost.jpg" alt="Slide 79: Size and training time by horizon" loading="lazy"></a>
+      <figcaption>Slide 79</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ec-w">Width of the hidden layers: <b id="ec-w-v"></b></label><input type="range" id="ec-w" min="128" max="1024" step="128" value="512"></div><div class="ctl"><label for="ec-m">Look-back L: <b id="ec-m-v"></b></label><input type="range" id="ec-m" min="1" max="10" step="1" value="5"></div><button class="btn play" id="ec-play" type="button"></button></div><div class="charts "><div class="chart" id="ec-a"></div><div class="chart" id="ec-b"></div></div><ul class="out" id="ec-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Why does N-HiTS have fewer weights than N-BEATS at H = 720 although both have three blocks of width 512?</div>
+  <details><summary>Answer</summary><p>The first layer of a stack reads ⌈L/k⌉ pooled inputs and its forecast head outputs ⌊H/r⌋ knots: the three stacks have 2,346,011, 2,386,538 and 2,709,728 weights, 7,442,277 in total against 12,967,584 for three generic blocks (43% fewer). The backcast head, 512 × L weights, is not reduced. Training takes 12.3 against 14.4 seconds at 720; the search of 20 draws (10 for N-BEATS) costs more than one network.</p></details>
+</section><h2 class="sec" id="s-tide_dense_encoder_and_decoder_with_cova">TiDE: dense encoder and decoder with covariates</h2>
+<section class="blk" id="tide_example">
+  <h3>A long-horizon forecast of TiDE</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=85" target="_blank" rel="noopener"><img src="slides/aits_ch7_tide_example.jpg" alt="Slide 84: A long-horizon forecast of TiDE" loading="lazy"></a>
+      <figcaption>Slide 84</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tx-s">Forecasts shown</label><select id="tx-s"><option value="-1" selected>All three seeds</option><option value="0">Seed 1</option><option value="1">Seed 2</option><option value="2">Seed 3</option></select></div><button class="btn play" id="tx-play" type="button"></button></div><div class="charts "><div class="chart" id="tx-c"></div></div><ul class="out" id="tx-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Do the three seeds of TiDE give the same forecast of 720 steps?</div>
+  <details><summary>Answer</summary><p>Almost. The three networks differ only in their random seed (same data, settings and early stopping on the validation split), and their forecasts from the origin of 19 December 2017 nearly coincide; all three put the daily peaks of the second half below the observed ones. The readout gives the MAE of each seed and their mean range. Over the test part the seeds differ little too: on ETTm2 at 720 the MSE ranges from 0.351 to 0.353.</p></details>
+</section><h2 class="sec" id="s-case_study_tide_on_etth1_and_ettm2">Case study: TiDE on ETTh1 and ETTm2</h2>
+<section class="blk" id="tide_scores">
+  <h3>TiDE on ETTh1 and ETTm2 by horizon</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=97" target="_blank" rel="noopener"><img src="slides/aits_ch7_tide_scores.jpg" alt="Slide 96: TiDE on ETTh1 and ETTm2 by horizon" loading="lazy"></a>
+      <figcaption>Slide 96</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ts-m">Measure</label><select id="ts-m"><option value="0" selected>MSE</option><option value="1">MAE</option></select></div><div class="ctl"><label for="ts-s">Runs</label><select id="ts-s"><option value="-1" selected>Mean of three seeds, with their range</option><option value="0">Seed 1</option><option value="1">Seed 2</option><option value="2">Seed 3</option></select></div><button class="btn play" id="ts-play" type="button"></button></div><div class="charts "><div class="chart" id="ts-0"></div><div class="chart" id="ts-1"></div></div><ul class="out" id="ts-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does TiDE reproduce the published scores on ETTh1 and ETTm2?</div>
+  <details><summary>Answer</summary><p>Mean MSE of three seeds on ETTh1 (hourly data of transformer 1): 0.378 at 96, 0.416 at 192, 0.448 at 336, 0.467 at 720 (reported: 0.375, 0.412, 0.435, 0.454); on ETTm2: 0.162 at 96, 0.217 at 192, 0.270 at 336, 0.352 at 720 (reported: 0.161, 0.215, 0.267, 0.352). The seeds differ: on ETTm2 at 720 the MSE ranges from 0.351 to 0.353. On ETTm2 the scores reproduce the published table; on ETTh1 they lie slightly above it, most at 336 and 720. On ETTm2 the rows and splits are those of the N-HiTS case study; the look-back (720 against 5H) and the search (3 seeds against 20 draws) differ.</p></details>
+</section><h2 class="sec" id="s-n_beats_n_hits_and_tide_on_the_romanian_">N-BEATS, N-HiTS and TiDE on the Romanian load</h2>
+<section class="blk" id="load_scores">
+  <h3>Day-ahead accuracy on the Romanian load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=104" target="_blank" rel="noopener"><img src="slides/aits_ch7_load_scores.jpg" alt="Slide 103: Day-ahead accuracy on the Romanian load" loading="lazy"></a>
+      <figcaption>Slide 103</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ls-e">Last month scored: <b id="ls-e-v"></b></label><input type="range" id="ls-e" min="0" max="30" step="1" value="30"></div><button class="btn play" id="ls-play" type="button"></button></div><div class="charts "><div class="chart" id="ls-a"></div><div class="chart" id="ls-b"></div></div><ul class="out" id="ls-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does any of the three networks beat LightGBM on the 681 forecast days of the Romanian load?</div>
+  <details><summary>Answer</summary><p>MAE (MW): N-BEATS-I 300, N-HiTS 288, TiDE 348, against 292 for LightGBM and 414 for the seasonal naive forecast. Diebold–Mariano (DM) test of the daily MAE against LightGBM: N-BEATS-I p = 0.419, N-HiTS p = 0.679, TiDE p = 0.000. The mean of the three networks has MAE 280 MW (p = 0.137 against LightGBM). No network is significantly more accurate than LightGBM; N-HiTS and N-BEATS-I are not separated from it by the test, and TiDE is significantly less accurate.</p></details>
+</section>
+<section class="blk" id="load_stacks">
+  <h3>Stack outputs of N-BEATS-I on the load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=109" target="_blank" rel="noopener"><img src="slides/aits_ch7_load_stacks.jpg" alt="Slide 108: Stack outputs of N-BEATS-I on the load" loading="lazy"></a>
+      <figcaption>Slide 108</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lk-w">Week</label><select id="lk-w"></select></div><button class="btn play" id="lk-play" type="button"></button></div><div class="charts "><div class="chart" id="lk-a"></div><div class="chart" id="lk-b"></div></div><ul class="out" id="lk-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> What do the trend and seasonality stacks of N-BEATS-I describe on the load?</div>
+  <details><summary>Answer</summary><p>The seasonality stack carries the daily profile: the range of its mean over the forecast days is 1,872 MW, with the peak at 20:00 and the trough at 3:00. The mean of the trend stack varies by 15 MW over the day; it moves the level of each day (standard deviation 416 MW across days).</p></details>
+</section>
+<p class="src foot">Data: M4 Hourly, 414 series (M4 repository); ETTm2, Zhou et al. (2021). Published values: M4 official results; Challu et al. (2023), Table 1. The forecasts, stack outputs and configuration draws of the networks come from the code of the chapter; the bases, the pooling and interpolation, the median ensembles, the scores and the weight counts are computed in the browser.</p>
+</main>
+</body>
+</html>
