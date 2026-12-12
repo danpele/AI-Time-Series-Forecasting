@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch10_ett'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Zero-shot Chronos-Bolt small and base, TimesFM 2.5 and Moirai 2.0 small on the ETT long-horizon benchmark (ETTh1 and ETTm2, test months of Chapters 7 to 9, context 512, horizons 96 to 720, MSE on data standardised with the training moments) next to the trained models of Chapters 7 to 9 (OLS-N, TSMixer, PatchTST, TiDE, DLinear, Repeat); Diebold-Mariano tests against OLS-N on the same test windows; the published zero-shot Moirai scores of Woo et al. (2024), Table 6.'
+
+Keywords: 'ETT, long-horizon forecasting, zero-shot forecasting, foundation models, Diebold-Mariano test'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'ETTh1 and ETTm2 of Zhou et al. (2021) (github.com/zhouhaoyi/ETDataset); Pretrained weights from the official Hugging Face repositories of the authors, revisions fixed: Chronos-Bolt tiny: amazon/chronos-bolt-tiny at revision a0e552de83495b5c28c14c71c374f3e33280b340 (Apache 2.0); Chronos-Bolt mini: amazon/chronos-bolt-mini at revision 251268337516a88e253628c43e1d26ec577b376b (Apache 2.0); Chronos-Bolt small: amazon/chronos-bolt-small at revision 772f3d25d38aec6d914c8949dab4462e2d46f5d8 (Apache 2.0); Chronos-Bolt base: amazon/chronos-bolt-base at revision 5d9f166d69f47aef3401367a7b842e78fe97b121 (Apache 2.0); Chronos-T5 small: amazon/chronos-t5-small at revision a971ba21945c4f1796b17a91fe69214b5f4ad472 (Apache 2.0); TimesFM 2.5: google/timesfm-2.5-200m-pytorch at revision 1d952420fba87f3c6dee4f240de0f1a0fbc790e3 (Apache 2.0); Moirai 2.0 small: Salesforce/moirai-2.0-R-small at revision 30f43ff08c8494f4943ae1521e9d4e94a0fbb389 (CC BY-NC 4.0)'
+
+Output: 'aits_ch10_ett.pdf'

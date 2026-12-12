@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 10 · Time series foundation models I: pretraining, tokenisation and zero-shot forecasting</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch10.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch10_data.js?v=20261114a", "ch10_text.js?v=20261114a", "common.js?v=20261114a"], "ch10.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 10 · Time series foundation models I: pretraining, tokenisation and zero-shot forecasting</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch10.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_10" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same forecasts. Chronos-Bolt, TimesFM 2.5 and Moirai 2.0 forecast every series zero-shot, with the weights of the official Hugging Face repositories of their authors; the benchmarks are the seasonal naive forecast, AutoETS, AutoTheta, AutoARIMA and their combination of Chapter 2, refitted at every origin. MASE scores the median forecast, WQL the nine quantile forecasts. The ▶ button moves one parameter of the figure step by step: the set of series in a geometric mean, a Dirichlet draw, a KernelSynth draw, the number of bins of the Chronos tokeniser, the hour of the forecast day, the series, the forecast origin or the horizon.</p>
+<p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-language_models_and_time_series">Language models and time series</a> · <a href="#s-pretraining_corpora_and_synthetic_data">Pretraining corpora and synthetic data</a> · <a href="#s-chronos_scaling_and_quantisation_tokens">Chronos: scaling and quantisation tokens</a> · <a href="#s-the_zero_shot_protocol">The zero-shot protocol</a> · <a href="#s-case_study_zero_shot_models_against_the_">Case study: zero-shot models against the benchmarks of Chapter 2</a> · <a href="#s-case_study_zero_shot_models_on_the_ett_b">Case study: zero-shot models on the ETT benchmark</a></p>
+<h2 class="sec" id="s-today_s_question">Today's question</h2>
+<section class="blk" id="opening">
+  <h3>Zero-shot models against the statistical benchmarks</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch10_opening.jpg" alt="Slide 9: Zero-shot models against the statistical benchmarks" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="op-s">Series in the geometric mean</label><select id="op-s"><option value="all" selected>All seven series</option><option value="unseen">Series no model has seen</option><option value="drop_ro_load">Without Romanian load</option><option value="drop_de_price">Without German price</option><option value="drop_ett_ot">Without ETTh1 OT</option><option value="drop_uci_elec">Without UCI electricity</option><option value="drop_jena_temp">Without Jena temperature</option><option value="drop_m5_foods">Without M5 FOODS_3</option><option value="drop_indpro">Without US industrial production</option></select></div><button class="btn play" id="op-play" type="button"></button></div><div class="charts "><div class="chart" id="op-a"></div><div class="chart" id="op-b"></div></div><ul class="out" id="op-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which family has the lowest relative MASE over the seven series, and does the order change on the two series that no model declares in its pretraining data?</div>
+  <details><summary>Answer</summary><p>The pretrained models: TimesFM 2.5 0.664, Moirai 2.0 0.669, Chronos-Bolt base 0.714, against 0.827 for the combination of ETS, Theta and ARIMA. Choose “Series no model has seen” to recompute the geometric means on the Romanian load and the German price only: the pretrained models stay ahead of the benchmarks there.</p></details>
+</section><h2 class="sec" id="s-language_models_and_time_series">Language models and time series</h2>
+<section class="blk" id="sizes">
+  <h3>Model size and accuracy on the seven series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=18" target="_blank" rel="noopener"><img src="slides/aits_ch10_sizes.jpg" alt="Slide 17: Model size and accuracy on the seven series" loading="lazy"></a>
+      <figcaption>Slide 17</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sz-s">Series in the geometric mean</label><select id="sz-s"><option value="all" selected>All seven series</option><option value="unseen">Series no model has seen</option><option value="drop_ro_load">Without Romanian load</option><option value="drop_de_price">Without German price</option><option value="drop_ett_ot">Without ETTh1 OT</option><option value="drop_uci_elec">Without UCI electricity</option><option value="drop_jena_temp">Without Jena temperature</option><option value="drop_m5_foods">Without M5 FOODS_3</option><option value="drop_indpro">Without US industrial production</option></select></div><button class="btn play" id="sz-play" type="button"></button></div><div class="charts "><div class="chart" id="sz-c"></div></div><ul class="out" id="sz-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does a larger Chronos-Bolt forecast better on the seven series?</div>
+  <details><summary>Answer</summary><p>Only up to small. Relative WQL: tiny 0.700, mini 0.694, small 0.659, base 0.663. Moirai 2.0 small, with 11.4 million parameters, reaches 0.628: the architecture and the corpus matter more than the size on these series, and seven series cannot estimate a scaling exponent.</p></details>
+</section><h2 class="sec" id="s-pretraining_corpora_and_synthetic_data">Pretraining corpora and synthetic data</h2>
+<section class="blk" id="tsmixup">
+  <h3>A TSMixup series from three course series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=26" target="_blank" rel="noopener"><img src="slides/aits_ch10_tsmixup.jpg" alt="Slide 25: A TSMixup series from three course series" loading="lazy"></a>
+      <figcaption>Slide 25</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mx-d">Dirichlet weights</label><select id="mx-d"><option value="0" selected>Draw of the slide</option><option value="1">New draw 1</option><option value="2">New draw 2</option><option value="3">New draw 3</option><option value="4">New draw 4</option><option value="5">New draw 5</option><option value="6">New draw 6</option><option value="7">New draw 7</option><option value="8">New draw 8</option><option value="9">New draw 9</option><option value="10">New draw 10</option><option value="11">New draw 11</option><option value="12">New draw 12</option></select></div><button class="btn play" id="mx-play" type="button"></button></div><div class="charts "><div class="chart" id="mx-c"></div></div><ul class="out" id="mx-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Why are the windows mean-scaled before they are mixed?</div>
+  <details><summary>Answer</summary><p>So that no series dominates the mixture through its units: the load is in thousands of MW, the price in tens of EUR/MWh. After scaling, the weights alone decide the shape; on the slide they are 0.03, 0.68, 0.29, and the series with the largest weight sets most of the shape.</p></details>
+</section>
+<section class="blk" id="kernelsynth">
+  <h3>Four KernelSynth series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=30" target="_blank" rel="noopener"><img src="slides/aits_ch10_kernelsynth.jpg" alt="Slide 29: Four KernelSynth series" loading="lazy"></a>
+      <figcaption>Slide 29</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ks-d">Kernel draws</label><select id="ks-d"><option value="0" selected>Draws of the slide</option><option value="1">New draw 1</option><option value="2">New draw 2</option><option value="3">New draw 3</option><option value="4">New draw 4</option><option value="5">New draw 5</option><option value="6">New draw 6</option></select></div><button class="btn play" id="ks-play" type="button"></button></div><div class="charts "><div class="chart" id="ks-c"></div></div><ul class="out" id="ks-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> What does a product of a linear and a smooth kernel produce, compared with their sum?</div>
+  <details><summary>Answer</summary><p>A product modulates: a smooth series whose variance changes with time. A sum superposes: a smooth series plus a linear trend. The kernel compositions of the slide are: 1: (White noise + Constant + Rational quadratic) × Linear + RBF (0.1); 2: Constant + White noise + RBF (0.1) + Linear; 3: (RBF (0.1) + Linear) × RBF (1.0); 4: Periodic (24) + Linear.</p></details>
+</section><h2 class="sec" id="s-chronos_scaling_and_quantisation_tokens">Chronos: scaling and quantisation tokens</h2>
+<section class="blk" id="tokens">
+  <h3>Chronos tokens of the Romanian load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=38" target="_blank" rel="noopener"><img src="slides/aits_ch10_tokens.jpg" alt="Slide 37: Chronos tokens of the Romanian load" loading="lazy"></a>
+      <figcaption>Slide 37</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tk-b">Number of bins B</label><select id="tk-b"><option value="4094" selected>B = 4094</option><option value="1024">B = 1024</option><option value="256">B = 256</option><option value="64">B = 64</option><option value="16">B = 16</option></select></div><button class="btn play" id="tk-play" type="button"></button></div><div class="charts "><div class="chart" id="tk-a"></div><div class="chart" id="tk-b2"></div></div><ul class="out" id="tk-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How many of the 4094 tokens does four weeks of Romanian load use, and how large is the quantisation error?</div>
+  <details><summary>Answer</summary><p>89 tokens, ids 2128 to 2229: the scaled load lies between 0.601 and 1.336, a narrow part of [−15, 15]. With s = 6,168.3 MW one bin is 45.2 MW wide; the mean absolute quantisation error is 11.1 MW and the largest 22.6 MW. Fewer bins make the error grow in proportion to the bin width.</p></details>
+</section>
+<section class="blk" id="bench2">
+  <h3>Replication of Chronos Benchmark II</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=45" target="_blank" rel="noopener"><img src="slides/aits_ch10_bench2.jpg" alt="Slide 44: Replication of Chronos Benchmark II" loading="lazy"></a>
+      <figcaption>Slide 44</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="b2-m">Models</label><select id="b2-m"><option value="all" selected>All four</option><option value="bolt_small">Chronos-Bolt small</option><option value="bolt_base">Chronos-Bolt base</option><option value="t5_small">Chronos-T5 small</option><option value="snaive">Seasonal naive</option></select></div><button class="btn play" id="b2-play" type="button"></button></div><div class="charts "><div class="chart" id="b2-a"></div><div class="chart" id="b2-b"></div></div><ul class="out" id="b2-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How close are our Benchmark II scores to the published ones, and why can Chronos-T5 differ more?</div>
+  <details><summary>Answer</summary><p>Largest relative WQL difference over 20 data sets: Chronos-Bolt small 0.4%, Chronos-Bolt base 0.8%, Chronos-T5 small 5.6%. Chronos-Bolt outputs its quantiles directly, so they are deterministic; Chronos-T5 samples 20 paths, so its quantiles depend on the random seed.</p></details>
+</section><h2 class="sec" id="s-the_zero_shot_protocol">The zero-shot protocol</h2>
+<section class="blk" id="playground">
+  <h3>The same forecast in the browser and in Python</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=73" target="_blank" rel="noopener"><img src="slides/aits_ch10_playground.jpg" alt="Slide 72: The same forecast in the browser and in Python" loading="lazy"></a>
+      <figcaption>Slide 72</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="pg-q">Quantile band</label><select id="pg-q"><option value="0" selected>10%–90%</option><option value="1">20%–80%</option><option value="2">30%–70%</option><option value="3">40%–60%</option></select></div><div class="ctl"><label for="pg-h">Hour of the day (readout): <b id="pg-h-v"></b></label><input type="range" id="pg-h" min="0" max="23" step="1" value="8"></div><button class="btn play" id="pg-play" type="button"></button></div><div class="charts "><div class="chart" id="pg-c"></div></div><ul class="out" id="pg-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> The browser and Python return the same quantiles for 12 November 2026. What does that establish?</div>
+  <details><summary>Answer</summary><p>That the model, its weights and the preprocessing of the context are the same in both. It says nothing about accuracy over many days: on this day the MAE is 169.7 MW against 279.6 MW for the weekly seasonal naive forecast, and the 10%–90% band covers 0.833 of the 24 hours.</p></details>
+</section><h2 class="sec" id="s-case_study_zero_shot_models_against_the_">Case study: zero-shot models against the benchmarks of Chapter 2</h2>
+<section class="blk" id="series">
+  <h3>The seven series and their evaluation periods</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=78" target="_blank" rel="noopener"><img src="slides/aits_ch10_series.jpg" alt="Slide 77: The seven series and their evaluation periods" loading="lazy"></a>
+      <figcaption>Slide 77</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="se-s">Series</label><select id="se-s"><option value="all" selected>All seven</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">US industrial production</option></select></div><button class="btn play" id="se-play" type="button"></button></div><div class="charts "><div class="chart" id="se-c"></div></div><ul class="out" id="se-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which of the seven series could be in the pretraining corpus of a model?</div>
+  <details><summary>Answer</summary><p>Those its authors declare: ETTh1 OT (Moirai 2.0); UCI electricity (Chronos-Bolt, Moirai 2.0); Jena temperature (Moirai 2.0); M5 FOODS_3 (TimesFM 2.5, Moirai 2.0); US industrial production (TimesFM 2.5, Moirai 2.0). No model declares Romanian load or German price. The evaluation uses 453 rolling origins in total.</p></details>
+</section>
+<section class="blk" id="ser_mase">
+  <h3>MASE by series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=81" target="_blank" rel="noopener"><img src="slides/aits_ch10_ser_mase.jpg" alt="Slide 80: MASE by series" loading="lazy"></a>
+      <figcaption>Slide 80</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sm-s">Series highlighted</label><select id="sm-s"><option value="none" selected>None</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">US industrial production</option></select></div><button class="btn play" id="sm-play" type="button"></button></div><div class="charts "><div class="chart" id="sm-c"></div></div><ul class="out" id="sm-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> On how many series is each pretrained model below every benchmark in relative MASE?</div>
+  <details><summary>Answer</summary><p>Chronos-Bolt base 6, TimesFM 2.5 7, Moirai 2.0 6 of 7. On INDPRO AutoETS has 0.530, ahead of Chronos-Bolt base (0.764) and Moirai 2.0 (0.581); TimesFM 2.5 has 0.453 on a series it declares as seen.</p></details>
+</section>
+<section class="blk" id="ser_wql">
+  <h3>WQL by series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=83" target="_blank" rel="noopener"><img src="slides/aits_ch10_ser_wql.jpg" alt="Slide 82: WQL by series" loading="lazy"></a>
+      <figcaption>Slide 82</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sw-s">Series highlighted</label><select id="sw-s"><option value="none" selected>None</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">US industrial production</option></select></div><button class="btn play" id="sw-play" type="button"></button></div><div class="charts "><div class="chart" id="sw-c"></div></div><ul class="out" id="sw-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Are the pretrained quantiles calibrated where they are sharp?</div>
+  <details><summary>Answer</summary><p>Mostly. On the Romanian load the 10%–90% band of Chronos-Bolt base covers 0.84 of the values (nominal 0.80), with a relative WQL of 0.509; on M5 the band of Moirai 2.0 covers 0.72: sharp but too narrow.</p></details>
+</section>
+<section class="blk" id="fan">
+  <h3>Three zero-shot forecasts of the Romanian load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=88" target="_blank" rel="noopener"><img src="slides/aits_ch10_fan.jpg" alt="Slide 87: Three zero-shot forecasts of the Romanian load" loading="lazy"></a>
+      <figcaption>Slide 87</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="fa-o">Forecast origin (1 to 73): <b id="fa-o-v"></b></label><input type="range" id="fa-o" min="0" max="72" step="1" value="72"></div><button class="btn play" id="fa-play" type="button"></button></div><div class="charts "><div class="chart" id="fa-c"></div></div><ul class="out" id="fa-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does one forecast day show which pretrained model is most accurate on the Romanian load?</div>
+  <details><summary>Answer</summary><p>No. On 8 November 2026 the MAE is 383 MW for Chronos-Bolt base, 359 for TimesFM 2.5, 245 for Moirai 2.0 and 815 for AutoETS; move the origin to see the order change. The tables score all 73 origins and test the differences.</p></details>
+</section>
+<section class="blk" id="ctx">
+  <h3>Context length and accuracy</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=90" target="_blank" rel="noopener"><img src="slides/aits_ch10_ctx.jpg" alt="Slide 89: Context length and accuracy" loading="lazy"></a>
+      <figcaption>Slide 89</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cx-s">Series (right)</label><select id="cx-s"><option value="ro_load" selected>Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">US industrial production</option></select></div><button class="btn play" id="cx-play" type="button"></button></div><div class="charts "><div class="chart" id="cx-a"></div><div class="chart" id="cx-b"></div></div><ul class="out" id="cx-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How long a context do the pretrained models need?</div>
+  <details><summary>Answer</summary><p>Longer contexts help on average: relative MASE over seven series Chronos-Bolt base 0.806 with L = 64, 0.714 with L = 2048; TimesFM 2.5 0.780 with L = 64, 0.664 with L = 2048; Moirai 2.0 small 0.810 with L = 64, 0.669 with L = 2048. On the Romanian load L = 64 hours misses the weekly cycle (Chronos-Bolt base MASE 0.851, against 0.494 with L = 2048).</p></details>
+</section><h2 class="sec" id="s-case_study_zero_shot_models_on_the_ett_b">Case study: zero-shot models on the ETT benchmark</h2>
+<section class="blk" id="ett">
+  <h3>Zero-shot and trained models on ETT</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=96" target="_blank" rel="noopener"><img src="slides/aits_ch10_ett.jpg" alt="Slide 95: Zero-shot and trained models on ETT" loading="lazy"></a>
+      <figcaption>Slide 95</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="et-h">Horizon of the readout and tests</label><select id="et-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><button class="btn play" id="et-play" type="button"></button></div><div class="charts "><div class="chart" id="et-a"></div><div class="chart" id="et-b"></div></div><ul class="out" id="et-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Do the zero-shot models match the trained models of Chapters 7 to 9 on ETT?</div>
+  <details><summary>Answer</summary><p>ETTh1 at H = 96: best zero-shot model Chronos-Bolt base with MSE 0.381, best trained model TSMixer with 0.364. Moirai 2.0 trains on the ETT train splits, so its ETT scores are not zero-shot in the strict sense. The Diebold–Mariano tests compare each model with OLS-N on the same test windows.</p></details>
+</section>
+<p class="src foot">Data: Romanian hourly load and German-Luxembourg day-ahead price (ENTSO-E transparency data through Energy-Charts); ETTh1 and ETTm2, Zhou et al. (2021); UCI electricity, client MT_002, Trindade (2015); weather station Beutenberg of the Max Planck Institute for Biogeochemistry, Jena, 2020 (CC BY 4.0); M5 competition, store CA_1, FOODS_3; FRED-MD, vintage 2026-10, INDPRO; Chronos Benchmark II, Ansari et al. (2024). Pretrained weights: amazon/chronos-bolt-*, amazon/chronos-t5-small, google/timesfm-2.5-200m-pytorch (Apache 2.0) and Salesforce/moirai-2.0-R-small (CC BY-NC 4.0), revisions fixed in the chapter code.</p>
+</main>
+</body>
+</html>

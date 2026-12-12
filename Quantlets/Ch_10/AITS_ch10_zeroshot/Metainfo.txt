@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch10_zeroshot'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Zero-shot Chronos-Bolt (tiny, mini, small, base), TimesFM 2.5 and Moirai 2.0 small against the statistical benchmarks of Chapter 2 (seasonal naive, AutoETS, AutoTheta, AutoARIMA and their combination, refitted at every origin) on seven real series: Romanian load, German price, ETTh1 oil temperature, UCI electricity, Jena temperature, M5 FOODS_3 sales and US industrial production; rolling origins fixed in advance, MASE of the median and WQL of nine quantiles, relative scores aggregated by geometric means, Diebold-Mariano tests with the HLN correction against the best benchmark of each series, the declared pretraining overlap of each model with each series, coverage of the 10%-90% bands and a context-length study (64 to 2048 values).'
+
+Keywords: 'foundation models, zero-shot forecasting, Chronos-Bolt, TimesFM, Moirai, MASE, WQL, Diebold-Mariano test, data leakage'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'Romanian hourly load and German-Luxembourg hourly day-ahead price, ENTSO-E transparency data through Energy-Charts (load from January 2023, price from October 2018, both to November 2026; data/energy of the AITS repository); ETTh1 and ETTm2 of Zhou et al. (2021) (github.com/zhouhaoyi/ETDataset); UCI ElectricityLoadDiagrams20112014, client MT_002, hourly 2014 (Trindade 2015); Jena weather station of the Max Planck Institute for Biogeochemistry, 2020, CC BY 4.0; M5 competition, store CA_1, FOODS_3 unit sales; FRED-MD vintage 2026-10, INDPRO; Pretrained weights from the official Hugging Face repositories of the authors, revisions fixed: Chronos-Bolt tiny: amazon/chronos-bolt-tiny at revision a0e552de83495b5c28c14c71c374f3e33280b340 (Apache 2.0); Chronos-Bolt mini: amazon/chronos-bolt-mini at revision 251268337516a88e253628c43e1d26ec577b376b (Apache 2.0); Chronos-Bolt small: amazon/chronos-bolt-small at revision 772f3d25d38aec6d914c8949dab4462e2d46f5d8 (Apache 2.0); Chronos-Bolt base: amazon/chronos-bolt-base at revision 5d9f166d69f47aef3401367a7b842e78fe97b121 (Apache 2.0); Chronos-T5 small: amazon/chronos-t5-small at revision a971ba21945c4f1796b17a91fe69214b5f4ad472 (Apache 2.0); TimesFM 2.5: google/timesfm-2.5-200m-pytorch at revision 1d952420fba87f3c6dee4f240de0f1a0fbc790e3 (Apache 2.0); Moirai 2.0 small: Salesforce/moirai-2.0-R-small at revision 30f43ff08c8494f4943ae1521e9d4e94a0fbb389 (CC BY-NC 4.0)'
+
+Output: 'aits_ch10_series.pdf, aits_ch10_opening.pdf, aits_ch10_ser_mase.pdf, aits_ch10_ser_wql.pdf, aits_ch10_sizes.pdf, aits_ch10_fan.pdf, aits_ch10_ctx.pdf'

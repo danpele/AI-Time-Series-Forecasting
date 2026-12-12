@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch10_tokens'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Chronos tokenisation (Ansari et al. 2024, Section 3.1): mean scaling and 4094 uniform bins on [-15, 15] applied to four weeks of Romanian hourly load, the tokens used and the quantisation error; KernelSynth (Algorithm 2): Gaussian-process series from random sums and products of kernels of the six families of Table 2; TSMixup (Algorithm 1): a Dirichlet mixture of three mean-scaled course series; the worked examples of the slides.'
+
+Keywords: 'Chronos, tokenisation, quantisation, KernelSynth, TSMixup, Gaussian process, synthetic data'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'Romanian hourly load and German-Luxembourg hourly day-ahead price, ENTSO-E transparency data through Energy-Charts (load from January 2023, price from October 2018, both to November 2026; data/energy of the AITS repository); ETTh1 and ETTm2 of Zhou et al. (2021) (github.com/zhouhaoyi/ETDataset); UCI ElectricityLoadDiagrams20112014, client MT_002, hourly 2014 (Trindade 2015); Jena weather station of the Max Planck Institute for Biogeochemistry, 2020, CC BY 4.0; M5 competition, store CA_1, FOODS_3 unit sales; FRED-MD vintage 2026-10, INDPRO; Pretrained weights from the official Hugging Face repositories of the authors, revisions fixed: Chronos-Bolt tiny: amazon/chronos-bolt-tiny at revision a0e552de83495b5c28c14c71c374f3e33280b340 (Apache 2.0); Chronos-Bolt mini: amazon/chronos-bolt-mini at revision 251268337516a88e253628c43e1d26ec577b376b (Apache 2.0); Chronos-Bolt small: amazon/chronos-bolt-small at revision 772f3d25d38aec6d914c8949dab4462e2d46f5d8 (Apache 2.0); Chronos-Bolt base: amazon/chronos-bolt-base at revision 5d9f166d69f47aef3401367a7b842e78fe97b121 (Apache 2.0); Chronos-T5 small: amazon/chronos-t5-small at revision a971ba21945c4f1796b17a91fe69214b5f4ad472 (Apache 2.0); TimesFM 2.5: google/timesfm-2.5-200m-pytorch at revision 1d952420fba87f3c6dee4f240de0f1a0fbc790e3 (Apache 2.0); Moirai 2.0 small: Salesforce/moirai-2.0-R-small at revision 30f43ff08c8494f4943ae1521e9d4e94a0fbb389 (CC BY-NC 4.0)'
+
+Output: 'aits_ch10_tokens.pdf, aits_ch10_kernelsynth.pdf, aits_ch10_tsmixup.pdf'
