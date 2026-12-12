@@ -235,6 +235,9 @@ def chapter_links(s, lang):
             continue
         if re.search(r'(TSA|ATS|MFM),?(~|\s)+$', s[max(0, m.start() - 6):m.start()]):
             continue
+        # chapters of a cited book ("\refFPP, Chapters 8 and 9", "(\refLdP, Chapter 7)") are not chapters of the course
+        if re.search(r'\\ref[A-Za-z]+\}?,?(~|\s)+$', s[max(0, m.start() - 40):m.start()]):
+            continue
         ls = s.rfind('\n', 0, m.start()) + 1
         if s[ls:m.start()].lstrip().startswith('%') or m.start() - ls >= comment_start(s[ls:s.find('\n', m.start())]):
             continue
