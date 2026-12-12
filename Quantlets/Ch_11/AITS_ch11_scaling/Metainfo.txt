@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch11_scaling'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Sixteen 2026 checkpoints (Chronos-2, TimesFM-3, TiRex-2, t0-gamma and four sizes each of Chronos-3, Timestral and Toto 2.0) zero-shot on the seven series of Chapter 10, univariate, context 2048, the origins of Chapter 10; MASE and WQL relative to the seasonal naive forecast, geometric means over the series, against the Chapter 10 models and the statistical combination; scaling inside each family: relative WQL against the number of parameters and its log-log slope.'
+
+Keywords: 'foundation models, scaling law, model size, Chronos-3, Toto 2.0, Timestral, zero-shot forecasting'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'The seven series of Chapter 10 (Romanian load, German-Luxembourg price, ETTh1 OT, UCI electricity MT_002, Jena temperature, M5 FOODS_3, INDPRO) with the cached forecasts of Chapter 10 (Quantlets/Ch_10/cache); Pretrained weights from the official Hugging Face repositories of the authors, revisions fixed: Chronos-2: amazon/chronos-2 at revision 29ec3766d36d6f73f0696f85560a422f50e8498c (Apache 2.0); Chronos-3 tiny: amazon/chronos-3-tiny at revision 2e83f1493447bff4ff28c9e810298afca3d52273 (Apache 2.0); Chronos-3 mini: amazon/chronos-3-mini at revision 5cb6b99d5bc3d8c2817dd54045e683835aba4746 (Apache 2.0); Chronos-3 small: amazon/chronos-3-small at revision 807c03969daac1d7048aa2af2b7dadcee11d4747 (Apache 2.0); Chronos-3 base: amazon/chronos-3-base at revision 82143e8cca0640097599f53020829e66423e1f20 (Apache 2.0); TimesFM-3: google/timesfm-3.0-pytorch at revision 297aa8f81ab7e152fa70c00de64e2da596d50572 (TimesFM Non-Commercial License v1.0); TiRex-2: NX-AI/TiRex-2 at revision 352636173653592b6dceb3fbeee9224ca97952a9 (Apache 2.0); t0-gamma: theforecastingcompany/t0-gamma at revision fef67abad3eed4f227c7b536a6e8ee4e9ab1080d (Apache 2.0); Timestral 5M: mistralai/Timestral-5M at revision bdd20cfc15a3fea0e4cb5ccef37f8d3ca7aa335f (Modified MIT (revenue cap)); Timestral 28M: mistralai/Timestral-28M at revision 49b26409ac87b5935539a5d8ffe7f397b720db47 (Modified MIT (revenue cap)); Timestral 123M: mistralai/Timestral-123M at revision 5a147287addda85f6acd8da3fb8858fe9af7e8f7 (Modified MIT (revenue cap)); Timestral 209M: mistralai/Timestral-209M at revision 9874d252ab0aae16f7f7c999f98f98d6ad7d8365 (Modified MIT (revenue cap)); Toto 2.0 4M: Datadog/Toto-2.0-4m at revision 8306a9801cf98c0f5ffe4b2dcc8f496e616d84d9 (Apache 2.0); Toto 2.0 22M: Datadog/Toto-2.0-22m at revision 685e4ae3e2be8d8998025e53dd98e7fdcb296a89 (Apache 2.0); Toto 2.0 313M: Datadog/Toto-2.0-313m at revision a7bab288f5e95f8606f8306f86659357e1c001ef (Apache 2.0); Toto 2.0 1B: Datadog/Toto-2.0-1B at revision 1604e1a5242884fb9848f88c4ced14f4dc62d9d3 (Apache 2.0)'
+
+Output: 'aits_ch11_ser.pdf, aits_ch11_scale.pdf'

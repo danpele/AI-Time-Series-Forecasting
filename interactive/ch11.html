@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 11 · Time series foundation models II: the 2026 generation</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch11.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch11_data.js?v=20261114a", "ch11_text.js?v=20261114a", "common.js?v=20261114a"], "ch11.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 11 · Time series foundation models II: the 2026 generation</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch11.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_11" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same forecasts. The 2026 models (Chronos-2, Chronos-3, TimesFM-3, TiRex-2, t0-gamma, Timestral) forecast the Romanian hourly load at the 73 rolling origins of Chapter 10, with and without temperature, day-ahead price and holiday known over the 24 hours, and the day-ahead prices of France and Belgium in 2016 against LEAR, the benchmark of Lago et al. (2021). MASE scores the median forecast, WQL and the pinball losses the nine quantile forecasts; Diebold–Mariano tests use the HLN correction. The ▶ button moves one parameter of the figure step by step: the model, the score, the set of covariates, the forecast origin, the season, the month or quarter of 2016, the time budget or the members of a model family.</p>
+<p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-the_2026_releases">The 2026 releases</a> · <a href="#s-case_study_romanian_load_with_covariates">Case study: Romanian load with covariates</a> · <a href="#s-case_study_day_ahead_prices_of_france_an">Case study: day-ahead prices of France and Belgium</a> · <a href="#s-scaling_size_data_and_experts">Scaling: size, data and experts</a> · <a href="#s-small_and_fast_models">Small and fast models</a> · <a href="#s-fine_tuning_and_zero_shot_use">Fine-tuning and zero-shot use</a></p>
+<h2 class="sec" id="s-today_s_question">Today's question</h2>
+<section class="blk" id="cov_gain">
+  <h3>Covariates and the 2026 models on the Romanian load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch11_cov_gain.jpg" alt="Slide 9: Covariates and the 2026 models on the Romanian load" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cg-m">Score</label><select id="cg-m"><option value="mase" selected>MASE</option><option value="wql">WQL</option><option value="cov">Coverage of the 10%–90% band</option></select></div><div class="ctl"><label for="cg-k">Model in the readout (bold)</label><select id="cg-k"><option value="c3_base" selected>Chronos-3 base</option><option value="c3_small">Chronos-3 small</option><option value="chronos2">Chronos-2</option><option value="ts_123m">Timestral 123M</option><option value="timesfm3">TimesFM-3</option><option value="t0gamma">t0-gamma</option><option value="tirex2">TiRex-2</option></select></div><button class="btn play" id="cg-play" type="button"></button></div><div class="charts "><div class="chart" id="cg-c"></div></div><ul class="out" id="cg-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does every model that accepts covariates forecast the load better with them?</div>
+  <details><summary>Answer</summary><p>No. The MASE falls significantly for 5 of 7 models, most for Chronos-3 base (0.435 without, 0.320 with covariates, p < 0.001). t0-gamma (p = 0.438) and TiRex-2 (p = 0.429) do not gain: the interface accepts covariates, the network may ignore them. With covariates the best model is not separated from the operator's forecast (MASE 0.302, p = 0.477).</p></details>
+</section><h2 class="sec" id="s-the_2026_releases">The 2026 releases</h2>
+<section class="blk" id="cat_frontier">
+  <h3>The fev-bench cost and accuracy front</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=18" target="_blank" rel="noopener"><img src="slides/aits_ch11_cat_frontier.jpg" alt="Slide 17: The fev-bench cost and accuracy front" loading="lazy"></a>
+      <figcaption>Slide 17</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cf-b">Time budget: <b id="cf-b-v"></b></label><input type="range" id="cf-b" min="2.2" max="5.8" step="0.1" value="5.8"></div><button class="btn play" id="cf-play" type="button"></button></div><div class="charts "><div class="chart" id="cf-c"></div></div><ul class="out" id="cf-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Can the fev-bench times rank the models by cost?</div>
+  <details><summary>Answer</summary><p>Only by order of magnitude: each submission reports the time on its own hardware. 8 of 47 models are on the front, from TimeH2O tiny (skill 0.455 in 163 seconds) to Chronos-3 large (0.535 in 2.6 hours); the statistical ensemble reaches 0.207 in 103 hours. 19 of the 47 models are flagged non-commercial.</p></details>
+</section><h2 class="sec" id="s-case_study_romanian_load_with_covariates">Case study: Romanian load with covariates</h2>
+<section class="blk" id="cov_data">
+  <h3>The covariates and the load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=40" target="_blank" rel="noopener"><img src="slides/aits_ch11_cov_data.jpg" alt="Slide 39: The covariates and the load" loading="lazy"></a>
+      <figcaption>Slide 39</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cd-p">Days</label><select id="cd-p"><option value="all" selected>All 681 days</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="y2025">2025</option><option value="y2026">2026</option></select></div><button class="btn play" id="cd-play" type="button"></button></div><div class="charts "><div class="chart" id="cd-a"></div><div class="chart" id="cd-b"></div></div><ul class="out" id="cd-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Why can a linear temperature term not carry the covariate gain?</div>
+  <details><summary>Answer</summary><p>The link is U-shaped: heating in winter, cooling in summer, with the fitted minimum of the load near 20 °C; over all 681 days the correlation of the daily means is −0.60. Choose winter or summer to see the two branches with opposite slopes. The price is correlated with the load at 0.52 hour by hour, mostly through the daily cycle of both, and at 0.34 in daily means.</p></details>
+</section>
+<section class="blk" id="cov_ablation">
+  <h3>Which covariate carries the gain</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=45" target="_blank" rel="noopener"><img src="slides/aits_ch11_cov_ablation.jpg" alt="Slide 44: Which covariate carries the gain" loading="lazy"></a>
+      <figcaption>Slide 44</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ab-s">Score</label><select id="ab-s"><option value="mase" selected>MASE</option><option value="wql">WQL (nine quantile levels)</option><option value="q0">Scaled pinball loss, τ = 0.1</option><option value="q1">Scaled pinball loss, τ = 0.2</option><option value="q2">Scaled pinball loss, τ = 0.3</option><option value="q3">Scaled pinball loss, τ = 0.4</option><option value="q4">Scaled pinball loss, τ = 0.5</option><option value="q5">Scaled pinball loss, τ = 0.6</option><option value="q6">Scaled pinball loss, τ = 0.7</option><option value="q7">Scaled pinball loss, τ = 0.8</option><option value="q8">Scaled pinball loss, τ = 0.9</option></select></div><button class="btn play" id="ab-play" type="button"></button></div><div class="charts "><div class="chart" id="ab-c"></div></div><ul class="out" id="ab-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which covariate carries the gain, and why is the gain an upper bound?</div>
+  <details><summary>Answer</summary><p>Temperature: Chronos-3 base 0.423 with the holiday only, 0.312 with temperature and holiday; Chronos-2 0.442 and 0.369. The price adds little once temperature is in (0.320 and 0.360 with all three). The temperature over the 24 hours is the realised one, not a weather forecast issued before the origin, so the gain is an upper bound on what a real forecast would deliver.</p></details>
+</section>
+<section class="blk" id="cov_day">
+  <h3>One day with and without covariates</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=47" target="_blank" rel="noopener"><img src="slides/aits_ch11_cov_day.jpg" alt="Slide 46: One day with and without covariates" loading="lazy"></a>
+      <figcaption>Slide 46</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="dy-k">Model</label><select id="dy-k"><option value="c3_base" selected>Chronos-3 base</option><option value="c3_small">Chronos-3 small</option><option value="chronos2">Chronos-2</option><option value="ts_123m">Timestral 123M</option><option value="timesfm3">TimesFM-3</option><option value="t0gamma">t0-gamma</option><option value="tirex2">TiRex-2</option></select></div><div class="ctl"><label for="dy-o">Forecast origin: <b id="dy-o-v"></b></label><input type="range" id="dy-o" min="0" max="72" step="1" value="0"></div><button class="btn play" id="dy-play" type="button"></button></div><div class="charts "><div class="chart" id="dy-c"></div></div><ul class="out" id="dy-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does this day show that covariates help?</div>
+  <details><summary>Answer</summary><p>It illustrates the mechanism: on 2 April 2026 the model without covariates copies the midday dip of the previous day (MAE 782 MW); with covariates it does not (314 MW, operator 262 MW; temperature and holiday only 374 MW, price and holiday 541 MW). It is the origin with the largest gain, chosen after the fact: step through the 73 origins to see days where the covariates do not help. The evidence is the test over all origins.</p></details>
+</section><h2 class="sec" id="s-case_study_day_ahead_prices_of_france_an">Case study: day-ahead prices of France and Belgium</h2>
+<section class="blk" id="epf_mae">
+  <h3>Price forecasts in 2016</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=58" target="_blank" rel="noopener"><img src="slides/aits_ch11_epf_mae.jpg" alt="Slide 57: Price forecasts in 2016" loading="lazy"></a>
+      <figcaption>Slide 57</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="em-mk">Market</label><select id="em-mk"><option value="both" selected>France and Belgium</option><option value="FR">France</option><option value="BE">Belgium</option></select></div><div class="ctl"><label for="em-p">Period</label><select id="em-p"><option value="all" selected>All of 2016</option><option value="1">January 2016</option><option value="2">February 2016</option><option value="3">March 2016</option><option value="4">April 2016</option><option value="5">May 2016</option><option value="6">June 2016</option><option value="7">July 2016</option><option value="8">August 2016</option><option value="9">September 2016</option><option value="10">October 2016</option><option value="11">November 2016</option><option value="12">December 2016</option></select></div><button class="btn play" id="em-play" type="button"></button></div><div class="charts "><div class="chart" id="em-c"></div></div><ul class="out" id="em-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How far ahead of LEAR are the foundation models in 2016, and is our LEAR the published one?</div>
+  <details><summary>Answer</summary><p>Chronos-3 base joint has MAE 3.87 EUR/MWh, Chronos-2 4.18, LEAR 4.58: gains over LEAR of 16% and 9%. TimesFM 2.5, with the price alone, has 4.98. Our LEAR on the 728 test days of the paper: France 3.99 (published 3.98), Belgium 6.27 (6.14).</p></details>
+</section>
+<section class="blk" id="epf_dm">
+  <h3>Tests between the price models</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=60" target="_blank" rel="noopener"><img src="slides/aits_ch11_epf_dm.jpg" alt="Slide 59: Tests between the price models" loading="lazy"></a>
+      <figcaption>Slide 59</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ed-mk">Market</label><select id="ed-mk"><option value="both" selected>France and Belgium</option><option value="FR">France</option><option value="BE">Belgium</option></select></div><div class="ctl"><label for="ed-p">Period</label><select id="ed-p"><option value="all" selected>All of 2016</option><option value="Q1">Quarter 1 of 2016</option><option value="Q2">Quarter 2 of 2016</option><option value="Q3">Quarter 3 of 2016</option><option value="Q4">Quarter 4 of 2016</option></select></div><button class="btn play" id="ed-play" type="button"></button></div><div class="charts "><div class="chart" id="ed-c"></div></div><ul class="out" id="ed-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is Chronos-3 base joint significantly more accurate than Chronos-3 base forecasting each market alone?</div>
+  <details><summary>Answer</summary><p>Not at 5%: one-sided p = 0.066 for the daily sums over both markets in 2016. Chronos-2 against LEAR: p < 0.001; Chronos-3 base joint against Chronos-2: p < 0.001. Not significant means not separated from noise by this test, not equal accuracy.</p></details>
+</section><h2 class="sec" id="s-scaling_size_data_and_experts">Scaling: size, data and experts</h2>
+<section class="blk" id="cat_size">
+  <h3>Scaling inside model families on fev-bench</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=72" target="_blank" rel="noopener"><img src="slides/aits_ch11_cat_size.jpg" alt="Slide 71: Scaling inside model families on fev-bench" loading="lazy"></a>
+      <figcaption>Slide 71</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cs-d">Members in the log-linear fit</label><select id="cs-d"><option value="0" selected>All members</option><option value="1">Without the largest</option><option value="2">Without the two largest</option></select></div><button class="btn play" id="cs-play" type="button"></button></div><div class="charts "><div class="chart" id="cs-c"></div></div><ul class="out" id="cs-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How much skill does a tenfold larger model add inside a family?</div>
+  <details><summary>Answer</summary><p>The slope of skill on log10 of the size: Chronos-3 0.019, Toto 2.0 0.013, Timestral 0.027. The curves flatten: Toto 2.0 1B 0.444, 2.5B 0.444; drop the largest members to see the slopes of Chronos-3, Toto 2.0 and Timestral rise. The recipe matters more than the size: Timestral 5M 0.462 against Toto 2.0 1B 0.444.</p></details>
+</section>
+<section class="blk" id="ser">
+  <h3>The 2026 models against Chapter 10</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=75" target="_blank" rel="noopener"><img src="slides/aits_ch11_ser.jpg" alt="Slide 74: The 2026 models against Chapter 10" loading="lazy"></a>
+      <figcaption>Slide 74</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sr-s">Series in the geometric mean</label><select id="sr-s"><option value="all" selected>All seven series</option><option value="drop_ro_load">Without Romanian load</option><option value="drop_de_price">Without German price</option><option value="drop_ett_ot">Without ETTh1 OT</option><option value="drop_uci_elec">Without UCI electricity</option><option value="drop_jena_temp">Without Jena temperature</option><option value="drop_m5_foods">Without M5 FOODS_3</option><option value="drop_indpro">Without US industrial production</option></select></div><button class="btn play" id="sr-play" type="button"></button></div><div class="charts "><div class="chart" id="sr-c"></div></div><ul class="out" id="sr-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Do the 2026 models improve on Chapter 10 when they forecast the seven series without covariates?</div>
+  <details><summary>Answer</summary><p>Best 2026 model in relative WQL: Timestral 123M (0.595, relative MASE 0.638); best model of Chapter 10: TimesFM 2.5 (0.613, 0.664); combination of Chapter 2: 0.846, 0.827. Without covariates the gains of the covariate case do not appear; drop one series at a time to see how much of the order rests on a single series.</p></details>
+</section>
+<section class="blk" id="scale">
+  <h3>Model size and accuracy on the seven series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=77" target="_blank" rel="noopener"><img src="slides/aits_ch11_scale.jpg" alt="Slide 76: Model size and accuracy on the seven series" loading="lazy"></a>
+      <figcaption>Slide 76</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sl-m">Score</label><select id="sl-m"><option value="wql" selected>Relative WQL</option><option value="mase">Relative MASE</option></select></div><div class="ctl"><label for="sl-s">Series in the geometric mean</label><select id="sl-s"><option value="all" selected>All seven series</option><option value="drop_ro_load">Without Romanian load</option><option value="drop_de_price">Without German price</option><option value="drop_ett_ot">Without ETTh1 OT</option><option value="drop_uci_elec">Without UCI electricity</option><option value="drop_jena_temp">Without Jena temperature</option><option value="drop_m5_foods">Without M5 FOODS_3</option><option value="drop_indpro">Without US industrial production</option></select></div><button class="btn play" id="sl-play" type="button"></button></div><div class="charts "><div class="chart" id="sl-c"></div></div><ul class="out" id="sl-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does relative WQL fall with model size on the seven series?</div>
+  <details><summary>Answer</summary><p>Log–log slope of relative WQL on the number of parameters: Chronos-3 −0.002 (factor 0.995 per tenfold size), Timestral −0.016 (factor 0.964 per tenfold size), Toto 2.0 −0.019 (factor 0.957 per tenfold size), Chronos-Bolt −0.019 (factor 0.957 per tenfold size). Four points per family give a slope, not a law: no confidence band is claimed.</p></details>
+</section><h2 class="sec" id="s-small_and_fast_models">Small and fast models</h2>
+<section class="blk" id="cpu_front">
+  <h3>Cost and accuracy on a laptop</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=86" target="_blank" rel="noopener"><img src="slides/aits_ch11_cpu_front.jpg" alt="Slide 85: Cost and accuracy on a laptop" loading="lazy"></a>
+      <figcaption>Slide 85</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cp-b">Time budget per forecast: <b id="cp-b-v"></b></label><input type="range" id="cp-b" min="0.4" max="2.3" step="0.1" value="2.3"></div><button class="btn play" id="cp-play" type="button"></button></div><div class="charts "><div class="chart" id="cp-c"></div></div><ul class="out" id="cp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which models should be considered when the processor time per forecast is limited?</div>
+  <details><summary>Answer</summary><p>Only those on the front: Toto 2.0 4M, Timestral 5M, Chronos-3 tiny, Chronos-3 mini, Timestral 28M, t0-gamma, Timestral 123M. The fastest model (Toto 2.0 4M) is 43 times faster than the slowest (Chronos-3 base); a model off the front is slower and no more accurate than one on it. Move the budget to see the best model each budget allows.</p></details>
+</section><h2 class="sec" id="s-fine_tuning_and_zero_shot_use">Fine-tuning and zero-shot use</h2>
+<section class="blk" id="ft">
+  <h3>Fine-tuned against zero-shot</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=99" target="_blank" rel="noopener"><img src="slides/aits_ch11_ft.jpg" alt="Slide 98: Fine-tuned against zero-shot" loading="lazy"></a>
+      <figcaption>Slide 98</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ft-s">Score (right)</label><select id="ft-s"><option value="wql" selected>WQL (nine quantile levels)</option><option value="q0">Scaled pinball loss, τ = 0.1</option><option value="q1">Scaled pinball loss, τ = 0.2</option><option value="q2">Scaled pinball loss, τ = 0.3</option><option value="q3">Scaled pinball loss, τ = 0.4</option><option value="q4">Scaled pinball loss, τ = 0.5</option><option value="q5">Scaled pinball loss, τ = 0.6</option><option value="q6">Scaled pinball loss, τ = 0.7</option><option value="q7">Scaled pinball loss, τ = 0.8</option><option value="q8">Scaled pinball loss, τ = 0.9</option></select></div><button class="btn play" id="ft-play" type="button"></button></div><div class="charts "><div class="chart" id="ft-c"></div></div><ul class="out" id="ft-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does fine-tuning Chronos-2 on the Romanian load beat the zero-shot model?</div>
+  <details><summary>Answer</summary><p>LoRA, load only: MASE 0.466 against 0.456 zero-shot (t = 1.13, p = 0.262); LoRA, covariates: MASE 0.390 against 0.360 zero-shot (t = 3.07, p = 0.003); all weights, load only: MASE 0.464 against 0.456 zero-shot (t = 0.67, p = 0.508).</p></details>
+</section>
+<p class="src foot">Data: Romanian hourly load, day-ahead load forecast of the transmission system operator and Romanian day-ahead price (ENTSO-E transparency data through Energy-Charts); hourly 2 m temperature of seven Romanian cities, ERA5 (Hersbach et al. 2020) through Open-Meteo; French and Belgian day-ahead prices with their exogenous forecasts, Lago et al. (2021); the seven series of Chapter 10; fev-bench results of 100 tasks, Shchur et al. (2025). Pretrained weights from the Hugging Face repositories of their authors, revisions fixed in the chapter code.</p>
+</main>
+</body>
+</html>

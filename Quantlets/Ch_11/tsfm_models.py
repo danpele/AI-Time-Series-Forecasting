@@ -39,7 +39,7 @@ from leaderboards import load_fev, fev_ratios, skill, nice        # noqa: E402
 FEV = os.path.join(HERE, '..', '..', 'data', 'benchmarks', 'fev_bench')
 PARAMS = os.path.join(FEV, '_params.json')
 OUT = os.path.join(HERE, 'tsfm_models_numbers.json')
-FAMILIES = {'Chronos-3': r'^chronos-3-', 'Toto 2.0': r'^toto-2_0-', 'Timestral': r'^timestral-', 'TSFM-1': r'^tsfm-1-',
+FAMILY_RX = {'Chronos-3': r'^chronos-3-', 'Toto 2.0': r'^toto-2_0-', 'Timestral': r'^timestral-', 'TSFM-1': r'^tsfm-1-',
             'Simons': r'^simons-', 'PDM': r'^pdm-'}
 
 
@@ -61,6 +61,12 @@ def hf_params(meta):
             have[k] = {'repo': rid, 'params': None, 'license': None, 'error': str(e)[:80]}
     json.dump(have, open(PARAMS, 'w'), indent=1)
     return have
+
+
+def save(name):
+    """Check the colours, then save as transparent PDF and PNG."""
+    st.check_no_grey(plt.gcf())
+    st.save_fig(name)
 
 
 def table():
@@ -99,28 +105,33 @@ def comp_frontier(N, d):
                               'skill': round(float(p.loc[front[-1], 'skill']), 4)},
                      'stat': {n: {'time_s': round(float(d.loc[n, 'time_s']), 1), 'skill': round(float(d.loc[n, 'skill']), 4)}
                               for n in ('seasonal_naive', 'autoets', 'stat_ensemble') if n in d.index}}
-    fig, ax = plt.subplots(figsize=(9, 5.6))
+    fig, ax = plt.subplots(figsize=(10, 5.6))
     nc = p.commercial == False                                                                    # noqa: E712
     ax.scatter(p.time_s[~nc], p.skill[~nc], s=34, color=st.MainBlue, label='Commercial use allowed', zorder=3)
     ax.scatter(p.time_s[nc], p.skill[nc], s=40, marker='s', color=st.IDAred, label='Non-commercial weights', zorder=3)
     f = p.loc[front].sort_values('time_s')
     ax.step(f.time_s, f.skill, where='post', color=st.Forest, lw=1.4, label='Cost/accuracy front', zorder=2)
+    # labels of the front models: alternately above and below, with leader lines so that none overlap
+    offs = [(22, -24), (-4, 16), (12, -28), (-30, 30), (4, 44), (-6, 18), (16, -36), (0, 18)]
     for i, k in enumerate(f.index):
-        ax.annotate(p.loc[k, 'name'], (p.loc[k, 'time_s'], p.loc[k, 'skill']), xytext=(-4, 7) if i % 2 else (6, -12),
-                    ha='right' if i % 2 else 'left', textcoords='offset points', fontsize=10.5)
+        dx, dy = offs[i % len(offs)]
+        ax.annotate(p.loc[k, 'name'], (p.loc[k, 'time_s'], p.loc[k, 'skill']), xytext=(dx, dy),
+                    textcoords='offset points', ha='center', va='bottom' if dy > 0 else 'top', fontsize=10,
+                    arrowprops=dict(arrowstyle='-', color=st.Forest, lw=0.7, shrinkA=0, shrinkB=3))
+    ax.set_ylim(0.15, 0.68)
     s = d.loc['stat_ensemble'] if 'stat_ensemble' in d.index else None
     if s is not None:
         ax.scatter([s.time_s], [s.skill], s=50, marker='D', color=st.Amber, label='Statistical ensemble', zorder=3)
     ax.set_xscale('log')
     ax.set_xlabel('Total inference time on the 100 tasks, as reported by each submission (seconds, log scale)')
     ax.set_ylabel('fev-bench skill score (SQL)')
-    st.legend_outside_bottom(ax, ncol=2, y=-0.16)
-    st.save_fig('aits_ch11_cat_frontier')
+    st.legend_outside_bottom(ax, ncol=4, y=-0.2)
+    save('aits_ch11_cat_frontier')
 
 
 def comp_size(N, d):
     fam = {}
-    for f, rx in FAMILIES.items():
+    for f, rx in FAMILY_RX.items():
         g = d[d.index.str.contains(rx) & d.params.notna()].sort_values('params')
         if len(g) >= 3:
             fam[f] = g
@@ -133,7 +144,7 @@ def comp_size(N, d):
     ax.set_xlabel('Parameters (millions, log scale)')
     ax.set_ylabel('fev-bench skill score (SQL)')
     st.legend_outside_bottom(ax, ncol=len(fam), y=-0.16)
-    st.save_fig('aits_ch11_cat_size')
+    save('aits_ch11_cat_size')
 
 
 def main(which):

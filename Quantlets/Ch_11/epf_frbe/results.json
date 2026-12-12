@@ -1,0 +1,540 @@
+{
+ "selection_2015": {
+  "Chronos-2_sep": {
+   "720": 5.396960605793347,
+   "2048": 5.338209893039373,
+   "8192": 5.308052734118074
+  },
+  "Chronos-2_joint": {
+   "720": 5.378074771280159,
+   "2048": 5.3227324352699865,
+   "8192": 5.29616869624238
+  },
+  "Chronos-3-base_sep": {
+   "720": 5.097908112325625,
+   "2048": 5.082842585541886,
+   "8192": 5.085532365923059
+  },
+  "Chronos-3-base_joint": {
+   "720": 5.093547469644242,
+   "2048": 5.079992679210559,
+   "8192": 5.065347772646168
+  },
+  "TimesFM-2.5_sep": {
+   "720": 6.053693329909077,
+   "2048": 5.906698892377827,
+   "8192": 5.793338308099198
+  },
+  "TiRex_sep": {
+   "720": 5.8848399977205,
+   "2048": 5.802351660205893,
+   "8192": 5.802351660205893
+  },
+  "LGBM-30d_sep": {
+   "no lags": 6.698832058077651,
+   "lags": 6.4204748603752995
+  },
+  "LGBM-30d_joint": {
+   "no lags": 6.525048103772909,
+   "lags": 6.31611998605135
+  },
+  "LGBM-1y_sep": {
+   "no lags": 6.845390689122531,
+   "lags": 6.126857955497357
+  },
+  "LGBM-1y_joint": {
+   "no lags": 6.496652591819015,
+   "lags": 6.073091009550122
+  }
+ },
+ "choice": {
+  "Chronos-2_sep": 8192,
+  "Chronos-2_joint": 8192,
+  "Chronos-3-base_sep": 2048,
+  "Chronos-3-base_joint": 8192,
+  "TimesFM-2.5_sep": 8192,
+  "TiRex_sep": 2048,
+  "LGBM-30d_sep": "LGBM-30d-lags_sep",
+  "LGBM-30d_joint": "LGBM-30d-lags_joint",
+  "LGBM-1y_sep": "LGBM-1y-lags_sep",
+  "LGBM-1y_joint": "LGBM-1y-lags_joint"
+ },
+ "test_2016": {
+  "table": [
+   {
+    "model": "Chronos-3-base (joint)",
+    "MAE": 3.8705,
+    "MAE FR": 3.411,
+    "MAE BE": 4.33,
+    "RMSE": 13.4756,
+    "cover80": 0.7955,
+    "vs LEAR %": -16.6922,
+    "p (best better)": NaN,
+    "p (better than LEAR)": 0.0,
+    "p (LEAR better)": 1.0
+   },
+   {
+    "model": "Chronos-3-base (sep)",
+    "MAE": 3.9401,
+    "MAE FR": 3.4863,
+    "MAE BE": 4.3938,
+    "RMSE": 12.9367,
+    "cover80": 0.7889,
+    "vs LEAR %": -14.0024,
+    "p (best better)": 0.0652,
+    "p (better than LEAR)": 0.0,
+    "p (LEAR better)": 1.0
+   },
+   {
+    "model": "Chronos-2 (joint)",
+    "MAE": 4.1481,
+    "MAE FR": 3.6514,
+    "MAE BE": 4.6447,
+    "RMSE": 13.3818,
+    "cover80": 0.76,
+    "vs LEAR %": -10.7181,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 0.0,
+    "p (LEAR better)": 1.0
+   },
+   {
+    "model": "Chronos-2 (sep)",
+    "MAE": 4.1817,
+    "MAE FR": 3.6737,
+    "MAE BE": 4.6897,
+    "RMSE": 13.2929,
+    "cover80": 0.761,
+    "vs LEAR %": -8.7282,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 0.0001,
+    "p (LEAR better)": 0.9999
+   },
+   {
+    "model": "LEAR (sep)",
+    "MAE": 4.5816,
+    "MAE FR": 4.0212,
+    "MAE BE": 5.142,
+    "RMSE": 14.6085,
+    "cover80": NaN,
+    "vs LEAR %": 0.0,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": NaN,
+    "p (LEAR better)": NaN
+   },
+   {
+    "model": "LEAR (joint)",
+    "MAE": 4.646,
+    "MAE FR": 4.1167,
+    "MAE BE": 5.1753,
+    "RMSE": 14.6544,
+    "cover80": NaN,
+    "vs LEAR %": 0.0,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": NaN,
+    "p (LEAR better)": NaN
+   },
+   {
+    "model": "TiRex (sep)",
+    "MAE": 4.8508,
+    "MAE FR": 4.3693,
+    "MAE BE": 5.3324,
+    "RMSE": 15.435,
+    "cover80": 0.7741,
+    "vs LEAR %": 5.8755,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 0.9931,
+    "p (LEAR better)": 0.0069
+   },
+   {
+    "model": "TimesFM-2.5 (sep)",
+    "MAE": 4.9816,
+    "MAE FR": 4.4613,
+    "MAE BE": 5.5019,
+    "RMSE": 15.5717,
+    "cover80": 0.7773,
+    "vs LEAR %": 8.7302,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 1.0,
+    "p (LEAR better)": 0.0
+   },
+   {
+    "model": "LightGBM 1y (joint)",
+    "MAE": 5.3679,
+    "MAE FR": 4.9425,
+    "MAE BE": 5.7933,
+    "RMSE": 15.7342,
+    "cover80": NaN,
+    "vs LEAR %": 15.5384,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 1.0,
+    "p (LEAR better)": 0.0
+   },
+   {
+    "model": "LightGBM 1y (sep)",
+    "MAE": 5.4498,
+    "MAE FR": 4.9736,
+    "MAE BE": 5.926,
+    "RMSE": 15.8444,
+    "cover80": NaN,
+    "vs LEAR %": 18.9497,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 1.0,
+    "p (LEAR better)": 0.0
+   },
+   {
+    "model": "LightGBM 30d (sep)",
+    "MAE": 5.4749,
+    "MAE FR": 4.9088,
+    "MAE BE": 6.0409,
+    "RMSE": 15.5076,
+    "cover80": NaN,
+    "vs LEAR %": 19.4968,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 1.0,
+    "p (LEAR better)": 0.0
+   },
+   {
+    "model": "LightGBM 30d (joint)",
+    "MAE": 5.6072,
+    "MAE FR": 5.1779,
+    "MAE BE": 6.0365,
+    "RMSE": 15.8745,
+    "cover80": NaN,
+    "vs LEAR %": 20.6884,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 1.0,
+    "p (LEAR better)": 0.0
+   },
+   {
+    "model": "SNaive (sep)",
+    "MAE": 6.4698,
+    "MAE FR": 5.9615,
+    "MAE BE": 6.978,
+    "RMSE": 17.875,
+    "cover80": NaN,
+    "vs LEAR %": 41.2111,
+    "p (best better)": 0.0,
+    "p (better than LEAR)": 1.0,
+    "p (LEAR better)": 0.0
+   }
+  ],
+  "joint_vs_sep": [
+   {
+    "model": "Chronos-2",
+    "market": "FR",
+    "change %": -0.61,
+    "p two-sided": 0.2041
+   },
+   {
+    "model": "Chronos-2",
+    "market": "BE",
+    "change %": -0.96,
+    "p two-sided": 0.0764
+   },
+   {
+    "model": "Chronos-3-base",
+    "market": "FR",
+    "change %": -2.16,
+    "p two-sided": 0.0733
+   },
+   {
+    "model": "Chronos-3-base",
+    "market": "BE",
+    "change %": -1.45,
+    "p two-sided": 0.2688
+   },
+   {
+    "model": "LightGBM 30d",
+    "market": "FR",
+    "change %": 5.48,
+    "p two-sided": 0.0321
+   },
+   {
+    "model": "LightGBM 30d",
+    "market": "BE",
+    "change %": -0.07,
+    "p two-sided": 0.9737
+   },
+   {
+    "model": "LightGBM 1y",
+    "market": "FR",
+    "change %": -0.62,
+    "p two-sided": 0.3894
+   },
+   {
+    "model": "LightGBM 1y",
+    "market": "BE",
+    "change %": -2.24,
+    "p two-sided": 0.0003
+   },
+   {
+    "model": "LEAR",
+    "market": "FR",
+    "change %": 2.37,
+    "p two-sided": 0.0003
+   },
+   {
+    "model": "LEAR",
+    "market": "BE",
+    "change %": 0.65,
+    "p two-sided": 0.4678
+   }
+  ],
+  "all_runs_MAE": {
+   "Chronos-2-2048_joint": 4.121,
+   "Chronos-2-2048_sep": 4.144,
+   "Chronos-2-720_joint": 4.315,
+   "Chronos-2-720_sep": 4.326,
+   "Chronos-2-8192_joint": 4.148,
+   "Chronos-2-8192_sep": 4.182,
+   "Chronos-3-base-2048_joint": 3.922,
+   "Chronos-3-base-2048_sep": 3.94,
+   "Chronos-3-base-720_joint": 3.947,
+   "Chronos-3-base-720_sep": 3.981,
+   "Chronos-3-base-8192_joint": 3.87,
+   "Chronos-3-base-8192_sep": 3.9,
+   "LEAR_joint": 4.646,
+   "LEAR_sep": 4.582,
+   "LGBM-1y-lags_joint": 5.368,
+   "LGBM-1y-lags_sep": 5.45,
+   "LGBM-1y_joint": 6.03,
+   "LGBM-1y_sep": 9.748,
+   "LGBM-30d-lags_joint": 5.607,
+   "LGBM-30d-lags_sep": 5.475,
+   "LGBM-30d_joint": 5.632,
+   "LGBM-30d_sep": 5.871,
+   "SNaive_sep": 6.47,
+   "TiRex-2048_sep": 4.851,
+   "TiRex-720_sep": 4.977,
+   "TiRex-8192_sep": 4.851,
+   "TimesFM-2.5-2048_sep": 4.995,
+   "TimesFM-2.5-720_sep": 5.155,
+   "TimesFM-2.5-8192_sep": 4.982
+  },
+  "monthly_MAE": {
+   "Chronos-2 (sep)": {
+    "1": 3.331,
+    "2": 2.642,
+    "3": 2.349,
+    "4": 2.26,
+    "5": 2.695,
+    "6": 3.047,
+    "7": 2.936,
+    "8": 2.543,
+    "9": 3.28,
+    "10": 7.789,
+    "11": 11.054,
+    "12": 6.25
+   },
+   "Chronos-3-base (sep)": {
+    "1": 3.278,
+    "2": 2.447,
+    "3": 2.254,
+    "4": 2.176,
+    "5": 2.519,
+    "6": 2.921,
+    "7": 2.834,
+    "8": 2.385,
+    "9": 3.336,
+    "10": 6.973,
+    "11": 10.541,
+    "12": 5.623
+   },
+   "TimesFM-2.5 (sep)": {
+    "1": 4.749,
+    "2": 3.183,
+    "3": 3.142,
+    "4": 2.526,
+    "5": 3.725,
+    "6": 3.126,
+    "7": 3.558,
+    "8": 2.994,
+    "9": 3.771,
+    "10": 8.524,
+    "11": 13.838,
+    "12": 6.635
+   },
+   "TiRex (sep)": {
+    "1": 4.57,
+    "2": 3.198,
+    "3": 3.18,
+    "4": 2.596,
+    "5": 3.578,
+    "6": 3.181,
+    "7": 3.286,
+    "8": 2.995,
+    "9": 3.759,
+    "10": 8.02,
+    "11": 13.139,
+    "12": 6.707
+   },
+   "LightGBM 30d (sep)": {
+    "1": 4.627,
+    "2": 3.558,
+    "3": 3.231,
+    "4": 2.944,
+    "5": 3.516,
+    "6": 3.365,
+    "7": 4.073,
+    "8": 3.19,
+    "9": 3.68,
+    "10": 8.845,
+    "11": 16.175,
+    "12": 8.508
+   },
+   "LightGBM 1y (sep)": {
+    "1": 5.86,
+    "2": 4.226,
+    "3": 3.069,
+    "4": 3.223,
+    "5": 3.569,
+    "6": 3.404,
+    "7": 4.315,
+    "8": 3.392,
+    "9": 3.908,
+    "10": 9.14,
+    "11": 13.891,
+    "12": 7.406
+   },
+   "LEAR (sep)": {
+    "1": 4.949,
+    "2": 3.635,
+    "3": 2.878,
+    "4": 2.461,
+    "5": 2.725,
+    "6": 2.947,
+    "7": 3.026,
+    "8": 2.598,
+    "9": 3.32,
+    "10": 7.63,
+    "11": 11.92,
+    "12": 6.905
+   },
+   "Chronos-2 (joint)": {
+    "1": 3.311,
+    "2": 2.615,
+    "3": 2.35,
+    "4": 2.251,
+    "5": 2.697,
+    "6": 3.042,
+    "7": 2.925,
+    "8": 2.492,
+    "9": 3.287,
+    "10": 7.749,
+    "11": 10.874,
+    "12": 6.176
+   },
+   "Chronos-3-base (joint)": {
+    "1": 3.354,
+    "2": 2.414,
+    "3": 2.194,
+    "4": 2.087,
+    "5": 2.393,
+    "6": 2.887,
+    "7": 2.768,
+    "8": 2.331,
+    "9": 3.183,
+    "10": 7.1,
+    "11": 10.319,
+    "12": 5.419
+   },
+   "LightGBM 30d (joint)": {
+    "1": 4.774,
+    "2": 3.519,
+    "3": 3.195,
+    "4": 2.991,
+    "5": 3.48,
+    "6": 3.3,
+    "7": 4.062,
+    "8": 3.124,
+    "9": 3.689,
+    "10": 8.508,
+    "11": 18.05,
+    "12": 8.642
+   },
+   "LightGBM 1y (joint)": {
+    "1": 5.594,
+    "2": 4.113,
+    "3": 3.023,
+    "4": 3.217,
+    "5": 3.558,
+    "6": 3.366,
+    "7": 4.301,
+    "8": 3.436,
+    "9": 3.893,
+    "10": 8.931,
+    "11": 13.575,
+    "12": 7.41
+   },
+   "LEAR (joint)": {
+    "1": 4.928,
+    "2": 3.606,
+    "3": 2.86,
+    "4": 2.451,
+    "5": 2.773,
+    "6": 2.939,
+    "7": 3.056,
+    "8": 2.657,
+    "9": 3.397,
+    "10": 7.595,
+    "11": 12.397,
+    "12": 7.109
+   },
+   "SNaive (sep)": {
+    "1": 6.636,
+    "2": 4.547,
+    "3": 4.867,
+    "4": 3.718,
+    "5": 4.757,
+    "6": 4.471,
+    "7": 4.335,
+    "8": 4.186,
+    "9": 3.807,
+    "10": 10.059,
+    "11": 17.871,
+    "12": 8.389
+   }
+  },
+  "largest_gap_day": {
+   "date": "2016-10-25",
+   "mean_gap": 51.009166666666665,
+   "BE_max": 299.0,
+   "FR_max": 123.08,
+   "MAE_BE": {
+    "Chronos-2 (sep)": 52.53323493957519,
+    "Chronos-3-base (sep)": 53.13125167846679,
+    "TimesFM-2.5 (sep)": 61.49894790013631,
+    "TiRex (sep)": 51.44576482137044,
+    "LightGBM 30d (sep)": 56.332921816360376,
+    "LightGBM 1y (sep)": 59.154844185143055,
+    "LEAR (sep)": 58.52102792790935,
+    "Chronos-2 (joint)": 53.285513903299965,
+    "Chronos-3-base (joint)": 56.903997542063394,
+    "LightGBM 30d (joint)": 59.57416926106354,
+    "LightGBM 1y (joint)": 60.294024654102344,
+    "LEAR (joint)": 56.41683733336472,
+    "SNaive (sep)": 45.54458333333333
+   }
+  }
+ },
+ "q4_share": {
+  "Chronos-2 (sep)": 0.5010250281851224,
+  "Chronos-3-base (sep)": 0.49006578680321977,
+  "TimesFM-2.5 (sep)": 0.4854133125937072,
+  "TiRex (sep)": 0.4791607198355267,
+  "LightGBM 30d (sep)": 0.510625236443786,
+  "LightGBM 1y (sep)": 0.4660834965485267,
+  "LEAR (sep)": 0.48196636049655733,
+  "Chronos-2 (joint)": 0.4992259473645101,
+  "Chronos-3-base (joint)": 0.49247967188008357,
+  "LightGBM 30d (joint)": 0.5229115366546899,
+  "LightGBM 1y (joint)": 0.46512379765553646,
+  "LEAR (joint)": 0.4867875276012924,
+  "SNaive (sep)": 0.46792516774280907
+ },
+ "equal_price_share_2016": 0.450591985428051,
+ "LEAR_sep_2015-01-04_2016-12-31": {
+  "FR": 3.98870659869855,
+  "BE": 6.2743672790582385
+ }
+}
