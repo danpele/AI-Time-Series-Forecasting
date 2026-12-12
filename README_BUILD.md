@@ -62,11 +62,11 @@ To list them all, run `python3 latex/aits_chapters.py`.
 | 4 | probabilistic | Probabilistic forecasting: quantiles, distributions and proper scoring rules | in preparation |
 | 5 | conformal | Conformal prediction for time series | in preparation |
 | 6 | neural-seq | Neural networks for sequences: RNN, LSTM, TCN and DeepAR | in preparation |
-| 7 | basis-expansion | Neural basis expansion and MLP forecasters: N-BEATS, N-HiTS and TiDE | in preparation |
-| 8 | transformers | Attention and Transformers for forecasting | in preparation |
-| 9 | linear-debate | Simple beats complex? Linear and mixer models and the long-horizon benchmark debate | in preparation |
-| 10 | tsfm-1 | Time series foundation models I: pretraining, tokenisation and zero-shot forecasting | in preparation |
-| 11 | tsfm-2 | Time series foundation models II: the 2026 generation (multivariate, covariates, scaling, fine-tuning) | in preparation |
+| 7 | basis-expansion | Neural basis expansion and MLP forecasters: N-BEATS, N-HiTS and TiDE | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
+| 8 | transformers | Attention and Transformers for forecasting | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
+| 9 | linear-debate | Simple beats complex? Linear and mixer models and the long-horizon benchmark debate | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
+| 10 | tsfm-1 | Time series foundation models I: pretraining, tokenisation and zero-shot forecasting | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
+| 11 | tsfm-2 | Time series foundation models II: the 2026 generation (multivariate, covariates, scaling, fine-tuning) | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
 | 12 | llm-ts | Large language models for time series: prompting, reprogramming, multimodal context and agents | in preparation |
 | 13 | evaluation | Evaluating AI forecasters: benchmarks, leakage, contamination and statistical comparison | in preparation |
 | 14 | practice | Forecasting in practice: hierarchies, intermittent demand, decisions and deployment | in preparation |

@@ -3,6 +3,122 @@
 5.463,
 1.79
 ],
+"aits_ch10_bench2": [
+5.52,
+1.671
+],
+"aits_ch10_ctx": [
+5.52,
+1.641
+],
+"aits_ch10_ett": [
+5.52,
+1.85
+],
+"aits_ch10_fan": [
+5.52,
+1.551
+],
+"aits_ch10_kernelsynth": [
+5.52,
+1.671
+],
+"aits_ch10_opening": [
+5.52,
+1.73
+],
+"aits_ch10_playground": [
+5.52,
+1.551
+],
+"aits_ch10_sem_b4": [
+5.52,
+1.492
+],
+"aits_ch10_sem_b5": [
+5.52,
+1.551
+],
+"aits_ch10_ser_mase": [
+5.52,
+1.73
+],
+"aits_ch10_ser_wql": [
+5.52,
+1.73
+],
+"aits_ch10_series": [
+5.52,
+2.267
+],
+"aits_ch10_sizes": [
+5.52,
+1.641
+],
+"aits_ch10_tokens": [
+5.52,
+1.551
+],
+"aits_ch10_tsmixup": [
+5.52,
+1.551
+],
+"aits_ch11_cat_frontier": [
+5.52,
+2.088
+],
+"aits_ch11_cat_size": [
+5.52,
+1.551
+],
+"aits_ch11_cov_ablation": [
+5.52,
+1.551
+],
+"aits_ch11_cov_data": [
+5.52,
+1.551
+],
+"aits_ch11_cov_day": [
+5.52,
+1.492
+],
+"aits_ch11_cov_gain": [
+5.52,
+1.641
+],
+"aits_ch11_cpu_front": [
+5.52,
+1.85
+],
+"aits_ch11_epf_dm": [
+5.52,
+2.208
+],
+"aits_ch11_epf_mae": [
+5.52,
+1.551
+],
+"aits_ch11_ft": [
+5.52,
+1.79
+],
+"aits_ch11_scale": [
+5.52,
+1.909
+],
+"aits_ch11_sem_b1": [
+5.52,
+1.134
+],
+"aits_ch11_sem_b3": [
+5.52,
+1.73
+],
+"aits_ch11_ser": [
+5.52,
+1.969
+],
 "aits_ch1_baselines_dow": [
 5.52,
 1.492
@@ -546,5 +662,233 @@
 "aits_ch6_week": [
 5.52,
 1.492
+],
+"aits_ch7_bases": [
+5.52,
+1.492
+],
+"aits_ch7_ett_cost": [
+5.52,
+1.372
+],
+"aits_ch7_ett_data": [
+5.52,
+1.432
+],
+"aits_ch7_ett_scores": [
+5.52,
+1.432
+],
+"aits_ch7_ett_search": [
+5.52,
+1.372
+],
+"aits_ch7_load_scores": [
+5.52,
+1.432
+],
+"aits_ch7_load_stacks": [
+5.52,
+1.432
+],
+"aits_ch7_m4_decomp": [
+5.52,
+1.432
+],
+"aits_ch7_m4_ensemble": [
+5.52,
+1.432
+],
+"aits_ch7_m4_example": [
+5.52,
+1.492
+],
+"aits_ch7_m4_scores": [
+5.52,
+1.492
+],
+"aits_ch7_m4_stacks": [
+5.52,
+1.492
+],
+"aits_ch7_nhits_stacks": [
+5.52,
+1.432
+],
+"aits_ch7_pool": [
+5.52,
+1.432
+],
+"aits_ch7_sem_b3": [
+5.52,
+1.193
+],
+"aits_ch7_sem_b6": [
+5.52,
+1.074
+],
+"aits_ch7_tide_example": [
+5.52,
+1.432
+],
+"aits_ch7_tide_scores": [
+5.52,
+1.432
+],
+"aits_ch8_attn_map": [
+5.52,
+1.492
+],
+"aits_ch8_autocorr": [
+5.52,
+1.492
+],
+"aits_ch8_autoformer": [
+5.52,
+1.492
+],
+"aits_ch8_cost": [
+5.52,
+1.492
+],
+"aits_ch8_epf_data": [
+5.52,
+1.492
+],
+"aits_ch8_ett_all": [
+5.52,
+1.492
+],
+"aits_ch8_ett_data": [
+5.52,
+1.372
+],
+"aits_ch8_itrans_attn": [
+5.52,
+1.85
+],
+"aits_ch8_itrans_scores": [
+5.52,
+1.492
+],
+"aits_ch8_lookback": [
+5.52,
+1.492
+],
+"aits_ch8_patch_example": [
+5.52,
+1.492
+],
+"aits_ch8_patch_scores": [
+5.52,
+1.492
+],
+"aits_ch8_sem_b1": [
+5.52,
+1.253
+],
+"aits_ch8_sem_b4": [
+5.52,
+1.074
+],
+"aits_ch8_sem_b5": [
+5.52,
+1.074
+],
+"aits_ch8_tft_elec": [
+5.52,
+1.492
+],
+"aits_ch8_tft_epf_scores": [
+5.52,
+1.492
+],
+"aits_ch8_tft_fan": [
+5.52,
+1.492
+],
+"aits_ch8_tft_interp": [
+5.52,
+1.492
+],
+"aits_ch9_debate": [
+5.52,
+1.79
+],
+"aits_ch9_decomp": [
+5.52,
+1.79
+],
+"aits_ch9_droplast": [
+5.52,
+1.79
+],
+"aits_ch9_ett_all": [
+5.52,
+1.492
+],
+"aits_ch9_ett_data": [
+5.52,
+1.79
+],
+"aits_ch9_example": [
+5.52,
+1.79
+],
+"aits_ch9_fft": [
+5.52,
+1.79
+],
+"aits_ch9_lin_scores": [
+5.52,
+1.79
+],
+"aits_ch9_lookback": [
+5.52,
+1.79
+],
+"aits_ch9_ols": [
+5.52,
+1.79
+],
+"aits_ch9_revin": [
+5.52,
+1.79
+],
+"aits_ch9_seeds": [
+5.52,
+1.79
+],
+"aits_ch9_sem_b1": [
+5.52,
+1.79
+],
+"aits_ch9_sem_b2": [
+5.52,
+1.492
+],
+"aits_ch9_sem_b3": [
+5.52,
+1.85
+],
+"aits_ch9_sem_b5": [
+5.52,
+1.85
+],
+"aits_ch9_tnet_scores": [
+5.52,
+1.79
+],
+"aits_ch9_tsm_scores": [
+5.52,
+1.79
+],
+"aits_ch9_weather": [
+5.52,
+2.208
+],
+"aits_ch9_weights": [
+5.52,
+1.79
 ]
 }

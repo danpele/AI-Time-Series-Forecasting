@@ -36,8 +36,8 @@
         // Chapters (num) whose web lecture (web/chN.html) and interactive page (interactive/chN.html) are published:
         // site.js shows the "Web page" and "Interactive" buttons after the slides only for these. Add N when the page is
         // built and checked (latex/WEB_GUIDE.md, latex/INTERACTIVE_GUIDE.md), then bump the ?v= keys in index.html.
-        webReady: [1, 2, 3, 4, 5, 6],
-        interactiveReady: [1, 2, 3, 4, 5, 6],
+        webReady: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        interactiveReady: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 
         // ---------------------------------------------------------------
         // UI strings
@@ -218,31 +218,56 @@
                 id: 'basis-expansion', num: 7,
                 title: { en: 'Neural basis expansion and MLP forecasters: N-BEATS, N-HiTS and TiDE' },
                 topics: { en: ['Residual stacking and interpretable trend and seasonality bases', 'Multi-rate sampling and hierarchical interpolation; dense encoders (TiDE)'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar7_neural_basis_expansion_nbeats_nhits_tide.pdf'),
+                        nb('notebooks/EN/chapter7_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter7_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_07')]
+                }
             },
             {
                 id: 'transformers', num: 8,
                 title: { en: 'Attention and Transformers for forecasting' },
                 topics: { en: ['Attention refresher; Informer and Autoformer', 'TFT: variable selection, quantile output and interpretability', 'PatchTST (patching, channel independence) and iTransformer'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter8_attention_transformers_forecasting.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar8_attention_transformers_forecasting.pdf'),
+                        nb('notebooks/EN/chapter8_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter8_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_08')]
+                }
             },
             {
                 id: 'linear-debate', num: 9,
                 title: { en: 'Simple beats complex? Linear and mixer models and the long-horizon benchmark debate' },
                 topics: { en: ['DLinear and NLinear, TSMixer, TimesNet', 'Benchmark pathologies: ETT and Weather, normalisation, the drop-last bug, the look-back window; reproducibility'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar9_linear_mixer_models_benchmark_debate.pdf'),
+                        nb('notebooks/EN/chapter9_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter9_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_09')]
+                }
             },
             {
                 id: 'tsfm-1', num: 10,
                 title: { en: 'Time series foundation models I: pretraining, tokenisation and zero-shot forecasting' },
                 topics: { en: ['From NLP to time series; pretraining corpora and synthetic data (KernelSynth)', 'Scaling and quantisation tokens (Chronos), patches and decoder-only design (TimesFM), any-variate attention (Moirai); Lag-Llama, TimeGPT, MOMENT, TTM', 'The zero-shot protocol; the same zero-shot forecast in the browser (TSFM.ai playground) and in Python'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar10_foundation_models_pretraining_zero_shot.pdf'),
+                        nb('notebooks/EN/chapter10_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter10_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_10')]
+                }
             },
             {
                 id: 'tsfm-2', num: 11,
                 title: { en: 'Time series foundation models II: the 2026 generation (multivariate, covariates, scaling, fine-tuning)' },
                 topics: { en: ['Native multivariate and covariate models: TimesFM-3, Chronos-2, Chronos-3, TiRex-2, t0-gamma', 'Scaling (Toto 2.0, Timer-S1, Sundial, Time-MoE) and small, fast models (Timestral, TimeH2O, Moirai 2.0); tabular foundation models for time series (TabPFN-TS, TabICLv2)', 'Fine-tuning and zero-shot use, LoRA, in-context fine-tuning; licences, cost and latency', 'Model catalogues: licence, size, inference cost and accuracy of the pretrained models of fev-bench; scaling inside a model family'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter11_foundation_models_2026_generation.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar11_foundation_models_2026_generation.pdf'),
+                        nb('notebooks/EN/chapter11_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter11_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_11')]
+                }
             },
             {
                 id: 'llm-ts', num: 12,

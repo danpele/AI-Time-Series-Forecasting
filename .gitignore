@@ -93,6 +93,11 @@ charts/aits_ch1_sem_b2.*
 # Chapter 4: answer charts of the [Proposed] seminar tasks B2 and B4 (instructor version only)
 charts/aits_ch4_sem_b2.*
 charts/aits_ch4_sem_b4.*
+# Chapter 7: answer chart of the [Proposed] seminar task B6 (instructor version only)
+charts/aits_ch7_sem_b6.*
+# Chapter 9: answer charts of the [Proposed] seminar tasks B2 and B5 (instructor version only)
+charts/aits_ch9_sem_b2.*
+charts/aits_ch9_sem_b5.*
 
 # Seminar sources contain the instructor-only solutions of the [Proposed] tasks: kept local (only the student PDFs are public)
 EN/Seminars/seminar*.tex
@@ -152,3 +157,6 @@ charts/aits_ch2_sem_b6.*
 
 # Chapter 5: cached forecasts and thresholds (derived from the Romanian price, downloaded at run time)
 Quantlets/Ch_05/_cache/
+
+# Chapter 11: fine-tuned Chronos-2 checkpoints (about 0.5 GB; the forecasts they produced are in cache/ft_*.npz)
+Quantlets/Ch_11/cache/ft_*/

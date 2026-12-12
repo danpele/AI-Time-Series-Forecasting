@@ -73,3 +73,58 @@ Reused: ch4_scada.jpg (Chapter 4), ch1_pylon_predelus.jpg (Chapter 1).
 | ch6_amazon.jpg | https://commons.wikimedia.org/wiki/File:Amazon_Fulfillment_Center_MSP1_(48609899896).jpg | Tony Webster (2019) | CC BY 2.0 |
 
 Reused: ch1_pylon_predelus.jpg (Chapter 1), ch2_walmart.jpg (Chapter 2).
+
+## Chapter 7 (licences checked with the Wikimedia Commons API, 11 December 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch7_transformer.jpg | https://commons.wikimedia.org/wiki/File:Substation_Power_Transformer_1.jpg | Yoshieslunchbox (2024) | CC BY-SA 4.0 |
+| ch7_substation_gadalin.jpg | https://commons.wikimedia.org/wiki/File:GadalinCJ_(6).JPG | Țetcu Mircea Rareș (2012) | CC BY-SA 3.0 |
+| ch7_fourier.jpg | https://commons.wikimedia.org/wiki/File:Joseph_Fourier.jpg | A. F. B. Geille after J.-L. Boilly (c. 1823) | Public domain |
+| ch7_weierstrass.jpg | https://commons.wikimedia.org/wiki/File:Karl_Weierstrass_2.jpg | Conrad Fehr (1895) | Public domain |
+| ch7_cmu_gates.jpg | https://commons.wikimedia.org/wiki/File:Carnegie_Mellon_University_Gates_Hillman_Complex_west_side.jpg | Dllu (2015) | CC BY-SA 4.0 |
+
+Reused: ch6_bengio.jpg (Chapter 6).
+
+## Chapter 8 (licences checked with the Wikimedia Commons API, 11 December 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch8_transformer_figure.png | https://commons.wikimedia.org/wiki/File:Attention_Is_All_You_Need_-_Encoder-decoder_Architecture.png | Google (figure of Vaswani et al. 2017) | CC BY-SA 4.0 |
+| ch8_gomez.jpg | https://commons.wikimedia.org/wiki/File:Aidan_Gomez_at_%22ALL_IN%22_2025_03.jpg | Gabriel Hutchinson (2025) | CC BY-SA 4.0 |
+| ch8_tsinghua.jpg | https://commons.wikimedia.org/wiki/File:West_school_gate_of_Tsinghua_University,_2011042202.jpg | Huangdan2060 (2011) | CC0 |
+| ch8_ibm_watson.jpg | https://commons.wikimedia.org/wiki/File:IBM_Thomas_J_Watson_Research_Laboratory_and_grounds.jpg | Chris Samuel (2010) | CC BY 2.0 |
+| ch8_doel.jpg | https://commons.wikimedia.org/wiki/File:Doel_Nuclear_Power_Station_(2016).jpg | Tadmouri (2016) | CC BY-SA 4.0 |
+
+Reused: ch6_bengio.jpg (Chapter 6), ch7_transformer.jpg (Chapter 7).
+
+## Chapter 9 (licences checked with the Wikimedia Commons API, 12 December 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch9_cuhk.jpg | https://commons.wikimedia.org/wiki/File:Chinese_University_of_Hong_Kong_%E9%A6%99%E6%B8%AF%E4%B8%AD%E6%96%87%E5%A4%A7%E5%AD%B8.JPG | Citobun (2013) | CC BY-SA 3.0 |
+| ch9_google.jpg | https://commons.wikimedia.org/wiki/File:Google%C2%B4s_Gradient_Canopy,_Mountain_View,_California_04.jpg | GualdimG (2025) | CC BY-SA 4.0 |
+| ch9_mpi_jena.jpg | https://commons.wikimedia.org/wiki/File:Max-Planck-Institut_f%C3%BCr_Biogeochemie_in_Jena.jpg | CPhilipp (2020) | CC BY-SA 4.0 |
+
+Reused: ch7_fourier.jpg, ch7_transformer.jpg (Chapter 7), ch8_tsinghua.jpg (Chapter 8).
+
+## Chapter 10 (licences checked with the Wikimedia Commons API, 12 December 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch10_shannon.jpg | https://commons.wikimedia.org/wiki/File:Claude_Shannon_1958_MIT_portrait_cropped.jpg | MIT Photo Service (1958) | Public domain |
+| ch10_datacentre.jpg | https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg | BalticServers.com (2013) | CC BY-SA 3.0 |
+| ch10_amazon.jpg | https://commons.wikimedia.org/wiki/File:Amazon_Spheres_from_6th_Avenue,_April_2020.jpg | SounderBruce (2020) | CC BY-SA 4.0 |
+| ch10_salesforce.jpg | https://commons.wikimedia.org/wiki/File:View_of_Salesforce_Tower_(San_Francisco)_July_2022.jpg | Benoît Prieur (2022) | CC0 |
+| ch10_mila.jpg | https://commons.wikimedia.org/wiki/File:Universit%C3%A9_de_Montr%C3%A9al,_Pavillon_Roger-Gaudry.JPG | Laurent Bélanger (2015) | CC BY-SA 4.0 |
+
+Reused: ch9_google.jpg (Chapter 9).
+
+## Chapter 11 (licences checked with the Wikimedia Commons API, 12 December 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch11_stevenson.jpg | https://commons.wikimedia.org/wiki/File:Stevenson_screen_exterior.JPG | not stated on Commons (2005) | Public domain |
+| ch11_jku.jpg | https://commons.wikimedia.org/wiki/File:Science_Park_4,_Johannes_Kepler_University_Linz_-_JKU.jpg | Thomas Nordwest (2025) | CC BY 4.0 |
+
+Reused: ch10_datacentre.jpg, ch10_amazon.jpg (Chapter 10), ch9_google.jpg (Chapter 9).
