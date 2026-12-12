@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch8_attention'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Scaled dot-product attention of Vaswani et al. (2017) worked by hand on three tokens, with and without a causal mask; the number of attention scores per layer and head against the look-back window for time-step tokens, patches of length 16 with stride 8 (PatchTST), variate tokens (iTransformer) and the ProbSparse attention of Informer; the quantile loss of one forecast.'
+
+Keywords: 'attention, Transformer, softmax, causal mask, patching, computational cost, quantile loss'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'Formulas only (no data)'
+
+Output: 'aits_ch8_cost.pdf'

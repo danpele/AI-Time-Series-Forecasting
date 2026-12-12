@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch8_itransformer'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of iTransformer (Liu et al. 2024) on ETTh1 and ETTm2 with the settings of the official scripts: look-back 96, one token per variate and four calendar tokens, two layers; test MSE and MAE against Table 10 of the paper; the mean attention between the variates of ETTh1.'
+
+Keywords: 'iTransformer, inverted Transformer, variate tokens, multivariate forecasting, ETTh1, ETTm2'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch8_itrans_scores.pdf, aits_ch8_itrans_attn.pdf'

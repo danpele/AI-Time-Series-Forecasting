@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch8_benchmark'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'PatchTST, iTransformer and Autoformer of this chapter with N-BEATS and N-HiTS of Chapter 7 on the ETT benchmark (same splits and test windows): test MSE by horizon, Diebold-Mariano tests of PatchTST against iTransformer on the window losses with HAC variance and the HLN correction, weights and training time.'
+
+Keywords: 'Transformer, benchmark, ETT, Diebold-Mariano test, PatchTST, iTransformer, N-HiTS'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch8_ett_all.pdf'

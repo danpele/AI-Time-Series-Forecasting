@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch8_tft'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Temporal Fusion Transformer (Lim et al. 2021): replication on the UCI electricity data with the settings of Table 1 (look-back 168, horizon 24, state 160, 4 heads), P50 and P90 q-Risk against Table 2 and against DeepAR, LightGBM and the seasonal naive forecast of Chapter 6; day-ahead prices of France and Belgium (Lago et al. 2021) with the French generation and load forecasts as known inputs, quantiles 0.1, 0.5 and 0.9, MAE and Diebold-Mariano tests against LEAR and the naive benchmark for 2015 and 2016, coverage of the intervals, variable selection weights and attention by lag.'
+
+Keywords: 'Temporal Fusion Transformer, quantile forecasts, electricity prices, variable selection, interpretable attention, q-Risk, LEAR'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'ElectricityLoadDiagrams20112014 (Trindade 2015, UCI Machine Learning Repository), hourly consumption of 370 customers in 2014 (saved once in data/electricity of the AITS repository); Day-ahead prices of France and Belgium with the French generation and load forecasts, 2011 to 2016, open benchmark of Lago, Marcjasz, De Schutter and Weron (2021), with the LEAR and naive forecasts (saved once in data/electricity/epf_lago of the AITS repository)'
+
+Output: 'aits_ch8_epf_data.pdf, aits_ch8_tft_epf_scores.pdf, aits_ch8_tft_fan.pdf, aits_ch8_tft_interp.pdf, aits_ch8_tft_elec.pdf'

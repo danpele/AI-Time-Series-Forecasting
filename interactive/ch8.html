@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 8 · Attention and Transformers for forecasting</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch8.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch8_data.js?v=20261114a", "ch8_text.js?v=20261114a", "common.js?v=20261114a"], "ch8.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 8 · Attention and Transformers for forecasting</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch8.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_08" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same network outputs. ETTh1 and ETTm2 are the hourly and the 15-minute electricity transformer temperature data; PatchTST is the patch time-series Transformer, iTransformer the inverted Transformer and TFT the Temporal Fusion Transformer; LEAR is the lasso-estimated autoregression of the price benchmark. The ▶ button moves one parameter of the figure step by step: the channel, the query patch, the look-back window, the end of the input window, the horizon, the number of test days scored, the largest lag shown, the year, the hours of the day scored, the week, the query token or the forecast horizon of a Diebold–Mariano test.</p>
+<p class="toc"><a href="#s-data_used_in_this_chapter">Data used in this chapter</a> · <a href="#s-attention_and_the_transformer_a_refreshe">Attention and the Transformer: a refresher</a> · <a href="#s-informer_and_autoformer_attention_for_lo">Informer and Autoformer: attention for long sequences</a> · <a href="#s-case_study_tft_on_the_electricity_data">Case study: TFT on the electricity data</a> · <a href="#s-case_study_tft_with_covariates_on_day_ah">Case study: TFT with covariates on day-ahead prices</a> · <a href="#s-patchtst_patches_and_channel_independenc">PatchTST: patches and channel independence</a> · <a href="#s-itransformer_attention_across_variates">iTransformer: attention across variates</a> · <a href="#s-case_study_the_transformers_on_the_ett_b">Case study: the Transformers on the ETT benchmark</a></p>
+<h2 class="sec" id="s-data_used_in_this_chapter">Data used in this chapter</h2>
+<section class="blk" id="ett_data">
+  <h3>The ETT data and the splits</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch8_ett_data.jpg" alt="Slide 9: The ETT data and the splits" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ed-c">Channel</label><select id="ed-c"><option value="0">HUFL (high useful load)</option><option value="1">HULL (high useless load)</option><option value="2">MUFL (middle useful load)</option><option value="3">MULL (middle useless load)</option><option value="4">LUFL (low useful load)</option><option value="5">LULL (low useless load)</option><option value="6" selected>OT (oil temperature)</option></select></div><button class="btn play" id="ed-play" type="button"></button></div><div class="charts "><div class="chart" id="ed-a"></div><div class="chart" id="ed-b"></div></div><ul class="out" id="ed-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> The models are trained on July 2016 to June 2017 and tested on late October 2017 to February 2018. How do the oil temperatures of the two periods compare?</div>
+  <details><summary>Answer</summary><p>The test period is colder. On ETTh1 the mean oil temperature (OT) is 17.1 degrees in the training split and 4.8 in the test split; on ETTm2 26.9 and 14.4. The channels are standardised with the training moments only, so the test inputs lie in the lower part of the training range. The splits have 8,640, 2,880 and 2,880 hours (ETTh1) and 34,560, 11,520 and 11,520 quarter-hours (ETTm2); every score of the chapter describes autumn and winter of one transformer.</p></details>
+</section><h2 class="sec" id="s-attention_and_the_transformer_a_refreshe">Attention and the Transformer: a refresher</h2>
+<section class="blk" id="attn_map">
+  <h3>What a forecasting Transformer attends to</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=11" target="_blank" rel="noopener"><img src="slides/aits_ch8_attn_map.jpg" alt="Slide 10: What a forecasting Transformer attends to" loading="lazy"></a>
+      <figcaption>Slide 10</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="am-q">Query patch (row): <b id="am-q-v"></b></label><input type="range" id="am-q" min="1" max="42" step="1" value="42"></div><div class="ctl"><label for="am-m">Attention map</label><select id="am-m"><option value="0" selected>Mean over 512 test windows</option></select></div><button class="btn play" id="am-play" type="button"></button></div><div class="charts "><div class="chart" id="am-a"></div><div class="chart" id="am-b"></div></div><ul class="out" id="am-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the mean attention map of PatchTST pick out the patch one day earlier?</div>
+  <details><summary>Answer</summary><p>No. The mean map is close to uniform: its largest cell is 3.6%, against 2.4% for uniform weights over 42 patches. The mean weight at a distance of 3 patches (24 hours) is 1.8%, at the next patch 1.5% and on the patch itself 1.3%; no daily cycle appears. The first patch receives 2.8% of the attention and the last, which ends at the forecast origin, 2.7%. The map is a mean over 512 test windows of the oil temperature channel in the last layer; single windows and single heads are sharper, and averaging them flattens the map.</p></details>
+</section>
+<section class="blk" id="cost">
+  <h3>Cost of attention against the look-back window</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=25" target="_blank" rel="noopener"><img src="slides/aits_ch8_cost.jpg" alt="Slide 24: Cost of attention against the look-back window" loading="lazy"></a>
+      <figcaption>Slide 24</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="co-l">Look-back window L: <b id="co-l-v"></b></label><input type="range" id="co-l" min="96" max="1440" step="16" value="336"></div><div class="ctl"><label for="co-p">Patch length P</label><select id="co-p"><option value="8">8</option><option value="12">12</option><option value="16" selected>16</option><option value="24">24</option><option value="32">32</option><option value="64">64</option></select></div><div class="ctl"><label for="co-s">Stride S</label><select id="co-s"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select></div><button class="btn play" id="co-play" type="button"></button></div><div class="charts "><div class="chart" id="co-c"></div></div><ul class="out" id="co-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How many attention scores per layer and head does PatchTST compute at L = 336, against time-step tokens?</div>
+  <details><summary>Answer</summary><p>N = ⌊(L − P)/S⌋ + 2 = ⌊(336 − 16)/8⌋ + 2 = 42 patches, so 1,764 scores against L² = 112,896: 64 times fewer. The variate tokens of iTransformer on ETTh1 give 11 tokens and 121 scores, whatever the look-back. ProbSparse attention of Informer keeps about 5⌈ln L⌉ L = 10,080 scores at L = 336, a cut against L² but still more than the patches.</p></details>
+</section><h2 class="sec" id="s-informer_and_autoformer_attention_for_lo">Informer and Autoformer: attention for long sequences</h2>
+<section class="blk" id="autocorr">
+  <h3>Decomposition and auto-correlation of one window</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=36" target="_blank" rel="noopener"><img src="slides/aits_ch8_autocorr.jpg" alt="Slide 35: Decomposition and auto-correlation of one window" loading="lazy"></a>
+      <figcaption>Slide 35</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ac-s">End of the 96-hour input window: <b id="ac-s-v"></b></label><input type="range" id="ac-s" min="11520" max="14400" step="1" value="13020"></div><button class="btn play" id="ac-play" type="button"></button></div><div class="charts "><div class="chart" id="ac-a"></div><div class="chart" id="ac-b"></div></div><ul class="out" id="ac-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which lags does the auto-correlation mechanism aggregate in this window, and is the daily lag among them?</div>
+  <details><summary>Answer</summary><p>With c = 1 and L = 96 it keeps k = ⌊ln 96⌋ = 4 lags: 0 (R = 1.000), 1 (R = 0.789), 2 (R = 0.633), 95 (R = 0.789). The daily lag is not among them, although R(24) = 0.61 and R(12) = −0.53 show the daily cycle in the seasonal part. The correlation is circular, R(τ) = R(96 − τ), so lag 95 repeats lag 1 and the short lags dominate the ranking; the aggregation by lags helps only when the period dominates the short lags.</p></details>
+</section>
+<section class="blk" id="autoformer">
+  <h3>Autoformer on ETTm2: replicated and published</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=40" target="_blank" rel="noopener"><img src="slides/aits_ch8_autoformer.jpg" alt="Slide 39: Autoformer on ETTm2: replicated and published" loading="lazy"></a>
+      <figcaption>Slide 39</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="af-m">Measure</label><select id="af-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="af-h">Horizon (right)</label><select id="af-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><button class="btn play" id="af-play" type="button"></button></div><div class="charts "><div class="chart" id="af-a"></div><div class="chart" id="af-b"></div></div><ul class="out" id="af-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does Autoformer reproduce Table 1 of Wu et al. (2021) on ETTm2?</div>
+  <details><summary>Answer</summary><p>Test MSE (mean squared error): 0.241 at 96, 0.282 at 192, 0.340 at 336, 0.424 at 720 against 0.255, 0.281, 0.339, 0.422 reported. Informer, as reported in the same table, has 0.365, 0.533, 1.363, 3.379. Epochs run before early stopping: 4, 4, 4, 5.</p></details>
+</section><h2 class="sec" id="s-case_study_tft_on_the_electricity_data">Case study: TFT on the electricity data</h2>
+<section class="blk" id="tft_elec">
+  <h3>TFT on the electricity data: q-Risk</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=58" target="_blank" rel="noopener"><img src="slides/aits_ch8_tft_elec.jpg" alt="Slide 57: TFT on the electricity data: q-Risk" loading="lazy"></a>
+      <figcaption>Slide 57</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="te-d">Test days scored: <b id="te-d-v"></b></label><input type="range" id="te-d" min="1" max="7" step="1" value="7"></div><div class="ctl"><label for="te-o">Forecast origins</label><select id="te-o"><option value="h" selected>Every hourly origin of the test week</option><option value="d">Daily origins at 00:00, models of Chapter 6</option></select></div><button class="btn play" id="te-play" type="button"></button></div><div class="charts "><div class="chart" id="te-a"></div><div class="chart" id="te-b"></div></div><ul class="out" id="te-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is the TFT of this chapter as accurate as the published TFT on the test week?</div>
+  <details><summary>Answer</summary><p>Not quite: P50 q-Risk 0.059 and P90 q-Risk 0.029, against 0.055 and 0.027 reported by Lim et al. (2021, Table 2), and 0.075 and 0.040 reported for DeepAR. The 0.1 to 0.9 interval covers 76.5% of the hours (nominal 80%). Training ran 6 epochs and kept the weights of epoch 1, against up to 100 epochs and a random search in the paper. On the 7 daily origins of Chapter 6, P50 (and P90) q-Risk: TFT 0.064 (0.030); DeepAR (Chapter 6) 0.074 (0.035); LightGBM (Chapter 6) 0.062; Seasonal naive (168) 0.091.</p></details>
+</section><h2 class="sec" id="s-case_study_tft_with_covariates_on_day_ah">Case study: TFT with covariates on day-ahead prices</h2>
+<section class="blk" id="epf_data">
+  <h3>Day-ahead prices of France and Belgium</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=62" target="_blank" rel="noopener"><img src="slides/aits_ch8_epf_data.jpg" alt="Slide 61: Day-ahead prices of France and Belgium" loading="lazy"></a>
+      <figcaption>Slide 61</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ep-s">Daily statistic</label><select id="ep-s"><option value="0" selected>Daily mean</option><option value="1">Daily maximum</option><option value="2">Daily minimum</option></select></div><div class="ctl"><label for="ep-y">Years</label><select id="ep-y"><option value="all" selected>2011 to 2016</option></select></div><button class="btn play" id="ep-play" type="button"></button></div><div class="charts "><div class="chart" id="ep-c"></div></div><ul class="out" id="ep-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How strongly are the French and Belgian prices coupled, and which inputs are known on the day before?</div>
+  <details><summary>Answer</summary><p>The hourly prices of the two markets have correlation 0.60 over 9 January 2011 to 31 December 2016. Spikes go both ways: the highest hour is 1,938.5 EUR/MWh in France and 2,999.0 in Belgium (28 March 2011), the lowest −200 in both. The French load forecast has correlation 0.49 with the French price and the French generation forecast 0.41; both are published before the auction and are known future inputs of the TFT. No Belgian covariate is in the benchmark.</p></details>
+</section>
+<section class="blk" id="tft_epf_scores">
+  <h3>TFT, LEAR and the naive forecast by year</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=66" target="_blank" rel="noopener"><img src="slides/aits_ch8_tft_epf_scores.jpg" alt="Slide 65: TFT, LEAR and the naive forecast by year" loading="lazy"></a>
+      <figcaption>Slide 65</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="eps-m">Measure</label><select id="eps-m"><option value="0" selected>MAE (mean absolute error)</option><option value="1">RMSE (root mean squared error)</option></select></div><div class="ctl"><label for="eps-h">Hours of the day scored</label><select id="eps-h"><option value="0" selected>All 24 hours</option><option value="1">Hours 0 to 5</option><option value="2">Hours 6 to 11</option><option value="3">Hours 12 to 17</option><option value="4">Hours 18 to 23</option></select></div><button class="btn play" id="eps-play" type="button"></button></div><div class="charts "><div class="chart" id="eps-a"></div><div class="chart" id="eps-b"></div></div><ul class="out" id="eps-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is the TFT with covariates more accurate than LEAR on the two test years?</div>
+  <details><summary>Answer</summary><p>No, in neither market. France: MAE TFT 4.92, LEAR 3.99, naive 5.97 EUR/MWh, Diebold–Mariano test against LEAR t = 11.57, p < 0.001; Belgium: MAE TFT 6.67, LEAR 6.27, naive 8.20 EUR/MWh, Diebold–Mariano test against LEAR t = 3.93, p < 0.001. The loss of a day is the sum of its 24 absolute errors, over 731 test days; a negative t means a smaller loss of the TFT. LEAR is re-estimated every day, the TFT once a year.</p></details>
+</section>
+<section class="blk" id="tft_fan">
+  <h3>Quantile forecasts for one week of Belgian prices</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=69" target="_blank" rel="noopener"><img src="slides/aits_ch8_tft_fan.jpg" alt="Slide 68: Quantile forecasts for one week of Belgian prices" loading="lazy"></a>
+      <figcaption>Slide 68</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tf-m">Market</label><select id="tf-m"><option value="BE" selected>Belgium</option><option value="FR">France</option></select></div><div class="ctl"><label for="tf-w">First day of the week: <b id="tf-w-v"></b></label><input type="range" id="tf-w" min="0" max="724" step="1" value="683"></div><button class="btn play" id="tf-play" type="button"></button></div><div class="charts "><div class="chart" id="tf-c"></div></div><ul class="out" id="tf-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How often do the Belgian prices fall inside the 0.1 to 0.9 quantiles of the TFT?</div>
+  <details><summary>Answer</summary><p>Over both test years 78.2% of the hours in Belgium and 81.1% in France, for a nominal 80%; the mean width is 17.8 and 15.6 EUR/MWh. In Belgium 10.3%, 53.4% and 88.6% of the prices lie below the 0.1, 0.5 and 0.9 quantiles. In the week from 14 November 2016 the coverage is 67.9%, the MAE of the median 15.36 and of LEAR 12.47 EUR/MWh. Coverage over all hours is marginal: it says nothing about the hours with spikes.</p></details>
+</section>
+<section class="blk" id="tft_interp">
+  <h3>Which inputs and lags the TFT uses</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=72" target="_blank" rel="noopener"><img src="slides/aits_ch8_tft_interp.jpg" alt="Slide 71: Which inputs and lags the TFT uses" loading="lazy"></a>
+      <figcaption>Slide 71</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ti-f">Fit (prices)</label><select id="ti-f"><option value="mean" selected>Mean of the 2015 and 2016 fits</option><option value="2015">Fit for 2015</option><option value="2016">Fit for 2016</option></select></div><div class="ctl"><label for="ti-l">Largest lag shown (hours): <b id="ti-l-v"></b></label><input type="range" id="ti-l" min="24" max="168" step="24" value="168"></div><button class="btn play" id="ti-play" type="button"></button></div><div class="charts "><div class="chart" id="ti-a"></div><div class="chart" id="ti-b"></div></div><ul class="out" id="ti-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which past input does the TFT weight most on the prices, and at which lags does it attend?</div>
+  <details><summary>Answer</summary><p>Price, with a mean selection weight of 40.1%; among the known future inputs generation forecast with 30.0%. Attention by lag on the prices: 24 hours 1.30%, 168 hours 1.37%, mean over lags 0.54%; the largest weights at lags 168, 167, 24, 25, 23 hours. On the electricity data: 24 hours 29.39%, 168 hours 13.18%. The weights rank inputs inside one fitted model; they are not causal effects.</p></details>
+</section><h2 class="sec" id="s-patchtst_patches_and_channel_independenc">PatchTST: patches and channel independence</h2>
+<section class="blk" id="patch_scores">
+  <h3>PatchTST on ETTh1 and ETTm2: replicated and published</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=82" target="_blank" rel="noopener"><img src="slides/aits_ch8_patch_scores.jpg" alt="Slide 81: PatchTST on ETTh1 and ETTm2: replicated and published" loading="lazy"></a>
+      <figcaption>Slide 81</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ps-m">Measure</label><select id="ps-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="ps-h">Horizon (bottom)</label><select id="ps-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><button class="btn play" id="ps-play" type="button"></button></div><div class="charts "><div class="chart" id="ps-a"></div><div class="chart" id="ps-b"></div><div class="chart" id="ps-c"></div></div><ul class="out" id="ps-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does PatchTST reproduce Table 3 of Nie et al. (2023)?</div>
+  <details><summary>Answer</summary><p>Test MSE on ETTh1: 0.378 at 96, 0.413 at 192, 0.443 at 336, 0.455 at 720 (reported: 0.375, 0.414, 0.431, 0.449); on ETTm2: 0.169 at 96, 0.225 at 192, 0.276 at 336, 0.365 at 720 (reported: 0.165, 0.220, 0.278, 0.367). Mean relative gap in MSE: 1.2% on ETTh1 and 0.9% on ETTm2, with one seed.</p></details>
+</section>
+<section class="blk" id="patch_example">
+  <h3>A PatchTST forecast of the oil temperature</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=85" target="_blank" rel="noopener"><img src="slides/aits_ch8_patch_example.jpg" alt="Slide 84: A PatchTST forecast of the oil temperature" loading="lazy"></a>
+      <figcaption>Slide 84</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="px-h">Horizon</label><select id="px-h"><option value="96">H = 96</option><option value="192">H = 192</option><option value="336" selected>H = 336</option><option value="720">H = 720</option></select></div><div class="ctl"><label for="px-c">Channel</label><select id="px-c"><option value="0">HUFL (high useful load)</option><option value="1">HULL (high useless load)</option><option value="2">MUFL (middle useful load)</option><option value="3">MULL (middle useless load)</option><option value="4">LUFL (low useful load)</option><option value="5">LULL (low useless load)</option><option value="6" selected>OT (oil temperature)</option></select></div><button class="btn play" id="px-play" type="button"></button></div><div class="charts "><div class="chart" id="px-a"></div></div><ul class="out" id="px-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does one forecast window show how accurate PatchTST is?</div>
+  <details><summary>Answer</summary><p>No. On the window from 21 December 2017 the MAE of PatchTST is 5.89 degrees; the scores of the tables average all test windows. Errors grow with the lead time: at H = 720 the MSE is 0.171 over the first 96 steps and 0.498 over the last 96.</p></details>
+</section>
+<section class="blk" id="lookback">
+  <h3>Longer look-back windows</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=87" target="_blank" rel="noopener"><img src="slides/aits_ch8_lookback.jpg" alt="Slide 86: Longer look-back windows" loading="lazy"></a>
+      <figcaption>Slide 86</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lb-m">Measure</label><select id="lb-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="lb-l">Look-back (right)</label><select id="lb-l"><option value="96" selected>L = 96</option></select></div><button class="btn play" id="lb-play" type="button"></button></div><div class="charts "><div class="chart" id="lb-a"></div><div class="chart" id="lb-b"></div></div><ul class="out" id="lb-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does a longer look-back window lower the test MSE of both models?</div>
+  <details><summary>Answer</summary><p>Only for PatchTST: L = 96: 0.394, L = 192: 0.384, L = 336: 0.378, L = 720: 0.376. iTransformer gains nothing beyond L = 96: L = 96: 0.391, L = 192: 0.391, L = 336: 0.405, L = 720: 0.395 (ETTh1, H = 96). At L = 96 the two models are not separated: Diebold–Mariano t = 0.48, p = 0.629. In the ablation of Table 10 of Nie et al. (2023), mixing the channels raises the MSE from 0.378 to 0.421 with patches and from 0.370 to 0.458 with time steps; time steps against patches, 0.370 against 0.378, is not significant (t = −1.76, p = 0.078). Patches cut the training time from 92 to 6 minutes.</p></details>
+</section><h2 class="sec" id="s-itransformer_attention_across_variates">iTransformer: attention across variates</h2>
+<section class="blk" id="itrans_scores">
+  <h3>iTransformer on ETTh1 and ETTm2: replicated and published</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=96" target="_blank" rel="noopener"><img src="slides/aits_ch8_itrans_scores.jpg" alt="Slide 95: iTransformer on ETTh1 and ETTm2: replicated and published" loading="lazy"></a>
+      <figcaption>Slide 95</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="is-m">Measure</label><select id="is-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="is-h">Horizon (bottom)</label><select id="is-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><button class="btn play" id="is-play" type="button"></button></div><div class="charts "><div class="chart" id="is-a"></div><div class="chart" id="is-b"></div><div class="chart" id="is-c"></div></div><ul class="out" id="is-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does iTransformer reproduce Table 10 of Liu et al. (2024)?</div>
+  <details><summary>Answer</summary><p>Test MSE on ETTh1: 0.391 at 96, 0.448 at 192, 0.492 at 336, 0.517 at 720 (reported: 0.386, 0.441, 0.487, 0.503); on ETTm2: 0.185 at 96, 0.251 at 192, 0.314 at 336, 0.412 at 720 (reported: 0.180, 0.250, 0.311, 0.412). Mean relative gap in MSE: 1.7% and 1.0%.</p></details>
+</section>
+<section class="blk" id="itrans_attn">
+  <h3>Attention between the variates of ETTh1</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=98" target="_blank" rel="noopener"><img src="slides/aits_ch8_itrans_attn.jpg" alt="Slide 97: Attention between the variates of ETTh1" loading="lazy"></a>
+      <figcaption>Slide 97</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ia-d">Data set</label><select id="ia-d"><option value="ETTh1" selected>ETTh1</option><option value="ETTm2">ETTm2</option></select></div><div class="ctl"><label for="ia-h">Horizon</label><select id="ia-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><div class="ctl"><label for="ia-q">Query token (row)</label><select id="ia-q"><option value="6" selected>OT</option></select></div><button class="btn play" id="ia-play" type="button"></button></div><div class="charts "><div class="chart" id="ia-a"></div><div class="chart" id="ia-b"></div></div><ul class="out" id="ia-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which token does the oil temperature attend to most?</div>
+  <details><summary>Answer</summary><p>OT itself, with 32.0% of the row; next hour with 19.6%, against 9.1% for uniform weights over 11 tokens. The measured channels give 21.6% of their attention to the 4 calendar tokens. The map shows which channels the model combines, not why, and not a causal link.</p></details>
+</section><h2 class="sec" id="s-case_study_the_transformers_on_the_ett_b">Case study: the Transformers on the ETT benchmark</h2>
+<section class="blk" id="ett_all">
+  <h3>All models on the ETT benchmark</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=101" target="_blank" rel="noopener"><img src="slides/aits_ch8_ett_all.jpg" alt="Slide 100: All models on the ETT benchmark" loading="lazy"></a>
+      <figcaption>Slide 100</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ea-m">Measure</label><select id="ea-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="ea-h">Horizon of the test</label><select id="ea-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><div class="ctl"><label for="ea-p">Diebold–Mariano test</label><select id="ea-p"><option value="0" selected>PatchTST against iTransformer</option><option value="1">PatchTST against Autoformer</option><option value="2">iTransformer against Autoformer</option></select></div><button class="btn play" id="ea-play" type="button"></button></div><div class="charts "><div class="chart" id="ea-a"></div><div class="chart" id="ea-b"></div></div><ul class="out" id="ea-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is PatchTST more accurate than iTransformer at every horizon?</div>
+  <details><summary>Answer</summary><p>At 7 of the 8 pairs of data set and horizon, yes. Diebold–Mariano test on the squared error of every test window (HAC variance with H − 1 lags, Harvey–Leybourne–Newbold correction): ETTh1, H = 96: t = −0.97, p = 0.331; ETTh1, H = 192: t = −2.26, p = 0.024; ETTh1, H = 336: t = −2.47, p = 0.014; ETTh1, H = 720: t = −3.42, p < 0.001; ETTm2, H = 96: t = −2.93, p = 0.003; ETTm2, H = 192: t = −2.72, p = 0.007; ETTm2, H = 336: t = −2.33, p = 0.020; ETTm2, H = 720: t = −2.94, p = 0.003. A negative t means a smaller loss of PatchTST. Not separated from noise by this test: ETTh1 at H = 96. The test windows overlap, so the losses are strongly autocorrelated; the HAC variance accounts for it.</p></details>
+</section>
+<p class="src foot">Data: ETTh1 and ETTm2, Zhou et al. (2021); day-ahead prices of France and Belgium with the French generation and load forecasts, Lago et al. (2021); UCI electricity load diagrams, 370 customers. Published values: Nie et al. (2023), Table 3; Liu et al. (2024), Table 10; Wu et al. (2021), Table 1; Lim et al. (2021), Table 2. The forecasts, attention maps and selection weights of the networks come from the code of the chapter; the decomposition and auto-correlation, the attention costs, the lag profiles, the scores, the coverage, the q-Risk and the Diebold–Mariano tests are computed in the browser.</p>
+</main>
+</body>
+</html>

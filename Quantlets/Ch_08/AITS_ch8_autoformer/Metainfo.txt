@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch8_autoformer'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'The ETT data with the 12/4/4-month splits of the long-horizon protocol; series decomposition by a moving average of 25 steps and the auto-correlation of the seasonal part by the fast Fourier transform (Wiener-Khinchin) with the top floor(ln L) lags, the mechanism of Autoformer (Wu et al. 2021); Autoformer on ETTm2 with the settings of the official script (input 96, two encoder and one decoder layer, d = 512) against Table 1 of the paper, with Informer as reported there.'
+
+Keywords: 'Autoformer, Informer, auto-correlation, series decomposition, ETTm2, long-horizon forecasting'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch8_ett_data.pdf, aits_ch8_autocorr.pdf, aits_ch8_autoformer.pdf'

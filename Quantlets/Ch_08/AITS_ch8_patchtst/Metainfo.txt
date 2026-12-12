@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch8_patchtst'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of PatchTST/42 (Nie et al. 2023) on ETTh1 and ETTm2 with the settings of Appendix A.1.4 and the official scripts: look-back 336, patches of 16 with stride 8, channel independence, RevIN, three encoder layers with batch normalisation; test MSE and MAE against Table 3; the mean attention between patches; an example forecast; the test MSE against the look-back window for PatchTST and iTransformer; the ablation of patching and channel independence on ETTh1.'
+
+Keywords: 'PatchTST, patching, channel independence, Transformer, ETTh1, ETTm2, look-back window, ablation'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Friday, 11 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch8_patch_scores.pdf, aits_ch8_attn_map.pdf, aits_ch8_patch_example.pdf, aits_ch8_lookback.pdf'
