@@ -1,0 +1,4 @@
+[ch9] {'frames': 106, 'converted': 105, 'fallback': 1, 'text': 102, 'equations': 17, 'citations': 14, 'pdf_pages': 106, 'nav_frames': 106, 'live_blocks': 16}
+  fallback p. 5 (Roadmap of the chapter): environment tikzpicture
+equations: (9.1) task, (9.2) mse, (9.3) linear, (9.4) nlinear, (9.5) dlinear, (9.6) nlin_affine, (9.7) dlin_affine, (9.8) normal, (9.9) revin, (9.10) tsm-time, (9.11) tsm-feat, (9.12) periods, (9.13) timesblock, (9.14) timesagg, (9.15) nb, (9.16) dm-d, (9.17) dm-hln
+cited: ChenEtAl2023, DieboldMariano1995, HarveyLeybourneNewbold1997, KimEtAl2022, LiuEtAl2022, MaxPlanckInstituteForBiogeochemistry2020, QiuEtAl2024, SzegedyEtAl2015, TheLTSFLinearRepository2023, TolstikhinEtAl2021, TonerDarlow2024, WuEtAl2023, ZengEtAl2023, ZhouEtAl2021

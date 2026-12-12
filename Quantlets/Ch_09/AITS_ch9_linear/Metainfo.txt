@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch9_linear'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of Linear, NLinear and DLinear (LTSF-Linear, Zeng et al. 2023) on ETTh1 and ETTm2 with the settings of the official scripts (look-back 336, weights shared by the channels, Adam, at most 10 epochs), five seeds per cell against Table 2 of the paper; the ETT splits and the level of each split; DLinear against the Autoformer of Chapter 8; the moving-average decomposition of one window and the weights of DLinear; the closed-form least-squares map with and without the last value removed (Toner and Darlow 2024); RLinear with reversible instance normalisation.'
+
+Keywords: 'DLinear, NLinear, LTSF-Linear, least squares, RevIN, ETTh1, ETTm2, long-horizon forecasting'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch9_ett_data.pdf, aits_ch9_debate.pdf, aits_ch9_decomp.pdf, aits_ch9_lin_scores.pdf, aits_ch9_weights.pdf, aits_ch9_ols.pdf, aits_ch9_revin.pdf'

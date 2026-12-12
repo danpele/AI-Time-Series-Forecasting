@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch9_tsmixer'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Replication of TSMixer (Chen et al. 2023) on ETTh1 and ETTm2 with the settings of Table 8 of the paper (look-back 512, RevIN, batch normalisation over steps and channels, time mixing and feature mixing, Adam, at most 100 epochs, early stopping after 5), three seeds per cell, against Table 3; the same model without RevIN.'
+
+Keywords: 'TSMixer, MLP-Mixer, time mixing, feature mixing, RevIN, ETTh1, ETTm2'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch9_tsm_scores.pdf'

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 9 · Linear and mixer models and the long-horizon benchmark debate</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch9.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch9_data.js?v=20261114a", "ch9_text.js?v=20261114a", "common.js?v=20261114a"], "ch9.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 9 · Linear and mixer models and the long-horizon benchmark debate</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch9.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_09" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same model outputs. ETTh1 and ETTm2 are the hourly and the 15-minute electricity transformer temperature data; Linear, NLinear and DLinear are the linear models of Zeng et al. (2023), OLS-N the least-squares map on windows minus their last value, TSMixer the all-MLP mixer of Chen et al. (2023) and TimesNet the period-based model of Wu et al. (2023). The ▶ button moves one parameter of the figure step by step: the channel, the seed, the number of seeds, the forecast origin, the forecast step, the end of the input window, the test batch, the look-back window, the test batch size, the variable or the horizon of a Diebold–Mariano test.</p>
+<p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-the_long_horizon_benchmark">The long-horizon benchmark</a> · <a href="#s-ltsf_linear_linear_nlinear_and_dlinear">LTSF-Linear: Linear, NLinear and DLinear</a> · <a href="#s-least_squares_and_the_linear_family">Least squares and the linear family</a> · <a href="#s-normalisation_revin_and_distribution_shi">Normalisation: RevIN and distribution shift</a> · <a href="#s-tsmixer_mixing_time_and_channels">TSMixer: mixing time and channels</a> · <a href="#s-timesnet_periods_and_2d_variation">TimesNet: periods and 2D variation</a> · <a href="#s-benchmark_pathologies">Benchmark pathologies</a> · <a href="#s-case_study_one_table_for_chapters_7_to_9">Case study: one table for Chapters 7 to 9</a></p>
+<h2 class="sec" id="s-today_s_question">Today's question</h2>
+<section class="blk" id="debate">
+  <h3>A linear map against a Transformer on ETTm2</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch9_debate.jpg" alt="Slide 9: A linear map against a Transformer on ETTm2" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="db-m">Measure</label><select id="db-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="db-s">DLinear</label><select id="db-s"><option value="mean" selected>Mean of five seeds</option><option value="0">Seed 2021</option><option value="1">Seed 2022</option><option value="2">Seed 2023</option><option value="3">Seed 2024</option><option value="4">Seed 2025</option></select></div><button class="btn play" id="db-play" type="button"></button></div><div class="charts "><div class="chart" id="db-c"></div></div><ul class="out" id="db-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> By how much does DLinear lower the test MSE of Autoformer on ETTm2, and at which horizon is the gap smallest?</div>
+  <details><summary>Answer</summary><p>By 30% at H = 96, 18% at H = 192, 13% at H = 336, 4% at H = 720. DLinear (L = 336, mean of five seeds): 0.169, 0.230, 0.296, 0.407; Autoformer of Chapter 8 (L = 96): 0.241, 0.282, 0.340, 0.424. The gap shrinks with the horizon, and the two models also differ in look-back. Repeat at H = 96: 0.266 (Table 2: 0.266).</p></details>
+</section><h2 class="sec" id="s-the_long_horizon_benchmark">The long-horizon benchmark</h2>
+<section class="blk" id="ett_data">
+  <h3>The ETT data and the level of each split</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=12" target="_blank" rel="noopener"><img src="slides/aits_ch9_ett_data.jpg" alt="Slide 11: The ETT data and the level of each split" loading="lazy"></a>
+      <figcaption>Slide 11</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ed-c">Channel</label><select id="ed-c"><option value="0">HUFL (high useful load)</option><option value="1">HULL (high useless load)</option><option value="2">MUFL (middle useful load)</option><option value="3">MULL (middle useless load)</option><option value="4">LUFL (low useful load)</option><option value="5">LULL (low useless load)</option><option value="6" selected>OT (oil temperature)</option></select></div><button class="btn play" id="ed-play" type="button"></button></div><div class="charts "><div class="chart" id="ed-a"></div><div class="chart" id="ed-b"></div></div><ul class="out" id="ed-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> The models are trained on July 2016 to June 2017 and tested on late October 2017 to February 2018. Where does the oil temperature of the test split lie in standardised units?</div>
+  <details><summary>Answer</summary><p>Far below the training mean. On ETTh1 the oil temperature (OT) has mean 17.1 degrees in the training split and 4.8 in the test split, which is −1.34 training standard deviations; on ETTm2 26.9 and 14.4. A model that carries the training level into its forecast misses the test level; normalising each window removes that level.</p></details>
+</section><h2 class="sec" id="s-ltsf_linear_linear_nlinear_and_dlinear">LTSF-Linear: Linear, NLinear and DLinear</h2>
+<section class="blk" id="lin_scores">
+  <h3>Linear, NLinear and DLinear: replicated and published</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=20" target="_blank" rel="noopener"><img src="slides/aits_ch9_lin_scores.jpg" alt="Slide 19: Linear, NLinear and DLinear: replicated and published" loading="lazy"></a>
+      <figcaption>Slide 19</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ls-m">Measure</label><select id="ls-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="ls-k">Seeds used (from 2021): <b id="ls-k-v"></b></label><input type="range" id="ls-k" min="1" max="5" step="1" value="5"></div><button class="btn play" id="ls-play" type="button"></button></div><div class="charts "><div class="chart" id="ls-a"></div><div class="chart" id="ls-b"></div></div><ul class="out" id="ls-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> In how many of the 24 cells does the published value of Table 2 lie inside the range of five seeds?</div>
+  <details><summary>Answer</summary><p>In 16 of 24. The widest seed range is Linear on ETTm2 at H = 336: from 0.288 to 0.400, against 0.320 published. NLinear varies least: on ETTh1 at 720 from 0.436 to 0.439. A single published run is one draw from such a range.</p></details>
+</section>
+<section class="blk" id="decomp">
+  <h3>The decomposition of one ETTh1 window</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=26" target="_blank" rel="noopener"><img src="slides/aits_ch9_decomp.jpg" alt="Slide 25: The decomposition of one ETTh1 window" loading="lazy"></a>
+      <figcaption>Slide 25</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="dc-s">Forecast origin: <b id="dc-s-v"></b></label><input type="range" id="dc-s" min="11520" max="14304" step="1" value="11520"></div><button class="btn play" id="dc-play" type="button"></button></div><div class="charts "><div class="chart" id="dc-a"></div><div class="chart" id="dc-b"></div></div><ul class="out" id="dc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which part of the DLinear forecast carries the level of the window?</div>
+  <details><summary>Answer</summary><p>The trend part. The trend of this window (origin 2017-12-21) spans 0.57 standard deviations, and the trend part of the forecast sits at the level of the window (mean −1.26). The remainder has standard deviation 0.10 and its part of the forecast 0.06: a damped daily cycle. MAE of this window: 0.12 standard deviations; one window shows the mechanism, not the accuracy.</p></details>
+</section>
+<section class="blk" id="weights">
+  <h3>The weights of DLinear</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=32" target="_blank" rel="noopener"><img src="slides/aits_ch9_weights.jpg" alt="Slide 31: The weights of DLinear" loading="lazy"></a>
+      <figcaption>Slide 31</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="wt-h">Forecast step h: <b id="wt-h-v"></b></label><input type="range" id="wt-h" min="1" max="96" step="1" value="1"></div><button class="btn play" id="wt-play" type="button"></button></div><div class="charts "><div class="chart" id="wt-a"></div><div class="chart" id="wt-b"></div><div class="chart" id="wt-c"></div></div><ul class="out" id="wt-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How does the remainder map W_s encode the daily cycle?</div>
+  <details><summary>Answer</summary><p>Through diagonal stripes: forecast step h weighs the inputs 24k hours before its own hour. The mean weight on the same hour one day back is 0.043, against a mean absolute weight of 0.012. The rows of W_t sum to 0.91 on average and those of W_s to −0.46: the trend part carries the level.</p></details>
+</section><h2 class="sec" id="s-least_squares_and_the_linear_family">Least squares and the linear family</h2>
+<section class="blk" id="ols">
+  <h3>Least squares against the trained linear models</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=37" target="_blank" rel="noopener"><img src="slides/aits_ch9_ols.jpg" alt="Slide 36: Least squares against the trained linear models" loading="lazy"></a>
+      <figcaption>Slide 36</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ol-m">Measure</label><select id="ol-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="ol-s">Trained models</label><select id="ol-s"><option value="mean" selected>Mean of five seeds</option><option value="0">Seed 2021</option><option value="1">Seed 2022</option><option value="2">Seed 2023</option><option value="3">Seed 2024</option><option value="4">Seed 2025</option></select></div><button class="btn play" id="ol-play" type="button"></button></div><div class="charts "><div class="chart" id="ol-a"></div><div class="chart" id="ol-b"></div></div><ul class="out" id="ol-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the closed-form least-squares map need training to match the trained linear models?</div>
+  <details><summary>Answer</summary><p>No. OLS-N, least squares on windows minus their last value, is at or below the best trained linear model in 8 of 8 cells: ETTh1 at 720, 0.434 against 0.436; ETTm2 at 720, 0.367 against 0.369. Plain OLS fails on ETTm2 at 720 (0.458): its intercept carries the training level. One linear solve, no seed.</p></details>
+</section><h2 class="sec" id="s-normalisation_revin_and_distribution_shi">Normalisation: RevIN and distribution shift</h2>
+<section class="blk" id="revin">
+  <h3>Normalisation of the window</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=43" target="_blank" rel="noopener"><img src="slides/aits_ch9_revin.jpg" alt="Slide 42: Normalisation of the window" loading="lazy"></a>
+      <figcaption>Slide 42</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="rv-s">Trained models</label><select id="rv-s"><option value="mean" selected>Mean of five seeds</option><option value="0">Seed 2021</option><option value="1">Seed 2022</option><option value="2">Seed 2023</option><option value="3">Seed 2024</option><option value="4">Seed 2025</option></select></div><button class="btn play" id="rv-play" type="button"></button></div><div class="charts "><div class="chart" id="rv-a"></div><div class="chart" id="rv-b"></div></div><ul class="out" id="rv-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> At which horizons does RevIN help the linear map most?</div>
+  <details><summary>Answer</summary><p>At the long horizons. RLinear lowers the test MSE of Linear by 11% on ETTh1 at 720 and 9% on ETTm2 at 720, against 2% and 3% at 96. NLinear and RLinear are close (ETTh1 at 720: 0.436 and 0.452): removing the level is the main part.</p></details>
+</section><h2 class="sec" id="s-tsmixer_mixing_time_and_channels">TSMixer: mixing time and channels</h2>
+<section class="blk" id="tsm_scores">
+  <h3>TSMixer on ETTh1 and ETTm2: replicated and published</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=54" target="_blank" rel="noopener"><img src="slides/aits_ch9_tsm_scores.jpg" alt="Slide 53: TSMixer on ETTh1 and ETTm2: replicated and published" loading="lazy"></a>
+      <figcaption>Slide 53</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ts-s">TSMixer</label><select id="ts-s"><option value="mean" selected>Mean of three seeds</option><option value="0">Seed 2021</option><option value="1">Seed 2022</option><option value="2">Seed 2023</option></select></div><div class="ctl"><label for="ts-r">Without RevIN</label><select id="ts-r"><option value="0" selected>Not shown</option><option value="1">Shown (seed 2021)</option></select></div><button class="btn play" id="ts-play" type="button"></button></div><div class="charts "><div class="chart" id="ts-a"></div><div class="chart" id="ts-b"></div></div><ul class="out" id="ts-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does TSMixer reproduce Table 3 of Chen et al. (2023), and does it beat OLS-N?</div>
+  <details><summary>Answer</summary><p>Test MSE, mean of the seeds: ETTh1 0.364 (0.361), 0.400 (0.404), 0.423 (0.420), 0.458 (0.463); ETTm2 0.167 (0.163), 0.221 (0.216), 0.282 (0.268), 0.445 (0.420), published in brackets; mean relative gap −0.1% and 3.9%. OLS-N at 720: 0.434 on ETTh1 and 0.367 on ETTm2.</p></details>
+</section><h2 class="sec" id="s-timesnet_periods_and_2d_variation">TimesNet: periods and 2D variation</h2>
+<section class="blk" id="fft">
+  <h3>Periods of one window and its 2D fold</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=59" target="_blank" rel="noopener"><img src="slides/aits_ch9_fft.jpg" alt="Slide 58: Periods of one window and its 2D fold" loading="lazy"></a>
+      <figcaption>Slide 58</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ff-s">End of the 96-hour window: <b id="ff-s-v"></b></label><input type="range" id="ff-s" min="11520" max="14400" step="1" value="12240"></div><button class="btn play" id="ff-play" type="button"></button></div><div class="charts "><div class="chart" id="ff-a"></div><div class="chart" id="ff-b"></div></div><ul class="out" id="ff-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which period does TimesNet fold this 96-hour window by first?</div>
+  <details><summary>Answer</summary><p>24 hours: the largest amplitude is at frequency 4 cycles per 96 hours (23.0). The top five frequencies 4, 8, 1, 12, 2 give the periods 24, 12, 96, 8, 48 hours. The fold has 4 rows of 24 columns: columns compare the same hour on consecutive days, rows the hours within a day.</p></details>
+</section>
+<section class="blk" id="tnet_scores">
+  <h3>TimesNet on ETTh1 and ETTm2: replicated and published</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=66" target="_blank" rel="noopener"><img src="slides/aits_ch9_tnet_scores.jpg" alt="Slide 65: TimesNet on ETTh1 and ETTm2: replicated and published" loading="lazy"></a>
+      <figcaption>Slide 65</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tn-b">Test batch of TimesNet</label><select id="tn-b"><option value="256" selected>Batch 256 (default of the code)</option><option value="32">Batch 32</option><option value="1">Batch 1 (one window at a time)</option></select></div><button class="btn play" id="tn-play" type="button"></button></div><div class="charts "><div class="chart" id="tn-a"></div><div class="chart" id="tn-b2"></div></div><ul class="out" id="tn-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the test score of TimesNet depend on how many windows are forecast together?</div>
+  <details><summary>Answer</summary><p>Yes, because the periods are chosen from the amplitudes averaged over the batch. ETTh1 at 96: batch 1 0.414, batch 32 0.414, batch 256 0.414; Table 13: 0.384. On ETTm2 at 720 TimesNet has 0.428, DLinear at L = 336 0.407, DLinear at L = 96 in Table 13 0.554.</p></details>
+</section><h2 class="sec" id="s-benchmark_pathologies">Benchmark pathologies</h2>
+<section class="blk" id="lookback">
+  <h3>The look-back window</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=71" target="_blank" rel="noopener"><img src="slides/aits_ch9_lookback.jpg" alt="Slide 70: The look-back window" loading="lazy"></a>
+      <figcaption>Slide 70</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lb-l">Look-back window L (marker): <b id="lb-l-v"></b></label><input type="range" id="lb-l" min="0" max="6" step="1" value="4"></div><button class="btn play" id="lb-play" type="button"></button></div><div class="charts "><div class="chart" id="lb-a"></div><div class="chart" id="lb-b"></div></div><ul class="out" id="lb-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How much does the window given to DLinear change its score on ETTm2 at H = 720?</div>
+  <details><summary>Answer</summary><p>From 0.512 at L = 24, 0.479 at L = 48, 0.454 at L = 96, 0.648 at L = 192, 0.411 at L = 336, 0.415 at L = 504, 0.415 at L = 720. Table 13 of Wu et al. (2023) runs DLinear at L = 96 (0.554). A baseline run at a short window is a weakened baseline.</p></details>
+</section>
+<section class="blk" id="droplast">
+  <h3>Test scores with the last batch dropped</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=76" target="_blank" rel="noopener"><img src="slides/aits_ch9_droplast.jpg" alt="Slide 75: Test scores with the last batch dropped" loading="lazy"></a>
+      <figcaption>Slide 75</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="dl-h">Horizon</label><select id="dl-h"><option value="96">H = 96</option><option value="192">H = 192</option><option value="336" selected>H = 336</option><option value="720">H = 720</option></select></div><div class="ctl"><label for="dl-b">Test batch size B: <b id="dl-b-v"></b></label><input type="range" id="dl-b" min="1" max="512" step="1" value="32"></div><button class="btn play" id="dl-play" type="button"></button></div><div class="charts "><div class="chart" id="dl-a"></div><div class="chart" id="dl-c"></div></div><ul class="out" id="dl-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How many ETTh1 test windows does a loader with drop_last remove at H = 336, and which?</div>
+  <details><summary>Answer</summary><p>N mod B of the 2,545 windows: 17 with B = 32, 497 with B = 512, always the last ones in time. DLinear: 0.487 with every window, 0.448 with B = 512; PatchTST 0.443 and 0.397. A fair table scores every window.</p></details>
+</section>
+<section class="blk" id="weather">
+  <h3>Sentinel codes in the Weather benchmark</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=79" target="_blank" rel="noopener"><img src="slides/aits_ch9_weather.jpg" alt="Slide 78: Sentinel codes in the Weather benchmark" loading="lazy"></a>
+      <figcaption>Slide 78</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="we-v">Variable</label><select id="we-v"><option value="2" selected>CO2 (ppm)</option></select></div><button class="btn play" id="we-play" type="button"></button></div><div class="charts "><div class="chart" id="we-a"></div><div class="chart" id="we-b"></div></div><ul class="out" id="we-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Why is the Weather score lower when the −9999 codes are kept?</div>
+  <details><summary>Answer</summary><p>The codes inflate the training standard deviation of three variables, so their standardised errors shrink. DLinear at 96: 0.174 with the codes, 0.220 interpolated; published 0.176. Least squares at 96: 0.174 and 0.219. The codes (1, 30, 50 for wv, max. PAR, CO2) all lie in the training split.</p></details>
+</section>
+<section class="blk" id="seeds">
+  <h3>Seeds against the gaps between models</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=81" target="_blank" rel="noopener"><img src="slides/aits_ch9_seeds.jpg" alt="Slide 80: Seeds against the gaps between models" loading="lazy"></a>
+      <figcaption>Slide 80</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="sd-k">Seeds shown (from 2021): <b id="sd-k-v"></b></label><input type="range" id="sd-k" min="1" max="5" step="1" value="5"></div><button class="btn play" id="sd-play" type="button"></button></div><div class="charts "><div class="chart" id="sd-a"></div><div class="chart" id="sd-b"></div></div><ul class="out" id="sd-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Can one seed reverse the order of DLinear and NLinear?</div>
+  <details><summary>Answer</summary><p>Yes, where the seed spread exceeds the gap. DLinear ranges over 0.090 on ETTh1 at 720 and NLinear over 0.003; on ETTm2 at 336 DLinear over 0.022. Report the mean and range over several seeds and test the differences.</p></details>
+</section><h2 class="sec" id="s-case_study_one_table_for_chapters_7_to_9">Case study: one table for Chapters 7 to 9</h2>
+<section class="blk" id="ett_all">
+  <h3>All models on the ETT benchmark</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=87" target="_blank" rel="noopener"><img src="slides/aits_ch9_ett_all.jpg" alt="Slide 86: All models on the ETT benchmark" loading="lazy"></a>
+      <figcaption>Slide 86</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ea-m">Measure</label><select id="ea-m"><option value="0" selected>MSE (mean squared error)</option><option value="1">MAE (mean absolute error)</option></select></div><div class="ctl"><label for="ea-h">Horizon of the tests</label><select id="ea-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><button class="btn play" id="ea-play" type="button"></button></div><div class="charts "><div class="chart" id="ea-a"></div><div class="chart" id="ea-b"></div></div><ul class="out" id="ea-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which model has the lowest test MSE at H = 720 on each data set?</div>
+  <details><summary>Answer</summary><p>ETTh1: olsn; ETTm2: tide. The Diebold–Mariano tests against OLS-N on the squared error of every test window (HAC with H − 1 lags, HLN correction) are recomputed for the horizon chosen; a negative t means a smaller loss than OLS-N, and most gaps are not separated from noise.</p></details>
+</section>
+<section class="blk" id="example">
+  <h3>Four forecasts of the oil temperature</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=94" target="_blank" rel="noopener"><img src="slides/aits_ch9_example.jpg" alt="Slide 93: Four forecasts of the oil temperature" loading="lazy"></a>
+      <figcaption>Slide 93</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ex-c">Channel</label><select id="ex-c"><option value="0">HUFL (high useful load)</option><option value="1">HULL (high useless load)</option><option value="2">MUFL (middle useful load)</option><option value="3">MULL (middle useless load)</option><option value="4">LUFL (low useful load)</option><option value="5">LULL (low useless load)</option><option value="6" selected>OT (oil temperature)</option></select></div><button class="btn play" id="ex-play" type="button"></button></div><div class="charts "><div class="chart" id="ex-p"></div></div><ul class="out" id="ex-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does one forecast window show which model is most accurate?</div>
+  <details><summary>Answer</summary><p>No. On the window from 2017-12-21 the MAE of the oil temperature is DLinear 4.36, TSMixer 5.48, TimesNet 4.24, PatchTST 5.89 degrees; the tables average all test windows.</p></details>
+</section>
+<p class="src foot">Data: ETTh1 and ETTm2, Zhou et al. (2021); weather station Beutenberg of the Max Planck Institute for Biogeochemistry, Jena, 2020 (CC BY 4.0). Published values: Zeng et al. (2023), Table 2; Chen et al. (2023), Table 3; Wu et al. (2023), Table 13; Qiu et al. (2024), Table 2. The scores and forecasts of the models come from the code of the chapter; the DLinear decomposition and forecast of any window, the spectra and folds, the drop-last scores, the seed statistics, the training deviations of the Weather data and the Diebold–Mariano tests are computed in the browser.</p>
+</main>
+</body>
+</html>

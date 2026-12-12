@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch9_benchmark'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'All models of Chapters 7, 8 and 9 on the ETT benchmark (same splits and test windows): least squares with the last value removed (OLS-N), NLinear, DLinear, TSMixer, TimesNet, PatchTST, iTransformer, Autoformer, N-HiTS, N-BEATS, TiDE and Repeat; Diebold-Mariano tests against OLS-N on the window losses with HAC variance and the HLN correction; weights and training time; four forecasts of the oil temperature.'
+
+Keywords: 'benchmark, ETT, Diebold-Mariano test, least squares, DLinear, TSMixer, TimesNet, PatchTST'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch9_ett_all.pdf, aits_ch9_example.pdf'

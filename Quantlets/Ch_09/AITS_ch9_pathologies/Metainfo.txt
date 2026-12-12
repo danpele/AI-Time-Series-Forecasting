@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch9_pathologies'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Pathologies of the long-horizon benchmark: DLinear and NLinear against the look-back window (24 to 720 steps) and DLinear at look-back 96 against the DLinear column of Table 13 of Wu et al. (2023); the test MSE when the last incomplete test batch is dropped, against the batch size, with Table 2 of Qiu et al. (2024); the -9999 codes of the Weather data, read from the station archive, and their effect on the standardised scores of DLinear and least squares; the spread of the test MSE over seeds.'
+
+Keywords: 'benchmark, look-back window, drop_last, Weather data, sentinel values, seeds, reproducibility'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset); Weather station Beutenberg of the Max Planck Institute for Biogeochemistry, Jena: 21 variables every 10 minutes in 2020, CC BY 4.0 (www.bgc-jena.mpg.de/wetter; saved once in data/weather of the AITS repository)'
+
+Output: 'aits_ch9_lookback.pdf, aits_ch9_droplast.pdf, aits_ch9_weather.pdf, aits_ch9_seeds.pdf'

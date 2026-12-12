@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch9_timesnet'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'The fast Fourier transform of one ETTh1 window, its top-5 periods and the 2D fold at the first period; replication of TimesNet (Wu et al. 2023) on ETTh1 and ETTm2 with the settings of Table 7 (look-back 96, k = 5, two TimesBlocks with Inception kernels, d = 32, 10 epochs) against Table 13, with the DLinear column of that table; the dependence of the TimesNet test score on the test batch size.'
+
+Keywords: 'TimesNet, Fourier transform, periodicity, Inception, 2D variation, ETTh1, ETTm2'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'Electricity Transformer Temperature data sets ETTh1 (hourly) and ETTm2 (15-minute) of Zhou et al. (2021), July 2016 to June 2018 (github.com/zhouhaoyi/ETDataset)'
+
+Output: 'aits_ch9_fft.pdf, aits_ch9_tnet_scores.pdf'
