@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch14_intermittent'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Intermittent demand of the 823 M5 products of store CA_1, department FOODS_3: classification of Syntetos, Boylan and Croston (2005) by ADI and CV2; Croston, SBA and TSB point forecasts against seasonal naive, SES and four zero-shot foundation models (Chronos-2, Chronos-3 base, TimesFM-3, TiRex-2) and DeepAR with a negative binomial output (Chapter 6), MASE and RMSSE for 28 days; Poisson, negative binomial and zero-inflated negative binomial distributions, log score and scaled pinball loss; newsvendor cost of the orders at the critical fractile, with the sell prices of the products.'
+
+Keywords: 'intermittent demand, Croston, SBA, TSB, negative binomial, zero-inflated, newsvendor, M5, foundation models'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'M5 competition (Makridakis, Spiliotis and Assimakopoulos 2022): unit sales and sell prices of the 823 products of store CA_1, department FOODS_3, saved in data/m5'
+
+Output: 'aits_ch14_m5_classes.pdf, aits_ch14_m5_point.pdf, aits_ch14_m5_prob.pdf, aits_ch14_m5_newsvendor.pdf'

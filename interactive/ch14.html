@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 14 · Forecasting in practice: hierarchies, intermittent demand, decisions, monitoring and cost</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch14.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch14_data.js?v=20261114a", "ch14_text.js?v=20261114a", "common.js?v=20261114a"], "ch14.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 14 · Forecasting in practice: hierarchies, intermittent demand, decisions, monitoring and cost</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch14.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_14" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data. Australian domestic tourism (555 monthly series of visitor nights, 1998–2016) with ETS (exponential smoothing) and Chronos-2 base forecasts reconciled by bottom-up (BU), top-down (TD), ordinary and weighted least squares (OLS, WLSs, WLSv) and MinT(Shrink) (trace minimisation with a shrinkage covariance); 823 M5 products of one Walmart store with point, quantile and newsvendor scores (MASE, mean absolute scaled error; RMSSE, root mean squared scaled error; scaled pinball loss); a battery that trades on day-ahead price forecasts in Romania, France and Belgium; a CUSUM (cumulative sum) monitor and a tracking signal on the errors of a deployed price forecaster; the energy of a year of forecasts. The forecasts, the battery schedules and the run times come from the code of the chapter; the page recomputes the scores, classes, capture ratios, tests and monitors from them. The ▶ button moves one parameter of the figure step by step: the months of the test year, the state, the horizon, the level, the cut-off, the demand class, the quantile level, the critical fractile, the day, the threshold, the rolling window, the power draw.</p>
+<p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-hierarchical_and_grouped_time_series">Hierarchical and grouped time series</a> · <a href="#s-reconciliation_of_australian_tourism_for">Reconciliation of Australian tourism forecasts</a> · <a href="#s-intermittent_demand">Intermittent demand</a> · <a href="#s-count_distributions_and_foundation_model">Count distributions and foundation models for intermittent series</a> · <a href="#s-forecast_value_for_decisions">Forecast value for decisions</a> · <a href="#s-monitoring_and_drift">Monitoring and drift</a> · <a href="#s-compute_energy_and_carbon_cost">Compute, energy and carbon cost</a></p>
+<h2 class="sec" id="s-today_s_question">Today's question</h2>
+<section class="blk" id="bat_frbe">
+  <h3>Accuracy and value of day-ahead price forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch14_bat_frbe.jpg" alt="Slide 9: Accuracy and value of day-ahead price forecasts" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bf-a">First month of 2016: <b id="bf-a-v"></b></label><input type="range" id="bf-a" min="1" max="12" step="1" value="1"></div><div class="ctl"><label for="bf-b">Last month of 2016: <b id="bf-b-v"></b></label><input type="range" id="bf-b" min="1" max="12" step="1" value="12"></div><button class="btn play" id="bf-play" type="button"></button></div><div class="charts "><div class="chart" id="bf-c"></div></div><ul class="out" id="bf-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> LightGBM has a lower MAE than the naive forecast in France. Does it earn more with the battery?</div>
+  <details><summary>Answer</summary><p>No. In France LightGBM has MAE 4.97 EUR/MWh against 5.96 for the naive forecast, but captures 77.2% of the perfect-foresight profit against 88.7%; in Belgium 77.2% against 81.2%. The schedule depends on the order of the hours, and LightGBM flattens the daily shape. Across the seven forecasters the rankings by MAE and by profit still agree closely: Kendall τ 0.91 in France, 0.81 in Belgium.</p></details>
+</section><h2 class="sec" id="s-hierarchical_and_grouped_time_series">Hierarchical and grouped time series</h2>
+<section class="blk" id="tour_data">
+  <h3>Australian domestic tourism: total and purposes of travel</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=13" target="_blank" rel="noopener"><img src="slides/aits_ch14_tour_data.jpg" alt="Slide 12: Australian domestic tourism: total and purposes of travel" loading="lazy"></a>
+      <figcaption>Slide 12</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="td-s">Area</label><select id="td-s"><option value="Australia" selected>Australia</option><option value="New South Wales">New South Wales</option><option value="Victoria">Victoria</option><option value="Queensland">Queensland</option><option value="South Australia">South Australia</option><option value="Western Australia">Western Australia</option><option value="Tasmania">Tasmania</option><option value="Northern Territory">Northern Territory</option></select></div><button class="btn play" id="td-play" type="button"></button></div><div class="charts "><div class="chart" id="td-c"></div></div><ul class="out" id="td-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which purpose of travel drives the seasonal pattern of the national total?</div>
+  <details><summary>Answer</summary><p>Holiday travel: it has the summer peak in January that the total shows, while business and other travel are flatter. The total was 327.2 million visitor nights in 2016. At the bottom of the hierarchy, 304 series of region and purpose, 18.2% of the months are zero.</p></details>
+</section><h2 class="sec" id="s-reconciliation_of_australian_tourism_for">Reconciliation of Australian tourism forecasts</h2>
+<section class="blk" id="tour_levels">
+  <h3>Accuracy of reconciled forecasts by level</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=29" target="_blank" rel="noopener"><img src="slides/aits_ch14_tour_levels.jpg" alt="Slide 28: Accuracy of reconciled forecasts by level" loading="lazy"></a>
+      <figcaption>Slide 28</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tl-h">Forecast horizon</label><select id="tl-h"><option value="h1">h = 1</option><option value="h2">h = 2</option><option value="h3">h = 3</option><option value="h6">h = 6</option><option value="h12">h = 12</option><option value="1-6">Mean over h = 1–6</option><option value="1-12" selected>Mean over h = 1–12</option></select></div><button class="btn play" id="tl-play" type="button"></button></div><div class="charts "><div class="chart" id="tl-c"></div></div><ul class="out" id="tl-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> MinT gains about 2% at the bottom level. Is a gain this small worth the effort?</div>
+  <details><summary>Answer</summary><p>Yes: the reconciled forecasts add up at every level, and the gain is systematic below the top. MinT(Shrink) is best on 7 of 8 levels over horizons 1–12: regions −3.2%, zones × purpose −2.6%, bottom level −1.8%; on the four purposes OLS is best (+0.2%). Bottom-up loses at the top (Australia +5.8%), top-down below it (regions +20.8%). The cost is one matrix product per window.</p></details>
+</section>
+<section class="blk" id="tour_horizon">
+  <h3>Accuracy by forecast horizon</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=32" target="_blank" rel="noopener"><img src="slides/aits_ch14_tour_horizon.jpg" alt="Slide 31: Accuracy by forecast horizon" loading="lazy"></a>
+      <figcaption>Slide 31</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="th-a">Level, left panel</label><select id="th-a"><option value="0" selected>Australia</option><option value="1">States</option><option value="2">Zones</option><option value="3">Regions</option><option value="4">Purpose</option><option value="5">States × purpose</option><option value="6">Zones × purpose</option><option value="7">Regions × purpose</option></select></div><div class="ctl"><label for="th-b">Level, right panel</label><select id="th-b"><option value="0">Australia</option><option value="1">States</option><option value="2">Zones</option><option value="3">Regions</option><option value="4">Purpose</option><option value="5">States × purpose</option><option value="6">Zones × purpose</option><option value="7" selected>Regions × purpose</option></select></div><button class="btn play" id="th-play" type="button"></button></div><div class="charts "><div class="chart" id="th-c"></div></div><ul class="out" id="th-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does reconciliation help at every horizon at the top level?</div>
+  <details><summary>Answer</summary><p>No. For Australia MinT(Shrink) is +1.1% at h = 1 and −1.8% at h = 12; the total is hard to improve. At the bottom level it gains at every horizon (−1.5% at h = 1, −2.0% at h = 12), while top-down loses 13.9% at h = 1. The covariance estimate of the one-step errors is used for every horizon.</p></details>
+</section>
+<section class="blk" id="tour_fm">
+  <h3>Foundation-model base forecasts in a hierarchy</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=35" target="_blank" rel="noopener"><img src="slides/aits_ch14_tour_fm.jpg" alt="Slide 34: Foundation-model base forecasts in a hierarchy" loading="lazy"></a>
+      <figcaption>Slide 34</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="tf-h">Forecast horizon</label><select id="tf-h"><option value="h1">h = 1</option><option value="h2">h = 2</option><option value="h3">h = 3</option><option value="h6">h = 6</option><option value="h12">h = 12</option><option value="1-6">Mean over h = 1–6</option><option value="1-12" selected>Mean over h = 1–12</option></select></div><div class="ctl"><label for="tf-m">Forecasts shown</label><select id="tf-m"><option value="slide" selected>As on the slide</option><option value="bu">With Chronos-2 bottom-up</option><option value="ols">ETS and Chronos-2, base and OLS</option></select></div><button class="btn play" id="tf-play" type="button"></button></div><div class="charts "><div class="chart" id="tf-c"></div></div><ul class="out" id="tf-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Chronos-2 base forecasts are reconciled bottom-up. Why does the national total get worse by more than 80%?</div>
+  <details><summary>Answer</summary><p>The Chronos-2 point forecasts are medians, and a sum of medians is not the median of the sum: Australia +86.0%. Reconciled with OLS the same base forecasts give Australia +2.0%, regions −5.6%, bottom level −5.0%. WLSs trusts the bottom forecasts most: +16.9% at the top. The choice of base forecaster and the choice of reconciliation are separate questions.</p></details>
+</section><h2 class="sec" id="s-intermittent_demand">Intermittent demand</h2>
+<section class="blk" id="m5_classes">
+  <h3>Demand classes of the M5 products</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=42" target="_blank" rel="noopener"><img src="slides/aits_ch14_m5_classes.jpg" alt="Slide 41: Demand classes of the M5 products" loading="lazy"></a>
+      <figcaption>Slide 41</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mc-a">Cut-off of ADI (days): <b id="mc-a-v"></b></label><input type="range" id="mc-a" min="1" max="3" step="0.02" value="1.32"></div><div class="ctl"><label for="mc-v">Cut-off of CV²: <b id="mc-v-v"></b></label><input type="range" id="mc-v" min="0.1" max="1.5" step="0.01" value="0.49"></div><button class="btn play" id="mc-play" type="button"></button></div><div class="charts "><div class="chart" id="mc-c"></div></div><ul class="out" id="mc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How sensitive is the share of intermittent products to the cut-offs of Syntetos, Boylan and Croston?</div>
+  <details><summary>Answer</summary><p>With ADI 1.32 and CV² 0.49 the counts are intermittent 423, lumpy 237, smooth 119, erratic 44; median ADI 1.74 days, median CV² 0.42. Many products lie close to both lines: with a CV² cut-off of 0.40 instead of 0.49, 195 products change class and lumpy (395) becomes the largest class; with an ADI cut-off of 1.20, 66 products change class. The classes guide the choice of method, they are not a property of the data.</p></details>
+</section>
+<section class="blk" id="m5_point">
+  <h3>Point forecasts of the M5 products</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=49" target="_blank" rel="noopener"><img src="slides/aits_ch14_m5_point.jpg" alt="Slide 48: Point forecasts of the M5 products" loading="lazy"></a>
+      <figcaption>Slide 48</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mp-k">Demand class</label><select id="mp-k"><option value="All" selected>All 823 products</option><option value="Smooth">Smooth</option><option value="Erratic">Erratic</option><option value="Intermittent">Intermittent</option><option value="Lumpy">Lumpy</option></select></div><div class="ctl"><label for="mp-f">Point forecast of the networks</label><select id="mp-f"><option value="slide" selected>As on the slide</option><option value="median">Median for both</option><option value="mean">Mean for both</option></select></div><button class="btn play" id="mp-play" type="button"></button></div><div class="charts "><div class="chart" id="mp-c"></div></div><ul class="out" id="mp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Croston beats TSB on MAE for a product that stopped selling a month before the origin. Which method is more useful for the next order?</div>
+  <details><summary>Answer</summary><p>TSB: its probability of demand has decayed, so its forecast is low; Croston still forecasts the old rate, stock that will not sell. MAE over 28 days rewards any forecast near zero. Over all products the mean MASE is TSB 1.017, Croston 1.036, Chronos-3 base (median) 0.907, zero forecast 1.194. The median suits the absolute error and the mean the squared error: Chronos-2 median MASE 0.925, RMSSE 0.799; mean 0.962 and 0.767.</p></details>
+</section><h2 class="sec" id="s-count_distributions_and_foundation_model">Count distributions and foundation models for intermittent series</h2>
+<section class="blk" id="m5_prob">
+  <h3>Quantile forecasts by demand class</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=56" target="_blank" rel="noopener"><img src="slides/aits_ch14_m5_prob.jpg" alt="Slide 55: Quantile forecasts by demand class" loading="lazy"></a>
+      <figcaption>Slide 55</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mq-q">Quantile level</label><select id="mq-q"><option value="avg" selected>Mean of the nine deciles</option><option value="0.1">τ = 0.1</option><option value="0.2">τ = 0.2</option><option value="0.3">τ = 0.3</option><option value="0.4">τ = 0.4</option><option value="0.5">τ = 0.5</option><option value="0.6">τ = 0.6</option><option value="0.7">τ = 0.7</option><option value="0.8">τ = 0.8</option><option value="0.9">τ = 0.9</option></select></div><button class="btn play" id="mq-play" type="button"></button></div><div class="charts "><div class="chart" id="mq-c"></div></div><ul class="out" id="mq-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> A foundation model gives a 0.9 quantile between 0 and 1 for the daily sales of a product. How many units should the store keep for a 90% service level?</div>
+  <details><summary>Answer</summary><p>One unit, the smallest integer at or above the quantile; with zero units the service level is the probability of no demand. The continuous quantiles of the foundation models are an approximation, yet they score well: scaled pinball loss Chronos-3 base 0.351, TSB + NB 0.369, TSB + Poisson 0.377. Coverage of the 10%–90% interval: Chronos-2 74.6%, Chronos-3 base 91.4%.</p></details>
+</section><h2 class="sec" id="s-forecast_value_for_decisions">Forecast value for decisions</h2>
+<section class="blk" id="m5_newsvendor">
+  <h3>Newsvendor cost of the M5 forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=68" target="_blank" rel="noopener"><img src="slides/aits_ch14_m5_newsvendor.jpg" alt="Slide 67: Newsvendor cost of the M5 forecasts" loading="lazy"></a>
+      <figcaption>Slide 67</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="nv-t">Critical fractile τ: <b id="nv-t-v"></b></label><input type="range" id="nv-t" min="0.1" max="0.9" step="0.1" value="0.9"></div><div class="ctl"><label for="nv-k">Products</label><select id="nv-k"><option value="All" selected>All 823 products</option><option value="Smooth">Smooth</option><option value="Erratic">Erratic</option><option value="Intermittent">Intermittent</option><option value="Lumpy">Lumpy</option></select></div><div class="ctl"><label for="nv-p">Point forecasts used as orders</label><select id="nv-p"><option value="off" selected>Not shown</option><option value="on">Shown (rounded)</option></select></div><button class="btn play" id="nv-play" type="button"></button></div><div class="charts "><div class="chart" id="nv-c"></div></div><ul class="out" id="nv-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> The TSB point forecast has a low MAE. Is it a good order at a critical fractile of 0.9?</div>
+  <details><summary>Answer</summary><p>No. Used as the order it costs 49.9 thousand USD over 28 days at τ = 0.9, against 28.8 for the 0.9 quantile of Chronos-3 base and 32.6 for the Poisson quantile around the TSB rate. The newsvendor cost is a pinball loss at τ = c_u / (c_u + c_o), so the order must be the τ-quantile; the Chronos-2 median costs 59.9, its 0.9 quantile 30.2. Sales value of the period: 156 thousand USD.</p></details>
+</section>
+<section class="blk" id="bat_day">
+  <h3>One day of battery operation</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=72" target="_blank" rel="noopener"><img src="slides/aits_ch14_bat_day.jpg" alt="Slide 71: One day of battery operation" loading="lazy"></a>
+      <figcaption>Slide 71</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bd-d">Day: <b id="bd-d-v"></b></label><input type="range" id="bd-d" min="0" max="59" step="1" value="50"></div><button class="btn play" id="bd-play" type="button"></button></div><div class="charts "><div class="chart" id="bd-c"></div></div><ul class="out" id="bd-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Both forecasts miss the evening peak by a wide margin. Why does the battery still earn most of the possible profit?</div>
+  <details><summary>Answer</summary><p>The schedule needs only the order of the hours: both forecasts place the discharge in the expensive evening hours. On 3 December 2026 perfect foresight earns 980 EUR, the expert model 835 EUR and Chronos-2 850 EUR. An error that shifts every hour equally costs nothing.</p></details>
+</section>
+<section class="blk" id="bat_ro">
+  <h3>Accuracy and profit, Romania</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=74" target="_blank" rel="noopener"><img src="slides/aits_ch14_bat_ro.jpg" alt="Slide 73: Accuracy and profit, Romania" loading="lazy"></a>
+      <figcaption>Slide 73</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="br-a">First month: <b id="br-a-v"></b></label><input type="range" id="br-a" min="0" max="12" step="1" value="0"></div><div class="ctl"><label for="br-b">Last month: <b id="br-b-v"></b></label><input type="range" id="br-b" min="0" max="12" step="1" value="12"></div><button class="btn play" id="br-play" type="button"></button></div><div class="charts "><div class="chart" id="br-c"></div></div><ul class="out" id="br-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Two forecasters have the same MAE. Which one is worth more to the battery operator?</div>
+  <details><summary>Answer</summary><p>The one that ranks the hours correctly. In Romania the rankings by MAE and by profit agree closely (Kendall τ 0.91): naive forecasts capture 78.8% and 77.5%, the expert model 84.5%, the foundation models 85.9–86.5% of 106.4 thousand EUR. Evaluate with the decision: simulate the schedule and compute the realised profit.</p></details>
+</section>
+<section class="blk" id="bat_cum">
+  <h3>Cumulative profit of the battery, Romania</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=76" target="_blank" rel="noopener"><img src="slides/aits_ch14_bat_cum.jpg" alt="Slide 75: Cumulative profit of the battery, Romania" loading="lazy"></a>
+      <figcaption>Slide 75</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bc-a">Start of the cumulation: <b id="bc-a-v"></b></label><input type="range" id="bc-a" min="0" max="11" step="1" value="0"></div><button class="btn play" id="bc-play" type="button"></button></div><div class="charts "><div class="chart" id="bc-c"></div></div><ul class="out" id="bc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Chronos-3 base earns the most. Is it significantly better than Chronos-2?</div>
+  <details><summary>Answer</summary><p>Not by this test. The daily profit difference against Chronos-3 base has mean 0.75 EUR per day for Chronos-2, HLN 0.77, p = 0.442; for the expert model 5.51 EUR, HLN 3.31, p = 0.001. Not significant means not separated from noise by this test, not equal. After 377 days: perfect foresight 106.4, Chronos-3 base 92.0, expert model 89.9 thousand EUR.</p></details>
+</section><h2 class="sec" id="s-monitoring_and_drift">Monitoring and drift</h2>
+<section class="blk" id="mon_cusum">
+  <h3>Monitoring the errors of a price forecaster</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=84" target="_blank" rel="noopener"><img src="slides/aits_ch14_mon_cusum.jpg" alt="Slide 83: Monitoring the errors of a price forecaster" loading="lazy"></a>
+      <figcaption>Slide 83</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cu-k">Allowance k: <b id="cu-k-v"></b></label><input type="range" id="cu-k" min="0.25" max="1.5" step="0.05" value="0.5"></div><div class="ctl"><label for="cu-h">Threshold h: <b id="cu-h-v"></b></label><input type="range" id="cu-h" min="2" max="10" step="0.5" value="5"></div><div class="ctl"><label for="cu-r">After an alarm</label><select id="cu-r"><option value="yes" selected>Re-estimate the reference</option><option value="no">Keep the reference of 2020</option></select></div><button class="btn play" id="cu-play" type="button"></button></div><div class="charts "><div class="chart" id="cu-c"></div></div><ul class="out" id="cu-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> A monitor raises no alarm for a year. Does this show that the forecaster is still good?</div>
+  <details><summary>Answer</summary><p>No. The CUSUM watches the error level against its reference; a forecaster that was poor in the reference period stays poor. With k = 0.5, h = 5 and re-estimation after each alarm the first alarm comes on 12 February 2021, 42 days after the reference year, and there are 69 alarms (2021: 34, 2022: 22, 2023: 0, 2024: 3, 2025: 0, 2026: 10); 2023 and 2025 have none although the mean daily MAE was 23.6 and 20.6 EUR/MWh against 5.9 in 2020. Keeping the reference of 2020 gives 688 alarms. Compare with a benchmark as well.</p></details>
+</section>
+<section class="blk" id="mon_test">
+  <h3>Rolling accuracy and tracking signal, 2025–2026</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=88" target="_blank" rel="noopener"><img src="slides/aits_ch14_mon_test.jpg" alt="Slide 87: Rolling accuracy and tracking signal, 2025–2026" loading="lazy"></a>
+      <figcaption>Slide 87</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="mt-w">Rolling window: <b id="mt-w-v"></b></label><input type="range" id="mt-w" min="7" max="91" step="7" value="28"></div><div class="ctl"><label for="mt-g">Smoothing constant γ of the tracking signal: <b id="mt-g-v"></b></label><input type="range" id="mt-g" min="0.02" max="0.5" step="0.01" value="0.1"></div><button class="btn play" id="mt-play" type="button"></button></div><div class="charts "><div class="chart" id="mt-c"></div></div><ul class="out" id="mt-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> The errors of both models rise at the end of 2026. Is one model failing?</div>
+  <details><summary>Answer</summary><p>No: both rise at once, a change of the price process rather than of one model. Chronos-2 has the lower 28-day MAE on 85.1% of the days; the tracking signal exceeds 0.5 in absolute value on 72 days for the expert model and 42 days for Chronos-2 (γ = 0.1). The tracking signal detects bias, the CUSUM of the MAE detects a change of the error level.</p></details>
+</section><h2 class="sec" id="s-compute_energy_and_carbon_cost">Compute, energy and carbon cost</h2>
+<section class="blk" id="cost_energy">
+  <h3>Energy of a year of forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter14_forecasting_in_practice.pdf#page=95" target="_blank" rel="noopener"><img src="slides/aits_ch14_cost_energy.jpg" alt="Slide 94: Energy of a year of forecasts" loading="lazy"></a>
+      <figcaption>Slide 94</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ce-p">Assumed power draw: <b id="ce-p-v"></b></label><input type="range" id="ce-p" min="10" max="300" step="5" value="40"></div><div class="ctl"><label for="ce-n">Series forecast once a day</label><select id="ce-n"><option value="1000">1,000</option><option value="10000">10,000</option><option value="30490" selected>30,490 (M5)</option><option value="100000">100,000</option><option value="1000000">1,000,000</option></select></div><button class="btn play" id="ce-play" type="button"></button></div><div class="charts "><div class="chart" id="ce-c"></div></div><ul class="out" id="ce-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> A foundation model beats AutoETS by 3% in MASE and needs ten times its run time. When is it worth deploying?</div>
+  <details><summary>Answer</summary><p>When the 3% changes decisions, and when the cost is small in absolute terms. For one forecast a day of 30,490 series, at an assumed 40 W, Chronos-2 needs 3.9 kWh per year and AutoETS 4.2 kWh; LLMTime 1,741 kWh and 436 kg CO₂e, 444 times Chronos-2. Milliseconds per series are negligible for a few thousand series, not for millions updated every hour.</p></details>
+</section>
+<p class="src foot">Data: Australian domestic tourism, National Visitor Survey of Tourism Research Australia (as used by Wickramasuriya, Athanasopoulos and Hyndman 2019); M5 competition, Walmart store CA_1, department FOODS_3 (Makridakis, Spiliotis and Assimakopoulos 2022), with the DeepAR forecasts of Chapter 6; Romanian day-ahead price from ENTSO-E transparency data through Energy-Charts, 1 December 2025 – 12 December 2026, and since October 2019 for the monitor; French and Belgian day-ahead prices of 2016 (Lago et al. 2021) with the forecasts of Chapter 11; run times of Chapter 13 and of this chapter on one laptop; carbon intensity of Romanian electricity in 2025 (Ember 2026, through Our World in Data).</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch14_battery'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Economic value of day-ahead price forecasts: a battery of 1 MW and 2 MWh (round-trip efficiency 85%, empty at the start and the end of each day) scheduled by a linear programme on each forecast and paid at the realised prices; Romania, 1 December 2025 - 12 December 2026, with naive forecasts, the autoregressive expert model of Chapter 5 and four zero-shot foundation models; France and Belgium 2016 with the forecasts of Chapter 11; share of the perfect-foresight profit, Kendall tau between the MAE and profit rankings, Diebold-Mariano tests on the daily profits.'
+
+Keywords: 'electricity price forecasting, battery storage, arbitrage, linear programming, forecast value, Diebold-Mariano test, foundation models'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'Romanian day-ahead electricity price, hourly, 1 October 2018 - 12 December 2026 (Energy-Charts API of Fraunhofer ISE, ENTSO-E data; downloaded at run time when the local copy is missing); French and Belgian day-ahead prices 2011-2016 of Lago et al. (2021) with the saved forecasts of Chapter 11 (data/electricity/epf_lago)'
+
+Output: 'aits_ch14_bat_day.pdf, aits_ch14_bat_ro.pdf, aits_ch14_bat_cum.pdf, aits_ch14_bat_frbe.pdf'

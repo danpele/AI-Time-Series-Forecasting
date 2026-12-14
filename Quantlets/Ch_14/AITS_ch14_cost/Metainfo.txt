@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch14_cost'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Compute, energy and carbon cost of forecasting: measured seconds per forecast of fifteen forecasters (Chapter 13: statistical benchmarks, foundation models, LLMTime) and of the Chapter 14 runs, converted to the energy of one forecast per day for the 30,490 M5 series with an assumed laptop power of 40 W, and to emissions with the carbon intensity of Romanian electricity in 2025 (250.75 gCO2e/kWh, Ember via Our World in Data).'
+
+Keywords: 'energy, carbon footprint, latency, green AI, foundation models, LLMTime'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'Seconds per forecast of fifteen forecasters (Quantlets/Ch_13/ch13_numbers.json) and of the Chapter 14 runs'
+
+Output: 'aits_ch14_cost_energy.pdf'

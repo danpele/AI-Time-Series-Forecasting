@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch14_hierarchy'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Forecast reconciliation of Australian domestic tourism (555 series: Australia, 7 states, 27 zones, 76 regions, 4 purposes of travel and their crossings; 304 bottom series): AutoETS base forecasts on 132 rolling windows of 96 months, horizons 1-12; bottom-up, top-down by average historical proportions, OLS, WLS with structural and variance scaling, and MinT with the Schaefer-Strimmer shrinkage estimator (Wickramasuriya, Athanasopoulos and Hyndman 2019); change of RMSE against the base forecasts by level and horizon; Chronos-2 zero-shot base forecasts reconciled by BU, OLS and WLS.'
+
+Keywords: 'hierarchical forecasting, forecast reconciliation, MinT, grouped time series, shrinkage, tourism, foundation models'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'Australian domestic tourism, visitor nights, 304 monthly bottom series 1998-2016 (Tourism Research Australia, National Visitor Survey; file TourismData_v3.csv of Wickramasuriya, Athanasopoulos and Hyndman 2019), saved in data/tourism of the AITS repository'
+
+Output: 'aits_ch14_tour_data.pdf, aits_ch14_tour_levels.pdf, aits_ch14_tour_horizon.pdf, aits_ch14_tour_fm.pdf'
