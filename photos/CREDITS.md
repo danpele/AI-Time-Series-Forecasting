@@ -128,3 +128,33 @@ Reused: ch9_google.jpg (Chapter 9).
 | ch11_jku.jpg | https://commons.wikimedia.org/wiki/File:Science_Park_4,_Johannes_Kepler_University_Linz_-_JKU.jpg | Thomas Nordwest (2025) | CC BY 4.0 |
 
 Reused: ch10_datacentre.jpg, ch10_amazon.jpg (Chapter 10), ch9_google.jpg (Chapter 9).
+
+## Chapter 12 (licences checked with the Wikimedia Commons API, 12 December 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch12_shannon.jpg | https://commons.wikimedia.org/wiki/File:ClaudeShannon_MFO3807.jpg | Konrad Jacobs (Mathematisches Forschungsinstitut Oberwolfach; year not stated) | CC BY-SA 2.0 de |
+| ch12_parade.jpg | https://commons.wikimedia.org/wiki/File:1-5_CAV_attend_Unification_Day_parade_in_Romania_(5947009).jpg | U.S. Army, Pfc. Michael Ybarra (2019) | Public domain |
+| ch12_newspapers.jpg | https://commons.wikimedia.org/wiki/File:A_stack_of_newspapers.jpg | Daniel R. Blume (2007) | CC BY-SA 2.0 |
+| ch12_newell_simon.jpg | https://commons.wikimedia.org/wiki/File:Herbert_A._Simon_and_Allen_Newell_Chess_Match.jpg | photographer not named on Commons (1958) | Public domain |
+
+Reused: ch10_amazon.jpg (Chapter 10).
+
+## Chapter 13 (licences checked with the Wikimedia Commons API, 12 December 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch13_efron.jpg | https://commons.wikimedia.org/wiki/File:Bradley_Efron_National_Medal_of_Science_2007_(cropped).jpg | Ryan K. Morris, National Science and Technology Medals Foundation (2007) | Public domain |
+| ch13_google.jpg | https://commons.wikimedia.org/wiki/File:Google_Campus,_Mountain_View,_CA.jpg | Bearontheroof (2013) | CC BY 3.0 |
+
+Reused: ch2_monash.jpg (Chapter 2), ch10_amazon.jpg and ch10_salesforce.jpg (Chapter 10).
+
+## Chapter 14 (licences checked with the Wikimedia Commons API, 12 December 2026)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| ch14_sydney.jpg | https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_-_Dec_2008.jpg | Diliff (2008) | CC BY-SA 3.0 |
+| ch14_arrow.jpg | https://commons.wikimedia.org/wiki/File:Kenneth_Arrow,_Stanford_University.jpg | Linda A. Cicero, Stanford News Service (1996) | CC BY 3.0 |
+| ch14_battery.jpg | https://commons.wikimedia.org/wiki/File:Tesvolt_battery_energy_storage_system_Rheineck.jpg | Kecko (2024) | CC BY 2.0 |
+
+Reused: ch2_monash.jpg and ch2_walmart.jpg (Chapter 2), ch10_datacentre.jpg (Chapter 10).

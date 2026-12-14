@@ -36,8 +36,8 @@
         // Chapters (num) whose web lecture (web/chN.html) and interactive page (interactive/chN.html) are published:
         // site.js shows the "Web page" and "Interactive" buttons after the slides only for these. Add N when the page is
         // built and checked (latex/WEB_GUIDE.md, latex/INTERACTIVE_GUIDE.md), then bump the ?v= keys in index.html.
-        webReady: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-        interactiveReady: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        webReady: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+        interactiveReady: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
 
         // ---------------------------------------------------------------
         // UI strings
@@ -273,19 +273,34 @@
                 id: 'llm-ts', num: 12,
                 title: { en: 'Large language models for time series: prompting, reprogramming, multimodal context and agents' },
                 topics: { en: ['LLMTime, PromptCast, Time-LLM and OFA reprogramming, and the ablation critique', 'Context-aided forecasting (Context is Key, the modality gap); time-series language models (ChatTS, OpenTSLM, PostTime); text-steered foundation models (Chronos-3, STRIDE); the LLM as planner for foundation models', 'Reasoning and RL-tuned forecasters; forecasting agents; foundation models as tools of LLM agents (MCP forecasting servers)'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter12_large_language_models_time_series.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar12_large_language_models_time_series.pdf'),
+                        nb('notebooks/EN/chapter12_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter12_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_12')]
+                }
             },
             {
                 id: 'evaluation', num: 13,
                 title: { en: 'Evaluating AI forecasters: benchmarks, leakage, contamination and statistical comparison' },
                 topics: { en: ['Benchmark design: Monash, GIFT-Eval, fev-bench, BOOM, TIME, Impermanent (temporal drift), QuitoBench (regimes and context length), ARFBench (anomalies) and living benchmarks; do rankings survive a change of benchmark?', 'Pretraining-data leakage and contamination, including the test-data leakage declared on the leaderboards, and leakage through library defaults (cross-learning in batched calls); evaluation of text-steered forecasts; vendor claims and independent leaderboards; aggregation of relative scores', 'Diebold–Mariano, the model confidence set and multiple testing; calibration of foundation models'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter13_evaluating_ai_forecasters.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar13_evaluating_ai_forecasters.pdf'),
+                        nb('notebooks/EN/chapter13_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter13_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_13')]
+                }
             },
             {
                 id: 'practice', num: 14,
                 title: { en: 'Forecasting in practice: hierarchies, intermittent demand, decisions and deployment' },
                 topics: { en: ['Hierarchical reconciliation (MinT); intermittent demand (Croston, TSB, zero-inflated heads)', 'The value of forecasts for decisions: cost-based evaluation, the newsvendor, battery arbitrage', 'Monitoring and drift, compute and carbon cost, responsible use; project presentations'] },
-                links: SOON()
+                links: {
+                    en: [pdf('slides', 'EN/Courses/chapter14_forecasting_in_practice.pdf'),
+                        pdf('seminar', 'EN/Seminars/seminar14_forecasting_in_practice.pdf'),
+                        nb('notebooks/EN/chapter14_lecture_notebook.ipynb', NB_LECT), nb('notebooks/EN/chapter14_seminar_notebook.ipynb', NB_SEM),
+                        ql('Quantlets/Ch_14')]
+                }
             }
         ],
 

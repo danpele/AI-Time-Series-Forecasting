@@ -67,9 +67,9 @@ To list them all, run `python3 latex/aits_chapters.py`.
 | 9 | linear-debate | Simple beats complex? Linear and mixer models and the long-horizon benchmark debate | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
 | 10 | tsfm-1 | Time series foundation models I: pretraining, tokenisation and zero-shot forecasting | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
 | 11 | tsfm-2 | Time series foundation models II: the 2026 generation (multivariate, covariates, scaling, fine-tuning) | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
-| 12 | llm-ts | Large language models for time series: prompting, reprogramming, multimodal context and agents | in preparation |
-| 13 | evaluation | Evaluating AI forecasters: benchmarks, leakage, contamination and statistical comparison | in preparation |
-| 14 | practice | Forecasting in practice: hierarchies, intermittent demand, decisions and deployment | in preparation |
+| 12 | llm-ts | Large language models for time series: prompting, reprogramming, multimodal context and agents | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
+| 13 | evaluation | Evaluating AI forecasters: benchmarks, leakage, contamination and statistical comparison | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
+| 14 | practice | Forecasting in practice: hierarchies, intermittent demand, decisions and deployment | built: lecture, seminar, notebooks, Quantlets, web, interactive, quiz |
 
 ## Building a chapter (commands in order)
 

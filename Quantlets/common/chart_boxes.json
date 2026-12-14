@@ -119,6 +119,166 @@
 5.52,
 1.969
 ],
+"aits_ch12_agent": [
+5.52,
+1.79
+],
+"aits_ch12_ctx_day": [
+5.52,
+1.85
+],
+"aits_ch12_ctx_mae": [
+5.52,
+1.85
+],
+"aits_ch12_lt_cost": [
+5.52,
+1.85
+],
+"aits_ch12_lt_example": [
+5.52,
+1.85
+],
+"aits_ch12_lt_scores": [
+5.52,
+1.85
+],
+"aits_ch12_lt_size": [
+5.52,
+1.85
+],
+"aits_ch12_ofa_cost": [
+5.52,
+1.79
+],
+"aits_ch12_ofa_mse": [
+5.52,
+1.85
+],
+"aits_ch12_plan": [
+5.52,
+1.79
+],
+"aits_ch12_sem_b1": [
+5.52,
+1.671
+],
+"aits_ch13_cmp_board": [
+5.52,
+2.267
+],
+"aits_ch13_cmp_calib": [
+5.52,
+1.909
+],
+"aits_ch13_cmp_dm": [
+5.52,
+2.029
+],
+"aits_ch13_cmp_latency": [
+5.52,
+1.909
+],
+"aits_ch13_cmp_mcs": [
+5.52,
+2.029
+],
+"aits_ch13_cmp_runs": [
+5.52,
+1.671
+],
+"aits_ch13_lb_agg": [
+5.52,
+1.79
+],
+"aits_ch13_lb_agree": [
+5.52,
+1.969
+],
+"aits_ch13_lb_boot": [
+5.52,
+1.73
+],
+"aits_ch13_lb_bump": [
+5.52,
+2.029
+],
+"aits_ch13_lb_claims": [
+5.52,
+1.79
+],
+"aits_ch13_lb_gap": [
+5.52,
+1.671
+],
+"aits_ch13_lb_leak": [
+5.52,
+1.492
+],
+"aits_ch13_rep": [
+5.52,
+1.671
+],
+"aits_ch14_bat_cum": [
+5.52,
+1.551
+],
+"aits_ch14_bat_day": [
+5.52,
+1.671
+],
+"aits_ch14_bat_frbe": [
+5.52,
+1.79
+],
+"aits_ch14_bat_ro": [
+5.52,
+1.641
+],
+"aits_ch14_cost_energy": [
+5.52,
+1.85
+],
+"aits_ch14_m5_classes": [
+5.52,
+1.671
+],
+"aits_ch14_m5_newsvendor": [
+5.52,
+1.641
+],
+"aits_ch14_m5_point": [
+5.52,
+1.671
+],
+"aits_ch14_m5_prob": [
+5.52,
+1.641
+],
+"aits_ch14_mon_cusum": [
+5.52,
+1.671
+],
+"aits_ch14_mon_test": [
+5.52,
+1.671
+],
+"aits_ch14_tour_data": [
+5.52,
+1.641
+],
+"aits_ch14_tour_fm": [
+5.52,
+1.641
+],
+"aits_ch14_tour_horizon": [
+5.52,
+1.641
+],
+"aits_ch14_tour_levels": [
+5.52,
+1.671
+],
 "aits_ch1_baselines_dow": [
 5.52,
 1.492
