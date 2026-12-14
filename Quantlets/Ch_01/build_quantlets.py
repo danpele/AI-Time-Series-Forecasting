@@ -106,7 +106,7 @@ QUANTLETS = [
          consts=CONSTS, funcs=CORE + BASEL, run='print(fig_baselines())\nprint(fig_daily())',
          charts=['aits_ch1_baselines_hour', 'aits_ch1_baselines_dow', 'aits_ch1_daily_baselines'], data=LOADDATA),
     dict(name='AITS_ch1_error_measures',
-         desc='Error measures and their pathologies (Hyndman and Koehler 2006): APE and sAPE as functions of the '
+         desc='Definitions and pathologies of error measures (Hyndman and Koehler 2006): APE and sAPE as functions of the '
               'forecast; rankings of four one-step forecasters of the FRED-MD series under ten summaries (scale-dependent, '
               'percentage, scaled, relative); arithmetic and geometric means of relative MAE (Davydenko and Fildes 2013); '
               'squared, absolute and pinball losses with the normal and Laplace laws of errors; mean, median and 0.9-quantile '

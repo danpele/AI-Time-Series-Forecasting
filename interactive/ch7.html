@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css?v=20261114a">
 <link rel="stylesheet" href="interactive.css?v=20261114a">
-<link rel="preload" as="script" href="ch7.js?v=20261214a">
+<link rel="preload" as="script" href="ch7.js?v=20261114a">
 <script>
 (function (early, page, rest) {
   'use strict';
@@ -33,7 +33,7 @@
   early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
   if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
   go();
-})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch7_data.js?v=20261114a", "ch7_text.js?v=20261114a", "common.js?v=20261114a"], "ch7.js?v=20261214a", []);
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch7_data.js?v=20261114a", "ch7_text.js?v=20261114a", "common.js?v=20261114a"], "ch7.js?v=20261114a", []);
 </script>
 </head>
 <body>
@@ -135,9 +135,9 @@
   <details><summary>Answer</summary><p>Stack 1 (kernel 8, downsampling factor 64) forecasts 11 knots, range 2.6 degrees; stack 2 (kernel 8, factor 8) 90 knots, range 12.6 degrees; stack 3 (kernel 8, factor 1) all 720 steps, range 4.9 degrees. Stack 1 sets a level, stack 2, with one knot every two hours, carries the daily cycle, and stack 3 adds corrections within the day. Only the number of knots of each stack is fixed; the split by time scale is learned. Both networks follow the daily cycle, with daily peaks somewhat too low.</p></details>
 </section><h2 class="sec" id="s-case_study_n_hits_against_n_beats_on_ett">Case study: N-HiTS against N-BEATS on ETTm2</h2>
 <section class="blk" id="ett_data">
-  <h3>The ETTm2 data and its splits</h3>
+  <h3>Splits of the ETTm2 data</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=70" target="_blank" rel="noopener"><img src="slides/aits_ch7_ett_data.jpg" alt="Slide 69: The ETTm2 data and its splits" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter7_neural_basis_expansion_nbeats_nhits_tide.pdf#page=70" target="_blank" rel="noopener"><img src="slides/aits_ch7_ett_data.jpg" alt="Slide 69: Splits of the ETTm2 data" loading="lazy"></a>
       <figcaption>Slide 69</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ed-c">Channel</label><select id="ed-c"><option value="0">HUFL (high useful load)</option><option value="1">HULL (high useless load)</option><option value="2">MUFL (middle useful load)</option><option value="3">MULL (middle useless load)</option><option value="4">LUFL (low useful load)</option><option value="5">LULL (low useless load)</option><option value="6" selected>OT (oil temperature)</option></select></div><button class="btn play" id="ed-play" type="button"></button></div><div class="charts "><div class="chart" id="ed-c1"></div></div><ul class="out" id="ed-out"></ul></div>
   </div>

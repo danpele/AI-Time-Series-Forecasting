@@ -401,7 +401,7 @@ F('Data used in this chapter', table(
     ('All three leaderboards are under Apache 2.0',
      ['one CSV per model and task: the scores behind every published rank'])), 'small')
 
-chart('Four claims of first place on two leaderboards', 'aits_ch13_lb_claims', 'AITS_ch13_leaderboards', [
+chart('Claims of first place on two leaderboards', 'aits_ch13_lb_claims', 'AITS_ch13_leaderboards', [
     ('Ranks on 11 December 2026',
      ['the four 2026 models whose makers announced first place',
       'fev-bench by skill score, GIFT-Eval by relative CRPS'])],
@@ -421,7 +421,7 @@ interp('the opening chart', [
 # =============================================================================
 # 1. BENCHMARK DESIGN
 # =============================================================================
-D.section('What a forecasting benchmark measures')
+D.section('Design of forecasting benchmarks')
 
 F('A benchmark as a sample of forecasting tasks', L(
     ('A task $r = 1, \\dots, R$',
@@ -547,7 +547,7 @@ chart('Ranks of the leading entries under four rules', 'aits_ch13_lb_agg', 'AITS
       'the twelve leading entries by skill score'])],
     h='0.6\\textheight')
 
-F('Relative scores and their geometric mean', L(
+F('Geometric mean of relative scores', L(
     ('Error relative to a baseline $\\beta$ on task $r$',
      [Eq(r'q_{rj} = \frac{E_{rj}}{E_{r\beta}}, \qquad \bar q_j^{\,\mathrm{G}} = \exp\Big(\frac{1}{R}\sum_{r=1}^{R} \log q_{rj}\Big)'),
       '$\\beta$: the seasonal naive forecast, $\\bar q^{\\,\\mathrm{G}}_j$: the geometric mean']),
@@ -804,7 +804,7 @@ F('Channels of leakage', table(
     size='scriptsize') + L(
     ('\\refMeyerM: two of these channels', ['train--test overlap and temporal overlap'])), 'small')
 
-F('How common is the overlap?', L(
+F('Frequency of pretraining overlap', L(
     ('\\refMeyerM, 22 foundation models',
      ['401 data sets used in pretraining, fine-tuning or evaluation',
       'only 6\\% never appeared in any pretraining or fine-tuning corpus']),
@@ -901,7 +901,7 @@ recap('leakage', [
 # =============================================================================
 D.section('Claims of first place in 2026')
 
-F('Four announcements, four claims', table(
+F('Announcements of first place in 2026', table(
     TB + 'p{1.9cm}' + TB + 'p{1.7cm}' + TB + 'p{5.6cm}' + TB + 'p{2.1cm}',
     '\\textbf{Model} & \\textbf{Date} & \\textbf{Claim (quotation)} & \\textbf{Source}',
     ['TimesFM-3 & 31 Aug 2026 & ``the top-ranked model in terms of both point and probabilistic forecasting metrics\'\' & \\refGoogleBlog',
@@ -911,7 +911,7 @@ F('Four announcements, four claims', table(
     size='scriptsize') + L(
     ('Claims of the makers, quoted', [])), 'small')
 
-pframe('How four first places can coexist', [
+pframe('Coexistence of several claims of first place', [
     ('Different dates',
      ['each claim holds for the leaderboard of its release day']),
     ('Different comparison sets',
@@ -921,7 +921,7 @@ pframe('How four first places can coexist', [
      ['average rank (TimesFM-3), skill score (Chronos-3)'])],
     'google', 'Google campus, Mountain View', h='0.3\\textheight')
 
-F('The same model, three published numbers', L(
+F('Published scores of t0-gamma on GIFT-Eval', L(
     ('t0-gamma, MASE on GIFT-Eval',
      ['0.6580 on its model card (\\refTFCCard)',
       '0.6608 on the announcement of its maker (\\refTFC)',
@@ -961,7 +961,7 @@ recap('vendor claims', [
 # =============================================================================
 D.section('Statistical comparison of forecasters')
 
-chart('Fifteen forecasters on the seven series of Chapter 10', 'aits_ch13_cmp_board', 'AITS_ch13_dmmcs', [
+chart('Comparison of fifteen forecasters on the seven series of Chapter 10', 'aits_ch13_cmp_board', 'AITS_ch13_dmmcs', [
     ('Bars: 90\\% series-bootstrap intervals', [])],
     h='0.76\\textheight')
 
@@ -1051,7 +1051,7 @@ interp('the model confidence sets', [
      ['AutoETS on @{mcs.n.ets} series, AutoARIMA on @{mcs.n.arima}',
       'LLMTime on @{mcs.n.llmtime}, the seasonal naive on @{mcs.n.snaive}'])])
 
-F('Testing the claims of first place on our data', L(
+F('Tests of the claims of first place on the course data', L(
     ('The four claimants on seven series',
      ['TimesFM-3, t0-gamma, Chronos-3 base, Timestral 209M',
       'the best claimant by the board: @{dmc.lead}']),
@@ -1214,7 +1214,7 @@ recap('critiques', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('How much of a leaderboard gain is contamination?',
      ['declared flags are incomplete, overlap is common']),
     ('Candidate answers',
@@ -1224,7 +1224,7 @@ F('The open question of the chapter', L(
      ['the training data of each model, task by task',
       'scores on new data with the same origins'])), 'small')
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List the pretraining corpora of TimesFM-3 with their sources.\'\'',
       'every claim checked on the model card']),
@@ -1234,7 +1234,7 @@ F('What AI can contribute: the discovery loop', L(
      ['prompt: ``Which channel of leakage could this backtest contain?\'\'']),
     ('Report', ['numbers come from the code, not from the assistant'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The aggregation rule',
      ['geometric or arithmetic mean, clipping, failed tasks']),
     ('The comparison set',
@@ -1243,7 +1243,7 @@ F('What the human checks', L(
      ['flags, release dates, library defaults']),
     ('The noise', ['intervals and adjusted tests'])), 'small')
 
-F('Mini-case: an arithmetic mean of ratios', L(
+F('Exercise: an arithmetic mean of ratios', L(
     ('Constructed example',
      ['an assistant ranks the fev-bench entries by the arithmetic mean of SQL ratios',
       'it calls the result the skill score']),

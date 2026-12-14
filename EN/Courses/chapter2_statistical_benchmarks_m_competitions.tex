@@ -159,7 +159,7 @@ MSCA Digital Finance}
     \item \textbf{TBATS}: Trigonometric seasonality, Box–Cox, ARMA errors, Trend, Seasonal components (model)
     \item \textbf{TSA}: Time Series Analysis (the prerequisite course)
     \item \textbf{US}: United States
-    \item \textbf{WRMSSE}: Weighted Root Mean Squared Scaled Error (measure of the M5 competition)
+    \item \textbf{WRMSSE}: Weighted Root Mean Squared Scaled Error (M5 accuracy score)
 \end{itemize}
 \end{column}
 \end{columns}
@@ -346,7 +346,7 @@ Two simulated forecasts with correlated errors & design of this chapter & combin
 
 
 %=============================================================================
-\section{The M competitions as an empirical science of forecasting}
+\section{The M competitions and empirical forecasting research}
 %=============================================================================
 
 \begin{frame}{Motivation and scope of the M competitions}
@@ -1945,7 +1945,7 @@ y_t = \beta_0 + \sum_{k=1}^{K}\beta_k\hat y_{k,t} + u_t
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Estimated weights are random}
+\begin{frame}{Sampling variability of estimated weights}
 \itemsize{\small}
 \begin{itemize}
     \item Weight from past errors \refCMVW
@@ -2374,7 +2374,7 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The same benchmarks on the Romanian load}
+\begin{frame}{M4 benchmarks on the Romanian load}
 \itemsize{\small}
 \begin{itemize}
     \item Protocol of \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf}{Chapter 1}
@@ -2492,7 +2492,7 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
 
 
 %=============================================================================
-\section{Why machine learning once lost}
+\section{Early results of machine learning in forecasting competitions}
 %=============================================================================
 
 \begin{frame}{Motivation and scope of the machine-learning results}
@@ -2572,7 +2572,7 @@ MLP & 13.211 & 2.350 & 0.850 & 13.842 & -- & 0.921 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Reason 1: small data per series}
+\begin{frame}{Small samples per series}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Training windows of one series
@@ -2600,7 +2600,7 @@ k = (L + 1)\,u + (u + 1)\,H
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Reason 2: local fitting and overfitting}
+\begin{frame}{Local fitting and overfitting}
 \itemsize{\small}
 \begin{itemize}
     \item Error of a fitted forecast at a new point
@@ -2625,7 +2625,7 @@ k = (L + 1)\,u + (u + 1)\,H
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Reason 3: no cross-learning}
+\begin{frame}{Absence of cross-learning}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Global model (\aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf}{Chapter 1})
@@ -2668,7 +2668,7 @@ k = (L + 1)\,u + (u + 1)\,H
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Recap: why machine learning once lost}
+\begin{frame}{Recap: early results of machine learning}
 \itemsize{\small}
 \begin{itemize}
     \item Local ML: many weights, few windows
@@ -2686,7 +2686,7 @@ k = (L + 1)\,u + (u + 1)\,H
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item When does a benchmark row transfer?
@@ -2704,7 +2704,7 @@ k = (L + 1)\,u + (u + 1)\,H
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2729,7 +2729,7 @@ k = (L + 1)\,u + (u + 1)\,H
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The specification, line by line
@@ -2750,7 +2750,7 @@ k = (L + 1)\,u + (u + 1)\,H
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: checking an assistant's summary of M4}
+\begin{frame}{Exercise: verification of an AI assistant's summary of M4}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

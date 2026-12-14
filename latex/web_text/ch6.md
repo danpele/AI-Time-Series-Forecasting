@@ -75,7 +75,7 @@ The M5 sales of store CA_1 and department FOODS_3, 823 products with daily unit 
 # Neural networks for sequences
 The section states the forecasting problem of a sequence network, a map from a window of past values to the forecasts of the horizon, and recalls the simplest network that can be used for it, the multilayer perceptron. It describes how training examples are cut from one series and which rules keep the training free of leakage. The section ends with the reasons why a perceptron on a stacked window is a poor model of a sequence, which motivate the architectures of the following sections.
 
-## From feature tables to sequences {h=f9b5fa4e}
+## Feature tables and sequence models {h=38111637}
 In Chapter 3 each row of the training table described one target by its lags, rolling means and calendar fields, and the analyst decided which lags entered. A sequence network receives the window itself,
 
 $$ \hat{\mathbf{y}}_{t+1:t+H} = g_\theta\left(\mathbf{x}_{t-L+1}, \dots, \mathbf{x}_t\right), $$ {#eq:seqmap}
@@ -381,7 +381,7 @@ The adding problem was introduced by @HochreiterSchmidhuber1997 as a test of lon
 
 @BaiKolterKoltun2018 use the task in Section 5.2 of their paper to compare a generic TCN with an LSTM, a GRU and an RNN of equal size, and claim that the TCN converges faster and to a lower error. The replication uses a sequence length of $T = 200$ and the settings of their supplement, and reports the test error against the training iteration, as their Figure 2 does.
 
-## The task {h=940ad8a1}
+## The adding problem {h=a7a0bb66}
 The input is a sequence of $T$ pairs. The first coordinate of each pair is an independent uniform draw on $[0,1]$; the second coordinate is 1 at two positions and 0 elsewhere. The target is the sum of the two values marked by 1.
 
 A model has to store the first marked value until the second one arrives and ignore the other $T - 2$ values. The reference is the constant forecast: always predicting 1 has a mean squared error (MSE) equal to the variance of the sum of two uniform draws, $1/6 \approx 0.167$; it is 0.1678 on the test set used here, and the paper quotes 0.1767. A model whose error stays at this level has learned the mean of the target and nothing about the marks.
@@ -598,7 +598,7 @@ The global LightGBM is more accurate than DeepAR, with an ND of 0.062 against 0.
 
 Scale handling is essential. Without it the ND is 0.762 and the NRMSE 6.796; for the largest third of the customers the ND is 0.821, against 0.070 with scaling, so the unscaled network fails on the customers that dominate the measure. Small customers are harder for every model: for the smallest third the ND is 0.196 for DeepAR, 0.124 for LightGBM and 0.158 for the seasonal naive forecast.
 
-## Calibration and one customer {h=979e1f10}
+## Calibration and the forecasts of one customer {h=74db4a5b}
 The left panel is a reliability diagram of the DeepAR quantiles, as in Chapter 4: for each quantile level it plots the share of observations below the forecast quantile, over all customers and test hours, for DeepAR and for the variant without scale handling. The dashed diagonal is perfect reliability.
 
 The right panel shows the seven day-ahead forecasts for one customer, number 208, with the median, the 80% interval and the observed load. It illustrates what the pooled measures summarise for a single series.
@@ -619,7 +619,7 @@ The replication supports two statements at once. DeepAR reproduces its published
 # Deep models against the benchmarks on the Romanian load
 This section tests the claim that a sequence network forecasts the load better than LightGBM. Seven networks are placed in the day-ahead protocol of the earlier chapters and compared with the seasonal naive forecast and the pooled LightGBM over 681 forecast days. The comparison covers accuracy, significance tests with a correction for multiple comparisons, the spread across random seeds and the calibration of the DeepAR quantiles.
 
-## The test of this section {h=98726fa7}
+## Claim and protocol of the load comparison {h=f837d588}
 The claim to be tested is that a sequence network forecasts the load better than LightGBM. The protocol is that of Chapters 1, 3 and 4: forecasts are issued at 12:00 of day $d-1$ for the 24 hours of day $d$, with a sliding window of 364 days and a refit every 28 days, over 681 forecast days from 1 January 2025 to 12 November 2026. The photograph shows a transmission line in the Predeluș pass.
 
 Two benchmarks are evaluated on the same origins: the seasonal naive forecast, the load of the same hour a week earlier, and the pooled LightGBM of Chapter 3. Keeping the protocol and the origins fixed means that any difference in the results comes from the forecasting model.
@@ -736,22 +736,22 @@ On the M5 products DeepAR gives the most accurate point forecasts of the chapter
 # AI for scientific discovery
 The last section takes the open question of the chapter, when a sequence network beats boosted trees, and describes how an AI assistant can contribute to research on it and what the human has to check. A constructed mini-case applies the checks to a claim made from a single training run.
 
-## The open question of the chapter {h=2afa0186}
+## Open research question {h=519fd93b}
 The chapter leaves open when a sequence network beats boosted trees. On the load the RNN has an MAE of 295 MW and LightGBM 292 MW; on M5 DeepAR has a WRMSSE of 0.910 and LightGBM 0.962. Three explanations are candidates: the number of related series and their length, covariates that neither model has, such as weather, and the match between the training loss and the accuracy measure.
 
 The explanations call for different experiments, and an answer requires that each be tested on the same origins and against the same benchmarks, with several seeds and a significance test, as in Section 9.
 
-## What AI can contribute: the discovery loop {h=0ac96896}
+## AI assistants in the research process {h=cf0e7aa8}
 An assistant can contribute at each step of the loop. For the literature it can list comparisons of DeepAR with gradient boosting on public data, and every DOI it returns is checked on Crossref. For hypotheses and code it can write a TCN with a receptive field of 336 hours together with a test of causality, and add a check that no validation window ends after the forecast origin.
 
 For robustness and critique it can be asked which settings of a backtest could favour the network; each answer becomes a variant to run. In the report the numbers come from the code, never from the assistant.
 
-## What the human checks {h=d5f5b957}
+## Checks by the researcher {h=8c30da6f}
 The human checks the published specification: the number of layers and cells, the likelihood and the scaling are read from the paper, since an assistant that reconstructs them from memory can produce a plausible and different model. The human also checks the information set, that is, that the scaling constants, the stopping epoch and the tuning use only data before each origin.
 
 Two further checks concern the comparison. The benchmark must include a seasonal naive forecast and a tuned tree model on the same origins, and the randomness must be reported: several seeds, with the spread given next to the mean.
 
-## Mini-case: a claim from a single run {h=62faa2ea}
+## Exercise: a claim based on a single training run {h=bb777e17}
 The mini-case is a constructed example. An assistant trains the TCN once, reports an MAE of 288 MW, and concludes that the TCN beats LightGBM at 292 MW. The check of the randomness shows that the five seeds of the same TCN range from 288 to 308 MW, and that the reported run is the best of the five.
 
 A second check uses a test. The average of the five runs has an MAE of 280 MW, with a DM $p$-value of 0.231 against LightGBM, so the difference is not separated from noise. A claim that a network beats a benchmark needs the spread across seeds and a test on origins fixed in advance.

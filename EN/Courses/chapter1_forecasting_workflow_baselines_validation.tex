@@ -181,7 +181,7 @@ MSCA Digital Finance}
     \begin{itemize}
         \item here: one confidence interval of a mean loss difference (Section 6)
         \item Diebold--Mariano (DM) tests and the model confidence set (MCS)
-        \item see \aitschlink{https://danpele.github.io/Advanced-Time-Series/EN/Courses/chapter1_forecast_evaluation.pdf}{ATS, Chapter 1}, and Chapter 13 of this course
+        \item see \aitschlink{https://danpele.github.io/Advanced-Time-Series/EN/Courses/chapter1_forecast_evaluation.pdf}{ATS, Chapter 1}, and \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter13_evaluating_ai_forecasters.pdf}{Chapter 13} of this course
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -332,7 +332,7 @@ Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Forecasting and its verification in history (1/2)}
+\begin{frame}{History of forecasting and forecast verification (1/2)}
 \itemsize{\footnotesize}
 \begin{columns}[T]
 \begin{column}{0.62\textwidth}
@@ -371,7 +371,7 @@ Simulated AR(3), MA(1) and seasonal AR(12) series & design of \refBHK, Section 4
 \end{columns}
 \end{frame}
 
-\begin{frame}{Forecasting and its verification in history (2/2)}
+\begin{frame}{History of forecasting and forecast verification (2/2)}
 \itemsize{\footnotesize}
 \begin{columns}[T]
 \begin{column}{0.62\textwidth}
@@ -1285,7 +1285,7 @@ y_d = \beta_0 + \sum_{j=2}^{7}\beta_j D_{j,d} + \gamma H_d + \sum_{k=1}^{2}\left
 
 
 %=============================================================================
-\section{Error measures and their pathologies}
+\section{Definitions and pathologies of error measures}
 %=============================================================================
 
 \begin{frame}{Role of error measures in forecast evaluation}
@@ -1655,7 +1655,7 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Relative measures and their aggregation}
+\begin{frame}{Aggregation of relative measures}
 \itemsize{\small}
 \begin{itemize}
     \item Relative MAE of A against B
@@ -1993,7 +1993,7 @@ y_s = c + \phi\, y_{s-1} + \varepsilon_s, \qquad \hat y_{t+1|t} = \hat c_t + \ha
     \item A measure-dependent ranking is weak
     \begin{itemize}
         \item report several measures
-        \item add a statistical comparison (Chapter 13)
+        \item add a statistical comparison (\aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter13_evaluating_ai_forecasters.pdf}{Chapter 13})
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2556,7 +2556,7 @@ y^{(h)}_t = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}, \qquad \mathrm{Cov}\left(y^{(h)}_
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Taxonomy of leakage and its time-series forms}
+\begin{frame}{Taxonomy of leakage in time series}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -2620,7 +2620,7 @@ Sampling bias in the test set & test period chosen after seeing results \\
     \begin{itemize}
         \item foundation models: benchmark series inside the pretraining corpus
         \item GIFT-Eval has a pretraining set without its test series \refGIFT
-        \item contamination checks: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapters 10} and 13
+        \item contamination checks: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapters 10} and \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter13_evaluating_ai_forecasters.pdf}{13}
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2847,12 +2847,12 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
         \item per-horizon tables and averages over origins
         \item relative errors against the baselines, aggregated by geometric means
         \item the number of models tried
-        \item a statistical comparison (DM, MCS: Chapter 13)
+        \item a statistical comparison (DM, MCS: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter13_evaluating_ai_forecasters.pdf}{Chapter 13})
     \end{itemize}
     \item Foundation models
     \begin{itemize}
         \item a pretraining-overlap check before any zero-shot comparison
-        \item see \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapters 10} and 13
+        \item see \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapters 10} and \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter13_evaluating_ai_forecasters.pdf}{13}
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -3034,7 +3034,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{Open question: ML gains without leakage}
+\begin{frame}{Open research question: ML gains without leakage}
 \itemsize{\small}
 \begin{itemize}
     \item How large are published ML gains?
@@ -3053,7 +3053,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{AI assistants in the research workflow}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -3078,7 +3078,7 @@ y_s^{(v)}: \text{value of period } s \text{ as published at date } v, \qquad v \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Checks done by the researcher}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item Time stamps of every input

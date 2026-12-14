@@ -86,7 +86,7 @@ window.AITS_DATA.quizzes['evaluation'] = {
         {
             "correct": 1,
             "en": {
-                "title": "High agreement, unstable top",
+                "title": "Rank agreement and stability of the top ranks",
                 "text": "fev-bench and GIFT-Eval rank 46 common models with Kendall tau 0.867, yet Chronos-2 moves 8 places. How can both be true?",
                 "options": [
                     "The tau is wrong",
@@ -191,7 +191,7 @@ window.AITS_DATA.quizzes['evaluation'] = {
         {
             "correct": 1,
             "en": {
-                "title": "Four first places",
+                "title": "Coexisting claims of first place",
                 "text": "TimesFM-3, t0-gamma, Timestral and Chronos-3 each announced first place on public leaderboards in 2026. Which explanation is consistent with the announcements?",
                 "options": [
                     "Three of them are false",
@@ -206,7 +206,7 @@ window.AITS_DATA.quizzes['evaluation'] = {
         {
             "correct": 1,
             "en": {
-                "title": "Third decimal",
+                "title": "Differences in the third decimal",
                 "text": "t0-gamma's GIFT-Eval MASE is 0.6580 on its model card, 0.6608 in its maker's announcement and 0.661 in the Timestral card. What follows?",
                 "options": [
                     "The model card is wrong",
@@ -251,7 +251,7 @@ window.AITS_DATA.quizzes['evaluation'] = {
         {
             "correct": 2,
             "en": {
-                "title": "Not separated",
+                "title": "Forecasters not separated by the test",
                 "text": "Timestral 209M has the lower mean loss in 13 of 21 comparisons with the other claimants, none significant after Holm. Which wording is accurate?",
                 "options": [
                     "It is the best model on these series",

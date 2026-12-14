@@ -322,7 +322,7 @@ F('Data used in this chapter', table(
 # =============================================================================
 D.section('Probabilistic forecasts')
 
-F('From a point to a distribution', L(
+F('Point and distributional forecasts', L(
     ('Chapters 1 to 3 forecast one number per target',
      ['the conditional mean or median of $Y_{t+h}$ given the information $\\mathcal{F}_t$']),
     ('A probabilistic forecast is a whole law',
@@ -368,7 +368,7 @@ F('Forms of a probabilistic forecast', L(
     ('Sample paths',
      ['$M$ joint draws of all horizons, for multivariate questions'])), 'small')
 
-F('Why a distribution: the newsvendor decision', L(
+F('The newsvendor decision and the predictive distribution', L(
     ('Choose an amount $q$ before $Y$ is known',
      ['under-provision costs $c_u$ per unit, over-provision $c_o$ per unit']),
     ('Expected cost and its minimiser',
@@ -399,7 +399,7 @@ recap('probabilistic forecasts', [
 # =============================================================================
 D.section('Quantiles and the pinball loss')
 
-chart('The pinball loss and its expected value', 'aits_ch4_pinball', 'AITS_ch4_scores', [
+chart('Expected value of the pinball loss', 'aits_ch4_pinball', 'AITS_ch4_scores', [
     ('Left: the loss of an error $u = y - q$ for three levels',
      ['right: expected loss when $Y$ follows a gamma law with shape 2 and scale 1',
       'dotted lines: the true quantiles of that law'])],
@@ -423,7 +423,7 @@ F('The pinball loss', L(
     ('Other names',
      ['quantile loss, check function, quantile score'])), 'small')
 
-F('The pinball loss elicits the quantile', L(
+F('Elicitation of the quantile by the pinball loss', L(
     ('Expected loss of the forecast $q$ when $Y \\sim F$',
      [Eq('L(q) = E\\,\\rho_\\tau(Y - q) = \\tau \\int_q^{\\infty} (y - q)\\, dF(y) + (1 - \\tau) \\int_{-\\infty}^{q} (q - y)\\, dF(y)')]),
     ('First-order condition',
@@ -474,7 +474,7 @@ F('Quantile gradient boosting', L(
      ['19 levels $\\tau = 0.05, 0.10, \\dots, 0.95$ in this chapter',
       'the features and settings of the pooled model of Chapter 3'])), 'small')
 
-F('Separate models can cross', L(
+F('Crossing of separately estimated quantiles', L(
     ('Nothing ties the 19 models together',
      ['each level is fitted on its own',
       'the fitted $\\hat q_{0.55}(x)$ can fall below $\\hat q_{0.50}(x)$']),
@@ -593,7 +593,7 @@ F('Scores used by benchmarks', L(
       'width plus a penalty for misses',
       'averaged over several intervals: weighted interval score (WIS) \\refBRGR'])), 'footnotesize')
 
-F('An improper score: the linear score', L(
+F('The linear score as an improper score', L(
     ('Definition',
      [Eq('\\mathrm{LinS}(F, y) = -f(y)'),
       'rewards a high density at the observation']),
@@ -759,7 +759,7 @@ pframe('Uncertainty in day-ahead load', [
       'sliding 364-day window, refit every 28 days'])],
     'scada', 'Balancing an electrical load in a control room', h='0.36\\textheight')
 
-F('Six probabilistic methods', table(
+F('Probabilistic methods of the comparison', table(
     TB + 'p{3.8cm}' + TB + 'p{7.4cm}', '\\textbf{Method} & \\textbf{Predictive distribution}',
     ['Seasonal naive + past errors & $y_{T-168}$ plus the empirical quantiles of its past errors',
      'LightGBM + past errors & pooled LightGBM of Chapter 3 plus the empirical quantiles of its past errors',
@@ -771,7 +771,7 @@ F('Six probabilistic methods', table(
     ('Every quantile set is sorted before scoring',
      ['19 levels from 0.05 to 0.95'])), 'small')
 
-F('Point forecast plus past errors', L(
+F('Quantiles from past errors of a point forecast', L(
     ('Quantiles from the errors of a point model',
      [Eq('\\hat q_{\\tau, d, h} = \\hat y_{d,h} + Q_\\tau\\left\\{e_{j,h} : d - 1 - 364 \\le j \\le d - 2\\right\\}'),
       '$\\hat y_{d,h}$: point forecast for hour $h$ of day $d$',
@@ -889,7 +889,7 @@ interp('the CRPS by hour', [
      ['03:00: LightGBM + past errors @{l.lg.h3} MW, quantile LightGBM @{l.qg.h3} MW',
       'narrow laws cost little in calm hours'])])
 
-F('Is the difference significant?', L(
+F('Significance of the score differences', L(
     ('Loss differential of the daily mean CRPS',
      [Eq('d_t = \\overline{\\mathrm{CRPS}}_{t}(\\text{method}) - \\overline{\\mathrm{CRPS}}_{t}(\\text{quantile LightGBM})'),
       'reference: quantile LightGBM',
@@ -1024,7 +1024,7 @@ recap('distributional outputs and count laws', [
 # =============================================================================
 D.section('Sample paths and multivariate scores')
 
-F('Why paths', L(
+F('Sample paths for functions of the day', L(
     ('Many decisions depend on the whole day',
      ['daily energy: the sum of the 24 hours',
       'daily peak: the maximum of the 24 hours']),
@@ -1091,7 +1091,7 @@ recap('sample paths', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('Why are learned spreads too narrow?',
      ['quantile LightGBM: @{in.c}\\% coverage in-sample, @{l.qg.c90}\\% out of sample']),
     ('Candidate explanations',
@@ -1102,7 +1102,7 @@ F('The open question of the chapter', L(
      ['the same backtest for each explanation',
       'coverage and proper scores, tested as in Section 5'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List studies on the calibration of quantile gradient boosting.\'\'',
       'every DOI is checked on Crossref']),
@@ -1114,7 +1114,7 @@ F('What AI can contribute: the discovery loop', L(
     ('Report',
      ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The scoring rule',
      ['proper, in the units of the target, the same quantile grid for all']),
     ('The information set',
@@ -1122,7 +1122,7 @@ F('What the human checks', L(
     ('The evaluation sample',
      ['coverage and PIT on forecasts, never on fitted values'])))
 
-F('Mini-case: checking an assistant\'s calibration claim', L(
+F('Exercise: verification of an AI assistant\'s calibration claim', L(
     ('Constructed example',
      ['an assistant reports a 90\\% coverage of @{in.c}\\% for quantile LightGBM',
       'and concludes that the intervals are calibrated']),

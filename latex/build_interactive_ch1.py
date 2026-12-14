@@ -36,7 +36,7 @@ BLOCKS = [('load', 'aits_ch1_load_overview', 'task'), ('week', 'aits_ch1_load_we
 PFX = {'load': 'ov', 'week': 'wk', 'acf': 'ac', 'rec-direct': 'rd', 'base-hour': 'bh', 'base-dow': 'bd', 'daily': 'dl', 'ranks': 'rk', 'smape': 'sm',
        'relmae': 'rm', 'elicit': 'el', 'holdout': 'ho', 'bhk': 'bk', 'purge': 'pg', 'leak-load': 'll', 'realtime': 'rt', 'leak-xl': 'xl', 'fm-dayahead': 'fm'}
 
-SECTIONS = dict(task='The forecasting task', base='Baselines as the null hypothesis', err='Error measures and their pathologies',
+SECTIONS = dict(task='The forecasting task', base='Baselines as the null hypothesis', err='Definitions and pathologies of error measures',
                 val='Validation for dependent data', leak='Leakage', proto='The AITS backtest protocol')
 
 L = dict(h1='Chapter 1 · Forecasting workflow, baselines and validation',

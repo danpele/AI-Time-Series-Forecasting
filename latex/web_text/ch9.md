@@ -36,10 +36,10 @@ Test MSE on ETTm2 against the horizon: DLinear with a look-back of 336 steps (me
 - TSMixer: mixing time and channels | The mixer block, the replication of Table 3 and the role of normalisation.
 - TimesNet: periods and 2D variation | Periods from the Fourier transform, the folded sequence, the replication of Table 13 and a forecast that depends on its test batch.
 - Benchmark pathologies | The look-back window, the dropped last test batch, sentinel codes in the Weather data, and seeds.
-- Case study: one table for Chapters 7 to 9 | Every forecaster of three chapters on the same windows, Diebold–Mariano tests against least squares, cost.
-- AI for scientific discovery | The open question of the chapter, what an assistant can contribute and what the human checks.
+- Case study: joint comparison of the models of Chapters 7 to 9 | Every forecaster of three chapters on the same windows, Diebold–Mariano tests against least squares, cost.
+- AI for scientific discovery | The open research question, AI assistants in the research process and the checks by the researcher.
 
-## Acronyms used in this material (1/2) {h=ff460c39}
+## Acronyms used in this material (1/2) {h=b10f5b9e}
 The chapter uses the vocabulary of forecasting benchmarks and of the network architectures of Chapters 6 to 8. The data sets are the Electricity Transformer Temperature (ETT) data, with its hourly series ETTh1 and its 15-minute series ETTm2, whose target is the oil temperature (OT), and the Weather data of the Max Planck Institute in Jena, whose variables include carbon dioxide (CO$_2$) and photosynthetically active radiation (PAR). The task is long-term series forecasting (LTSF), carried out with direct multi-step (DMS) forecasts rather than iterated multi-step (IMS) forecasts.
 
 The models are built from a few components: the multilayer perceptron (MLP), batch normalisation (BN), the rectified linear unit (ReLU), reversible instance normalisation (RevIN), and the fast Fourier transform (FFT) of TimesNet. OLS denotes ordinary least squares; OLS-N is the same estimator on windows from which the last value has been subtracted, the closed-form counterpart of NLinear.
@@ -120,7 +120,7 @@ and the MAE replaces the square by the absolute value. Every channel counts equa
 
 The test windows start at every step of the test split, so their number is $N = T_{\mathrm{test}} - H + 1$: 2,785 windows for ETTh1 at $H = 96$. Two consecutive windows share $H - 1$ of their targets. The window losses are therefore strongly autocorrelated, the effective number of independent observations is much smaller than $N$, and any test of a difference between two models must account for the overlap.
 
-## Where the ETT data come from {h=5b997396}
+## Origin of the ETT data {h=f2c97483}
 The ETT data were published by @ZhouEtAl2021 with Informer and record two transformers of the electricity grid in China between July 2016 and June 2018. The six load channels distinguish high, middle and low voltage load, each split into useful and useless load, and the seventh channel is the oil temperature. The 1 and 2 in the names refer to the two transformers, the h and m to hourly and 15-minute sampling.
 
 The oil temperature is the operational target. Transformer insulation degrades quickly when the oil runs hot, and an operator who knows the oil temperature ahead of time can set the safe load of the transformer. In the benchmark, however, the multivariate setting is the default: all seven channels are forecast and scored, so the reported MSE is dominated by the load channels as much as by the oil temperature.
@@ -130,7 +130,7 @@ Two naive forecasts frame the scores. Repeat carries the last value of the windo
 
 At $H = 96$ the test MSE of Repeat is 1.294 on ETTh1 and 0.266 on ETTm2, and that of the seasonal naive forecast 0.512 and 0.263. On ETTh1 the daily cycle is strong, and copying the last day reduces the error of Repeat by more than half; on ETTm2 the two are close. Any trained model on these data should clear the seasonal naive forecast by a margin, and the size of that margin is a more informative score than the MSE alone.
 
-## The claim of 2023 {h=c5cdedac}
+## The claim of Zeng et al. (2023) {h=decbf668}
 @ZengEtAl2023, from the Chinese University of Hong Kong and the International Digital Economy Academy in Shenzhen, questioned the use of Transformers for long-horizon forecasting. Their argument was structural: self-attention is permutation invariant, so the order of the time steps enters only through positional encodings, while the order is the main information in a time series. They proposed a family of one-layer linear models, LTSF-Linear, as a baseline.
 
 On nine benchmark data sets, including ETT, Weather, electricity and traffic, the linear models outperformed the Transformers of 2021, Informer, Autoformer and FEDformer, in most settings. The paper changed the field in two ways. The next generation of architectures, PatchTST and iTransformer of Chapter 8 and the TSMixer and TimesNet of this chapter, were designed in response, and every results table since includes the linear models as a reference.
@@ -146,7 +146,7 @@ The chart compares the replications with the published table on both data sets. 
 
 Two patterns are visible before any formula. On ETTm2 the three models are close at short horizons and NLinear pulls ahead at long ones. On ETTh1 the bars of Linear and DLinear grow wide at 336 and 720 hours, while those of NLinear stay narrow: the first two depend on the seed, NLinear hardly does.
 
-## What to read in the chart {h=af421839}
+## Content of the replication chart {h=de2bf07f}
 The comparison has three dimensions, models, data sets and horizons, and the chart puts the published value next to the distribution of the replication in each cell. A published value inside the seed range is reproduced within the noise of training; a published value outside it reflects a difference in settings, in code, or a single run that landed at the edge of the distribution.
 
 The width of the bars is a result of its own. It measures how much the test score of a model depends on the random initialisation and the order of the mini-batches. When the range of one model is wider than the gap between two models in a published table, a single run cannot rank them.
@@ -242,7 +242,7 @@ The chart compares two closed-form solutions with the three trained models on bo
 
 OLS-N lies at or below the best trained model in every cell. Plain OLS behaves like the trained Linear on ETTh1 but falls behind at the long horizons of ETTm2, where the curves of the models that remove the level separate from those that do not.
 
-## One function class {h=61a466f2}
+## The linear models as one function class {h=80b0a7b1}
 NLinear subtracts $x_L \mathbf{1}_L$ from the window and adds $x_L \mathbf{1}_H$ to the output. With $\mathbf{e}_L$ the unit vector that picks the last element of the window, $x_L = \mathbf{e}_L^\top \mathbf{x}$, and
 
 $$ W\left(\mathbf{x} - x_L \mathbf{1}_L\right) + \mathbf{b} + x_L \mathbf{1}_H = \left(W + (\mathbf{1}_H - W \mathbf{1}_L)\, \mathbf{e}_L^\top\right) \mathbf{x} + \mathbf{b}, $$ {#eq:nlin_affine}
@@ -294,7 +294,7 @@ The network forecasts in these units, and the output is mapped back with the sam
 
 The network in between therefore always sees windows with mean zero and unit variance (up to $\gamma_c$ and $\beta_c$), whatever the level and scale of the window. A model that has learned the shape of the dynamics in training can apply it unchanged to a window at a new level. @KimEtAl2022 introduced the method for distribution shift in time series, and it has since become a standard first and last layer of forecasting networks.
 
-## Three normalisations of the window {h=d02234d3}
+## Comparison of window normalisations {h=70091560}
 The three normalisations used in this chapter differ in what they remove. NLinear removes the location only, measured by the last value. RevIN removes location and scale, measured by the window mean and standard deviation, and adds a learned affine map; PatchTST of Chapter 8 and TSMixer use it. The series stationarisation of @LiuEtAl2022 is RevIN without the learned affine map; TimesNet and iTransformer use it.
 
 What they share is equivariance to the level. If the whole window is shifted by a constant $a$, the forecast is shifted by $a$; RevIN and stationarisation are also equivariant to a positive rescaling of the window. A model with any of these normalisations cannot carry the training level into its forecasts, which is the failure of plain OLS and Linear on the ETT test months.
@@ -318,7 +318,7 @@ RevIN normalises each window with its own moments and maps the forecast back wit
 # TSMixer: mixing time and channels
 The linear models map the window of each channel to its forecast with one matrix. TSMixer keeps that matrix as the core of a deeper network: it stacks linear maps along time, adds a small network that mixes the channels and normalises the window with RevIN. This section defines the model of @ChenEtAl2023, replicates it on the ETT protocol with three seeds and removes its normalisation to see what the mixer gains from RevIN.
 
-## From linear models to mixers {h=754ceb8a}
+## Linear models and mixer models {h=d5d63e71}
 TSMixer was proposed by a team at Google Cloud AI Research and published in Transactions on Machine Learning Research [@ChenEtAl2023]. The paper starts from the result of @ZengEtAl2023. Its Section 3 argues that a linear map whose weights depend on the time step fits periodic and smooth patterns well, which explains the strength of the linear models on the long-horizon benchmark, and that such maps can be stacked, with nonlinear mixing across channels in between, to add capacity without losing that strength.
 
 The design follows the MLP-Mixer of @TolstikhinEtAl2021, an image model built only from multilayer perceptrons that alternate between mixing across image patches and mixing across features. In TSMixer the patches become time steps and the features become channels.
@@ -334,7 +334,7 @@ $$ Z = U + \operatorname{Drop}\!\left(W_2\, \operatorname{Drop}\!\left(\operator
 
 with $W_1 \in \mathbb{R}^{F \times C}$, $W_2 \in \mathbb{R}^{C \times F}$, biases $\mathbf{b}_1 \in \mathbb{R}^F$ and $\mathbf{b}_2 \in \mathbb{R}^C$, and a hidden size $F$. After $N_b$ blocks, a temporal projection $\hat Y = Z P^\top + \mathbf{1}_C \mathbf{p}^\top$ with $P \in \mathbb{R}^{H \times L}$ maps the $L$ steps to the $H$ steps of the horizon. RevIN normalises the input before the first block and restores the moments after the projection.
 
-## What each part contributes {h=f560cf95}
+## Roles of time mixing and feature mixing {h=70bad74c}
 Time mixing is the linear map of Section 2, applied inside a residual block. With a single block and no feature mixing, TSMixer reduces to a linear map between RevIN steps, close to RLinear of Section 4. Feature mixing is the only place where the channels interact. Chapter 8 found that channel mixing hurt PatchTST on ETTh1, so this is the component whose value the replication has to show.
 
 The size of the model is set by the look-back. With $L = 512$, each time-mixing matrix has $512^2$ weights, and these matrices dominate the count: TSMixer for ETTh1 at $H = 96$, with six blocks and $F = 512$, has 1,757,336 weights, against 32,352 for Linear at $L = 336$.
@@ -347,7 +347,7 @@ The paper and the code disagree in one cell. For ETTm2 at $H = 96$ the authors' 
 ## TSMixer on ETTh1 and ETTm2: replicated and published {h=797c0c1b}
 The chart plots the mean test MSE of the three seeds with their range against Table 3 of @ChenEtAl2023, and adds DLinear of Section 2 for reference. On ETTh1 the replicated curve lies on the published one at every horizon. On ETTm2 the two agree at short horizons and separate at 336 and 720 quarter-hours, where the replication lies above the table.
 
-## TSMixer: the numbers {h=1a7ef33d}
+## TSMixer: table of scores {h=4147f4c2}
 On ETTh1 the replicated MSE differs from Table 3 by at most 1.1% in each cell, above it at 96 and 336 hours and below it at 192 and 720 hours, with a mean relative gap of $-0.1\%$. On ETTm2 the gap is 2% to 3% at the short horizons and 5% to 6% at the long ones, with a mean of $+3.9\%$; the mean absolute errors follow the same pattern.
 
 Training is cheap for a deep model but far from the seconds of the linear ones. On ETTh1 at $H = 96$ the model with 1,757,336 weights trains for 67.7 epochs on average over the seeds and takes 3.9 minutes.
@@ -368,7 +368,7 @@ TSMixer stacks the linear map along time in residual blocks and adds feature mix
 # TimesNet: periods and 2D variation
 TimesNet of @WuEtAl2023 approaches the long horizon from the periodicity of the series rather than from a linear map. It finds the dominant periods of a sequence with the Fourier transform, folds the sequence into a two-dimensional table at each period, and applies image-style convolutions that see variation within a cycle and across cycles at once. This section works through the folding on a real window, specifies the block, replicates Table 13 of the paper and examines a property of its period selection.
 
-## Periods of one window and its 2D fold {h=27c04eb9}
+## Periods of a window and the 2D fold {h=5806cdaa}
 The left panel shows the amplitude spectrum of a 96-hour window of ETTh1, from 19 to 22 November 2017, averaged over the seven channels; the five largest amplitudes, the frequencies that TimesNet would select with $k = 5$, are marked in red. The right panel takes the oil temperature of the same window and folds it at the first period, 24 hours, into a table with one row per day and one column per hour.
 
 In the folded table a column holds the same hour on consecutive days and a row holds the hours of one day. A daily pattern appears as a vertical structure, a trend across days as a change from row to row. A two-dimensional convolution over this table therefore combines information from neighbouring hours and from the same hour on neighbouring days in one operation.
@@ -418,7 +418,7 @@ The chart shows the test MSE of TimesNet against the horizon, with Table 13 of @
 
 On ETTm2 the replication lies on the published values at short horizons; on ETTh1 it lies above them throughout. The position of DLinear relative to TimesNet depends on which DLinear line one reads.
 
-## TimesNet: the numbers {h=b103e3e5}
+## TimesNet: table of scores {h=ea746791}
 On ETTh1 the replicated test MSE is 0.414, 0.451, 0.513 and 0.549 at the four horizons, against 0.384, 0.436, 0.491 and 0.521 in Table 13: on average 5.2% above the table. On ETTm2 the replication gives 0.187, 0.255, 0.317 and 0.428 against 0.187, 0.249, 0.321 and 0.408, on average 1.5% above, and within 1.2% at 96 and 336 quarter-hours.
 
 The model has about 1.2 million weights. With early stopping it trained for 4 to 10 epochs; on ETTm2 at $H = 720$ the five epochs took 24 minutes on a laptop graphics processor, compared with seconds for the linear models on a CPU.
@@ -428,7 +428,7 @@ The replication is close to Table 13 on ETTm2 and somewhat above it on ETTh1, wh
 
 With DLinear at the look-back of its own paper the order reverses: on ETTm2 at $H = 720$ TimesNet reaches 0.428 on the windows of this course and DLinear at $L = 336$ 0.407, the mean of five seeds. Whether TimesNet beats DLinear thus depends on the look-back given to the baseline, which Section 7 examines across all cells.
 
-## A forecast that depends on its test batch {h=5b37be5b}
+## Dependence of the forecast on the test batch {h=1a6e4ae8}
 In the code of TimesNet, the amplitude vector $\mathbf{A}$ of @eq:periods is averaged over all windows of the mini-batch before the top $k$ frequencies are chosen. In principle the forecast of one window therefore depends on which other windows share its batch, and a test score can change with the test batch size. To measure the effect, every test window is forecast again with sequential test batches of one window and of 32 windows.
 
 On ETT the effect is negligible: on ETTh1 at $H = 96$ the test MSE is 0.414 with both batch sizes, and over the eight cells the largest relative difference is 0.005%. The daily period and its harmonics dominate the spectrum of almost every window and every batch, so the selected set of periods rarely changes. The property remains a point of the protocol to check: on data whose windows have different dominant periods, the same code would give batch-dependent forecasts.
@@ -449,12 +449,12 @@ A longer window helps the linear models substantially. On ETTm2 at $H = 720$ the
 
 This is the observation of Figure 4 of @ZengEtAl2023: the linear models improve as the look-back grows, while the Transformers of 2021 did not, which the authors read as a failure of those Transformers to extract information from long windows. For the benchmark the consequence is practical. A linear model needs a window that covers several cycles of the series, and a comparison that runs it with a short window compares windows as much as models.
 
-## The window given to the baseline {h=d991c45c}
+## Look-back window of the baseline {h=a45f4c4b}
 The table compares two ways of running DLinear with TimesNet, one seed each. Table 13 of @WuEtAl2023 runs every model, DLinear included, with the look-back of TimesNet, $L = 96$; Table 2 of @ZengEtAl2023 runs DLinear with $L = 336$. The replication trains DLinear with both windows on the ETT protocol and sets the results next to the two published columns and to the replicated TimesNet.
 
 With $L = 96$ TimesNet is ahead of DLinear in six of the eight cells: on ETTm2 at $H = 720$, 0.428 against 0.454. With $L = 336$ DLinear is ahead in all eight, so the order reverses in six cells: on ETTm2 at $H = 720$ DLinear reaches 0.411. A ranking of TimesNet against DLinear therefore depends on the window given to the baseline more than on either model.
 
-## The drop-last bug: the mechanism {h=dbe6748e}
+## Mechanism of the drop-last bug {h=f154cc7a}
 A data loader that serves the test windows in order in batches of $B$ has $\lfloor N/B \rfloor$ full batches and, unless $B$ divides $N$, one incomplete batch at the end. With the option `drop_last=True` of PyTorch, that last batch is discarded, so only
 
 $$ N_B = B \left\lfloor N / B \right\rfloor $$ {#eq:nb}
@@ -463,7 +463,7 @@ windows are scored, and the $N \bmod B$ windows at the end of the test split nev
 
 The dropped windows are not a random subset. They are the last in time, so the change in the score depends on how forecastable the end of the test period is. On ETTh1 at $H = 336$ there are 2,545 test windows: a batch of 32 drops 17 of them, a batch of 128 drops 113, and a batch of 512 drops 497, which is 19.5% of the test set.
 
-## Where the bug was found {h=1675949d}
+## Discovery of the drop-last bug {h=6e05c7c3}
 @QiuEtAl2024, in the TFB benchmark published in the Proceedings of the VLDB Endowment, documented the dropped last batch in the test phase of several widely used forecasting codes. Their Table 2 scores PatchTST, DLinear and FEDformer on ETTh2 with $L = 512$ and $H = 336$ for test batch sizes from 1 to 512. The test MSE of PatchTST falls from 0.4203 with a batch of one to 0.3483 with a batch of 512, and that of DLinear from 0.4874 to 0.4251: the same forecasts, scored on fewer windows, show a test MSE 13% to 17% lower.
 
 The LTSF-Linear repository of @ZengEtAl2023 used `drop_last=True` in its test loader until a change of 15 March 2023 [@TheLTSFLinearRepository2023]; the scores of its Table 2 were computed before. All scores in this course are computed on every test window, with forecasts that do not depend on the batch, which is the only setting in which models with different batch sizes can be compared.
@@ -493,7 +493,7 @@ The codes enter the training moments of the standardisation. With them, the trai
 
 The benchmark scores on Weather are therefore not scores of the cleaned series. Comparisons between models on the same file remain internally consistent, since every model faces the same standardisation, but the level of the scores, and any comparison with work that cleaned the data, depend on the file.
 
-## Seeds against the gaps between models {h=1edaef61}
+## Seed variation and differences between models {h=8fa583c7}
 The chart shows one dot per seed for NLinear and DLinear (five seeds) and TSMixer (three seeds) at every horizon of both data sets, on the protocol of the course. The dots of NLinear and TSMixer form tight clusters; those of DLinear spread vertically, most at the long horizons of ETTh1.
 
 ## Interpretation of the seeds {h=129877d4}
@@ -517,7 +517,7 @@ Only then does a test make sense. The Diebold–Mariano test on the window losse
 ## Recap: the pathologies {h=099d086c}
 The look-back given to a baseline can decide a ranking; dropping the last test batch and forecasts that depend on their batch change the score without changing the model; the Weather benchmark file carries sentinel codes that shrink the standardised errors of three variables; and the seed of a single run moves the score of DLinear by more than the gaps between many published models. The next section applies the protocol of the course, with all of these choices fixed, to every forecaster of Chapters 7 to 9.
 
-# Case study: one table for Chapters 7 to 9
+# Case study: joint comparison of the models of Chapters 7 to 9
 Chapters 7, 8 and 9 trained their forecasters on the same splits, with the same standardisation and the same test windows. This section puts all of them in one table, adds the least-squares map with the last value removed as the reference, and tests every gap with the Diebold–Mariano test on the window losses.
 
 ## All models on the ETT benchmark {h=3180d4db}
@@ -553,7 +553,7 @@ A test that is not significant does not show that two models are equal. The wind
 ## Size and training time {h=96fa6624}
 The table gives the number of weights and the training time on ETTm2 at $H = 96$ and $H = 720$. DLinear has 64,704 weights at $H = 96$ and trains in about five seconds. TSMixer has 2.3 to 2.6 million weights and trains in four to five minutes, TimesNet 1.2 million and up to 24 minutes, and Autoformer 10.5 million and up to three hours. The linear models train on the CPU and the networks on an Apple M-series graphics processor; OLS-N needs one linear solve, a few seconds on the CPU.
 
-## Four forecasts of the oil temperature {h=1babbf6b}
+## Example forecasts of the oil temperature {h=f90aa404}
 The chart shows one test window of ETTm2 with $H = 336$ quarter-hours, three and a half days from the forecast origin of 21 December 2017, in degrees Celsius. Before the origin the observed oil temperature follows its daily cycle; after it the forecasts of DLinear, TSMixer, TimesNet and PatchTST, each trained for $H = 336$ with the first seed, are drawn against the observed values.
 
 ## Interpretation of the example forecasts {h=29ad207a}
@@ -565,22 +565,22 @@ One protocol scores eleven forecasters from three chapters on the same windows. 
 # AI for scientific discovery
 The debate of this chapter leaves an open research question, and this section states it, describes how an assistant can help to study it and lists what the researcher has to check personally. The worked example shows a plausible assistant answer that a single protocol check overturns.
 
-## The open question of the chapter {h=5a6aa12d}
+## Open research question {h=2a59780f}
 On ETT, the least-squares map with the last value removed is matched by the trained networks but rarely beaten in a way a test can separate from noise. Other benchmarks, including the broader TFB collection of @QiuEtAl2024, report data sets on which deep models are clearly ahead. The open question is when, and why, a nonlinear model beats least squares on a long-horizon problem.
 
 Several explanations are candidates, and they lead to different experiments. The length of the training set relative to the size of the model matters, since ETT offers one year of training data for models with up to millions of weights. Nonlinear regimes such as spikes, saturation or switching are invisible to an affine map. Informative interactions between channels and covariates known in advance are excluded by channel-independent models by construction. An answer needs the same protocol and look-back rule for every model, seeds and tests, and data sets chosen before the results are seen.
 
-## What AI can contribute: the discovery loop {h=a5f2b87c}
+## AI assistants in the research process {h=be993bda}
 An assistant can shorten each stage of such a study. In the literature stage it can collect benchmarks and results where a linear model was beaten, with their identifiers, every one of which is then checked on Crossref or arXiv. In the coding stage it can write the closed-form least-squares baseline for a given set of windows, or audit a data loader for the dropped last batch and for normalisation moments computed after the split. In the critique stage it can list the settings of a results table that favour the new model.
 
 The report stage is where the division of labour is strictest. The numbers of a study come from its code, run on the data, and never from the text of an assistant, which can reproduce a figure from a paper with the wrong look-back, data version or loader.
 
-## What the human checks {h=7d93aebd}
+## Checks by the researcher {h=96425dd3}
 The researcher checks four things that the assistant cannot settle. The first is the published specification: the table of the paper and the run script of the code, and every difference between them. In this chapter Table 8 of @ChenEtAl2023 and the tuned script of TSMixer disagree for ETTm2 at $H = 96$, and Table 7 of @WuEtAl2023 and the scripts of the Time-Series-Library disagree on the width of TimesNet and on its number of epochs; a replication must choose and say which source it follows.
 
 The second is the data file: its source, its length and how missing values are coded, as the Weather data showed. The third is the test loader, which must score every window with forecasts independent of the batch. The fourth is the set of baselines: the closed-form linear map and the naive forecasts, on the same windows as the new model.
 
-## Mini-case: a baseline with a short window {h=6d427c64}
+## Exercise: a baseline with a short look-back window {h=dfb229de}
 The example is constructed for this chapter. An assistant asked to summarise the evidence on TimesNet writes that "TimesNet beats DLinear on ETTm2 at $H = 720$", and supports it with Table 13 of @WuEtAl2023: 0.408 for TimesNet against 0.554 for DLinear. The numbers are quoted correctly, and the conclusion still does not follow.
 
 Table 13 runs DLinear with $L = 96$, the window of TimesNet, while @ZengEtAl2023 use $L = 336$. On the windows of this course TimesNet scores 0.428 and DLinear with $L = 336$ scores 0.407. The claim holds for one look-back of the baseline only; a fair table states the window of every row and gives each model the window it is designed for, or tunes it on the validation split.

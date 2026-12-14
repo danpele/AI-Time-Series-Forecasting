@@ -161,7 +161,7 @@ window.AITS_DATA.quizzes['basis-expansion'] = {
         {
             "correct": 3,
             "en": {
-                "title": "Reading the interpretable stacks",
+                "title": "Interpretation of the N-BEATS-I stacks",
                 "text": "On M4 Hourly, the range of the trend stack is a median 0.015 of the range of the seasonality stack. How should the trend stack be read on these series?",
                 "options": [
                     "As a statistical estimate of the trend, with its standard error",
@@ -206,7 +206,7 @@ window.AITS_DATA.quizzes['basis-expansion'] = {
         {
             "correct": 2,
             "en": {
-                "title": "One knot",
+                "title": "Interpolation with a single knot",
                 "text": "The N-HiTS chosen on ETTm2 at H = 96 has factors (180, 60, 1). What do the first two stacks forecast?",
                 "options": [
                     "The daily cycle at two resolutions",

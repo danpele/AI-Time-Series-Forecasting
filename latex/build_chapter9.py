@@ -521,7 +521,7 @@ F('Scores on standardised data', L(
      ['$N = T_{\\mathrm{test}} - H + 1$: ETTh1 at $H = 96$ gives @{e.ETTh1.nw.96} windows',
       'consecutive windows share $H - 1$ targets: the window losses are autocorrelated'])), 'small')
 
-pframe('Where the ETT data come from', [
+pframe('Origin of the ETT data', [
     ('ETT data set, \\refZhou',
      ['two transformers of a Chinese power grid, July 2016 to June 2018',
       'six load series: high, middle and low, each useful and useless',
@@ -543,7 +543,7 @@ F('Naive benchmarks of the long horizon', L(
      ['ETTh1: Repeat @{ols.ETTh1_96.repeat}, seasonal naive @{ols.ETTh1_96.snaive}',
       'ETTm2: Repeat @{ols.ETTm2_96.repeat}, seasonal naive @{ols.ETTm2_96.snaive}'])), 'small')
 
-pframe('The claim of 2023', [
+pframe('The claim of Zeng et al. (2023)', [
     ('\\refZeng',
      ['The Chinese University of Hong Kong and IDEA, Shenzhen',
       'title: ``Are Transformers effective for time series forecasting?\'\'']),
@@ -571,7 +571,7 @@ chart('Linear, NLinear and DLinear: replicated and published', 'aits_ch9_lin_sco
      ['bars: the range over the seeds', 'dashed: Table 2 of \\refZeng, one run each'])],
     h='0.6\\textheight')
 
-F('What to read in the chart', L(
+F('Content of the replication chart', L(
     ('Three models, two data sets, four horizons',
      ['the formulas of the three models follow on the next slides']),
     ('Published values against the seed range',
@@ -718,7 +718,7 @@ chart('Least squares against the trained linear models', 'aits_ch9_ols', 'AITS_c
       'circles: the trained models of Section 2, mean of the seeds'])],
     h='0.6\\textheight')
 
-F('One function class', L(
+F('The linear models as one function class', L(
     ('NLinear is a linear map of the window',
      [Eq('W\\left(\\mathbf{x} - x_L \\mathbf{1}_L\\right) + \\mathbf{b} + x_L \\mathbf{1}_H = \\left(W + (\\mathbf{1}_H - W \\mathbf{1}_L)\\, \\mathbf{e}_L^\\top\\right) \\mathbf{x} + \\mathbf{b}'),
       '$\\mathbf{e}_L$: the unit vector that picks the last value']),
@@ -784,7 +784,7 @@ F('Reversible instance normalisation (RevIN)', L(
     ('Why it helps under a level shift',
      ['the window moments come from the window: no training level is carried over'])), 'small')
 
-F('Three normalisations of the window', L(
+F('Comparison of window normalisations', L(
     ('NLinear: location only',
      ['subtract the last value $x_{c,L}$, add it back']),
     ('RevIN: location and scale',
@@ -826,7 +826,7 @@ recap('normalisation', [
 # =============================================================================
 D.section('TSMixer: mixing time and channels')
 
-pframe('From linear models to mixers', [
+pframe('Linear models and mixer models', [
     ('\\refChen',
      ['Google Cloud AI Research, Transactions on Machine Learning Research',
       'starts from the linear models of \\refZeng']),
@@ -848,7 +848,7 @@ F('TSMixer: the block', L(
      ['$N_b$ blocks, then a temporal projection $\\hat Y = Z P^\\top + \\mathbf{1}_C \\mathbf{p}^\\top$, $P \\in \\mathbb{R}^{H \\times L}$',
       'RevIN before the first block and after the head'])), 'footnotesize')
 
-F('What each part contributes', L(
+F('Roles of time mixing and feature mixing', L(
     ('Time mixing',
      ['the linear map of Section 2, inside a residual block',
       'with one block and no feature mixing, TSMixer is close to RLinear']),
@@ -874,7 +874,7 @@ chart('TSMixer on ETTh1 and ETTm2: replicated and published', 'aits_ch9_tsm_scor
      ['dashed: Table 3 of \\refChen', 'DLinear of Section 2 for reference'])],
     h='0.6\\textheight')
 
-F('TSMixer: the numbers', table(
+F('TSMixer: table of scores', table(
     'lrrrrrrrr', '& \\multicolumn{4}{c}{\\textbf{ETTh1}} & \\multicolumn{4}{c}{\\textbf{ETTm2}} \\\\ $H$ & \\textbf{MSE} & \\textbf{Table 3} & \\textbf{MAE} & \\textbf{Table 3} & \\textbf{MSE} & \\textbf{Table 3} & \\textbf{MAE} & \\textbf{Table 3}',
     [f'{h} & @{{tsm.ETTh1.{h}.mse}} & @{{tsm.ETTh1.{h}.pub_mse}} & @{{tsm.ETTh1.{h}.mae}} & @{{tsm.ETTh1.{h}.pub_mae}} & '
      f'@{{tsm.ETTm2.{h}.mse}} & @{{tsm.ETTm2.{h}.pub_mse}} & @{{tsm.ETTm2.{h}.mae}} & @{{tsm.ETTm2.{h}.pub_mae}}' for h in H4],
@@ -915,7 +915,7 @@ recap('TSMixer', [
 # =============================================================================
 D.section('TimesNet: periods and 2D variation')
 
-chart('Periods of one window and its 2D fold', 'aits_ch9_fft', 'AITS_ch9_timesnet', [
+chart('Periods of a window and the 2D fold', 'aits_ch9_fft', 'AITS_ch9_timesnet', [
     ('ETTh1, 96 hours from @{fft.start}',
      ['left: FFT amplitude, mean over the 7 channels', 'right: the oil temperature folded at the first period'])],
     h='0.6\\textheight')
@@ -985,7 +985,7 @@ chart('TimesNet on ETTh1 and ETTm2: replicated and published', 'aits_ch9_tnet_sc
       'solid red: DLinear at $L = 336$ of Section 2'])],
     h='0.6\\textheight')
 
-F('TimesNet: the numbers', table(
+F('TimesNet: table of scores', table(
     'lrrrrrrrr', '& \\multicolumn{4}{c}{\\textbf{ETTh1}} & \\multicolumn{4}{c}{\\textbf{ETTm2}} \\\\ $H$ & \\textbf{MSE} & \\textbf{Table 13} & \\textbf{MAE} & \\textbf{Table 13} & \\textbf{MSE} & \\textbf{Table 13} & \\textbf{MAE} & \\textbf{Table 13}',
     [f'{h} & @{{tn.ETTh1.{h}.mse}} & @{{tn.ETTh1.{h}.pub_mse}} & @{{tn.ETTh1.{h}.mae}} & @{{tn.ETTh1.{h}.pub_mae}} & '
      f'@{{tn.ETTm2.{h}.mse}} & @{{tn.ETTm2.{h}.pub_mse}} & @{{tn.ETTm2.{h}.mae}} & @{{tn.ETTm2.{h}.pub_mae}}' for h in H4],
@@ -1005,7 +1005,7 @@ interp('the TimesNet replication', [
      ['ETTm2 at 720: TimesNet @{tn.ETTm2.720.mse}, DLinear @{lin.dlinear.ETTm2.720.mse}',
       'the order depends on the look-back given to the baseline (Section 7)'])])
 
-F('A forecast that depends on its test batch', L(
+F('Dependence of the forecast on the test batch', L(
     ('The periods are chosen per batch',
      ['$\\mathbf{A}$ averages the amplitudes over all windows of the mini-batch',
       'the forecast of one window can depend on the other windows in its batch']),
@@ -1043,7 +1043,7 @@ interp('the look-back study', [
     ('Very short windows',
      ['$L = 24$ on ETTm2 is six hours: DLinear at 720, @{lb.dlinear_ETTm2_720.24}'])])
 
-F('The window given to the baseline', table(
+F('Look-back window of the baseline', table(
     'llrrrrr', '& $H$ & \\textbf{DLinear $L = 96$} & \\textbf{Table 13} & \\textbf{DLinear $L = 336$} & \\textbf{Table 2} & \\textbf{TimesNet}',
     [f'{d} & {h} & @{{l96.{d}_{h}.mse96}} & @{{l96.{d}_{h}.pub96}} & @{{l96.{d}_{h}.mse336}} & @{{l96.{d}_{h}.pub336}} & @{{tn.{d}.{h}.mse}}'
      for d in DS for h in H4], size='scriptsize') + L(
@@ -1051,7 +1051,7 @@ F('The window given to the baseline', table(
      ['Table 13 of \\refWuT runs every baseline at $L = 96$',
       'TimesNet beats DLinear at $L = 96$ and loses to DLinear at $L = 336$ in @{l96.nflip} of 8 cells'])), 'small')
 
-F('The drop-last bug: the mechanism', L(
+F('Mechanism of the drop-last bug', L(
     ('A sequential test loader with batch size $B$',
      [Eq('N_B = B \\left\\lfloor N / B \\right\\rfloor, \\qquad \\text{dropped: } N - N_B = N \\bmod B'),
       '\\texttt{drop\\_last=True} discards the last incomplete batch']),
@@ -1061,7 +1061,7 @@ F('The drop-last bug: the mechanism', L(
     ('ETTh1, $H = 336$: $N = @{w.drop.N}$ windows',
      ['$B = 32$: @{w.drop.32.d} dropped, $B = 128$: @{w.drop.128.d}, $B = 512$: @{w.drop.512.d} (@{w.drop.512.s}\\%)'])), 'small')
 
-F('Where the bug was found', L(
+F('Discovery of the drop-last bug', L(
     ('\\refQiu, the TFB benchmark',
      ['the ``drop last\'\' trick in the test phase of several benchmark codes',
       'Table 2: ETTh2, $L = 512$, $H = 336$, MSE against the batch size']),
@@ -1117,7 +1117,7 @@ interp('the Weather data', [
      ['the scores of the Weather benchmark are not scores of the clean series',
       'comparisons on the same file remain internally consistent'])])
 
-chart('Seeds against the gaps between models', 'aits_ch9_seeds', 'AITS_ch9_pathologies', [
+chart('Seed variation and differences between models', 'aits_ch9_seeds', 'AITS_ch9_pathologies', [
     ('Test MSE of every seed',
      ['NLinear and DLinear: five seeds, TSMixer: three seeds'])],
     h='0.6\\textheight')
@@ -1162,7 +1162,7 @@ recap('the pathologies', [
 # =============================================================================
 # 8. CASE: ONE TABLE FOR CHAPTERS 7-9
 # =============================================================================
-D.section('Case study: one table for Chapters 7 to 9')
+D.section('Case study: joint comparison of the models of Chapters 7 to 9')
 
 chart('All models on the ETT benchmark', 'aits_ch9_ett_all', 'AITS_ch9_benchmark', [
     ('Test MSE on the same splits and test windows',
@@ -1234,7 +1234,7 @@ F('Size and training time', table(
      ['linear models on the CPU, the others on an Apple M-series graphics processor',
       'OLS-N: one linear solve, seconds on the CPU'])), 'small')
 
-chart('Four forecasts of the oil temperature', 'aits_ch9_example', 'AITS_ch9_benchmark', [
+chart('Example forecasts of the oil temperature', 'aits_ch9_example', 'AITS_ch9_benchmark', [
     ('ETTm2, $H = 336$ quarter-hours (3.5 days)',
      ['forecast origin @{ex.start}', 'each model trained for $H = 336$, first seed'])],
     h='0.6\\textheight')
@@ -1257,7 +1257,7 @@ recap('the comparison', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('When does a nonlinear model beat least squares?',
      ['on ETT, OLS-N is matched but rarely beaten',
       'TFB and other benchmarks report data sets where deep models win']),
@@ -1269,7 +1269,7 @@ F('The open question of the chapter', L(
      ['the same protocol and look-back for every model',
       'seeds, tests, and data sets chosen before the results are seen'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List benchmarks where a linear model was beaten, with DOIs.\'\'',
       'every DOI and arXiv number is checked on Crossref or arXiv']),
@@ -1281,7 +1281,7 @@ F('What AI can contribute: the discovery loop', L(
     ('Report',
      ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The published specification',
      ['the table of the paper and the run script, and every difference between them',
       'TSMixer: Table 8 against the script', 'TimesNet: Table 7 against the scripts']),
@@ -1290,7 +1290,7 @@ F('What the human checks', L(
     ('The test loader', ['every window scored, forecasts independent of the batch']),
     ('The baselines', ['the closed-form linear map and the naive forecasts, same windows'])))
 
-F('Mini-case: a baseline with a short window', L(
+F('Exercise: a baseline with a short look-back window', L(
     ('Constructed example',
      ['an assistant writes: ``TimesNet beats DLinear on ETTm2 at $H = 720$\'\'',
       'its evidence: Table 13, @{pub.timesnet_ETTm2.720.mse} against @{pub.dlinear96_ETTm2.720.mse}']),

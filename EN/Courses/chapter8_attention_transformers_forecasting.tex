@@ -80,14 +80,15 @@ MSCA Digital Finance}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
     \item \textbf{ETTm2}: Electricity Transformer Temperature, 15-minute, transformer 2
-    \item \textbf{FFN}: Feed-Forward Network (sub-layer of a Transformer)
+    \item \textbf{FFN}: Feed-Forward Network
     \item \textbf{FFT}: Fast Fourier Transform
     \item \textbf{GELU}: Gaussian Error Linear Unit (activation function)
     \item \textbf{GLU}: Gated Linear Unit (Dauphin et al. 2017)
     \item \textbf{GRN}: Gated Residual Network
     \item \textbf{HAC}: Heteroskedasticity and Autocorrelation Consistent (standard errors)
-    \item \textbf{HLN}: Harvey, Leybourne and Newbold (1997) small-sample correction of the Diebold-Mariano test
+    \item \textbf{HLN}: Harvey, Leybourne and Newbold (small-sample correction of the DM test)
     \item \textbf{HUFL}: High UseFul Load (channel of the ETT data)
+    \item \textbf{IBM}: International Business Machines (company)
 \end{itemize}
 \end{column}
 \end{columns}
@@ -97,7 +98,6 @@ MSCA Digital Finance}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{IBM}: International Business Machines (company)
     \item \textbf{ICLR}: International Conference on Learning Representations
     \item \textbf{LEAR}: Lasso Estimated AutoRegressive model (Lago et al. 2021)
     \item \textbf{LN}: Layer Normalisation
@@ -294,10 +294,10 @@ Day-ahead prices of France and Belgium, 9 January 2011 to 31 December 2016, with
 
 
 %=============================================================================
-\section{Attention and the Transformer: a refresher}
+\section{Review of attention and the Transformer}
 %=============================================================================
 
-\begin{frame}{What a forecasting Transformer attends to}
+\begin{frame}{Attention weights of a forecasting Transformer}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch8_attn_map.pdf}
@@ -361,7 +361,7 @@ Day-ahead prices of France and Belgium, 9 January 2011 to 31 December 2016, with
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Where attention comes from}
+\begin{frame}{Origins of attention}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.60\textwidth}
@@ -473,7 +473,7 @@ A^{\text{causal}} = \begin{pmatrix}1.000 & 0.000 & 0.000 \\ 0.330 & 0.670 & 0.00
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Positions: attention ignores the order}
+\begin{frame}{Positional encoding and the order of the inputs}
 \itemsize{\small}
 \begin{itemize}
     \item Attention is permutation equivariant
@@ -571,7 +571,7 @@ Z = \mathrm{Norm}\left(X + \mathrm{MultiHead}(X)\right), \qquad X' = \mathrm{Nor
 \end{columns}
 \end{frame}
 
-\begin{frame}{One of the authors}
+\begin{frame}{Aidan Gomez, co-author of the Transformer}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.60\textwidth}
@@ -597,7 +597,7 @@ Z = \mathrm{Norm}\left(X + \mathrm{MultiHead}(X)\right), \qquad X' = \mathrm{Nor
 \end{columns}
 \end{frame}
 
-\begin{frame}{What is a token in a time series?}
+\begin{frame}{Tokens of a time series}
 \itemsize{\small}
 \begin{itemize}
     \item Time-step tokens: Informer, Autoformer
@@ -947,7 +947,7 @@ X_{j+1} = \mathrm{MaxPool}\left(\mathrm{ELU}\left(\mathrm{Conv1d}\left(\left[X_j
 \quantlet{AITS\_ch8\_autoformer}{\qlurl{AITS_ch8_autoformer}}
 \end{frame}
 
-\begin{frame}{Autoformer on ETTm2: the numbers}
+\begin{frame}{Autoformer on ETTm2: table of scores}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1495,7 +1495,7 @@ Future inputs, Table B.4 (median) & 0.738 & 0.124 & 0.137 & -- \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Why Belgian prices are hard to forecast}
+\begin{frame}{Difficulty of forecasting Belgian prices}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.60\textwidth}
@@ -1649,7 +1649,7 @@ Belgium, $p$-value & & & & $<$0.001 & $<$0.001 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the TFT selects on the prices}
+\begin{frame}{Variable selection of the TFT on the prices}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1679,7 +1679,7 @@ Public holiday & 8.3 & 14.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Which inputs and lags the TFT uses}
+\begin{frame}{Inputs and lags used by the TFT}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch8_tft_interp.pdf}
@@ -1737,7 +1737,7 @@ Public holiday & 8.3 & 14.3 \\
     \begin{itemize}
         \item the weights describe what one network uses for its fit
         \item the two forecasts are correlated: weight can move between them
-        \item a causal claim needs a design: Chapter 14
+        \item a causal claim needs a design: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter14_forecasting_in_practice.pdf}{Chapter 14}
     \end{itemize}
     \item What can be said
     \begin{itemize}
@@ -1910,7 +1910,7 @@ Public holiday & 8.3 & 14.3 \\
 \quantlet{AITS\_ch8\_patchtst}{\qlurl{AITS_ch8_patchtst}}
 \end{frame}
 
-\begin{frame}{PatchTST: the numbers}
+\begin{frame}{PatchTST: table of scores}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -2032,7 +2032,7 @@ Public holiday & 8.3 & 14.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Patching and channel independence: an ablation}
+\begin{frame}{Ablation of patching and channel independence}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -2201,7 +2201,7 @@ time steps, channels mixed & 0.458 & 0.455 & 0.460 & 0.459 & 12.8 \\
 \quantlet{AITS\_ch8\_itransformer}{\qlurl{AITS_ch8_itransformer}}
 \end{frame}
 
-\begin{frame}{iTransformer: the numbers}
+\begin{frame}{iTransformer: table of scores}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -2302,7 +2302,7 @@ time steps, channels mixed & 0.458 & 0.455 & 0.460 & 0.459 & 12.8 \\
 \quantlet{AITS\_ch8\_benchmark}{\qlurl{AITS_ch8_benchmark}}
 \end{frame}
 
-\begin{frame}{The ETT benchmark in one table}
+\begin{frame}{Table of the ETT benchmark}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -2329,7 +2329,7 @@ ETTm2 & 720 & 0.365 & 0.412 & 0.424 & 0.468 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Is PatchTST better than iTransformer?}
+\begin{frame}{Comparison of PatchTST and iTransformer}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -2412,7 +2412,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Reading the Transformer tables}
+\begin{frame}{Interpretation of the Transformer tables}
 \itemsize{\small}
 \begin{itemize}
     \item \refZeng: a linear model on the window
@@ -2448,7 +2448,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item When do channel interactions help?
@@ -2470,7 +2470,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2494,7 +2494,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The published specification
@@ -2517,7 +2517,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: different windows in one table}
+\begin{frame}{Exercise: different look-back windows in one table}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

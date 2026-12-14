@@ -330,7 +330,7 @@ Run times of the forecasters & \aitschlink{https://danpele.github.io/AI-Time-Ser
 \section{Hierarchical and grouped time series}
 %=============================================================================
 
-\begin{frame}{Why coherence matters}
+\begin{frame}{Coherence of forecasts}
 \itemsize{\small}
 \begin{itemize}
     \item Forecasts are used at several levels
@@ -385,7 +385,7 @@ Run times of the forecasters & \aitschlink{https://danpele.github.io/AI-Time-Ser
 \end{itemize}
 \end{frame}
 
-\begin{frame}{A hierarchy and its summing matrix}
+\begin{frame}{Summing matrix of a hierarchy}
 \itemsize{\footnotesize}
 \begin{center}
 \begin{tikzpicture}[font=\scriptsize, level distance=0.95cm,
@@ -778,7 +778,7 @@ Regions $\times$ purpose & +0.0 & +12.5 & +0.7 & \ensuremath{-}0.3 & \ensuremath
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the published study reports}
+\begin{frame}{Published results}
 \itemsize{\small}
 \begin{itemize}
     \item Findings of \refWick{} on these data
@@ -897,7 +897,7 @@ Regions $\times$ purpose & +0.0 & +12.5 & +0.7 & \ensuremath{-}0.3 & \ensuremath
 \section{Intermittent demand}
 %=============================================================================
 
-\begin{frame}{Demand that occurs on few days}
+\begin{frame}{Intermittent demand at the bottom of retail hierarchies}
 \itemsize{\small}
 \begin{itemize}
     \item Bottom levels of retail hierarchies
@@ -1140,7 +1140,7 @@ CV^2 = \frac{\operatorname{Var}(y_t \mid y_t > 0)}{\mathbb{E}[y_t \mid y_t > 0]^
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Which point forecast for which score}
+\begin{frame}{Point forecasts and error measures}
 \itemsize{\small}
 \begin{itemize}
     \item Optimal point forecasts (\refGneitingQ)
@@ -1313,7 +1313,7 @@ ZINB, maximum likelihood & 1.802 & 2.617 & 2.638 & 1.447 & 1.871 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Why TSFMs cope with intermittent series}
+\begin{frame}{TSFMs on intermittent series}
 \itemsize{\small}
 \begin{itemize}
     \item Scaling of the context
@@ -1541,7 +1541,7 @@ c_u (y - q)^+ + c_o (q - y)^+ = (c_u + c_o)\, \rho_\tau(y - q)
 \end{itemize}
 \end{frame}
 
-\begin{frame}{One day of battery operation}
+\begin{frame}{Battery operation on an example day}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.56\textheight,keepaspectratio]{aits_ch14_bat_day.pdf}
@@ -1731,7 +1731,7 @@ d_D = \pi_D^{\text{best}} - \pi_D^{k}, \qquad \mathrm{HLN} \sim t_{T-1}
 \section{Monitoring and drift}
 %=============================================================================
 
-\begin{frame}{A deployed forecaster on changing data}
+\begin{frame}{Concept drift and a deployed price forecaster}
 \itemsize{\small}
 \begin{itemize}
     \item Concept drift (\refGama)
@@ -1920,7 +1920,7 @@ E_t = \gamma e_t + (1 - \gamma)E_{t-1}, \qquad M_t = \gamma |e_t| + (1 - \gamma)
 \section{Compute, energy and carbon cost}
 %=============================================================================
 
-\begin{frame}{Why the cost of a forecast matters}
+\begin{frame}{Computational cost of forecasts}
 \itemsize{\small}
 \begin{itemize}
     \item A forecaster runs many times
@@ -1956,7 +1956,7 @@ E_t = \gamma e_t + (1 - \gamma)E_{t-1}, \qquad M_t = \gamma |e_t| + (1 - \gamma)
 \quantlet{AITS\_ch14\_cost}{\qlurl{AITS_ch14_cost}}
 \end{frame}
 
-\begin{frame}{From run time to carbon}
+\begin{frame}{Carbon emissions from run time}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Energy and emissions (\refLacoste)
@@ -1997,7 +1997,7 @@ E = t \times P, \qquad \mathrm{CO_2e} = E \times I
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Training cost in perspective}
+\begin{frame}{Training cost of small and large models}
 \itemsize{\small}
 \begin{itemize}
     \item DeepAR of \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter6_neural_networks_sequences_deepar.pdf}{Chapter 6} on the M5 department
@@ -2017,7 +2017,7 @@ E = t \times P, \qquad \mathrm{CO_2e} = E \times I
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Where forecasts are computed}
+\begin{frame}{Data centres and the measurement of energy}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -2210,7 +2210,7 @@ E = t \times P, \qquad \mathrm{CO_2e} = E \times I
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item Which loss should train a forecaster?
@@ -2231,7 +2231,7 @@ E = t \times P, \qquad \mathrm{CO_2e} = E \times I
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2254,7 +2254,7 @@ E = t \times P, \qquad \mathrm{CO_2e} = E \times I
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The constraints of the decision
@@ -2276,7 +2276,7 @@ E = t \times P, \qquad \mathrm{CO_2e} = E \times I
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: a schedule that sees the future}
+\begin{frame}{Exercise: look-ahead bias in a battery schedule}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

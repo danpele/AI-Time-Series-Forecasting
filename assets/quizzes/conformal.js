@@ -221,7 +221,7 @@ window.AITS_DATA.quizzes['conformal'] = {
         {
             "correct": 0,
             "en": {
-                "title": "One update step of adaptive conformal inference",
+                "title": "Update step of adaptive conformal inference",
                 "text": "ACI with target alpha = 0.1 and step gamma = 0.01 is at the level alpha_t = 0.08. The outcome at time t falls outside the interval. What is alpha_{t+1}, and how does the next interval change?",
                 "options": [
                     "0.071; the next interval uses a higher quantile of the stored scores and is wider",
@@ -266,7 +266,7 @@ window.AITS_DATA.quizzes['conformal'] = {
         {
             "correct": 1,
             "en": {
-                "title": "One update step of quantile tracking",
+                "title": "Update step of quantile tracking",
                 "text": "Quantile tracking updates the threshold by q_{t+1} = q_t + eta (err_t - alpha), with err_t = 1{s_t > q_t}. With alpha = 0.1, eta = 4 EUR/MWh and q_t = 50 EUR/MWh, the score s_t = 80 EUR/MWh is observed. What is q_{t+1}?",
                 "options": [
                     "80 EUR/MWh",

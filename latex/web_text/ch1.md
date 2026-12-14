@@ -30,14 +30,14 @@ Day-ahead MAE of the seasonal naive forecast (lag 168 hours), a clean ridge pipe
 @plan
 - The forecasting task | The weekly cycle and the autocorrelation of the load; information set, issue time and horizon; point, quantile and density targets; recursive, direct and MIMO strategies.
 - Baselines as the null hypothesis | Mean, naive, seasonal naive and drift forecasts on the hourly and daily load, and what beating a weak baseline shows.
-- Error measures and their pathologies | Scale-dependent, percentage, relative and scaled measures, the rankings they produce, their aggregation, and the functional each loss rewards.
+- Definitions and pathologies of error measures | Scale-dependent, percentage, relative and scaled measures, the rankings they produce, their aggregation, and the functional each loss rewards.
 - Validation for dependent data | Holdout and rolling origin, the validity of $K$-fold CV for autoregressions, purging and embargo of overlapping targets.
 - Leakage | Definition and taxonomy, a leaky load pipeline and real-time data vintages.
 - The AITS backtest protocol | The rules registered before fitting, decided on training data and reported in every chapter.
 - AI for scientific discovery | Re-evaluation of published forecasting gains under the protocol, with an AI assistant and a human audit.
 - Conclusions | The answers of the chapter, section by section, and the link to Chapter 2.
 
-## Today's question {h=d2176897}
+## Today's question {h=61e16d66}
 The question of the chapter is when a forecasting result counts as evidence. A table of accuracy numbers becomes evidence about a method only when four elements are fixed before the model is fitted: the task, which states what is forecast from which information and for which horizons; the baseline, the simple forecast the method must beat; the loss, which states how an error is measured and aggregated; and the validation design, which states on which observations the loss is computed. If any of the four is chosen after the results are seen, the reported number is conditional on that choice and its sampling properties are unknown.
 
 The answer the chapter develops is a backtest protocol. Origins, horizons, baselines and error measures are registered in advance; every other choice, from the features to the hyper-parameters, is made on training data only. The protocol does not by itself decide whether one forecaster is significantly better than another. That question, which needs the Diebold–Mariano test and the model confidence set, is treated in ATS, Chapter 1 and in Chapter 13 of this course; this chapter uses only one confidence interval of a mean loss difference, in the application of Section 6. Here the concern is that the numbers entering such a test are valid in the first place.
@@ -72,12 +72,12 @@ Two surveys frame the chapter. @PetropoulosEtAl2022 review the forecasting proce
 
 Chapter 5 of @HyndmanAthanasopoulos2021, the forecaster's toolbox, covers the baselines and accuracy measures at textbook level. The code of the chapter is in the Quantlets folder Ch_01, and the lecture notebook runs the same computations in Google Colab.
 
-## Forecasting and its verification in history (1/2) {h=b90defe4}
+## History of forecasting and forecast verification (1/2) {h=b6fe4cf8}
 Public forecasting began as a response to a loss. In October 1859 a gale off Anglesey sank the steam clipper *Royal Charter* together with many other ships, and the disaster led Robert FitzRoy, head of the Meteorological Department of the Board of Trade, to organise a storm-warning service based on observations sent by telegraph. The warnings started in February 1861, and from 1 August 1861 FitzRoy's daily forecasts were printed in *The Times*.
 
 The forecasts were judged by their errors. Wrong forecasts were criticised in the press and in Parliament, and the public forecasts ended in May 1866, a year after FitzRoy's death. The episode shows the point of view of this chapter: a forecasting service is judged by its record rather than by its method, and a record is informative only when it is compared with a stated alternative, such as the forecast that tomorrow resembles today.
 
-## Forecasting and its verification in history (2/2) {h=2f5cb894}
+## History of forecasting and forecast verification (2/2) {h=5a54af29}
 In 1922 @Richardson1922 computed a forecast by integrating the equations of motion by hand for a single six-hour step. The predicted change in surface pressure was far larger than any change ever observed. The diagnosis came later: the initial data were not balanced, so errors in the observed winds dominated the computed tendency. The method was sound; the inputs and the verification of the output exposed the problem.
 
 The first forecast computed by a machine followed in 1950, when @CharneyFjortoftVonNeumann1950 integrated a filtered barotropic model on the ENIAC computer. In the preface to his book Richardson had already anticipated this development, writing that one day it might be possible to advance the computations faster than the weather advances, "But that is a dream."
@@ -365,7 +365,7 @@ Baselines are reported on the same origins, horizons and measures as the model t
 ## @end
 The baselines turn an accuracy number into a comparison, and a strong seasonal baseline makes the comparison informative. The daily-load example shows how much of an apparent gain a weak comparator can create: copying last week is already 19.3% more accurate than the rolling weekly mean, in MAE.
 
-# Error measures and their pathologies
+# Definitions and pathologies of error measures
 The third section turns to the loss. It classifies the error measures by their unit of error, gives their formulas and failure modes, shows on the load and on a macroeconomic panel how far the rankings of the same forecasts depend on the measure and its aggregation, and states which point forecast each loss rewards.
 
 ## Role of error measures in forecast evaluation {h=6e220190}
@@ -473,7 +473,7 @@ The scaled and relative summaries agree. The mean MASE, the mean RMSSE and the g
 
 No percentage measures are used on this panel. Growth rates and differences have no natural zero and change sign, and 432 target values, in 21 series, are exactly zero. The lesson is procedural: with seven summaries and four forecasters there is room to choose the summary after seeing the results, so the summary is fixed before.
 
-## Relative measures and their aggregation {h=b5a02594}
+## Aggregation of relative measures {h=de3a44d2}
 The relative MAE of method A against benchmark B on series $i$, and its geometric mean over $N$ series, are
 
 $$ \mathrm{rel}_i = \frac{\mathrm{MAE}_{A,i}}{\mathrm{MAE}_{B,i}}, \qquad \mathrm{GM} = \exp\Big(\frac{1}{N}\sum_{i=1}^{N}\ln \mathrm{rel}_i\Big). $$ {#eq:gm}
@@ -580,7 +580,7 @@ Two papers compare the same two methods on the M4 data and report opposite ranki
 
 The previous frames give the elements of the answer: what each measure computes, which functional it rewards, and how its failure modes affect a comparison between methods.
 
-## Answer #2 {h=4844802e}
+## Answer #2 {h=3aa87044}
 The two measures answer different questions. The MASE scales absolute errors by an in-sample naive error and rewards the conditional median; the sMAPE scales each error by the actual value and the forecast together, and its bound and its asymmetry in differences distort comparisons, especially near zero. Neither paper need be wrong in its arithmetic; they measure different things.
 
 The decision that the forecast serves defines the loss. For a point forecast of the mean, a scaled squared-error measure such as the RMSSE is consistent. A ranking that changes with the measure is weak evidence in either direction; a credible comparison reports several measures, fixed in advance, together with a statistical comparison of the kind developed in Chapter 13.
@@ -756,7 +756,7 @@ where $\mathcal{F}_{t'}$ is an information set from after the origin, often the 
 
 @KapoorNarayanan2023 survey leakage across the sciences that use machine learning. They find 294 papers in 17 fields affected and organise the cases in a taxonomy of eight types. The next frame translates that taxonomy into the forms it takes in time-series forecasting.
 
-## Taxonomy of leakage and its time-series forms {h=8d0c6968}
+## Taxonomy of leakage in time series {h=50f29901}
 Each of the eight types of @KapoorNarayanan2023 has a time-series counterpart. The absence of a clean train–test split corresponds to using the test period during development. Pre-processing on training and test data together corresponds to full-sample scaling, detrending, decomposition or imputation. Feature selection on training and test data corresponds to choosing lags or variables on the whole sample. Duplicates correspond to overlapping windows that appear in both training and test data.
 
 Illegitimate features correspond to centred moving averages and to aggregates of the target day. Temporal leakage corresponds to training data from after the cut-off, for example when the series of a panel are cut at different dates. Non-independence between training and test data corresponds to overlapping targets without purging. Sampling bias in the test set corresponds to a test period chosen after seeing the results. Every row of the table is a check in the protocol of Section 6.
@@ -902,17 +902,17 @@ The protocol is the operational form of the chapter's question. A result produce
 # AI for scientific discovery
 The last section applies the chapter to its own open question: how large published machine-learning gains in forecasting are once they are re-evaluated without leakage, and how an AI assistant can speed up such a re-evaluation without becoming a new source of error.
 
-## Open question: ML gains without leakage {h=5ae6346e}
+## Open research question: ML gains without leakage {h=9f9083dd}
 How large are published machine-learning forecasting gains under leakage-free evaluation? Outside forecasting the question has been studied systematically: @KapoorNarayanan2023 found leakage that invalidates results in hundreds of papers. In forecasting the forms of leakage are temporal, a centred window or a full-sample scaling step, and they are often invisible in the paper, which reports the accuracy but not the time stamps of the inputs.
 
 An answer requires re-running published pipelines under the protocol of Section 6. This is laborious work of reconstruction and replication; an AI assistant can speed it up, provided the human checks every step.
 
-## AI assistants in the research workflow {h=f418ca41}
+## AI assistants in the research process {h=43e6e119}
 The loop has four stages. For the literature, an assistant can be asked to "list papers that forecast hourly electricity load with ML and report MAPE below 2%; give DOIs", and every DOI it returns is checked on Crossref for title, authors and year.
 
 For hypotheses and code, prompts such as "mark every feature in this list that uses data after the forecast origin" and "write a scikit-learn pipeline with the paper's split and a second one with rolling origins" produce a first audit and a first implementation. For robustness and critique, "which choices in this pipeline were made on the test data?" directs the assistant at the choices of Section 5. For the report, the assistant drafts and the researcher verifies every claim, number and reference line by line.
 
-## Checks done by the researcher {h=5f2ebba6}
+## Checks by the researcher {h=27818615}
 The human checks the time stamp of every input. The patterns to look for in code are concrete: `center=True` in a rolling window, `fit_transform` applied to the full data frame, `shuffle=True` in a splitter, and backward-fill imputation, which copies future values into the past. Each of them is a leak of Section 5 in one line of code.
 
 The human also checks the numbers and the design. Every reported number is reproduced by code, never taken from the assistant's text. The origins, horizons and baselines must have been fixed before the results, and the number of variants tried must be recorded: asking an assistant for many variants and keeping the best is selection on the test set.

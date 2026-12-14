@@ -52,7 +52,7 @@
 </ul></nav>
 <main class="imain">
 <p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the scores of the same models. The ▶ button moves one parameter of the figure step by step: the size of the calibration set, the calibration year, the hour of the day, the decay of the weights, the target coverage, the window of the local coverage, the step size of adaptive conformal inference, the step of quantile tracking, the test year or the length of the calibration window.</p>
-<p class="toc"><a href="#s-split">Split conformal prediction</a> · <a href="#s-exch">Exchangeability and its failure</a> · <a href="#s-enbpi">Case study: EnbPI</a> · <a href="#s-aci">Case study: adaptive conformal inference</a> · <a href="#s-pid">Quantile tracking and conformal PID control</a> · <a href="#s-ro">Case study: Romanian day-ahead prices</a> · <a href="#s-de">Case study: German–Luxembourg day-ahead prices</a> · <a href="#s-fm">Day-ahead load and foundation-model quantiles</a> · <a href="#s-disc">AI for scientific discovery</a></p>
+<p class="toc"><a href="#s-split">Split conformal prediction</a> · <a href="#s-exch">Violations of exchangeability</a> · <a href="#s-enbpi">Case study: EnbPI</a> · <a href="#s-aci">Case study: adaptive conformal inference</a> · <a href="#s-pid">Quantile tracking and conformal PID control</a> · <a href="#s-ro">Case study: Romanian day-ahead prices</a> · <a href="#s-de">Case study: German–Luxembourg day-ahead prices</a> · <a href="#s-fm">Day-ahead load and foundation-model quantiles</a> · <a href="#s-disc">AI for scientific discovery</a></p>
 <h2 class="sec" id="s-split">Split conformal prediction</h2>
 <section class="blk" id="split">
   <h3>Quantile LightGBM intervals before and after split conformal</h3>
@@ -63,7 +63,7 @@
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> The calibrated interval is almost twice as wide as the raw one. Is it the better interval forecast?</div>
   <details><summary>Answer</summary><p>Yes, by the interval score: 1,725 MW against 2,142 MW. The raw interval covers 67.5% of the test hours with a mean width of 708 MW; after each bound is moved outwards by 339 MW the interval covers 92.9% with a mean width of 1,387 MW.</p></details>
-</section><h2 class="sec" id="s-exch">Exchangeability and its failure</h2>
+</section><h2 class="sec" id="s-exch">Violations of exchangeability</h2>
 <section class="blk" id="drift">
   <h3>A fixed calibration set on day-ahead electricity prices</h3>
   <div class="pair">
@@ -75,9 +75,9 @@
   <details><summary>Answer</summary><p>No: it covers 60.4% in 2021, 21.7% in 2022, 44.9% in 2024 and 38.0% in 2026; the lowest 90-day window, around 15 August 2022, has 14.2%. The thresholds, between 4.2 and 17.6 EUR/MWh by hour, describe the errors of 2020 only.</p></details>
 </section>
 <section class="blk" id="scores_year">
-  <h3>Forecast errors by year and their autocorrelation</h3>
+  <h3>Forecast errors by year and error autocorrelation</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=31" target="_blank" rel="noopener"><img src="slides/aits_ch5_scores_year.jpg" alt="Slide 30: Forecast errors by year and their autocorrelation" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=31" target="_blank" rel="noopener"><img src="slides/aits_ch5_scores_year.jpg" alt="Slide 30: Forecast errors by year and error autocorrelation" loading="lazy"></a>
       <figcaption>Slide 30</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="sy-h">Hours</label><select id="sy-h"><option value="-1" selected>All hours</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></div><div class="ctl"><label for="sy-q">Quantile level: <b id="sy-q-v"></b></label><input type="range" id="sy-q" min="0.5" max="0.99" step="0.01" value="0.9"></div><button class="btn play" id="sy-play" type="button"></button></div><div class="charts "><div class="chart" id="sy-a"></div><div class="chart" id="sy-b"></div></div><ul class="out" id="sy-out"></ul></div>
   </div>
@@ -245,9 +245,9 @@
   <details><summary>Answer</summary><p>No: Chronos-2 stays first, with 1,199 MW before and 1,197 MW after calibration. All calibrated intervals cover about 80% and the interval scores fall: TimesFM 2.5 from 1,518 to 1,462 MW, TiRex from 1,337 to 1,301 MW. Quantile LightGBM gains most, from 52.6% to 81.1% coverage and from 1,577 to 1,292 MW; LightGBM with conformal intervals has 1,309 MW.</p></details>
 </section><h2 class="sec" id="s-disc">AI for scientific discovery</h2>
 <section class="blk" id="mini">
-  <h3>Mini-case: monthly coverage of ACI on the prices</h3>
+  <h3>Exercise: monthly coverage of ACI on the prices</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=118" target="_blank" rel="noopener"><img src="slides/aits_ch5_mini.jpg" alt="Slide 117: Mini-case: monthly coverage of ACI on the prices" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter5_conformal_prediction_time_series.pdf#page=118" target="_blank" rel="noopener"><img src="slides/aits_ch5_mini.jpg" alt="Slide 117: Exercise: monthly coverage of ACI on the prices" loading="lazy"></a>
       <figcaption>Slide 117</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="mi-g">Step size γ of ACI</label><select id="mi-g"><option value="0.0005">0.0005</option><option value="0.001">0.001</option><option value="0.002">0.002</option><option value="0.005" selected>0.005</option><option value="0.01">0.01</option><option value="0.02">0.02</option><option value="0.05">0.05</option><option value="0.1">0.1</option></select></div><button class="btn play" id="mi-play" type="button"></button></div><div class="charts "><div class="chart" id="mi-c"></div></div><ul class="out" id="mi-out"></ul></div>
   </div>

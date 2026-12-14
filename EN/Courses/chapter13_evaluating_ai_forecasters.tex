@@ -282,7 +282,7 @@ Vendor announcements and model cards & Google, Mistral AI, The Forecasting Compa
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Four claims of first place on two leaderboards}
+\begin{frame}{Claims of first place on two leaderboards}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.6\textheight,keepaspectratio]{aits_ch13_lb_claims.pdf}
@@ -321,7 +321,7 @@ Vendor announcements and model cards & Google, Mistral AI, The Forecasting Compa
 
 
 %=============================================================================
-\section{What a forecasting benchmark measures}
+\section{Design of forecasting benchmarks}
 %=============================================================================
 
 \begin{frame}{A benchmark as a sample of forecasting tasks}
@@ -607,7 +607,7 @@ LiveHouse-TS & 17 data sets & live scores & by period & future data \\
 \quantlet{AITS\_ch13\_leaderboards}{\qlurl{AITS_ch13_leaderboards}}
 \end{frame}
 
-\begin{frame}{Relative scores and their geometric mean}
+\begin{frame}{Geometric mean of relative scores}
 \itemsize{\small}
 \begin{itemize}
     \item Error relative to a baseline $\beta$ on task $r$
@@ -1191,7 +1191,7 @@ Language model knowledge & the LLM read news of the test period & \aitschlink{ht
 \end{itemize}
 \end{frame}
 
-\begin{frame}{How common is the overlap?}
+\begin{frame}{Frequency of pretraining overlap}
 \itemsize{\small}
 \begin{itemize}
     \item \refMeyerM, 22 foundation models
@@ -1404,7 +1404,7 @@ S^{\text{clean}}_j = 1 - \exp\Big(\frac{1}{|\mathcal{R}_j|}\sum_{r \in \mathcal{
 \section{Claims of first place in 2026}
 %=============================================================================
 
-\begin{frame}{Four announcements, four claims}
+\begin{frame}{Announcements of first place in 2026}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1424,7 +1424,7 @@ Chronos-3 & 4 Dec 2026 & ``Chronos-3 (Large) ranks first on fev-bench, GIFT-Eval
 \end{itemize}
 \end{frame}
 
-\begin{frame}{How four first places can coexist}
+\begin{frame}{Coexistence of several claims of first place}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -1453,7 +1453,7 @@ Chronos-3 & 4 Dec 2026 & ``Chronos-3 (Large) ranks first on fev-bench, GIFT-Eval
 \end{columns}
 \end{frame}
 
-\begin{frame}{The same model, three published numbers}
+\begin{frame}{Published scores of t0-gamma on GIFT-Eval}
 \itemsize{\small}
 \begin{itemize}
     \item t0-gamma, MASE on GIFT-Eval
@@ -1541,7 +1541,7 @@ Chronos-3 & 4 Dec 2026 & ``Chronos-3 (Large) ranks first on fev-bench, GIFT-Eval
 \section{Statistical comparison of forecasters}
 %=============================================================================
 
-\begin{frame}{Fifteen forecasters on the seven series of \aitschlinkt{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapter 10}}
+\begin{frame}{Comparison of fifteen forecasters on the seven series of \aitschlinkt{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapter 10}}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.76\textheight,keepaspectratio]{aits_ch13_cmp_board.pdf}
@@ -1758,7 +1758,7 @@ t_{i\cdot} = \frac{\bar d_{i\cdot}}{\widehat{\mathrm{se}}(\bar d_{i\cdot})}, \qq
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Testing the claims of first place on our data}
+\begin{frame}{Tests of the claims of first place on the course data}
 \itemsize{\small}
 \begin{itemize}
     \item The four claimants on seven series
@@ -2087,7 +2087,7 @@ t_{i\cdot} = \frac{\bar d_{i\cdot}}{\widehat{\mathrm{se}}(\bar d_{i\cdot})}, \qq
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item How much of a leaderboard gain is contamination?
@@ -2107,7 +2107,7 @@ t_{i\cdot} = \frac{\bar d_{i\cdot}}{\widehat{\mathrm{se}}(\bar d_{i\cdot})}, \qq
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2130,7 +2130,7 @@ t_{i\cdot} = \frac{\bar d_{i\cdot}}{\widehat{\mathrm{se}}(\bar d_{i\cdot})}, \qq
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The aggregation rule
@@ -2152,7 +2152,7 @@ t_{i\cdot} = \frac{\bar d_{i\cdot}}{\widehat{\mathrm{se}}(\bar d_{i\cdot})}, \qq
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: an arithmetic mean of ratios}
+\begin{frame}{Exercise: an arithmetic mean of ratios}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

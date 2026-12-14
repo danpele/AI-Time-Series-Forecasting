@@ -145,9 +145,9 @@
   <details><summary>Answer</summary><p>No: the global LightGBM has ND 0.062 against 0.074 for DeepAR (Diebold–Mariano statistic +4.42 on the 168 hourly losses, p &lt; 0.001). DeepAR beats the seasonal naive forecast (0.091; p = 0.008) and is close to the ND of 0.07 of the paper. Without scale handling the ND is 0.762; on the largest third of the customers it is 0.821, against 0.070 with scaling.</p></details>
 </section>
 <section class="blk" id="elec_calib">
-  <h3>Calibration and one customer</h3>
+  <h3>Calibration and the forecasts of one customer</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=86" target="_blank" rel="noopener"><img src="slides/aits_ch6_elec_calib.jpg" alt="Slide 85: Calibration and one customer" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter6_neural_networks_sequences_deepar.pdf#page=86" target="_blank" rel="noopener"><img src="slides/aits_ch6_elec_calib.jpg" alt="Slide 85: Calibration and the forecasts of one customer" loading="lazy"></a>
       <figcaption>Slide 85</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ec-c">Customer</label><select id="ec-c"></select></div><div class="ctl"><label for="ec-m">Forecast shown</label><select id="ec-m"><option value="deepar" selected>DeepAR</option><option value="noscale">DeepAR without scale handling</option></select></div><button class="btn play" id="ec-play" type="button"></button></div><div class="charts "><div class="chart" id="ec-a"></div><div class="chart" id="ec-b"></div></div><ul class="out" id="ec-out"></ul></div>
   </div>

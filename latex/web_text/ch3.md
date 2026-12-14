@@ -28,7 +28,7 @@ OWA (overall weighted average of sMAPE and MASE relative to Naive2) on the 414 h
 @plan
 - Forecasting as supervised regression | The table of a forecast, recursive, direct and pooled direct strategies with LightGBM on the load.
 - Features for forecasting | Lags indexed by the issue time, calendar and holidays, Fourier terms, rolling means; a feature ablation.
-- Target transforms and scaling | Why trees cannot extrapolate, differences and logarithms, scaling the series of a global model.
+- Target transforms and scaling | Extrapolation by regression trees, differences and logarithms, scaling the series of a global model.
 - Gradient boosting with trees | Regression trees, boosting as gradient descent, XGBoost and LightGBM, early stopping, losses.
 - Case study: locality and globality | The equivalence and the bounds of Montero-Manso and Hyndman, global and local autoregressions on M4 Hourly.
 - Global LightGBM on M5 sales | 823 intermittent products of one store and department, local and global models, WRMSSE.
@@ -243,7 +243,7 @@ The tree on the level forecasts a flat line at 239.1, below the largest training
 
 The transform carries the extrapolation. The tree forecasts monthly inflation, a quantity that stays in a stable range, and the integration step turns stable growth rates into a rising level. The learner is the same in both cases; only the target differs.
 
-## Why trees cannot extrapolate {h=f69e0d83}
+## Extrapolation by regression trees {h=b943a45a}
 A regression tree is piecewise constant:
 
 $$ f(\mathbf{x}) = \sum_{j=1}^{J} w_j\, \mathbf{1}\{\mathbf{x} \in R_j\}, $$ {#eq:tree}
@@ -456,7 +456,7 @@ The global LightGBM with the MASE scale is the most accurate model, with OWA 0.5
 
 Scaling decides the result. Without scaling, the same LightGBM has OWA 1.610, worse than Naive2, because the large series dominate the loss and the trees split on the level; with the window mean it has 0.521. The global LightGBM with the MASE scale beats ARIMA on 47.6% of the series, so its lower average error goes together with a loss to ARIMA on more than half of the series. It is trained on 283,948 rows from the 414 series.
 
-## Why the global model can win {h=fd20a475}
+## Sources of the advantage of global models {h=fd20a475}
 A global model has more rows per parameter: one model is estimated from all windows instead of 414 small samples. It can use patterns shared across series, here the daily and weekly cycles of hourly data of the same kind.
 
 The approach has limits [@HewamalageBergmeirBandara2022]. Heterogeneous groups need more memory or more features; a series identifier or separate models for clusters of similar series [@BandaraBergmeirSmyl2020] are the usual remedies, and a shared scaling hides differences in level that may matter. Global deep models such as DeepAR [@SalinasEtAl2020] are the subject of Chapter 6.
@@ -524,7 +524,7 @@ The global model forecasts a weekly pattern, which it learns from all products t
 
 For the intermittent product both forecasts are a small mean. A point forecast cannot reproduce zeros and spikes; forecasting such series requires distributions of the sales, which are the subject of Chapter 4.
 
-## What the global M5 model uses {h=0fd4cdbb}
+## Gain importance in the global M5 model {h=db36eb48}
 The gain importance of a feature is its share of the total reduction of the loss over all splits. For the global Tweedie model, the mean of the sales over 56 days, lagged by 28 days, has 46.7% of the total gain, the 28-day mean 26.4%, the product identifier 15.0% and the 7-day mean 3.3%. The level of each product, measured over different windows, dominates.
 
 Gain importance is a training statistic. It measures how often and how well a feature splits the training data, and it is biased towards features with many distinct values. It says nothing about a single forecast; contributions to single forecasts are given by the SHAP values of the next section.
@@ -611,22 +611,22 @@ SHAP values make a boosted forecast readable: the holiday forecast of 1 May 2026
 # AI for scientific discovery
 The last section returns to the question of the chapter, when a global model beats local ones, and asks how an AI assistant can help answer it. The assistant can search the literature and write feature code quickly; the human checks the information set of every feature, the validation design and the comparison.
 
-## The open question of the chapter {h=158ea14b}
+## Open research question {h=8a712264}
 When a global model beats local ones is open. On M4 Hourly the global LightGBM is ahead of ARIMA; on the Romanian load, a single series, the gain of LightGBM comes from the features; on M5 the answer depends on the level of aggregation.
 
 An answer requires the same backtest for every model, a measure of similarity between the series of a group, and a test of the differences in accuracy, which is the subject of Chapter 13.
 
-## What AI can contribute: the discovery loop {h=6db998fc}
+## AI assistants in the research process {h=c6ee674c}
 An assistant can contribute at every step of the loop. For the literature, it can list studies comparing global and local models on M4; every DOI it returns is checked on Crossref. For hypotheses and code, it can write a lag matrix whose rows use only data up to 12:00, and a unit test that fails if a feature uses the target day.
 
 For robustness and critique, it can list the LightGBM defaults that changed between versions 3 and 4, the kind of difference that changes results without any change in the code of the study. In the report, the numbers come from the code, never from the assistant.
 
-## What the human checks {h=367038a2}
+## Checks by the researcher {h=a20fc73d}
 The human checks the information set of every feature: the lags, the rolling windows and the covariates against the issue time, hour by hour of the horizon. An error here is invisible in the code and visible only as a backtest error that is too good.
 
 The human also checks the validation design, time-ordered blocks without tuning on the test period, and the comparison: the same origins, scales and baselines as in Chapters 1 and 2.
 
-## Mini-case: checking an assistant's feature code {h=210994ee}
+## Exercise: verification of an AI assistant's feature code {h=9c2cdaa2}
 The mini-case is a constructed example: an assistant adds $y_{T-24}$ and a centred 24-hour mean to the load model. Both features fail the check. The lag $y_{T-24}$ is unknown at 12:00 for the target hours 12 to 23, and the centred mean uses 12 future hours.
 
 The leak-free models of this chapter have mean absolute errors of 287 MW for the pooled direct and 272 MW for the recursive strategy. A lower error obtained with the two added features is no evidence of skill, because the model would not have these values when the forecast is issued.

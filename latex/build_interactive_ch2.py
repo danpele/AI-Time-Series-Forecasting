@@ -36,9 +36,9 @@ PFX = {'scale': 'sc', 'm4res': 'mr', 'ets-forms': 'ef', 'trend3': 't3', 'arima-o
        'theta-lines': 'tl', 'theta-var': 'tv', 'comb': 'cb', 'puzzle': 'pz', 'm4data': 'md', 'seas': 'ss', 'decomp': 'dc',
        'repl': 'rp', 'load': 'lb', 'load-hour': 'lh', 'ml': 'ml'}
 
-SECTIONS = dict(m='The M competitions as an empirical science of forecasting', ets='Exponential smoothing at scale',
+SECTIONS = dict(m='The M competitions and empirical forecasting research', ets='Exponential smoothing at scale',
                 arima='ARIMA at scale', theta='The Theta method', comb='Forecast combinations',
-                case='Case study: the M4 benchmarks on M4 Hourly', ml='Why machine learning once lost')
+                case='Case study: the M4 benchmarks on M4 Hourly', ml='Early results of machine learning in forecasting competitions')
 
 L = dict(h1='Chapter 2 · Statistical benchmarks at scale and the M competitions',
          note='The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data '

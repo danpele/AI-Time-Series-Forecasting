@@ -52,8 +52,8 @@
 </ul></nav>
 <main class="imain">
 <p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same forecasts. The ▶ button moves one parameter of the figure step by step: the quantity plotted, the set of series, the frequency of the official results, the example series, the number of orders shown, the horizons scored, the theta coefficient, the method left out of the combinations, the error correlation, the level of the seasonality test or the forecast days of the load backtest.</p>
-<p class="toc"><a href="#s-m">The M competitions as an empirical science of forecasting</a> · <a href="#s-ets">Exponential smoothing at scale</a> · <a href="#s-arima">ARIMA at scale</a> · <a href="#s-theta">The Theta method</a> · <a href="#s-comb">Forecast combinations</a> · <a href="#s-case">Case study: the M4 benchmarks on M4 Hourly</a> · <a href="#s-ml">Why machine learning once lost</a></p>
-<h2 class="sec" id="s-m">The M competitions as an empirical science of forecasting</h2>
+<p class="toc"><a href="#s-m">The M competitions and empirical forecasting research</a> · <a href="#s-ets">Exponential smoothing at scale</a> · <a href="#s-arima">ARIMA at scale</a> · <a href="#s-theta">The Theta method</a> · <a href="#s-comb">Forecast combinations</a> · <a href="#s-case">Case study: the M4 benchmarks on M4 Hourly</a> · <a href="#s-ml">Early results of machine learning in forecasting competitions</a></p>
+<h2 class="sec" id="s-m">The M competitions and empirical forecasting research</h2>
 <section class="blk" id="scale">
   <h3>Scale of the M competitions</h3>
   <div class="pair">
@@ -213,7 +213,7 @@
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> Which method has the lowest MAE at 00:00, the first hour of the target day, and why?</div>
   <details><summary>Answer</summary><p>The seasonal naive with lag 24 (194 MW), before ARIMA (208 MW) and the seasonal naive with lag 168 (220 MW). At 00:00 the value 24 hours earlier is already observed at the 12:00 issue time, so the lag-24 copy uses the most recent same-hour value; from 12:00 on it must reach back 48 hours.</p></details>
-</section><h2 class="sec" id="s-ml">Why machine learning once lost</h2>
+</section><h2 class="sec" id="s-ml">Early results of machine learning in forecasting competitions</h2>
 <section class="blk" id="ml">
   <h3>Local and global neural networks on M4 Hourly</h3>
   <div class="pair">

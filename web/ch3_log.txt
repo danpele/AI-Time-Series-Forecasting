@@ -1,4 +1,7 @@
 [ch3] {'frames': 106, 'converted': 105, 'fallback': 1, 'text': 100, 'equations': 9, 'citations': 26, 'pdf_pages': 106, 'nav_frames': 106, 'live_blocks': 15}
   fallback p. 4 (Roadmap of the chapter): environment tikzpicture
+  text out of date: frame p. 55 (Losses for forecasting): stored h=b75308f7, current h=2955d91a
+  text out of date: frame p. 69 (Sources of the advantage of global models): stored h=fd20a475, current h=a93d027b
+  text out of date: frame p. 82 (Interpretation of the product forecasts): stored h=31c2de24, current h=1a56b26f
 equations: (3.1) fmap, (3.2) fourier, (3.3) tree, (3.4) scale, (3.5) boost, (3.6) xgb, (3.7) global, (3.8) bound, (3.9) shapley
 cited: BandaraBergmeirSmyl2020, BenTaiebEtAl2012, BenTaiebHyndman2014, BojerMeldgaard2021, BoxCox1964, Breiman2001, ChenGuestrin2016, ElsayedEtAl2021, Friedman2001, GrinsztajnOyallonVaroquaux2022, HastieTibshiraniFriedman2009, HewamalageAckermannBergmeir2023, HewamalageBergmeirBandara2022, HongPinsonFan2014, HyndmanAthanasopoulos2021, JORgensen1987, JanuschowskiEtAl2022, KeEtAl2017, LundbergEtAl2020, LundbergLee2017, MakridakisPetropoulosSpiliotis2022, MakridakisSpiliotisAssimakopoulos2022, MonteroMansoHyndman2021, NatekinKnoll2013, SalinasEtAl2020, Shapley1953

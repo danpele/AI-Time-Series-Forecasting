@@ -393,7 +393,7 @@ F('Data used in this chapter', table(
 # =============================================================================
 D.section('Neural networks for sequences')
 
-F('From feature tables to sequences', L(
+F('Feature tables and sequence models', L(
     ('Chapter 3 turned the series into a table',
      ['each row: lags, rolling means and calendar fields of one target',
       'the analyst decides which lags enter']),
@@ -840,7 +840,7 @@ F('Motivation and scope of the case study', L(
      ['sequence length $T = 200$, the settings of their supplement',
       'test error against the training iteration, as in their Figure 2'])), 'small')
 
-F('The task', L(
+F('The adding problem', L(
     ('Input: a sequence of $T$ pairs',
      ['first coordinate: independent uniform draws on $[0, 1]$',
       'second coordinate: 1 at two positions, 0 elsewhere']),
@@ -1205,7 +1205,7 @@ interp('the accuracy (2/2)', [
 
 
 
-chart('Calibration and one customer', 'aits_ch6_elec_calib', 'AITS_ch6_elec', [
+chart('Calibration and the forecasts of one customer', 'aits_ch6_elec_calib', 'AITS_ch6_elec', [
     ('Left: share of observations below each quantile',
      ['right: customer number @{e.example}, seven day-ahead forecasts'])],
     h='0.48\\textheight')
@@ -1238,7 +1238,7 @@ recap('DeepAR on the electricity data', [
 # =============================================================================
 D.section('Deep models against the benchmarks on the Romanian load')
 
-pframe('The test of this section', [
+pframe('Claim and protocol of the load comparison', [
     ('Claim to be tested',
      ['a sequence network forecasts the load better than LightGBM']),
     ('Protocol of Chapters 1, 3 and 4',
@@ -1465,7 +1465,7 @@ recap('global deep models', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('When does a sequence network beat boosted trees?',
      ['load: RNN @{l.rnn.mae} MW, LightGBM @{l.lgb.mae} MW',
       'M5: DeepAR @{m5.da.w}, LightGBM @{m5.lg.w} in WRMSSE']),
@@ -1477,7 +1477,7 @@ F('The open question of the chapter', L(
      ['the same origins and benchmarks for each explanation',
       'several seeds and a test, as in Section 9'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List comparisons of DeepAR with gradient boosting on public data.\'\'',
       'every DOI is checked on Crossref']),
@@ -1489,7 +1489,7 @@ F('What AI can contribute: the discovery loop', L(
     ('Report',
      ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The published specification',
      ['layers, cells, likelihood, scaling: read from the paper, not from memory']),
     ('The information set',
@@ -1499,7 +1499,7 @@ F('What the human checks', L(
     ('The randomness',
      ['several seeds, the spread reported with the mean'])))
 
-F('Mini-case: a claim from a single run', L(
+F('Exercise: a claim based on a single training run', L(
     ('Constructed example',
      ['an assistant trains the TCN once and reports an MAE of @{s.tcn.min} MW',
       'it concludes that the TCN beats LightGBM at @{s.lgb} MW']),

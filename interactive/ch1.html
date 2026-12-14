@@ -52,7 +52,7 @@
 </ul></nav>
 <main class="imain">
 <p class="lead">The slide of the lecture is on the left, the same figure on the right, computed in the browser from the same data and the same forecasts. The ▶ button moves one parameter of the figure step by step: the profile year, the lag of the autocorrelation, the forecast day, the window of a baseline, the seasonal lag, the summary used for ranking, the forecast, the compared method, the quantile level, the length of a holdout block, the order of the fitted model, the purge gap, the width of a centred window, the last vintage of the evaluation, the exposure of a day in a batched call or the first target day of a comparison.</p>
-<p class="toc"><a href="#s-task">The forecasting task</a> · <a href="#s-base">Baselines as the null hypothesis</a> · <a href="#s-err">Error measures and their pathologies</a> · <a href="#s-val">Validation for dependent data</a> · <a href="#s-leak">Leakage</a> · <a href="#s-proto">The AITS backtest protocol</a></p>
+<p class="toc"><a href="#s-task">The forecasting task</a> · <a href="#s-base">Baselines as the null hypothesis</a> · <a href="#s-err">Definitions and pathologies of error measures</a> · <a href="#s-val">Validation for dependent data</a> · <a href="#s-leak">Leakage</a> · <a href="#s-proto">The AITS backtest protocol</a></p>
 <h2 class="sec" id="s-task">The forecasting task</h2>
 <section class="blk" id="load">
   <h3>Romanian hourly electricity load</h3>
@@ -123,7 +123,7 @@
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> ▶ moves the window of the rolling mean of daily load from 1 to 28 days. Which window gives the smallest MAE?</div>
   <details><summary>Answer</summary><p>Seven days (10.63 GWh); six days give 10.66 and 28 days 11.78 GWh. A window of one full week contains every weekday once and averages the weekly cycle out; it still cannot put the cycle back into the forecast, which is why the seasonal naive (8.57 GWh) and the calendar regression (8.55 GWh) remain better.</p></details>
-</section><h2 class="sec" id="s-err">Error measures and their pathologies</h2>
+</section><h2 class="sec" id="s-err">Definitions and pathologies of error measures</h2>
 <section class="blk" id="ranks">
   <h3>Rankings of one-step forecasters under alternative summaries</h3>
   <div class="pair">

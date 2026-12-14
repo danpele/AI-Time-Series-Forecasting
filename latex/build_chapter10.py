@@ -410,7 +410,7 @@ interp('the opening comparison', [
 # =============================================================================
 D.section('Language models and time series')
 
-pframe('Discrete symbols and their probabilities', [
+pframe('Probabilities of discrete symbols', [
     ('A message is a sequence of symbols',
      ['\\refShannon modelled text as a stochastic process over a finite alphabet',
       'the probability of the next symbol given the previous ones']),
@@ -454,7 +454,7 @@ F('Pretraining, fine-tuning and zero-shot use', L(
     ('In-context learning',
      ['\\refBrown: a large model adapts to a task from examples in its input'])), 'small')
 
-F('What changes for time series', L(
+F('Differences between text and time series', L(
     ('No vocabulary',
      ['real values on any scale: load in MW, prices in EUR/MWh, an index']),
     ('Many frequencies',
@@ -586,7 +586,7 @@ F('The kernel bank of KernelSynth', L(
      ['RBF and RQ: smooth local variation', 'periodic: seasonality with period $p$',
       'linear: trend', 'white noise: observation noise'])), 'small')
 
-chart('Four KernelSynth series', 'aits_ch10_kernelsynth', 'AITS_ch10_tokens', [
+chart('Examples of KernelSynth series', 'aits_ch10_kernelsynth', 'AITS_ch10_tokens', [
     ('Our implementation of Algorithm 2',
      ['1024 steps, $J = 5$', 'a bank with the six kernel families of Table 2, fewer parameter values'])],
     h='0.56\\textheight')
@@ -600,7 +600,7 @@ interp('the KernelSynth series', [
     ('What synthetic data cannot provide',
      ['calendar effects, holidays, market rules, structural breaks'])])
 
-F('Pretraining data and test data can overlap', L(
+F('Overlap of pretraining and test data', L(
     ('The zero-shot claim needs disjoint data',
      [Eq('\\mathcal{D}_{\\mathrm{pre}} \\cap \\mathcal{D}_{\\mathrm{test}} = \\emptyset'),
       'otherwise the forecast may recall the test values instead of predicting them']),
@@ -966,7 +966,7 @@ F('Tiny Time Mixers', L(
       'Weather, Electricity and Traffic removed for evaluation (Section 4.1)']),
     ('Licence', ['Apache 2.0 for the released weights'])), 'small')
 
-F('The models side by side', table(
+F('Comparison of the models', table(
     'llllll', '\\textbf{Model} & \\textbf{Tokens} & \\textbf{Design} & \\textbf{Output} & \\textbf{Size (M)} & \\textbf{Licence}',
     ['Chronos & bins & enc.-dec. & categorical & 20--710 & Apache 2.0',
      'Chronos-Bolt & patches 16 & enc.-dec. & 9 quantiles & 9--205 & Apache 2.0',
@@ -1033,7 +1033,7 @@ F('Comparing forecasters across series', L(
       'HAC variance with as many lags as overlapping targets, correction of \\refHLN',
       'the best benchmark is chosen on the same origins: the test favours the benchmark'])), 'small')
 
-chart('The same forecast in the browser and in Python', 'aits_ch10_playground', 'AITS_ch10_playground', [
+chart('Forecasts in the browser and in Python', 'aits_ch10_playground', 'AITS_ch10_playground', [
     ('Chronos-Bolt tiny, load of @{pg.day}',
      ['context: the @{pg.ctx} hours before the day',
       'the TSFM.ai playground runs the same model in the browser'])],
@@ -1069,7 +1069,7 @@ recap('the zero-shot protocol', [
 # =============================================================================
 D.section('Case study: zero-shot models against the benchmarks of Chapter 2')
 
-D.frame('The seven series and their evaluation periods',
+D.frame('Evaluation periods of the seven series',
         '\\begin{center}\n\\includegraphics[width=0.97\\textwidth,height=0.76\\textheight,keepaspectratio]{aits_ch10_series.pdf}\n'
         '\\end{center}\n' + ql('AITS_ch10_zeroshot'), 'footnotesize')
 
@@ -1141,7 +1141,7 @@ interp('the tests', [
      ['ETTh1 OT: Chronos-Bolt $t = $ @{dm.ett_ot.bolt_base.t}, $p = $ @{dm.ett_ot.bolt_base.p}',
       'the test fails to separate the two from noise on 60 origins'])])
 
-F('Gains on the series the models did not see', table(
+F('Gains on series outside the pretraining corpora', table(
     'lccc', '& \\textbf{Chronos-Bolt base} & \\textbf{TimesFM 2.5} & \\textbf{Moirai 2.0}',
     ['series without declared overlap & @{clean.bolt_base.n} & @{clean.timesfm25.n} & @{clean.moirai2.n}',
      'relative MASE of the model & @{clean.bolt_base.mase} & @{clean.timesfm25.mase} & @{clean.moirai2.mase}',
@@ -1156,7 +1156,7 @@ F('Gains on the series the models did not see', table(
      ['ratio on unseen series close to the ratio on all seven, or lower',
       'the subsets differ by model: no ranking across columns'])), 'small')
 
-chart('Three zero-shot forecasts of the Romanian load', 'aits_ch10_fan', 'AITS_ch10_zeroshot', [
+chart('Zero-shot forecasts of the Romanian load', 'aits_ch10_fan', 'AITS_ch10_zeroshot', [
     ('Last origin of the evaluation, @{fan.day}',
      ['the 72 hours before the origin and the next 24 hours',
       'AutoETS of Chapter 2 dashed'])],
@@ -1276,7 +1276,7 @@ recap('the ETT case', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('How much of a zero-shot gain is memory?',
      ['models score better on series their corpora contain',
       'the declared overlap is coarse: data set, not period']),
@@ -1287,7 +1287,7 @@ F('The open question of the chapter', L(
      ['series released after the training cut-off of every model',
       'origins and scores fixed before the forecasts are computed'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List the pretraining data sets of each model, with the table.\'\'',
       'every claim checked against the paper or the model card']),
@@ -1298,7 +1298,7 @@ F('What AI can contribute: the discovery loop', L(
      ['prompt: ``Which of these series could be in the corpus?\'\'']),
     ('Report', ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The weights',
      ['the official repository of the authors and its licence']),
     ('The overlap',
@@ -1308,7 +1308,7 @@ F('What the human checks', L(
     ('The baselines',
      ['the Chapter 2 benchmarks refitted at every origin, same scores'])))
 
-F('Mini-case: a claim of a zero-shot win', L(
+F('Exercise: a claim of zero-shot superiority', L(
     ('Constructed example',
      ['an assistant writes: ``TimesFM 2.5 is the best zero-shot model on INDPRO\'\'',
       'its evidence: relative MASE @{rel.indpro.timesfm25.mase}, the lowest of all models']),

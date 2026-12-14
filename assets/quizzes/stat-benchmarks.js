@@ -26,7 +26,7 @@ window.AITS_DATA.quizzes['stat-benchmarks'] = {
         {
             "correct": 0,
             "en": {
-                "title": "Totals, not series averages",
+                "title": "Totals and series averages",
                 "text": "Why can a few hourly series with very large errors change the official OWA of a method on M4 Hourly?",
                 "options": [
                     "OWA is a ratio of means computed once from the totals, so series with large errors dominate the mean sMAPE and MASE",
@@ -56,7 +56,7 @@ window.AITS_DATA.quizzes['stat-benchmarks'] = {
         {
             "correct": 1,
             "en": {
-                "title": "What M5 rewards",
+                "title": "Incentives of the M5 score",
                 "text": "The WRMSSE of M5 weights the RMSSE of 42,840 series by dollar sales. Which point forecast does a squared-error measure reward on intermittent sales series?",
                 "options": [
                     "The median, which is often zero for intermittent series",

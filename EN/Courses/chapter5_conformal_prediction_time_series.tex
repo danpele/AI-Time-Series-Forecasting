@@ -574,7 +574,7 @@ s(x, y) = \max\left\{\hat q_{lo}(x) - y,\ y - \hat q_{hi}(x)\right\}
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Point forecast and quantile forecast as starting points}
+\begin{frame}{Conformal intervals from point and quantile forecasts}
 \itemsize{\small}
 \begin{itemize}
     \item Two calibrated 90\% intervals of the load
@@ -673,7 +673,7 @@ P\left(Y_{n+1} \in \hat C_n(X_{n+1}) \mid X_{n+1} = x\right) \ge 1 - \alpha \qua
 
 
 %=============================================================================
-\section{Exchangeability and its failure}
+\section{Violations of exchangeability}
 %=============================================================================
 
 \begin{frame}{Day-ahead electricity prices}
@@ -772,7 +772,7 @@ p_{d,h} = \beta_{h,0} + \beta_{h,1}\, p_{d-1,h} + \beta_{h,2}\, p_{d-2,h} + \bet
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Forecast errors by year and their autocorrelation}
+\begin{frame}{Forecast errors by year and error autocorrelation}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.50\textheight,keepaspectratio]{aits_ch5_scores_year.pdf}
@@ -886,7 +886,7 @@ P\left(Y_{n+1} \in \hat C_n(X_{n+1})\right) \ge 1 - \alpha - \sum_{i=1}^{n} \til
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Reading the coverage-gap bound}
+\begin{frame}{Interpretation of the coverage-gap bound}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Total variation distance
@@ -1031,7 +1031,7 @@ w_i = \rho^{\,n + 1 - i}, \qquad 0 < \rho < 1
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Recap: exchangeability and its failure}
+\begin{frame}{Recap: violations of exchangeability}
 \itemsize{\small}
 \begin{itemize}
     \item A fixed calibration set failed under drift
@@ -2285,7 +2285,7 @@ r_t(x) = K_I \tan\!\left(\frac{x \log t}{t\, C_{\mathrm{sat}}}\right)
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The two markets compared}
+\begin{frame}{Comparison of the two markets}
 \itemsize{\footnotesize}
 \begin{center}
 \footnotesize
@@ -2628,7 +2628,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
     \end{itemize}
     \item One series, one protocol
     \begin{itemize}
-        \item benchmarks over many series: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapters 10}, \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter11_foundation_models_2026_generation.pdf}{11} and 13
+        \item benchmarks over many series: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapters 10}, \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter11_foundation_models_2026_generation.pdf}{11} and \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter13_evaluating_ai_forecasters.pdf}{13}
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -2684,7 +2684,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item Which guarantee matters for a decision?
@@ -2706,7 +2706,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2730,7 +2730,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The statement of each guarantee
@@ -2750,7 +2750,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: monthly coverage of ACI on the prices}
+\begin{frame}{Exercise: monthly coverage of ACI on the prices}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.48\textheight,keepaspectratio]{aits_ch5_mini.pdf}
@@ -2766,7 +2766,7 @@ s_{d,h} = \max\left\{\hat q_{0.1,d,h} - y_{d,h},\ y_{d,h} - \hat q_{0.9,d,h}\rig
 \quantlet{AITS\_ch5\_compare}{\qlurl{AITS_ch5_compare}}
 \end{frame}
 
-\begin{frame}{Interpretation of the mini-case}
+\begin{frame}{Interpretation of the exercise}
 \itemsize{\small}
 \begin{itemize}
     \item The long-run coverage is as stated

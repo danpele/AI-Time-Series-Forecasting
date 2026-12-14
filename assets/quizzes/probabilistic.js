@@ -176,7 +176,7 @@ window.AITS_DATA.quizzes['probabilistic'] = {
         {
             "correct": 2,
             "en": {
-                "title": "Six methods on the load",
+                "title": "Probabilistic methods on the load",
                 "text": "On 681 forecast days of the Romanian load, which method has the lowest mean CRPS?",
                 "options": [
                     "Quantile LightGBM (229 MW)",
@@ -206,7 +206,7 @@ window.AITS_DATA.quizzes['probabilistic'] = {
         {
             "correct": 0,
             "en": {
-                "title": "Why the learned intervals are too narrow",
+                "title": "Under-coverage of the learned intervals",
                 "text": "Which explanation of the narrow intervals of quantile LightGBM does the chapter give?",
                 "options": [
                     "Flexible learners fit the training noise, so in-sample errors understate the out-of-sample spread",
@@ -281,7 +281,7 @@ window.AITS_DATA.quizzes['probabilistic'] = {
         {
             "correct": 3,
             "en": {
-                "title": "The better mean, the better law?",
+                "title": "Accuracy of the mean and choice of the count law",
                 "text": "On M5, does the global LightGBM mean give the lower WSPL than the 28-day mean when both use the negative binomial?",
                 "options": [
                     "Yes, always",

@@ -336,7 +336,7 @@ fev-bench results of 100 tasks, 70 submissions & \refShchur{} & catalogue, scali
 \section{The 2026 releases}
 %=============================================================================
 
-\begin{frame}{What changed since \aitschlinkt{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapter 10}}
+\begin{frame}{Changes since \aitschlinkt{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapter 10}}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -399,7 +399,7 @@ TabPFN-3 & Prior Labs & 5 May 2026 & not stated & TabPFN-3 Non-Commercial v1.0 \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Three kinds of covariates}
+\begin{frame}{Kinds of covariates}
 \itemsize{\small}
 \begin{itemize}
     \item Past-only covariates
@@ -671,7 +671,7 @@ S_m = 1 - \exp\left(\frac{1}{K}\sum_{k=1}^{K} \log \frac{\min\{\max\{\mathrm{SQL
 \end{columns}
 \end{frame}
 
-\begin{frame}{Chronos-3: quantiles that cannot cross}
+\begin{frame}{Chronos-3: non-crossing quantiles}
 \itemsize{\small}
 \begin{itemize}
     \item 103 quantile levels from one head
@@ -748,7 +748,7 @@ q_\tau\Big(\sum_{h=1}^{H} y_{T+h}\Big) \ne \sum_{h=1}^{H} q_\tau(y_{T+h})\quad\t
 \end{columns}
 \end{frame}
 
-\begin{frame}{TimesFM-3 in practice}
+\begin{frame}{Use of TimesFM-3}
 \itemsize{\small}
 \begin{itemize}
     \item Input of one call
@@ -863,7 +863,7 @@ c_t = f_t\, c_{t-1} + i_t\, z_t,\qquad n_t = f_t\, n_{t-1} + i_t,\qquad h_t = o_
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Six ways to read a covariate}
+\begin{frame}{Covariate handling of the 2026 models}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -930,7 +930,7 @@ Timestral & not stated in detail & past, known future & Transformer \\
 \section{Case study: Romanian load with covariates}
 %=============================================================================
 
-\begin{frame}{The design}
+\begin{frame}{Design of the case study}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -961,7 +961,7 @@ Timestral & not stated in detail & past, known future & Transformer \\
 \end{columns}
 \end{frame}
 
-\begin{frame}{What was known at the issue time}
+\begin{frame}{Information available at the issue time}
 \itemsize{\small}
 \begin{itemize}
     \item Issue time: midnight before the target day
@@ -1108,7 +1108,7 @@ d_o = \mathrm{MASE}^{\mathrm{C}}_o - \mathrm{MASE}^{\mathrm{U}}_o,\qquad H_0:\ \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Which covariate carries the gain}
+\begin{frame}{Contribution of each covariate}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.52\textheight,keepaspectratio]{aits_ch11_cov_ablation.pdf}
@@ -1146,7 +1146,7 @@ d_o = \mathrm{MASE}^{\mathrm{C}}_o - \mathrm{MASE}^{\mathrm{U}}_o,\qquad H_0:\ \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{One day with and without covariates}
+\begin{frame}{Example day with and without covariates}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch11_cov_day.pdf}
@@ -1181,7 +1181,7 @@ d_o = \mathrm{MASE}^{\mathrm{C}}_o - \mathrm{MASE}^{\mathrm{U}}_o,\qquad H_0:\ \
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Against the operator and \aitschlinkt{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapter 10}}
+\begin{frame}{Comparison with the operator and with \aitschlinkt{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf}{Chapter 10}}
 \itemsize{\small}
 \begin{itemize}
     \item The TSO day-ahead forecast
@@ -1479,7 +1479,7 @@ LEAR & +2.4 & $<$0.001 & +0.6 & 0.469 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Could the models have seen 2016?}
+\begin{frame}{Possible overlap of the 2016 prices with the corpora}
 \itemsize{\small}
 \begin{itemize}
     \item The data are public since 2020
@@ -1494,7 +1494,7 @@ LEAR & +2.4 & $<$0.001 & +0.6 & 0.469 \\
     \item What this does not rule out
     \begin{itemize}
         \item the same prices in another public collection
-        \item a declaration is not a proof: Chapter 13 tests memorisation
+        \item a declaration is not a proof: \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter13_evaluating_ai_forecasters.pdf}{Chapter 13} tests memorisation
     \end{itemize}
     \item Our protocol
     \begin{itemize}
@@ -1798,7 +1798,7 @@ LEAR & +2.4 & $<$0.001 & +0.6 & 0.469 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Reading a power law}
+\begin{frame}{Interpretation of a power law}
 \itemsize{\small}
 \begin{itemize}
     \item Slope $b$ on log--log axes
@@ -1861,7 +1861,7 @@ LEAR & +2.4 & $<$0.001 & +0.6 & 0.469 \\
 \section{Small and fast models}
 %=============================================================================
 
-\begin{frame}{Why small models}
+\begin{frame}{Motivation for small models}
 \itemsize{\small}
 \begin{itemize}
     \item Many series, short deadlines
@@ -2183,7 +2183,7 @@ W = W_0 + \frac{\alpha}{r} B A,\qquad B \in \mathbb{R}^{d \times r},\ A \in \mat
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Our fine-tuning experiment}
+\begin{frame}{Design of the fine-tuning experiment}
 \itemsize{\small}
 \begin{itemize}
     \item Chronos-2 on the Romanian load
@@ -2373,7 +2373,7 @@ TabPFN-3 & TabPFN-3 Non-Commercial v1.0 & no & no & any column \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Where the flags disagree}
+\begin{frame}{Disagreements between licence flags}
 \itemsize{\small}
 \begin{itemize}
     \item Timestral and TiRex
@@ -2394,7 +2394,7 @@ TabPFN-3 & TabPFN-3 Non-Commercial v1.0 & no & no & any column \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Cost beyond the licence}
+\begin{frame}{Costs other than the licence}
 \itemsize{\small}
 \begin{itemize}
     \item Hardware
@@ -2460,7 +2460,7 @@ TabPFN-3 & TabPFN-3 Non-Commercial v1.0 & no & no & any column \\
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item How much of the covariate gain survives?
@@ -2481,7 +2481,7 @@ TabPFN-3 & TabPFN-3 Non-Commercial v1.0 & no & no & any column \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2504,7 +2504,7 @@ TabPFN-3 & TabPFN-3 Non-Commercial v1.0 & no & no & any column \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The information set
@@ -2526,7 +2526,7 @@ TabPFN-3 & TabPFN-3 Non-Commercial v1.0 & no & no & any column \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: a default that leaks}
+\begin{frame}{Exercise: leakage through a library default}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

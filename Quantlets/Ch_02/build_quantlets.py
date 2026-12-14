@@ -136,7 +136,7 @@ QUANTLETS = [
          consts=CONSTS, funcs=CORE + LOAD, run='print(fig_load())',
          charts=['aits_ch2_load_bench', 'aits_ch2_load_horizon'], data=LOADDATA),
     dict(name='AITS_ch2_ml_local_global',
-         desc='Why machine learning once lost: the M4 MLP benchmark, one neural network per series (local) and one '
+         desc='Early results of machine learning in forecasting competitions: the M4 MLP benchmark, one neural network per series (local) and one '
               'network trained on the windows of 10 to 414 series (global) on M4 Hourly, against Theta, ETS and ARIMA.',
          keywords='machine learning, local model, global model, cross-learning, neural network, overfitting, M4',
          consts=CONSTS, funcs=CORE + MLF, run='print(fig_ml())' + M4NOTE,

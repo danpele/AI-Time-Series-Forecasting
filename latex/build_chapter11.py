@@ -428,7 +428,7 @@ interp('the opening comparison', [
 # =============================================================================
 D.section('The 2026 releases')
 
-pframe('What changed since Chapter 10', [
+pframe('Changes since Chapter 10', [
     ('Chapter 10: univariate zero-shot models',
      ['Chronos-Bolt, TimesFM 2.5, Moirai 2.0',
       'one target series, no covariates in the main use']),
@@ -449,7 +449,7 @@ F('Releases covered in this chapter', table(
     ('Sizes: millions of parameters, model pages',
      ['dates: first upload of the weights to Hugging Face'])), 'small')
 
-F('Three kinds of covariates', L(
+F('Kinds of covariates', L(
     ('Past-only covariates',
      ['observed up to the issue time, unknown afterwards',
       'example: the realised price of yesterday, the measured wind']),
@@ -576,7 +576,7 @@ pframe('Chronos-3', [
      ['fev-bench and TIME test windows removed from the corpus'])],
     'amazon', 'The Spheres, Amazon headquarters, Seattle', h='0.42\\textheight')
 
-F('Chronos-3: quantiles that cannot cross', L(
+F('Chronos-3: non-crossing quantiles', L(
     ('103 quantile levels from one head',
      [Eq(r'\hat q_{\tau_1} = a,\qquad \hat q_{\tau_k} = \hat q_{\tau_{k-1}} + \mathrm{softplus}(b_k),\quad k = 2, \dots, 103'),
       '$a, b_k$: outputs of the head, $\\mathrm{softplus}(b) = \\log(1 + e^b) > 0$',
@@ -610,7 +610,7 @@ pframe('TimesFM-3', [
       'nine output quantiles'])],
     'google', 'Gradient Canopy, Google, Mountain View', h='0.42\\textheight')
 
-F('TimesFM-3 in practice', L(
+F('Use of TimesFM-3', L(
     ('Input of one call',
      ['target context and a matrix of covariates of length $L + H$',
       'past-only covariates given over the context only']),
@@ -662,7 +662,7 @@ F('Timestral and Toto 2.0', L(
     ('Both publish a family of sizes',
      ['scaling inside a family: Section 5'])), 'small')
 
-F('Six ways to read a covariate', table(
+F('Covariate handling of the 2026 models', table(
     TB + 'p{2.2cm}' + TB + 'p{3.2cm}' + TB + 'p{3.0cm}' + TB + 'p{2.8cm}',
     '\\textbf{Model} & \\textbf{Mixing across series} & \\textbf{Covariates} & \\textbf{Backbone}',
     ['Chronos-2 & group attention & past, known future & encoder',
@@ -696,7 +696,7 @@ recap('covariates and architectures', [
 # =============================================================================
 D.section('Case study: Romanian load with covariates')
 
-pframe('The design', [
+pframe('Design of the case study', [
     ('Target: Romanian hourly load',
      ['@{cv.n} origins every five days, @{cv.first} to @{cv.last}',
       'the origins and context of Chapter 10, 24 hours ahead']),
@@ -707,7 +707,7 @@ pframe('The design', [
      ['without and with covariates, same context of 2,048 hours'])],
     'stevenson', 'A Stevenson screen for air temperature', h='0.45\\textheight')
 
-F('What was known at the issue time', L(
+F('Information available at the issue time', L(
     ('Issue time: midnight before the target day',
      ['context: load up to the origin, 2,048 hours']),
     ('Holiday indicator',
@@ -771,7 +771,7 @@ interp('the covariate gain', [
      ['the interface accepts covariates, the network may ignore them',
       'test every model on the data at hand'])])
 
-chart('Which covariate carries the gain', 'aits_ch11_cov_ablation', 'AITS_ch11_covariates', [
+chart('Contribution of each covariate', 'aits_ch11_cov_ablation', 'AITS_ch11_covariates', [
     ('MASE with nested sets of covariates',
      ['Chronos-2 and Chronos-3 base, the same @{cv.n} origins'])],
     h='0.52\\textheight')
@@ -787,7 +787,7 @@ interp('the ablation', [
     ('Recall the caveat',
      ['temperature is realised: the gain is an upper bound'])])
 
-chart('One day with and without covariates', 'aits_ch11_cov_day', 'AITS_ch11_covariates', [
+chart('Example day with and without covariates', 'aits_ch11_cov_day', 'AITS_ch11_covariates', [
     ('Origin with the largest gain: @{day.date}',
      ['@{day.model}, 72 hours of context shown, 2,048 used'])],
     h='0.5\\textheight')
@@ -802,7 +802,7 @@ interp('the example day', [
     ('One day is an illustration',
      ['the evidence is the test over @{cv.n} origins'])])
 
-F('Against the operator and Chapter 10', L(
+F('Comparison with the operator and with Chapter 10', L(
     ('The TSO day-ahead forecast',
      ['published by the operator before the day, MASE @{cv.tso.mase}',
       '@{day.model} with covariates: @{cv.c3_base_C.mase}, $p = $ @{cdm.c3_base_C_vTSO.p}',
@@ -934,7 +934,7 @@ F('Separate or joint targets', table(
      ['no change is significant at 5\\% for them']),
     ('LEAR with the other price gets worse in France', [])), 'small')
 
-F('Could the models have seen 2016?', L(
+F('Possible overlap of the 2016 prices with the corpora', L(
     ('The data are public since 2020',
      ['and the fev-bench tasks epf\\_fr and epf\\_be use them']),
     ('What the model pages and fev-bench declare',
@@ -1073,7 +1073,7 @@ interp('the scaling curves', [
     ('Four points per family',
      ['a slope, not a law: no confidence band is claimed'])])
 
-F('Reading a power law', L(
+F('Interpretation of a power law', L(
     ('Slope $b$ on log--log axes',
      [Eq(r'\log_{10} \mathcal{L} = a + b \log_{10} N \;\Rightarrow\; \frac{\mathcal{L}(10N)}{\mathcal{L}(N)} = 10^{b}'),
       '$\\mathcal{L}$: relative WQL, $N$: parameters, $a, b$: least squares']),
@@ -1101,7 +1101,7 @@ recap('scaling', [
 # =============================================================================
 D.section('Small and fast models')
 
-F('Why small models', L(
+F('Motivation for small models', L(
     ('Many series, short deadlines',
      ['a retailer forecasts millions of series overnight',
       'a grid operator re-forecasts every 15 minutes']),
@@ -1253,7 +1253,7 @@ F('In-context fine-tuning', L(
      ['related series in the group of Chronos-2 or Chronos-3',
       'the covariate case of Section 3 is in-context adaptation'])), 'small')
 
-F('Our fine-tuning experiment', L(
+F('Design of the fine-tuning experiment', L(
     ('Chronos-2 on the Romanian load',
      ['training windows: 1 January 2023 to 12 November 2025',
       'test: the @{cv.n} origins of Section 3, never seen in training']),
@@ -1336,7 +1336,7 @@ F('Licence audit', table(
     ('Licence texts read on 12 December 2026',
      ['fev-bench: the commercial-use flag in its metadata'])), 'small')
 
-F('Where the flags disagree', L(
+F('Disagreements between licence flags', L(
     ('Timestral and TiRex',
      ['flagged not for commercial use in the fev-bench metadata',
       'their licences allow it below a revenue threshold']),
@@ -1347,7 +1347,7 @@ F('Where the flags disagree', L(
      ['read the LICENSE file of the revision you download',
       'a catalogue such as \\refTSFMai is an index, not the licence'])), 'small')
 
-F('Cost beyond the licence', L(
+F('Costs other than the licence', L(
     ('Hardware',
      ['memory for the weights, accelerators for models above a billion']),
     ('Latency',
@@ -1376,7 +1376,7 @@ recap('licences and cost', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('How much of the covariate gain survives?',
      ['realised temperature gave an upper bound',
       'a weather forecast has its own error']),
@@ -1387,7 +1387,7 @@ F('The open question of the chapter', L(
      ['archived day-ahead weather forecasts for each origin',
       'the same origins, models and tests'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List the covariate types each model accepts, with the source.\'\'',
       'every claim checked on the model card']),
@@ -1397,7 +1397,7 @@ F('What AI can contribute: the discovery loop', L(
      ['prompt: ``Which input of this forecast was not known at the issue time?\'\'']),
     ('Report', ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The information set',
      ['issue time of each covariate, revisions of the data']),
     ('The library defaults',
@@ -1406,7 +1406,7 @@ F('What the human checks', L(
      ['of the exact revision used']),
     ('The baseline', ['the operator forecast, not only other models'])))
 
-F('Mini-case: a default that leaks', L(
+F('Exercise: leakage through a library default', L(
     ('Constructed example',
      ['an assistant batches the 73 origins into one call of Chronos-3',
       'the library default lets series of a batch attend to each other']),

@@ -439,9 +439,9 @@ chart('The ETT data and the splits', 'aits_ch8_ett_data', 'AITS_ch8_autoformer',
 # =============================================================================
 # 1. ATTENTION REFRESHER
 # =============================================================================
-D.section('Attention and the Transformer: a refresher')
+D.section('Review of attention and the Transformer')
 
-chart('What a forecasting Transformer attends to', 'aits_ch8_attn_map', 'AITS_ch8_patchtst', [
+chart('Attention weights of a forecasting Transformer', 'aits_ch8_attn_map', 'AITS_ch8_patchtst', [
     ('PatchTST on ETTh1, $L = 336$ hours, $H = 96$',
      ['left: one test window of the oil temperature and the forecast',
       'right: attention between the 42 patches, mean over 512 test windows'])],
@@ -470,7 +470,7 @@ F('Attention as a soft look-up', L(
     ('Origin: translation with recurrent networks',
      ['\\refBahdanau: the decoder attends to the states of the encoder'])), 'small')
 
-pframe('Where attention comes from', [
+pframe('Origins of attention', [
     ('\\refBahdanau',
      ['Montr\\\'eal, with Yoshua Bengio',
       'additive score $s(\\mathbf{q}, \\mathbf{k}) = \\mathbf{w}^\\top \\tanh(W_1 \\mathbf{q} + W_2 \\mathbf{k})$',
@@ -516,7 +516,7 @@ F('Multi-head attention', L(
     ('Settings of \\refVaswani, Section 3.2.2',
      ['$d = 512$, $m_H = 8$ heads, $d_k = d_v = 64$'])), 'small')
 
-F('Positions: attention ignores the order', L(
+F('Positional encoding and the order of the inputs', L(
     ('Attention is permutation equivariant',
      ['reordering the tokens reorders the outputs in the same way',
       'the time order must be added to the tokens']),
@@ -559,7 +559,7 @@ pframe('The Transformer of 2017', [
      ['the encoder reads the window, the decoder emits the horizon'])],
     'figure', 'The Transformer, Figure 1 of the paper', h='0.6\\textheight', wl='0.58', wr='0.38')
 
-pframe('One of the authors', [
+pframe('Aidan Gomez, co-author of the Transformer', [
     ('Aidan N. Gomez',
      ['an undergraduate intern at Google Brain in 2017',
       'later a co-founder of the language-model company Cohere']),
@@ -568,7 +568,7 @@ pframe('One of the authors', [
       'the designs differ in what a token is and how they attend'])],
     'gomez', 'Aidan Gomez in 2025', h='0.48\\textheight')
 
-F('What is a token in a time series?', L(
+F('Tokens of a time series', L(
     ('Time-step tokens: Informer, Autoformer',
      ['one token per time step, all channels in one vector',
       'cost of attention grows with $L^2$']),
@@ -731,7 +731,7 @@ chart('Autoformer on ETTm2: replicated and published', 'aits_ch8_autoformer', 'A
      ['rolling windows over the test split', 'dashed: Table 1 of \\refWu, for Autoformer and for Informer'])],
     h='0.5\\textheight')
 
-F('Autoformer on ETTm2: the numbers', table(
+F('Autoformer on ETTm2: table of scores', table(
     'lrrrrrr', '$H$ & \\textbf{MSE} & \\textbf{MAE} & \\textbf{MSE, Table 1} & \\textbf{MAE, Table 1} & \\textbf{Informer MSE} & \\textbf{epochs}',
     [f'{h} & @{{af.ETTm2.{h}.mse}} & @{{af.ETTm2.{h}.mae}} & @{{pub.autoformer_ETTm2.{h}.mse}} & '
      f'@{{pub.autoformer_ETTm2.{h}.mae}} & @{{pub.informer_ETTm2.{h}.mse}} & @{{af.ETTm2.{h}.ep}}' for h in H4],
@@ -997,7 +997,7 @@ interp('the price data', [
      ['French load forecast: correlation @{ep.ce} with the French price',
       'French generation forecast: @{ep.cc}'])])
 
-pframe('Why Belgian prices are hard to forecast', [
+pframe('Difficulty of forecasting Belgian prices', [
     ('Nuclear plants: about half of Belgian output',
      ['several reactors were offline for long periods in 2014 to 2016',
       'scarcity raised Belgian prices above French ones at times']),
@@ -1065,7 +1065,7 @@ interp('the quantile forecasts', [
      ['coverage @{te.wk.cov}\\%, MAE of the median @{te.wk.tft}, LEAR @{te.wk.lear}']),
     ('q-Risk of the TFT', ['P50: France @{te.FR.q50}, Belgium @{te.BE.q50}'])])
 
-F('What the TFT selects on the prices', table(
+F('Variable selection of the TFT on the prices', table(
     'lrr', '\\textbf{Input} & \\textbf{Past (\\%)} & \\textbf{Future (\\%)}',
     ['Price of the market & @{ti.p.price} & --',
      'French load forecast & @{ti.p.e} & @{ti.f.e}',
@@ -1079,7 +1079,7 @@ F('What the TFT selects on the prices', table(
      ['24 hours: @{ti.lag24}\\%, 168 hours: @{ti.lag168}\\%, mean @{ti.lagmean}\\%',
       'largest at lags @{ti.top} hours'])), 'small')
 
-chart('Which inputs and lags the TFT uses', 'aits_ch8_tft_interp', 'AITS_ch8_tft', [
+chart('Inputs and lags used by the TFT', 'aits_ch8_tft_interp', 'AITS_ch8_tft', [
     ('Selection weights and attention by lag',
      ['left: mean selection weights on the prices',
       'right: mean attention of the 24 decoder steps by the lag to the key, both data sets'])],
@@ -1181,7 +1181,7 @@ chart('PatchTST on ETTh1 and ETTm2: replicated and published', 'aits_ch8_patch_s
      ['rolling windows over the test split', 'dashed: PatchTST/42 in Table 3 of \\refNie'])],
     h='0.5\\textheight')
 
-F('PatchTST: the numbers', table(
+F('PatchTST: table of scores', table(
     'lrrrrrrrr', '& \\multicolumn{4}{c}{\\textbf{ETTh1}} & \\multicolumn{4}{c}{\\textbf{ETTm2}} \\\\ $H$ & \\textbf{MSE} & \\textbf{Table 3} & \\textbf{MAE} & \\textbf{Table 3} & \\textbf{MSE} & \\textbf{Table 3} & \\textbf{MAE} & \\textbf{Table 3}',
     [f'{h} & @{{pt.ETTh1.{h}.mse}} & @{{pub.patchtst_ETTh1.{h}.mse}} & @{{pt.ETTh1.{h}.mae}} & @{{pub.patchtst_ETTh1.{h}.mae}} & '
      f'@{{pt.ETTm2.{h}.mse}} & @{{pub.patchtst_ETTm2.{h}.mse}} & @{{pt.ETTm2.{h}.mae}} & @{{pub.patchtst_ETTm2.{h}.mae}}' for h in H4],
@@ -1230,7 +1230,7 @@ interp('the look-back study', [
       'patches were designed so that a longer window helps']),
     ('One data set, one seed per point', ['differences of 0.01 are within noise'])])
 
-F('Patching and channel independence: an ablation', table(
+F('Ablation of patching and channel independence', table(
     'lrrrrr', '\\textbf{Variant on ETTh1, $H = 96$} & \\textbf{MSE} & \\textbf{Table 10} & \\textbf{MAE} & \\textbf{Table 10} & \\textbf{minutes}',
     ['patches, channel-independent (PatchTST) & @{ab.pci.mse} & @{ab.pci.pmse} & @{ab.pci.mae} & @{ab.pci.pmae} & @{ab.pci.min}',
      'time steps, channel-independent & @{ab.nopatch.mse} & @{ab.nopatch.pmse} & @{ab.nopatch.mae} & @{ab.nopatch.pmae} & @{ab.nopatch.min}',
@@ -1305,7 +1305,7 @@ chart('iTransformer on ETTh1 and ETTm2: replicated and published', 'aits_ch8_itr
      ['rolling windows over the test split', 'dashed: iTransformer in Table 10 of \\refLiu'])],
     h='0.5\\textheight')
 
-F('iTransformer: the numbers', table(
+F('iTransformer: table of scores', table(
     'lrrrrrrrr', '& \\multicolumn{4}{c}{\\textbf{ETTh1}} & \\multicolumn{4}{c}{\\textbf{ETTm2}} \\\\ $H$ & \\textbf{MSE} & \\textbf{Table 10} & \\textbf{MAE} & \\textbf{Table 10} & \\textbf{MSE} & \\textbf{Table 10} & \\textbf{MAE} & \\textbf{Table 10}',
     [f'{h} & @{{it.ETTh1.{h}.mse}} & @{{pub.itrans_ETTh1.{h}.mse}} & @{{it.ETTh1.{h}.mae}} & @{{pub.itrans_ETTh1.{h}.mae}} & '
      f'@{{it.ETTm2.{h}.mse}} & @{{pub.itrans_ETTm2.{h}.mse}} & @{{it.ETTm2.{h}.mae}} & @{{pub.itrans_ETTm2.{h}.mae}}' for h in H4],
@@ -1347,7 +1347,7 @@ chart('All models on the ETT benchmark', 'aits_ch8_ett_all', 'AITS_ch8_benchmark
      ['same splits and test windows', 'N-BEATS (Neural Basis Expansion Analysis) and N-HiTS on ETTm2 from Chapter 7'])],
     h='0.5\\textheight')
 
-F('The ETT benchmark in one table', table(
+F('Table of the ETT benchmark', table(
     'llrrrr', '& $H$ & \\textbf{PatchTST} & \\textbf{iTransformer} & \\textbf{Autoformer} & \\textbf{N-HiTS (Ch.\\ 7)}',
     [f'{d} & {h} & @{{pt.{d}.{h}.mse}} & @{{it.{d}.{h}.mse}} & ' +
      (f'@{{af.{d}.{h}.mse}} & @{{c7.nhits_{d}.{h}}}' if d == 'ETTm2' else '-- & --')
@@ -1355,7 +1355,7 @@ F('The ETT benchmark in one table', table(
     ('Test MSE on standardised data',
      ['Autoformer and N-HiTS were run on ETTm2 only'])), 'small')
 
-F('Is PatchTST better than iTransformer?', table(
+F('Comparison of PatchTST and iTransformer', table(
     'llrrrr', '& $H$ & \\textbf{PatchTST} & \\textbf{iTransformer} & \\textbf{HLN $t$} & \\textbf{$p$-value}',
     [f'{d} & {h} & @{{pt.{d}.{h}.mse}} & @{{it.{d}.{h}.mse}} & @{{dm.{d}_{h}.t}} & @{{dm.{d}_{h}.p}}'
      for d in DS for h in H4], size='scriptsize') + L(
@@ -1390,7 +1390,7 @@ F('Cost of the models', table(
     ('The flatten head of PatchTST',
      ['$H \\times D N$ weights: most of the model at $H = 720$'])), 'small')
 
-F('Reading the Transformer tables', L(
+F('Interpretation of the Transformer tables', L(
     ('\\refZeng: a linear model on the window',
      ['matched or beat the Transformers of 2021 on these benchmarks',
       'Chapter 9 replicates this comparison']),
@@ -1411,7 +1411,7 @@ recap('the ETT benchmark', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('When do channel interactions help?',
      ['PatchTST ignores them, iTransformer models only them',
       'the TFT uses known covariates of other markets']),
@@ -1423,7 +1423,7 @@ F('The open question of the chapter', L(
      ['the same protocol, window and budget for each design',
       'several seeds and data sets, a test of each difference'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List replications of PatchTST on ETT with their look-back.\'\'',
       'every DOI and arXiv number is checked on Crossref or arXiv']),
@@ -1435,7 +1435,7 @@ F('What AI can contribute: the discovery loop', L(
     ('Report',
      ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The published specification',
      ['layers, widths, windows, dropout: the paper and the official script',
       'a difference between them is reported, as for the PatchTST dropout']),
@@ -1446,7 +1446,7 @@ F('What the human checks', L(
     ('The interpretation of weights',
      ['attention and selection weights are not explanations by themselves'])))
 
-F('Mini-case: different windows in one table', L(
+F('Exercise: different look-back windows in one table', L(
     ('Constructed example',
      ['an assistant reports PatchTST and iTransformer on ETTh1 at $H = 96$',
       'PatchTST @{pt.ETTh1.96.mse}, iTransformer @{it.ETTh1.96.mse}']),

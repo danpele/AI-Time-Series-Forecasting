@@ -312,7 +312,7 @@ F('The autoregressive language model', L(
       '$z_{i,v}$: logit of token $v$, $T$: temperature of the sampling']),
     ('Training', ['maximise the log-likelihood of the text corpus'])), 'small')
 
-F('How a language model reads a number', L(
+F('Tokenisation of numbers by a language model', L(
     ('Tokenisers split text into sub-words',
      ['byte-pair encoding (BPE) merges frequent strings',
       'a number such as 1234 can become two tokens, 12 and 34']),
@@ -324,7 +324,7 @@ F('How a language model reads a number', L(
       'tokenisers that split every digit: LLaMA, Qwen3']),
     ('Qwen3 used here', ['every digit and the comma are tokens of their own'])), 'small')
 
-F('Four uses of a language model', table(
+F('Uses of a language model in forecasting', table(
     TB + 'p{2.4cm}' + TB + 'p{3.4cm}' + TB + 'p{2.6cm}' + TB + 'p{2.6cm}',
     '\\textbf{Use} & \\textbf{What the LLM does} & \\textbf{Examples} & \\textbf{Section}',
     ['Prompting & continues the series written as text & LLMTime, PromptCast & 2, 3',
@@ -366,7 +366,7 @@ recap('language models and numbers', [
 # =============================================================================
 D.section('LLMTime: the series as a string of digits')
 
-F('The LLMTime idea', L(
+F('Principle of LLMTime', L(
     ('\\refGruver, NeurIPS 2023',
      ['write the history as digits, let the LLM continue the string',
       'no training: the base LLM is used zero-shot']),
@@ -410,7 +410,7 @@ F('Worked example: four hours of the Romanian load', L(
     ('The string the model reads',
      ['@{w.str}', 'each digit and each comma is one token of Qwen3'])), 'small')
 
-F('From digit probabilities to a density', L(
+F('Density from digit probabilities', L(
     ('Probability of the digits of one value',
      [Eq(r'P(s) = \prod_{j} p_\theta\left(u_j \mid \text{history}, u_{<j}\right)'),
       '$u_j$: the tokens of the value, the closing comma included']),
@@ -445,7 +445,7 @@ F('The design of the comparison', L(
      ['MASE of the median, WQL of nine quantiles',
       'coverage of the 10\\%--90\\% band'])), 'small')
 
-F('How much history fits', table(
+F('Length of the history in the context window', table(
     'lrrr', '\\textbf{Series} & \\textbf{Values} & \\textbf{Tokens} & \\textbf{Tokens per value}',
     [f'{SHORT[s]} & @{{lt.ctx.{s}}} & @{{lt.tok.{s}}} & @{{lt.tpv.{s}}}' for s in SER],
     size='scriptsize') + L(
@@ -454,7 +454,7 @@ F('How much history fits', table(
     ('Chronos-2 in Chapter 10 read 2,048 values',
      ['LLMTime sees less than half of that history on hourly series'])), 'small')
 
-chart('One LLMTime forecast of the Romanian load', 'aits_ch12_lt_example', 'AITS_ch12_llmtime', [
+chart('LLMTime forecast of the Romanian load', 'aits_ch12_lt_example', 'AITS_ch12_llmtime', [
     ('Origin @{lt.ex.date}, 24 hours ahead',
      ['Qwen3-8B Base, @{lt.ex.nctx} values of history in @{lt.ex.ntok} tokens'])],
     h='0.62\\textheight')
@@ -526,7 +526,7 @@ interp('the cost', [
     ('For a forecasting service',
      ['the pretrained time series model is cheaper and more accurate here'])])
 
-F('Why might digits work at all?', L(
+F('Explanations for the accuracy of digit forecasts', L(
     ('\\refGruver: an argument from compression',
      ['LLMs prefer simple continuations: repetition, trends, seasonality',
       'a bias towards low-complexity sequences, as in many series']),
@@ -556,7 +556,7 @@ recap('LLMTime', [
 # =============================================================================
 # 3. PROMPTCAST
 # =============================================================================
-D.section('PromptCast: forecasting as a sentence')
+D.section('PromptCast: forecasts from text prompts')
 
 F('PromptCast', L(
     ('\\refXue: forecasting as question answering',
@@ -570,7 +570,7 @@ F('PromptCast', L(
      ['language models fine-tuned on the prompts of a benchmark']),
     ('Data set PISA', ['weather, electricity and human mobility series'])), 'small')
 
-F('LLMTime and PromptCast compared', table(
+F('Comparison of LLMTime and PromptCast', table(
     TB + 'p{2.6cm}' + TB + 'p{4.0cm}' + TB + 'p{4.0cm}',
     '& \\textbf{LLMTime} & \\textbf{PromptCast}',
     ['Input & digits and separators & sentences with numbers',
@@ -825,7 +825,7 @@ F('Reprogramming attention by hand', L(
      ['the patch is described mostly by the first prototype',
       'the LLM then reads a mixture of word embeddings'])), 'small')
 
-F('The claim and its test', L(
+F('The reprogramming claim and the test of Tan et al. (2024)', L(
     ('The claim of reprogramming',
      ['the pretrained LLM carries knowledge useful for forecasting']),
     ('\\refTan, NeurIPS 2024: three ablations',
@@ -837,7 +837,7 @@ F('The claim and its test', L(
       'at a fraction of the training and inference time']),
     ('Our test', ['OFA and the ablations on ETTh1, with our protocol'])), 'small')
 
-F('The three ablations', L(
+F('Ablations of Tan et al. (2024)', L(
     ('Without the LLM',
      [Eq(r'\hat x = \sigma\, W_{\mathrm{out}}\, \mathrm{vec}(\mathbf{e}_{1:N}) + \mu')]),
     ('LLM replaced by one attention layer',
@@ -939,7 +939,7 @@ recap('reprogramming', [
 # =============================================================================
 D.section('Context-aided forecasting')
 
-pframe('What numbers cannot tell', [
+pframe('Information available only as text', [
     ('Some information exists only as text',
      ['a holiday next Thursday, a planned outage', 'a strike, a new regulation, a promotion']),
     ('Context-aided forecasting',
@@ -1005,7 +1005,7 @@ F('The calendar text', L(
     ('All known before the issue time',
      ['the calendar is fixed years ahead'])), 'small')
 
-F('Nine forecasters, one question', table(
+F('Forecasters of the context study', table(
     TB + 'p{4.2cm}' + TB + 'p{3.6cm}' + TB + 'p{3.4cm}',
     '\\textbf{Forecaster} & \\textbf{Reads} & \\textbf{Role}',
     ['Seasonal naive (previous day) & the load & floor',
@@ -1047,7 +1047,7 @@ F('Tests of the context gain', table(
       '$i$: day, scale: in-sample MAE of the seasonal naive (MASE units)',
       'days are separate 24-hour windows: no overlap, lag zero'])), 'footnotesize')
 
-chart('One public holiday', 'aits_ch12_ctx_day', 'AITS_ch12_context', [
+chart('Forecasts for a public holiday', 'aits_ch12_ctx_day', 'AITS_ch12_context', [
     ('@{ctx.ex.date}: @{ctx.ex.name}',
      ['the holiday with the median gain from the calendar flag'])],
     h='0.62\\textheight')
@@ -1092,7 +1092,7 @@ recap('context-aided forecasting', [
 # =============================================================================
 D.section('Text-steered foundation models')
 
-F('Text inside a time series model', L(
+F('Text inputs of time series models', L(
     ('The reverse of reprogramming',
      ['a time series model stays in charge of the numbers',
       'text enters as a few extra tokens that steer the forecast']),
@@ -1112,7 +1112,7 @@ pframe('Chronos-3: steering with text', [
      ['11 types: spike, jump, level shift, seasonality, censor, \\dots'])],
     'amazon', 'The Spheres, Amazon headquarters, Seattle', h='0.40\\textheight')
 
-F('Chronos-3: how the text enters', L(
+F('Chronos-3: text conditioning', L(
     ('An LLM translates free text into statements',
      ['"public holiday on Thursday" $\\to$ a level shift on the steps of that day',
       'the translator is outside the checkpoint: any LLM can be used']),
@@ -1188,7 +1188,7 @@ recap('text-steered models', [
 # =============================================================================
 D.section('Time-series language models')
 
-F('A language model that reads series', L(
+F('Language models with time-series inputs', L(
     ('A time-series language model (TSLM)',
      ['an LLM with an encoder for series: patches become tokens',
       'the answer is text: a description, a diagnosis, a forecast']),
@@ -1250,7 +1250,7 @@ recap('time-series language models', [
 # =============================================================================
 D.section('The LLM as planner and reasoner')
 
-pframe('Planning: an old idea of AI', [
+pframe('Planning in artificial intelligence', [
     ('Newell and Simon, 1950s',
      ['problem solving as search over operators towards a goal']),
     ('An LLM planner does the same with words',
@@ -1274,7 +1274,7 @@ F('Tool calls', L(
     ('Why a planner helps a TSFM',
      ['the TSFM gets a clean covariate instead of raw text'])), 'small')
 
-F('Reasoning before the answer', L(
+F('Chain of thought and reasoning models', L(
     ('Chain of thought (\\refWei)',
      ['the model writes intermediate steps, then the answer',
       'a prompt with worked examples elicits the steps']),
@@ -1323,7 +1323,7 @@ F('Case study: the LLM as planner', L(
     ('Scored as a parser and as a forecaster',
      ['share of correct flags', 'MAE of the resulting forecast'])), 'small')
 
-F('The tool and one call', L(
+F('The forecasting tool and a single call', L(
     ('The tool, as the model sees it (JSON schema)',
      ['\\texttt{forecast\\_load(non\\_working\\_day: boolean)}',
       'description: true if the day is a public holiday, a non-working day']),
@@ -1368,7 +1368,7 @@ recap('planners and reasoning', [
 # =============================================================================
 D.section('Forecasting agents and tools')
 
-F('From one call to an agent', L(
+F('Single calls and agents', L(
     ('ReAct (\\refYao)',
      ['the model alternates reasoning, a tool call and its result',
       'until it decides to answer']),
@@ -1406,7 +1406,7 @@ F('Foundation models as tools: MCP', L(
 #=============================================================================
 # 9. CASE STUDY: AN AGENT THAT CHOOSES A FORECASTER
 #=============================================================================
-F('Case study: an agent that chooses a model', L(
+F('Case study: model selection by an agent', L(
     ('Task of the agent, per series',
      ['choose one of four forecasters for the whole test period',
       'seasonal naive, AutoETS, AutoTheta, Chronos-2']),
@@ -1499,7 +1499,7 @@ recap('agents', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('When does text beat a covariate?',
      ['a calendar flag captures holidays fully',
       'news of an outage or a strike has no ready-made flag']),
@@ -1510,7 +1510,7 @@ F('The open question of the chapter', L(
      ['archived text with time stamps before each origin',
       'the same origins, a TSFM baseline and DM tests'])), 'small')
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List the ablations of Tan et al.\\ (2024) with their exact wording.\'\'',
       'every claim checked in the paper']),
@@ -1520,7 +1520,7 @@ F('What AI can contribute: the discovery loop', L(
      ['prompt: ``Which tool of this agent could see the test period?\'\'']),
     ('Report', ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('Tokenisation',
      ['how the chosen tokeniser splits digits and separators']),
     ('The ablation',
@@ -1529,7 +1529,7 @@ F('What the human checks', L(
      ['was the text written before the issue time?']),
     ('Baselines', ['a TSFM with the same history, the seasonal naive'])), 'small')
 
-F('Mini-case: a likelihood without its Jacobian', L(
+F('Exercise: a likelihood without the Jacobian of the scaling', L(
     ('Constructed example',
      ['an assistant compares the NLL of LLMTime on two series',
       'it reports $-\\log P(s)/H$, the probability of the digits only']),

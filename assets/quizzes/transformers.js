@@ -341,7 +341,7 @@ window.AITS_DATA.quizzes['transformers'] = {
         {
             "correct": 0,
             "en": {
-                "title": "Reading selection weights",
+                "title": "Interpretation of selection weights",
                 "text": "In a TFT for prices the load forecast receives a larger mean selection weight than the generation forecast. Which conclusion is justified?",
                 "options": [
                     "The fitted network relies more on the load forecast; its value for forecasting is tested by refitting without it",

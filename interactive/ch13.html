@@ -55,9 +55,9 @@
 <p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-aggregation_of_scores_across_tasks">Aggregation of scores across tasks</a> · <a href="#s-rank_agreement_across_benchmarks">Rank agreement across benchmarks</a> · <a href="#s-uncertainty_of_a_leaderboard">Uncertainty of a leaderboard</a> · <a href="#s-leakage_and_contamination">Leakage and contamination</a> · <a href="#s-statistical_comparison_of_forecasters">Statistical comparison of forecasters</a> · <a href="#s-calibration_cost_and_repeatability">Calibration, cost and repeatability</a></p>
 <h2 class="sec" id="s-today_s_question">Today's question</h2>
 <section class="blk" id="lb_claims">
-  <h3>Four claims of first place on two leaderboards</h3>
+  <h3>Claims of first place on two leaderboards</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_claims.jpg" alt="Slide 9: Four claims of first place on two leaderboards" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_claims.jpg" alt="Slide 9: Claims of first place on two leaderboards" loading="lazy"></a>
       <figcaption>Slide 9</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="cl-m">Score</label><select id="cl-m"><option value="sql" selected>Probabilistic: SQL on fev-bench, CRPS on GIFT-Eval</option><option value="mase">Point: MASE on both</option></select></div><div class="ctl"><label for="cl-k">Model in the readout (larger marker)</label><select id="cl-k"><option value="TimesFM-3" selected>TimesFM-3</option><option value="Timestral 209M">Timestral 209M</option><option value="t0-gamma">t0-gamma</option><option value="Chronos-3 large">Chronos-3 large</option></select></div><button class="btn play" id="cl-play" type="button"></button></div><div class="charts "><div class="chart" id="cl-c"></div></div><ul class="out" id="cl-out"></ul></div>
   </div>
@@ -135,9 +135,9 @@
   <details><summary>Answer</summary><p>It falls from 37 to 50 among the 70 entries (skill 0.4668 on all tasks, 0.4298 on its 90 unseen tasks). Moirai-2, which declares 28% of the tasks, moves from 56 to 55: the share of seen tasks alone does not predict the effect. The control with the same number of random tasks removed shows how much of a move is noise. On GIFT-Eval 19 of 196 entries declare test-data leakage.</p></details>
 </section><h2 class="sec" id="s-statistical_comparison_of_forecasters">Statistical comparison of forecasters</h2>
 <section class="blk" id="cmp_board">
-  <h3>Fifteen forecasters on the seven series of Chapter 10</h3>
+  <h3>Comparison of fifteen forecasters on the seven series of Chapter 10</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=73" target="_blank" rel="noopener"><img src="slides/aits_ch13_cmp_board.jpg" alt="Slide 72: Fifteen forecasters on the seven series of Chapter 10" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=73" target="_blank" rel="noopener"><img src="slides/aits_ch13_cmp_board.jpg" alt="Slide 72: Comparison of fifteen forecasters on the seven series of Chapter 10" loading="lazy"></a>
       <figcaption>Slide 72</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="cb-m">Score</label><select id="cb-m"><option value="sql" selected>SQL</option><option value="mase">MASE</option></select></div><div class="ctl"><label for="cb-x">Series left out</label><select id="cb-x"><option value="none" selected>None (all seven)</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><button class="btn play" id="cb-play" type="button"></button></div><div class="charts "><div class="chart" id="cb-c"></div></div><ul class="out" id="cb-out"></ul></div>
   </div>

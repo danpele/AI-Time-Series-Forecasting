@@ -389,7 +389,7 @@ p_\theta(u_i = v \mid u_{<i}) = \frac{\exp(z_{i,v}/T)}{\sum_{w \in \mathcal{V}} 
 \end{itemize}
 \end{frame}
 
-\begin{frame}{How a language model reads a number}
+\begin{frame}{Tokenisation of numbers by a language model}
 \itemsize{\small}
 \begin{itemize}
     \item Tokenisers split text into sub-words
@@ -414,7 +414,7 @@ p_\theta(u_i = v \mid u_{<i}) = \frac{\exp(z_{i,v}/T)}{\sum_{w \in \mathcal{V}} 
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Four uses of a language model}
+\begin{frame}{Uses of a language model in forecasting}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -506,7 +506,7 @@ Chronos-2 & 0.12 B & Apache 2.0 & the time series baseline \\
 \section{LLMTime: the series as a string of digits}
 %=============================================================================
 
-\begin{frame}{The LLMTime idea}
+\begin{frame}{Principle of LLMTime}
 \itemsize{\small}
 \begin{itemize}
     \item \refGruver, NeurIPS 2023
@@ -597,7 +597,7 @@ s_t = \mathrm{digits}\left(\lfloor 10^{k} z_t \rfloor\right),\qquad \text{string
 \end{itemize}
 \end{frame}
 
-\begin{frame}{From digit probabilities to a density}
+\begin{frame}{Density from digit probabilities}
 \itemsize{\small}
 \begin{itemize}
     \item Probability of the digits of one value
@@ -672,7 +672,7 @@ P(s) = \prod_{j} p_\theta\left(u_j \mid \text{history}, u_{<j}\right)
 \end{itemize}
 \end{frame}
 
-\begin{frame}{How much history fits}
+\begin{frame}{Length of the history in the context window}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -702,7 +702,7 @@ INDPRO & 770 & 3,090 & 4.01 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{One LLMTime forecast of the Romanian load}
+\begin{frame}{LLMTime forecast of the Romanian load}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.62\textheight,keepaspectratio]{aits_ch12_lt_example.pdf}
@@ -882,7 +882,7 @@ d_o = \mathrm{MASE}^{\mathrm{LLMTime}}_o - \mathrm{MASE}^{\mathrm{Chronos\text{-
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Why might digits work at all?}
+\begin{frame}{Explanations for the accuracy of digit forecasts}
 \itemsize{\small}
 \begin{itemize}
     \item \refGruver: an argument from compression
@@ -942,7 +942,7 @@ d_o = \mathrm{MASE}^{\mathrm{LLMTime}}_o - \mathrm{MASE}^{\mathrm{Chronos\text{-
 
 
 %=============================================================================
-\section{PromptCast: forecasting as a sentence}
+\section{PromptCast: forecasts from text prompts}
 %=============================================================================
 
 \begin{frame}{PromptCast}
@@ -970,7 +970,7 @@ d_o = \mathrm{MASE}^{\mathrm{LLMTime}}_o - \mathrm{MASE}^{\mathrm{Chronos\text{-
 \end{itemize}
 \end{frame}
 
-\begin{frame}{LLMTime and PromptCast compared}
+\begin{frame}{Comparison of LLMTime and PromptCast}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1130,7 +1130,7 @@ Context & none beyond the values & units and entity names \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The claim and its test}
+\begin{frame}{The reprogramming claim and the test of Tan et al. (2024)}
 \itemsize{\small}
 \begin{itemize}
     \item The claim of reprogramming
@@ -1155,7 +1155,7 @@ Context & none beyond the values & units and entity names \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The three ablations}
+\begin{frame}{Ablations of Tan et al. (2024)}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Without the LLM
@@ -1391,7 +1391,7 @@ Ours: without the LLM & 0.382 & 0.416 & 0.442 & 0.450 \\
 \section{Context-aided forecasting}
 %=============================================================================
 
-\begin{frame}{What numbers cannot tell}
+\begin{frame}{Information available only as text}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -1547,7 +1547,7 @@ Ours: without the LLM & 0.382 & 0.416 & 0.442 & 0.450 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Nine forecasters, one question}
+\begin{frame}{Forecasters of the context study}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1651,7 +1651,7 @@ d_i = \frac{\mathrm{MAE}^{A}_i - \mathrm{MAE}^{B}_i}{\mathrm{scale}_i}
 \end{itemize}
 \end{frame}
 
-\begin{frame}{One public holiday}
+\begin{frame}{Forecasts for a public holiday}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.62\textheight,keepaspectratio]{aits_ch12_ctx_day.pdf}
@@ -1746,7 +1746,7 @@ d_i = \frac{\mathrm{MAE}^{A}_i - \mathrm{MAE}^{B}_i}{\mathrm{scale}_i}
 \section{Text-steered foundation models}
 %=============================================================================
 
-\begin{frame}{Text inside a time series model}
+\begin{frame}{Text inputs of time series models}
 \itemsize{\small}
 \begin{itemize}
     \item The reverse of reprogramming
@@ -1795,7 +1795,7 @@ d_i = \frac{\mathrm{MAE}^{A}_i - \mathrm{MAE}^{B}_i}{\mathrm{scale}_i}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Chronos-3: how the text enters}
+\begin{frame}{Chronos-3: text conditioning}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item An LLM translates free text into statements
@@ -1949,7 +1949,7 @@ DM: text vs no text & +0.44 (0.664) & +1.04 (0.305) & +1.21 (0.232) \\
 \section{Time-series language models}
 %=============================================================================
 
-\begin{frame}{A language model that reads series}
+\begin{frame}{Language models with time-series inputs}
 \itemsize{\small}
 \begin{itemize}
     \item A time-series language model (TSLM)
@@ -2080,7 +2080,7 @@ DM: text vs no text & +0.44 (0.664) & +1.04 (0.305) & +1.21 (0.232) \\
 \section{The LLM as planner and reasoner}
 %=============================================================================
 
-\begin{frame}{Planning: an old idea of AI}
+\begin{frame}{Planning in artificial intelligence}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -2140,7 +2140,7 @@ a = \arg\max_{a}\, p_\theta\big(a \mid \text{system}, \text{tools}, \text{reques
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Reasoning before the answer}
+\begin{frame}{Chain of thought and reasoning models}
 \itemsize{\small}
 \begin{itemize}
     \item Chain of thought (\refWei)
@@ -2234,7 +2234,7 @@ CastFlow & Qwen3-4B & SFT, then GRPO, refines an ensemble prior (\refPan) \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The tool and one call}
+\begin{frame}{The forecasting tool and a single call}
 \itemsize{\small}
 \begin{itemize}
     \item The tool, as the model sees it (JSON schema)
@@ -2330,7 +2330,7 @@ CastFlow & Qwen3-4B & SFT, then GRPO, refines an ensemble prior (\refPan) \\
 \section{Forecasting agents and tools}
 %=============================================================================
 
-\begin{frame}{From one call to an agent}
+\begin{frame}{Single calls and agents}
 \itemsize{\small}
 \begin{itemize}
     \item ReAct (\refYao)
@@ -2401,7 +2401,7 @@ CastFlow & Qwen3-4B & SFT, then GRPO, refines an ensemble prior (\refPan) \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Case study: an agent that chooses a model}
+\begin{frame}{Case study: model selection by an agent}
 \itemsize{\small}
 \begin{itemize}
     \item Task of the agent, per series
@@ -2592,7 +2592,7 @@ Best on the test period (not available) & 0.667 \\
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item When does text beat a covariate?
@@ -2613,7 +2613,7 @@ Best on the test period (not available) & 0.667 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2636,7 +2636,7 @@ Best on the test period (not available) & 0.667 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item Tokenisation
@@ -2658,7 +2658,7 @@ Best on the test period (not available) & 0.667 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: a likelihood without its Jacobian}
+\begin{frame}{Exercise: a likelihood without the Jacobian of the scaling}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

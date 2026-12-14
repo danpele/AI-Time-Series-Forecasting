@@ -52,7 +52,7 @@
 </ul></nav>
 <main class="imain">
 <p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same network outputs. ETTh1 and ETTm2 are the hourly and the 15-minute electricity transformer temperature data; PatchTST is the patch time-series Transformer, iTransformer the inverted Transformer and TFT the Temporal Fusion Transformer; LEAR is the lasso-estimated autoregression of the price benchmark. The ▶ button moves one parameter of the figure step by step: the channel, the query patch, the look-back window, the end of the input window, the horizon, the number of test days scored, the largest lag shown, the year, the hours of the day scored, the week, the query token or the forecast horizon of a Diebold–Mariano test.</p>
-<p class="toc"><a href="#s-data_used_in_this_chapter">Data used in this chapter</a> · <a href="#s-attention_and_the_transformer_a_refreshe">Attention and the Transformer: a refresher</a> · <a href="#s-informer_and_autoformer_attention_for_lo">Informer and Autoformer: attention for long sequences</a> · <a href="#s-case_study_tft_on_the_electricity_data">Case study: TFT on the electricity data</a> · <a href="#s-case_study_tft_with_covariates_on_day_ah">Case study: TFT with covariates on day-ahead prices</a> · <a href="#s-patchtst_patches_and_channel_independenc">PatchTST: patches and channel independence</a> · <a href="#s-itransformer_attention_across_variates">iTransformer: attention across variates</a> · <a href="#s-case_study_the_transformers_on_the_ett_b">Case study: the Transformers on the ETT benchmark</a></p>
+<p class="toc"><a href="#s-data_used_in_this_chapter">Data used in this chapter</a> · <a href="#s-review_of_attention_and_the_transformer">Review of attention and the Transformer</a> · <a href="#s-informer_and_autoformer_attention_for_lo">Informer and Autoformer: attention for long sequences</a> · <a href="#s-case_study_tft_on_the_electricity_data">Case study: TFT on the electricity data</a> · <a href="#s-case_study_tft_with_covariates_on_day_ah">Case study: TFT with covariates on day-ahead prices</a> · <a href="#s-patchtst_patches_and_channel_independenc">PatchTST: patches and channel independence</a> · <a href="#s-itransformer_attention_across_variates">iTransformer: attention across variates</a> · <a href="#s-case_study_the_transformers_on_the_ett_b">Case study: the Transformers on the ETT benchmark</a></p>
 <h2 class="sec" id="s-data_used_in_this_chapter">Data used in this chapter</h2>
 <section class="blk" id="ett_data">
   <h3>The ETT data and the splits</h3>
@@ -63,11 +63,11 @@
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> The models are trained on July 2016 to June 2017 and tested on late October 2017 to February 2018. How do the oil temperatures of the two periods compare?</div>
   <details><summary>Answer</summary><p>The test period is colder. On ETTh1 the mean oil temperature (OT) is 17.1 degrees in the training split and 4.8 in the test split; on ETTm2 26.9 and 14.4. The channels are standardised with the training moments only, so the test inputs lie in the lower part of the training range. The splits have 8,640, 2,880 and 2,880 hours (ETTh1) and 34,560, 11,520 and 11,520 quarter-hours (ETTm2); every score of the chapter describes autumn and winter of one transformer.</p></details>
-</section><h2 class="sec" id="s-attention_and_the_transformer_a_refreshe">Attention and the Transformer: a refresher</h2>
+</section><h2 class="sec" id="s-review_of_attention_and_the_transformer">Review of attention and the Transformer</h2>
 <section class="blk" id="attn_map">
-  <h3>What a forecasting Transformer attends to</h3>
+  <h3>Attention weights of a forecasting Transformer</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=11" target="_blank" rel="noopener"><img src="slides/aits_ch8_attn_map.jpg" alt="Slide 10: What a forecasting Transformer attends to" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=11" target="_blank" rel="noopener"><img src="slides/aits_ch8_attn_map.jpg" alt="Slide 10: Attention weights of a forecasting Transformer" loading="lazy"></a>
       <figcaption>Slide 10</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="am-q">Query patch (row): <b id="am-q-v"></b></label><input type="range" id="am-q" min="1" max="42" step="1" value="42"></div><div class="ctl"><label for="am-m">Attention map</label><select id="am-m"><option value="0" selected>Mean over 512 test windows</option></select></div><button class="btn play" id="am-play" type="button"></button></div><div class="charts "><div class="chart" id="am-a"></div><div class="chart" id="am-b"></div></div><ul class="out" id="am-out"></ul></div>
   </div>
@@ -145,9 +145,9 @@
   <details><summary>Answer</summary><p>Over both test years 78.2% of the hours in Belgium and 81.1% in France, for a nominal 80%; the mean width is 17.8 and 15.6 EUR/MWh. In Belgium 10.3%, 53.4% and 88.6% of the prices lie below the 0.1, 0.5 and 0.9 quantiles. In the week from 14 November 2016 the coverage is 67.9%, the MAE of the median 15.36 and of LEAR 12.47 EUR/MWh. Coverage over all hours is marginal: it says nothing about the hours with spikes.</p></details>
 </section>
 <section class="blk" id="tft_interp">
-  <h3>Which inputs and lags the TFT uses</h3>
+  <h3>Inputs and lags used by the TFT</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=72" target="_blank" rel="noopener"><img src="slides/aits_ch8_tft_interp.jpg" alt="Slide 71: Which inputs and lags the TFT uses" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter8_attention_transformers_forecasting.pdf#page=72" target="_blank" rel="noopener"><img src="slides/aits_ch8_tft_interp.jpg" alt="Slide 71: Inputs and lags used by the TFT" loading="lazy"></a>
       <figcaption>Slide 71</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ti-f">Fit (prices)</label><select id="ti-f"><option value="mean" selected>Mean of the 2015 and 2016 fits</option><option value="2015">Fit for 2015</option><option value="2016">Fit for 2016</option></select></div><div class="ctl"><label for="ti-l">Largest lag shown (hours): <b id="ti-l-v"></b></label><input type="range" id="ti-l" min="24" max="168" step="24" value="168"></div><button class="btn play" id="ti-play" type="button"></button></div><div class="charts "><div class="chart" id="ti-a"></div><div class="chart" id="ti-b"></div></div><ul class="out" id="ti-out"></ul></div>
   </div>

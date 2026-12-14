@@ -70,7 +70,7 @@ The M5 sales of store CA_1 and department FOODS_3, 823 products with daily unit 
 # Probabilistic forecasts
 The first section defines the object that the rest of the chapter forecasts and scores. A probabilistic forecast is a predictive distribution; quantiles, intervals, densities and sample paths are ways of representing it. The section also shows, with the newsvendor problem, why a decision with asymmetric costs needs a quantile and cannot be served by a point forecast.
 
-## From a point to a distribution {h=50573128}
+## Point and distributional forecasts {h=ccd499d5}
 A point forecast is a single functional of the conditional law of the target, usually its mean or median. A probabilistic forecast reports the law itself,
 
 $$ F_{t+h|t}(y) = P\left(Y_{t+h} \le y \mid \mathcal{F}_t\right), $$ {#eq:pred}
@@ -99,7 +99,7 @@ The quantile of level $\tau$ is defined through the generalised inverse, $q_\tau
 
 A parametric forecast outputs the parameters $\theta$ of a density $f(y \mid \theta)$, for example the mean and standard deviation of a normal law; every quantile and every probability then follows from $\theta$. Sample paths are $M$ joint draws of all horizons. They are the only one of the four forms that describes the dependence between horizons, and they are needed when a decision depends on a function of several targets, such as the daily total.
 
-## Why a distribution: the newsvendor decision {h=44b580ef}
+## The newsvendor decision and the predictive distribution {h=220917ef}
 In the newsvendor problem an amount $q$ is chosen before the demand $Y$ is known. Each unit of shortfall costs $c_u$ and each unit of surplus costs $c_o$, so the expected cost is
 
 $$ C(q) = c_u\, E(Y - q)^+ + c_o\, E(q - Y)^+ . $$
@@ -127,7 +127,7 @@ The predictive distribution is the complete answer to a forecasting question, an
 # Quantiles and the pinball loss
 Squared error leads to the mean and absolute error to the median. This section introduces the loss that leads to an arbitrary quantile, proves that it does, and uses it to fit two families of quantile models on the load: linear quantile regression and quantile LightGBM. Fitting each level separately creates a practical problem, quantile crossing, and the section ends with its remedy.
 
-## The pinball loss and its expected value {h=ca942b5a}
+## Expected value of the pinball loss {h=3e4c50a7}
 The left panel plots the pinball loss against the error $u = y - q$ for the levels 0.1, 0.5 and 0.9. Each curve is made of two straight lines meeting at zero, with slope $\tau$ for positive errors and $\tau - 1$ for negative ones; only the level 0.5 is symmetric.
 
 The right panel plots the expected loss $E\,\rho_\tau(Y-q)$ as a function of the forecast $q$ when $Y$ follows a gamma law with shape 2 and scale 1. Each curve is convex and has a single minimum; the dotted vertical lines mark the true quantiles of the gamma law at the three levels, and the minimum of each curve lies on the corresponding line.
@@ -146,7 +146,7 @@ It weights an observation above the forecast by $\tau$ and one below it by $1-\t
 
 At $\tau = 0.5$ the two weights are equal and $\rho_{0.5}(u) = |u|/2$, half the absolute error, so median forecasting with absolute error is a special case. The loss appears in the literature as the quantile loss, the check function of quantile regression and the quantile score of forecast evaluation; all three names denote @eq:pinball.
 
-## The pinball loss elicits the quantile {h=738980c0}
+## Elicitation of the quantile by the pinball loss {h=be9f5e14}
 Suppose $Y$ has distribution $F$ and consider the expected loss of a forecast $q$,
 
 $$ L(q) = \tau \int_q^{\infty} (y - q)\, dF(y) + (1 - \tau) \int_{-\infty}^{q} (q - y)\, dF(y) . $$
@@ -183,7 +183,7 @@ where $f_i$ is the current prediction. It takes only two values and records the 
 
 A tree fitted to such gradients finds the regions where the prediction is too high or too low, but its leaf values would carry no information about the magnitude of the errors. LightGBM therefore resets the value of each leaf to the $\tau$-quantile of the residuals of the cases in that leaf, according to the LightGBM documentation. In this chapter one model is fitted for each of the 19 levels $\tau = 0.05, 0.10, \dots, 0.95$, with the features and settings of the pooled model of Chapter 3.
 
-## Separate models can cross {h=a4cf0c04}
+## Crossing of separately estimated quantiles {h=f35b82d2}
 The 19 quantile models are estimated independently, and nothing in their fitting enforces the order of the levels. For a given case the fitted 0.55 quantile can therefore lie below the fitted 0.50 quantile. Such a forecast is invalid, because the implied distribution function would decrease between the two levels.
 
 @ChernozhukovFernAndezValGalichon2010 proposed the simplest remedy, rearrangement: sort the forecast quantiles of each case in increasing order and assign them to the levels in that order. The sorted curve is a valid quantile function, and they showed that it is never farther from the true quantile curve than the unsorted one. Rearrangement is therefore a correction without cost in accuracy.
@@ -269,7 +269,7 @@ $$ \mathrm{IS}_\alpha = (u - l) + \tfrac{2}{\alpha}(l - y)\,\mathbf{1}\{y < l\} 
 
 The penalty grows with the distance of the observation from the interval and with the confidence of the interval, through the factor $2/\alpha$. Averaging interval scores over several levels gives the weighted interval score (WIS) of @BracherEtAl2021, used to evaluate epidemic forecasts in an interval format.
 
-## An improper score: the linear score {h=faad7ec1}
+## The linear score as an improper score {h=ac14ea49}
 The linear score $\mathrm{LinS}(F,y) = -f(y)$ rewards a high forecast density at the observation, which looks like a reasonable criterion. For $Y \sim N(0,1)$ and $F = N(0,s^2)$ its expected value is
 
 $$ E\,\mathrm{LinS} = -\frac{1}{\sqrt{2\pi(1 + s^2)}}, $$
@@ -380,12 +380,12 @@ The transmission system operator balances supply and load in real time, as in th
 
 The comparison uses the protocol of Chapters 1 and 3: forecasts issued at 12:00 of day $d-1$ for the 24 hours of day $d$, a sliding window of 364 days and a refit every 28 days. Every method produces 19 quantiles per hour, and all are scored on the same 681 forecast days by the CRPS, the coverage of the 90% interval and the PIT.
 
-## Six probabilistic methods {h=4dec5423}
+## Probabilistic methods of the comparison {h=c989492b}
 The six methods differ in how they produce the spread of the forecast. Two methods start from a point forecast and add the empirical quantiles of its past errors: the seasonal naive forecast $y_{T-168}$, the load of the same hour one week earlier, and the pooled LightGBM of Chapter 3. Two methods estimate the quantiles directly with the pinball loss: linear quantile regression of @KoenkerBassett1978 and quantile LightGBM, both with the features of Chapter 3.
 
 The last two methods are networks with a distributional output, two hidden layers of 64 units each, which output either the mean and standard deviation of a Gaussian law or the mean, scale and degrees of freedom of a Student-$t$ law. Every set of quantiles is sorted before scoring, and the network laws are evaluated at the same 19 levels from 0.05 to 0.95, so that all methods are scored on the same grid.
 
-## Point forecast plus past errors {h=8db47031}
+## Quantiles from past errors of a point forecast {h=7600a285}
 The first construction turns a point forecast into a distribution by adding the empirical quantiles of its own past errors,
 
 $$ \hat q_{\tau, d, h} = \hat y_{d,h} + Q_\tau\left\{e_{j,h} : d - 1 - 364 \le j \le d - 2\right\}, $$
@@ -463,7 +463,7 @@ The uncertainty peaks at midday. For LightGBM with past errors the CRPS is 97 MW
 
 At night the methods are close: at 03:00 the CRPS is 97 MW for LightGBM with past errors and 98 MW for quantile LightGBM. When the load is predictable, the forecast error is small and a narrow law costs little. The differences between the methods arise in the uncertain hours, where narrow intervals are missed most often and by the largest amounts.
 
-## Is the difference significant? {h=087376b5}
+## Significance of the score differences {h=69026eb7}
 The differences in mean CRPS are tested with the Diebold–Mariano test of Chapter 1. For each forecast day $t$ the loss differential is the daily mean CRPS of a method minus that of quantile LightGBM, the reference, $d_t = \overline{\mathrm{CRPS}}_t(\text{method}) - \overline{\mathrm{CRPS}}_t(\text{quantile LightGBM})$. The test statistic divides the mean $\bar d$ by its standard error, estimated with a HAC variance with 6 lags, because the daily differentials are autocorrelated.
 
 LightGBM with past errors has $\bar d = -12.3$ MW, a statistic of $-3.00$ and a $p$-value of 0.003, so it beats quantile LightGBM at the 1% level. The seasonal naive forecast with past errors is significantly worse, $\bar d = +86.5$ MW with a statistic of $+7.58$. Linear quantile regression, $\bar d = -3.0$ MW and $p = 0.584$, and the Student-$t$ network, $\bar d = -1.8$ MW and $p = 0.797$, are not separated from quantile LightGBM by the test; their small differences are within the noise of 681 days.
@@ -551,7 +551,7 @@ A distributional output is a modelling assumption that can be tested with PIT hi
 # Sample paths and multivariate scores
 The forecasts of the previous sections give a law for each hour separately. Many decisions depend on the whole day, through the total energy or the peak, and these quantities depend on the dependence between the hours. This section draws sample paths from past errors in two ways, scores them with the energy and variogram scores, and shows the consequence for the daily energy.
 
-## Why paths {h=b9292f6b}
+## Sample paths for functions of the day {h=b5de0c15}
 The daily energy is the sum of the 24 hourly loads and the daily peak is their maximum. Their distributions are not determined by the 24 marginal laws: the variance of a sum depends on the covariances between its terms, and the same marginals are compatible with any degree of dependence between the hours.
 
 A sample path is a joint draw of the 24 hours. With $M$ paths, the quantiles of any function of the day, a sum, a maximum or the number of hours above a threshold, are estimated from the $M$ values of the function. From past errors, paths can be drawn in two ways: independent hours, each hour receiving an error drawn from its own past errors, or whole-day paths, the 24 errors of one past day added together to the 24 point forecasts.
@@ -600,22 +600,22 @@ A forecast for several horizons is incomplete without their dependence. On the l
 # AI for scientific discovery
 The last section takes the open question of the chapter, why spreads learned by flexible models are too narrow out of sample, and describes how an AI assistant can contribute to answering it and what the human must check. A constructed mini-case applies the checks to a claim of calibration.
 
-## The open question of the chapter {h=c32da93e}
+## Open research question {h=f453286c}
 Quantile LightGBM covers 90.5% of the training rows with its 90% interval and 65.8% of the forecast days. Three explanations are candidates: overfitting of a flexible learner to the training noise, a shift in the distribution of the load between the training year and the forecast days, and the mixing of horizons, since the training rows of the pooled model combine targets from 13 to 36 hours ahead.
 
 The explanations predict different remedies, and an answer requires that each be tested with the same backtest, the same 681 forecast days, and the same criteria: coverage and proper scores, with the significance tests of Section 5.
 
-## What AI can contribute: the discovery loop {h=7568452c}
+## AI assistants in the research process {h=86f6053d}
 An assistant can contribute at each step of the loop. For the literature it can list studies on the calibration of quantile gradient boosting, and every DOI it returns is checked on Crossref. For hypotheses and code it can write a cross-fitted version, in which the quantiles are learned from out-of-fold predictions, and a test that fails if a scoring rule is improper.
 
 For robustness and critique it can propose the settings of LightGBM that shrink the in-sample fit, each of which becomes a variant in the backtest. In the report the numbers come from the code, never from the assistant.
 
-## What the human checks {h=45a41514}
+## Checks by the researcher {h=120aa9b3}
 The human checks the scoring rule: that it is proper, expressed in the units of the target, and computed on the same quantile grid for every method. A score on a different grid, or an improper score such as coverage alone, can reverse a ranking.
 
 The human also checks the information set, that past errors come only from days fully observed at the issue time, and the evaluation sample: coverage and PIT are computed on forecasts, never on fitted values.
 
-## Mini-case: checking an assistant's calibration claim {h=2d75f932}
+## Exercise: verification of an AI assistant's calibration claim {h=16f5df26}
 The mini-case is a constructed example. An assistant reports a 90% coverage of 90.5% for quantile LightGBM and concludes that its intervals are calibrated. The check of the evaluation sample shows that the coverage was computed on the training rows; on the 681 forecast days the coverage is 65.8%.
 
 A second check uses a proper score. The interval score of quantile LightGBM is 2277 MW against 1606 MW for LightGBM with past errors, so the narrower intervals are worse once misses are charged. A claim of calibration needs an out-of-sample PIT or coverage, supported by a proper score.

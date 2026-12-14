@@ -2,7 +2,7 @@ Name of QuantLet: 'AITS_ch2_ml_local_global'
 
 Published in: 'AI for Time Series Forecasting (AITS)'
 
-Description: 'Why machine learning once lost: the M4 MLP benchmark, one neural network per series (local) and one network trained on the windows of 10 to 414 series (global) on M4 Hourly, against Theta, ETS and ARIMA.'
+Description: 'Early results of machine learning in forecasting competitions: the M4 MLP benchmark, one neural network per series (local) and one network trained on the windows of 10 to 414 series (global) on M4 Hourly, against Theta, ETS and ARIMA.'
 
 Keywords: 'machine learning, local model, global model, cross-learning, neural network, overfitting, M4'
 

@@ -31,7 +31,7 @@ Daily mean Romanian day-ahead price, 7-day average, with the calibration year 20
 
 @plan
 - Split conformal prediction | Scores, the conformal quantile, the coverage theorem and its proof, conformalized quantile regression, marginal and conditional coverage.
-- Exchangeability and its failure | A fixed calibration set on electricity prices through the energy crisis, weighted conformal prediction and the coverage-gap bound.
+- Violations of exchangeability | A fixed calibration set on electricity prices through the energy crisis, weighted conformal prediction and the coverage-gap bound.
 - Case study: EnbPI | The bootstrap ensemble with leave-one-out residuals of Xu and Xie, replicated on the Romanian hourly load.
 - Case study: adaptive conformal inference | The update of the miscoverage level of Gibbs and Candès, its long-run bound, and the replication on NVIDIA and Bitcoin.
 - Quantile tracking and conformal PID control | Feedback applied to the threshold itself, with an integrator and a forecaster of the scores.
@@ -172,7 +172,7 @@ which is positive when $y$ lies outside the interval, by the amount of the miss,
 
 Because the score can be negative, so can $\hat q$. A positive $\hat q$ widens an interval that is too narrow, as on the load, and a negative $\hat q$ shrinks one that is too wide. In both cases the same amount is applied to every case, so the calibrated interval keeps the shape learned by the quantile model: it remains wider where the model expects more uncertainty. The coverage theorem applies unchanged, since CQR is split conformal prediction with the score @eq:cqr.
 
-## Point forecast and quantile forecast as starting points {h=35970782}
+## Conformal intervals from point and quantile forecasts {h=d82bf071}
 Two calibrated 90% intervals of the load can be compared, both calibrated on the same 182 days with the scores of the 24 hours pooled. The first uses the absolute residual around the pooled LightGBM point forecast. Its threshold is $\hat q = 730$ MW, its width is constant at 1461 MW, its coverage is 91.5% and its interval score is 1916 MW. The second is CQR around quantile LightGBM, with $\hat q = 339$ MW, a mean width of 1387 MW, coverage 92.9% and interval score 1725 MW.
 
 Both intervals are valid, and the second is the better forecast. The width of CQR follows the hour and the day, narrower at night and wider at midday, where the load is harder to forecast, while the absolute-residual interval has the same width at every hour. An interval that places its width where the errors are large achieves a lower interval score at the same coverage. The quantile model, although badly calibrated in its raw form, has learned a useful shape, and calibration corrects only its level.
@@ -204,7 +204,7 @@ The result was favourable because the calibration set was close in time to the t
 ## @end
 Split conformal prediction separates two tasks. The forecaster determines the centre and the shape of the interval; the calibration determines its level. The guarantee is marginal and rests on the exchangeability of the calibration scores and the new score, which is an assumption about the data, and the next section tests it on a series where it is violated.
 
-# Exchangeability and its failure
+# Violations of exchangeability
 The second section asks what happens to the guarantee when the data drift. It calibrates a split conformal interval once on the day-ahead electricity prices of 2020 and follows its coverage through the energy crisis, then identifies in the scores the two violations of exchangeability, drift and dependence. The remedy studied here is weighted conformal prediction, with the theorem of @BarberEtAl2023 that bounds the loss of coverage for arbitrary data.
 
 ## Day-ahead electricity prices {h=dc048ee0}
@@ -227,7 +227,7 @@ The point forecast is an expert model with the structure of @ZielWeron2018, the 
 
 The coefficients are estimated by least squares on the last 364 days and re-estimated every day, so the model follows the level of the market with a short delay. Its mean absolute error since 2021 is 25.4 EUR/MWh. The scores of this section and of the comparison in Section 6 are the absolute errors $s = |p - \hat p|$ of this model, one stream of scores per hour.
 
-## Forecast errors by year and their autocorrelation {h=3971625d}
+## Forecast errors by year and error autocorrelation {h=37827f9d}
 The chart examines the scores of the expert model directly. The left panel gives the 0.9 quantile of the absolute errors for each year, with the calibration year 2020 in amber. Under exchangeability these quantiles would differ only by sampling variation, and the 2020 value would be a valid threshold for every other year.
 
 The right panel shows the autocorrelation function of the daily mean score from 2021 to 2026, with the band within which the autocorrelations of an independent series would fall. Bars outside the band indicate that a day with large errors tends to be followed by further days with large errors.
@@ -262,7 +262,7 @@ where $Z^i$ is the sequence $Z$ with the pairs $i$ and $n+1$ swapped, $S(Z)$ is 
 
 The sum in @eq:gap is the coverage gap, the amount by which coverage can fall below the nominal level. Each term asks how much the law of the score vector changes when the calibration case $i$ and the new case trade places. For exchangeable data a swap leaves the joint law unchanged, every distance is zero, and the bound returns the classical guarantee whatever the weights. For other data the swap of a case that differs from the new one changes the law, and the term measures by how much. The theorem replaces a yes-or-no assumption by a quantitative statement: coverage degrades in proportion to the weighted departure from exchangeability.
 
-## Reading the coverage-gap bound {h=56295e0c}
+## Interpretation of the coverage-gap bound {h=83fd8fb7}
 The total variation distance between two laws is $d_{\mathrm{TV}}(P,Q) = \sup_A |P(A) - Q(A)|$, the largest difference in the probability that the two laws assign to any event. It lies between 0, for identical laws, and 1, for laws with disjoint supports. For independent pairs, Lemma 1 of @BarberEtAl2023 simplifies the bound to
 
 $$ \text{coverage gap} \ \le\ 2 \sum_{i=1}^{n} \tilde w_i\, d_{\mathrm{TV}}(Z_i, Z_{n+1}) , $$ {#eq:gapind}
@@ -307,7 +307,7 @@ The effective calibration set becomes too small. With $\rho = 0.9$ the weights s
 
 The example is extreme, but the effect is general. A small $\rho$ gives fast adaptation at the cost of unstable and wide intervals, since the quantile is estimated from very few effective scores. The condition $n \ge (1-\alpha)/\alpha$ of Section 1 applies to the effective number of scores.
 
-## Recap: exchangeability and its failure {h=793a7f08}
+## Recap: violations of exchangeability {h=cc19af8d}
 A fixed calibration set failed under drift, with 41.1% coverage instead of 90% on the prices. The scores drifted, with a 0.9 quantile that rose by a factor of 6.7, and they were serially dependent. @BarberEtAl2023 bound the resulting coverage gap by the weights times total variation distances, which motivates giving recent scores more weight.
 
 Rolling and weighted calibration raised the coverage to 86.6% and 89.6%, with a delay after each break in the error law. Both still require a stream of out-of-sample scores, obtained here from a forecaster that is refitted every day. The next section presents a method that obtains such scores without a calibration split, the ensemble method EnbPI.
@@ -688,7 +688,7 @@ On this market the lowest windows come at the start of the crisis: 76.0% for ACI
 
 Of the 71 months of the test period, the coverage is below 85% in 20 months for ACI, 16 for the PID controller, 22 for the rolling window and 67 for split conformal prediction. The test of unconditional coverage rejects in 0 of the 24 hourly streams for ACI and in 24 for the rolling window; the independence test rejects in 24 of 24 for ACI and in 7 for the PID controller. The misses cluster here as they do in Romania.
 
-## The two markets compared {h=c97eb3de}
+## Comparison of the two markets {h=61661482}
 The table sets the two case studies next to each other: for each method, the coverage of the 90% interval from 2021 to 2026, the mean width in EUR/MWh and the lowest coverage of a 90-day window, in Romania and in Germany–Luxembourg.
 
 ## Interpretation of the two markets {h=ff13448f}
@@ -799,33 +799,33 @@ Pretrained models produce quantiles of reasonable average coverage on a series t
 # AI for scientific discovery
 The last section takes the open question of the chapter, which coverage guarantee matters for a decision, and describes how an AI assistant can contribute to research on it and what the human must check. A constructed mini-case applies the checks to a claim about ACI.
 
-## The open question of the chapter {h=c318bdff}
+## Open research question {h=5458f0ba}
 The guarantees of the chapter differ in what they promise. Long-run coverage holds for ACI on any data, yet its lowest 90-day coverage on the prices was 75.3%. A decision maker who is exposed during those 90 days is not protected by an average over 2142 days. The open question is which guarantee matters for a decision, and how it can be obtained.
 
 Three directions are candidates. The first is coverage within regimes known in advance, the group-conditional route. The second is faster feedback, with step sizes that adapt to the drift. The third is better scores, built with a forecaster of the error scale, so that less is left for the feedback to correct.
 
 An answer requires a common design: the same streams of scores for every method, and an evaluation by local and conditional coverage, width and tests of the misses, as in Sections 6 and 7.
 
-## What AI can contribute: the discovery loop {h=8efd7937}
+## AI assistants in the research process {h=5fbf9e99}
 An assistant can contribute at each step of the discovery loop. For the literature, a prompt such as "List conformal methods with guarantees under distribution shift" returns candidates quickly; every DOI and every theorem number it returns is then checked against the source.
 
 For hypotheses and code, the assistant can be asked to "Implement ACI with delayed feedback for day-ahead forecasts" and to "Write a test that fails if a threshold uses a future score". The second prompt matters as much as the first, because a leak in the feedback is the most likely error in an implementation and the hardest to see in the results.
 
 For robustness and critique, a useful prompt is "Which assumption of each coverage theorem fails on these data?". In the report, the numbers come from the code and never from the assistant.
 
-## What the human checks {h=15c86e3e}
+## Checks by the researcher {h=17ab70e2}
 The human checks three things. The first is the statement of each guarantee: whether it is marginal, conditional or long-run, and under which assumptions it holds. The theorems of this chapter are easily confused, and a claim that attaches the guarantee of one method to another is the typical error.
 
 The second is the information set. Scores, weights and step sizes must be fixed with past data only, and the delay between a forecast and its outcome must be respected, as for the day-ahead load.
 
 The third is the evaluation. Coverage is reported over time and by group, in addition to the average, and width and the interval score are reported next to the coverage.
 
-## Mini-case: monthly coverage of ACI on the prices {h=012d2051}
+## Exercise: monthly coverage of ACI on the prices {h=31dbdf02}
 The mini-case is a constructed example. An assistant states that "ACI guarantees 90% coverage, so every month is covered at 90%". The claim attaches a property of fixed periods to a guarantee about the long run.
 
 The check computes the coverage of the 90% interval of ACI on the prices in each of the 71 months of the test period. The chart shows the coverage of each month as a bar, with the nominal level as a reference; the claim holds if all the bars are near 90%.
 
-## Interpretation of the mini-case {h=bb5bf408}
+## Interpretation of the exercise {h=de38fa16}
 The long-run coverage is as stated: 89.8% over 2142 days, with a bound of 0.085 on the gap from @eq:acibound. The monthly coverage is not. It ranges from 61.7% in July 2024 to 99.9%, with 18 of the 71 months below 85% and 5 below 80%.
 
 The theorem explains the difference. For $T = 30$ days the bound @eq:acibound is 6.0, larger than any possible gap, so it places no constraint at all on a single month. The guarantee becomes informative only for horizons much longer than $1/\gamma$.

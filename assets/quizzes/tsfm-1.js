@@ -206,7 +206,7 @@ window.AITS_DATA.quizzes['tsfm-1'] = {
         {
             "correct": 2,
             "en": {
-                "title": "Which models saw which series",
+                "title": "Overlap of the corpora with the seven series",
                 "text": "On the seven series of the chapter, which model declares the most overlap with its pretraining data?",
                 "options": [
                     "Chronos-Bolt",
@@ -266,7 +266,7 @@ window.AITS_DATA.quizzes['tsfm-1'] = {
         {
             "correct": 2,
             "en": {
-                "title": "Not significant",
+                "title": "Non-significant differences",
                 "text": "On ETTh1 OT, Chronos-Bolt base against the combination: HLN t = -1.24, p = 0.219. How should this be read?",
                 "options": [
                     "The two forecasts are equally accurate",

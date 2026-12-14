@@ -612,7 +612,7 @@ interp('the extrapolation', [
     ('The transform carries the extrapolation',
      ['the tree forecasts monthly inflation, a stable quantity'])])
 
-F('Why trees cannot extrapolate', L(
+F('Extrapolation by regression trees', L(
     ('A regression tree is piecewise constant',
      [Eq('f(\\mathbf{x}) = \\sum_{j=1}^{J} w_j\\, \\mathbf{1}\\{\\mathbf{x} \\in R_j\\}'),
       '$R_j$: disjoint regions of the feature space, $J$ leaves',
@@ -907,7 +907,7 @@ interp('the global models', [
     ('It beats ARIMA on @{g.share}\\% of the series',
      ['@{g.rows} training rows from 414 series'])])
 
-F('Why the global model can win', L(
+F('Sources of the advantage of global models', L(
     ('More rows per parameter',
      ['one model on all windows instead of 414 small samples']),
     ('Patterns shared across series',
@@ -1031,7 +1031,7 @@ interp('the product forecasts', [
      ['point forecasts cannot reproduce zeros and spikes',
       'distributions of the sales: Chapter 4'])])
 
-F('What the global M5 model uses', L(
+F('Gain importance in the global M5 model', L(
     ('Share of the total split gain',
      ['@{q.imp1}: @{q.imp1v}\\%', '@{q.imp2}: @{q.imp2v}\\%',
       '@{q.imp3}: @{q.imp3v}\\%', '@{q.imp4}: @{q.imp4v}\\%']),
@@ -1160,7 +1160,7 @@ recap('SHAP values', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('When does a global model beat local ones?',
      ['M4 Hourly: global LightGBM ahead of ARIMA',
       'Romanian load: one series, the gain comes from features']),
@@ -1169,7 +1169,7 @@ F('The open question of the chapter', L(
       'a measure of similarity between the series',
       'a test of the differences (Chapter 13)'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List studies comparing global and local models on M4.\'\'',
       'every DOI is checked on Crossref']),
@@ -1181,7 +1181,7 @@ F('What AI can contribute: the discovery loop', L(
     ('Report',
      ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The information set of every feature',
      ['lags, rolling windows and covariates against the issue time']),
     ('The validation design',
@@ -1189,7 +1189,7 @@ F('What the human checks', L(
     ('The comparison',
      ['the same origins, scales and baselines as Chapters 1 and 2'])))
 
-F('Mini-case: checking an assistant\'s feature code', L(
+F('Exercise: verification of an AI assistant\'s feature code', L(
     ('Constructed example',
      ['an assistant adds $y_{T-24}$ and a centred 24-hour mean to the load model']),
     ('The check',

@@ -98,7 +98,7 @@ MSCA Digital Finance}
     \item \textbf{sMAPE}: symmetric Mean Absolute Percentage Error
     \item \textbf{SNAP}: Supplemental Nutrition Assistance Program (US food stamps; SNAP days in the M5 calendar)
     \item \textbf{US}: United States
-    \item \textbf{WRMSSE}: Weighted Root Mean Squared Scaled Error (measure of the M5 competition)
+    \item \textbf{WRMSSE}: Weighted Root Mean Squared Scaled Error (M5 accuracy score)
 \end{itemize}
 \end{column}
 \end{columns}
@@ -852,7 +852,7 @@ s_t = \sum_{k=1}^{K} \left[a_k \sin\!\left(\frac{2\pi k\, \tau_t}{365.25}\right)
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Why trees cannot extrapolate}
+\begin{frame}{Extrapolation by regression trees}
 \itemsize{\small}
 \begin{itemize}
     \item A regression tree is piecewise constant
@@ -1498,7 +1498,7 @@ Local comparison & the same AR fitted to each series; ETS, ARIMA, Theta \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Why the global model can win}
+\begin{frame}{Sources of the advantage of global models}
 \itemsize{\small}
 \begin{itemize}
     \item More rows per parameter
@@ -1776,7 +1776,7 @@ Global LightGBM, Tweedie loss & the same, Tweedie loss with $p = 1.1$ \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the global M5 model uses}
+\begin{frame}{Gain importance in the global M5 model}
 \itemsize{\small}
 \begin{itemize}
     \item Share of the total split gain
@@ -2070,7 +2070,7 @@ Global LightGBM, Tweedie loss & the same, Tweedie loss with $p = 1.1$ \\
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item When does a global model beat local ones?
@@ -2082,12 +2082,12 @@ Global LightGBM, Tweedie loss & the same, Tweedie loss with $p = 1.1$ \\
     \begin{itemize}
         \item the same backtest for every model
         \item a measure of similarity between the series
-        \item a test of the differences (Chapter 13)
+        \item a test of the differences (\aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter13_evaluating_ai_forecasters.pdf}{Chapter 13})
     \end{itemize}
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2111,7 +2111,7 @@ Global LightGBM, Tweedie loss & the same, Tweedie loss with $p = 1.1$ \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The information set of every feature
@@ -2129,7 +2129,7 @@ Global LightGBM, Tweedie loss & the same, Tweedie loss with $p = 1.1$ \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: checking an assistant's feature code}
+\begin{frame}{Exercise: verification of an AI assistant's feature code}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

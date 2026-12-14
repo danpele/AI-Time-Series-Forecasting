@@ -39,7 +39,7 @@ Overall weighted average (OWA) relative to Naive2 on the 414 hourly series of M4
 - TiDE: dense encoder and decoder with covariates | Residual blocks, feature projection, the dense and temporal decoders, reversible instance normalisation and the linear special case.
 - Case study: TiDE on ETTh1 and ETTm2 | The published long-horizon settings of TiDE on two transformer data sets, the spread over seeds and the comparison with N-HiTS.
 - N-BEATS, N-HiTS and TiDE on the Romanian load | 681 day-ahead forecasts against LightGBM and the networks of Chapter 6, Diebold–Mariano tests and the stacks of N-BEATS-I.
-- Reading long-horizon benchmark tables | What one number per cell hides, and the rules for a fair comparison of architectures.
+- Interpretation of long-horizon benchmark tables | What one number per cell hides, and the rules for a fair comparison of architectures.
 - AI for scientific discovery | When the basis of a network matters, how an assistant can help with the research and what the human has to check.
 
 ## Acronyms used in this material (1/2) {h=4e29f7fc}
@@ -108,7 +108,7 @@ with the maximum taken element by element.
 
 Because all $H$ outputs come from one forward pass, the map @eq:map is the direct multi-output (MIMO) strategy of Chapter 3. A recursive forecaster feeds its own one-step forecasts back as inputs and accumulates their errors along the horizon; the direct map avoids this, at the price of a larger output layer and of training targets that are whole vectors. A dense layer also ignores the order of its inputs: permuting the $L$ inputs and the columns of $W$ together leaves the output unchanged. Any notion of neighbouring hours or of the daily cycle has to be learned from the data or imposed through the structure of the output.
 
-## Why dense networks again {h=29f9801b}
+## Motivation for fully connected forecasters {h=6f5c531a}
 Before 2019 the forecasting literature had strong reasons to doubt such networks. @MakridakisSpiliotisAssimakopoulos2018 compared statistical and machine learning methods on the monthly series of the M3 competition and found the statistical methods ahead of most machine learning methods in accuracy, at a fraction of the computational cost. In M4 the winning method of @Smyl2020 was a hybrid: exponential smoothing supplied the level and the seasonality of each series, and a long short-term memory (LSTM) network modelled what remained. The conclusion drawn by many was that a network needs time-series components to compete.
 
 @OreshkinEtAl2020 claimed the opposite. Their generic network contains no exponential smoothing, no seasonal adjustment and no time-series-specific layer, and on M4, M3 and the tourism data it was reported to beat both the statistical benchmarks and the M4 winner. Their stated aims were a simple and generic architecture, and an optional variant whose output decomposes into trend and seasonality, so that the forecast can be read as a classical forecaster would read it.
@@ -285,7 +285,7 @@ The seasonality stack carries the daily profile: its output has a range of 58 un
 
 The labels of the stacks must still be read with care. The split between trend and seasonality depends on the order of the stacks and on the bases, and both are choices of the architecture. The next frame states which parts of the decomposition are identified by the design and which are not.
 
-## What the decomposition identifies {h=d5c21ed7}
+## Identification of trend and seasonality in N-BEATS-I {h=6bdda32f}
 The bases restrict the shapes each stack can produce; they do not fix the split between the stacks. The constant vector belongs to both bases, so the level of the forecast can sit in either stack. Over a short horizon a slow harmonic can mimic a trend: half a cycle of harmonic 1 rises or falls much like a polynomial. The split is learned for accuracy, and no constraint in the loss makes the trend stack equal to a smooth trend in any statistical sense.
 
 The comparison with classical decomposition clarifies the difference. STL, the seasonal and trend decomposition using Loess, and X-13 decompose the observed past by smoothing rules (TSA, Chapter 2). N-BEATS-I decomposes the forecast, and its components are whatever the network found useful for predicting the horizon. The decomposition is nevertheless a useful diagnostic: a trend stack whose output swings within one day signals that the network uses it to model seasonality, and that its labels should not be trusted on that series.
@@ -472,7 +472,7 @@ N-HiTS keeps the block and the doubly residual stacking of N-BEATS and changes t
 # Case study: N-HiTS against N-BEATS on ETTm2
 The long-horizon claim of @ChalluEtAl2023 is that N-HiTS forecasts more accurately than N-BEATS with fewer weights. This section tests the claim on ETTm2 with the published rows, splits and settings: the data and their splits, the published experiment, the scores at the four horizons, the search over configurations on the validation split and the cost. The baseline is a generic N-BEATS of the same depth, so that the comparison isolates pooling and interpolation.
 
-## The ETTm2 data and its splits {h=d523674b}
+## Splits of the ETTm2 data {h=9d2830a9}
 The chart shows the oil temperature of transformer 2 as daily means of the quarter-hourly values, with the training, validation and test parts marked. The long-horizon benchmark uses the first 20 months of the file, from 1 July 2016 to 20 February 2018: 57,600 observations of seven channels, six load measurements and the oil temperature.
 
 Daily means are shown for readability; the models work with the quarter-hours, so a horizon of 96 steps is one day and a horizon of 720 steps is 7.5 days. The chart shows what a model trained on the first part has to extrapolate to in the last.
@@ -736,15 +736,15 @@ The next section turns to the reading of long-horizon benchmark tables.
 ## @end
 On the day-ahead load the networks of this chapter join the benchmarks of the earlier chapters without overtaking them. N-HiTS has the lowest MAE of the single models, 288 MW, and N-BEATS-I 300 MW, but neither is separated from LightGBM by the Diebold–Mariano test; the average of the three networks, at 280 MW, is not separated either. TiDE, with covariates, is significantly less accurate than LightGBM on this series. The interpretable network decomposes the load forecast into a daily profile and a daily level, and a single week can rank the models in the opposite order of the full backtest.
 
-# Reading long-horizon benchmark tables
+# Interpretation of long-horizon benchmark tables
 Long-horizon architectures are compared in tables with one number per model, data set and horizon. The case studies of this chapter show what such a number contains: a protocol, a search and a draw. This section states what a benchmark table compares and what it hides, and gives rules for a comparison that supports a claim about architectures.
 
-## What a benchmark table compares {h=5e652ec1}
+## Content of a benchmark table {h=70fd4657}
 A typical table has one number per model, data set and horizon, usually from a single training run on one test split, with no interval. Behind each cell are choices that the table does not show: the splits, the look-back, the standardisation, the test windows, the treatment of the last incomplete batch, and the search budget of each model. Two papers that report the same model on the same data can differ in any of them.
 
 The case study of Section 6 gives a measure of the resulting noise. For N-HiTS on ETTm2 at 96 steps, the test MSE of the 20 draws of the configuration search ranges from 0.181 to 0.193. The gap between the selected N-HiTS and N-BEATS at that horizon, 0.181 against 0.186, is smaller than this range, and the 10 draws of N-BEATS, from 0.181 to 0.191, overlap it. A table that reports one draw of each model cannot show whether such a gap reflects the architecture or the draw.
 
-## A published ranking that does not reproduce {h=0c4f016a}
+## Reproduction of a published ranking {h=e19f2eb5}
 Table 1 of @ChalluEtAl2023 places N-HiTS ahead of N-BEATS on ETTm2 at all four horizons, with an MSE of 0.401 against 0.411 at 720 steps. The case study of Section 6 follows the protocol of Table A3 of the same paper, with the same rows and splits, and finds N-HiTS ahead only at 96 steps, with 0.181 against 0.186, and behind at 720 steps, with 0.468 against 0.434.
 
 The difference has a plausible source in the structure of the experiment. Each published cell is the result of one configuration search per model and horizon, evaluated on one test period, without a test of the gap. The draws of the search alone produce a wide range: for N-HiTS at 720 steps the test MSE of the 20 draws runs from 0.434 to 0.557, a range several times larger than the published gap of 0.010. Another search under the same protocol can therefore land on either side of N-BEATS.
@@ -764,7 +764,7 @@ The table does not settle it, because the cells are not independent. The four ho
 
 A stronger design trains several seeds per cell, tests the loss differentials within each data set, and applies a sign test over the data sets, not over the cells. With seven data sets a sign test can separate A from B only if A wins on nearly all of them, which is one reason why claims of general superiority need many data sets.
 
-## Recap: reading benchmarks {h=d9d09042}
+## Recap: interpretation of benchmark tables {h=0fa1331e}
 A cell of a benchmark table is one draw of a noisy experiment. Protocol and search budget have to be fixed before testing, and seeds, intervals and tests have to be reported with the scores.
 
 The last section asks how AI tools fit into research on these questions.
@@ -775,22 +775,22 @@ A long-horizon benchmark table compresses a protocol, a search and a random draw
 # AI for scientific discovery
 The chapter closes with an open question raised by its own results and with the place of AI assistants in research on it. The section states the question and the candidate explanations, describes how an assistant can help at each stage of the research, lists what the human has to check, and illustrates the most common error with a constructed example. A project idea and the key takeaways of the chapter follow.
 
-## The open question of the chapter {h=9f230808}
+## Open research question {h=4480af3f}
 When does the basis of a network matter? The evidence of the chapter is mixed. On M4 Hourly the generic ensemble, with learned bases, has an OWA of 0.371 and the interpretable ensemble, with fixed polynomial and Fourier bases, 0.393: the fixed basis costs a little. On ETTm2 the interpolated outputs of N-HiTS, a fixed basis of hat functions, are ahead of the free outputs of N-BEATS at 96 steps and behind at 192 to 720 steps, with fewer weights at every horizon. On the Romanian load N-HiTS and N-BEATS-I are not separated from LightGBM by the test.
 
 Three candidate explanations are available: the smoothness of the target path over the horizon, which decides whether a basis of slow functions loses information; the number of series and windows available for training, which decides whether a free basis can be learned; and the size of the search over configurations, which differed between the models. An answer requires the same protocol and search budget for each architecture, several seeds and data sets, and a test of each difference.
 
-## What AI can contribute: the discovery loop {h=ff6aa365}
+## AI assistants in the research process {h=d3894244}
 An assistant can help at each stage of such a study. In the literature stage a prompt such as "List replications of N-HiTS on ETT with their splits and look-back" produces a candidate list, in which every DOI and arXiv number is checked on Crossref or arXiv, since invented references are a known failure of language models. In the hypothesis and code stage prompts such as "Write N-HiTS with a Fourier forecast head instead of interpolation" and "Add a check that no test window is used for model selection" produce code that tests a variant of the basis and guards the protocol.
 
 In the robustness stage a prompt such as "Which settings of this benchmark could favour N-HiTS?" turns the assistant into a critic of the design, listing choices that a sceptical reader would question. In the report the numbers come from the code and its output files, never from the text of the assistant, which can state a plausible number that no experiment produced.
 
-## What the human checks {h=41cb4e12}
+## Checks by the researcher {h=bf5e1f8e}
 Four things remain the responsibility of the researcher. The published specification: layers, widths, kernels, factors and losses are read from the tables of the paper, not from a summary. The data protocol: the splits, and standardisation statistics computed from the training part only. The benchmark: a seasonal naive forecast and a tuned tree model on the same origins.
 
 The fourth is the randomness and the search. The seeds and the draws of the configuration search are reported together with the chosen configuration, so that a reader can judge how much of the result is due to the selection. Each of the four checks corresponds to a difference that the case studies of the chapter found between a published number and its replication or between two draws.
 
-## Mini-case: selecting on the test set {h=ca6c0e6e}
+## Exercise: model selection on the test set {h=c97d0f64}
 A constructed example shows the most frequent error. An assistant runs the 20 N-HiTS draws on ETTm2 at $H = 192$ and reports the lowest test MSE, 0.246. The check shows that the draw chosen on validation scores 0.265, and that the reported number is the minimum over 20 test scores, a quantity that is biased downwards by construction.
 
 The consequence is a reversed conclusion. N-BEATS, with an MSE of 0.259, would appear beaten by 0.013, while the valid comparison puts it ahead by 0.006. Only the validation choice is a valid out-of-sample number; the minimum over test scores uses the test set for selection and is no longer a test.

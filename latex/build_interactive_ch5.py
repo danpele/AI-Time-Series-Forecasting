@@ -40,7 +40,7 @@ PFX = {'split': 'sp', 'drift': 'dr', 'scores_year': 'sy', 'weighted': 'we', 'enb
        'aci_alpha': 'aa', 'gamma': 'ga', 'pid': 'pi', 'compare_price': 'cp', 'local': 'lo', 'regime': 'rg', 'de_drift': 'gd', 'de_compare': 'gc', 'de_local': 'gl', 'compare_load': 'cl',
        'fm_hour': 'fh', 'fm_cover': 'fc', 'mini': 'mi'}
 
-SECTIONS = dict(split='Split conformal prediction', exch='Exchangeability and its failure', enbpi='Case study: EnbPI',
+SECTIONS = dict(split='Split conformal prediction', exch='Violations of exchangeability', enbpi='Case study: EnbPI',
                 aci='Case study: adaptive conformal inference', pid='Quantile tracking and conformal PID control',
                 ro='Case study: Romanian day-ahead prices', de='Case study: German–Luxembourg day-ahead prices',
                 fm='Day-ahead load and foundation-model quantiles',

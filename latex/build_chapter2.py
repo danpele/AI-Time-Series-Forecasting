@@ -424,7 +424,7 @@ F('Reading and tools', L(
 # =============================================================================
 # 1. THE M COMPETITIONS
 # =============================================================================
-D.section('The M competitions as an empirical science of forecasting')
+D.section('The M competitions and empirical forecasting research')
 
 F('Motivation and scope of the M competitions', L(
     ('Which methods are accurate on real data?',
@@ -1163,7 +1163,7 @@ F('The forecast combination puzzle', L(
       '\\refCMVW: estimated weights are random',
       'the combination becomes biased and more variable'])), 'footnotesize')
 
-F('Estimated weights are random', L(
+F('Sampling variability of estimated weights', L(
     ('Weight from past errors \\refCMVW',
      [Eq('\\hat w = \\frac{\\hat\\sigma_2^2 - \\hat\\sigma_{12}}{\\hat\\sigma_1^2 + \\hat\\sigma_2^2 - 2\\hat\\sigma_{12}}, \\qquad \\hat\\sigma_{12} = \\frac1T\\sum_{t=1}^{T}e_{1,t}e_{2,t}'),
       '$T$: number of past errors',
@@ -1364,7 +1364,7 @@ interp('the replication (2/2)', [
      ['OWA here: @{r.ets.o} and @{r.arima.o}',
       'officially: @{p.ets.o} and @{p.arima.o}'])], size='footnotesize')
 
-F('The same benchmarks on the Romanian load', L(
+F('M4 benchmarks on the Romanian load', L(
     ('Protocol of Chapter 1',
      ['issued at 12:00 for the 24 hours of the next day',
       'horizons of 13 to 36 hours after the last observation',
@@ -1421,7 +1421,7 @@ recap('the case study', [
 # =============================================================================
 # 7. WHY MACHINE LEARNING ONCE LOST
 # =============================================================================
-D.section('Why machine learning once lost')
+D.section('Early results of machine learning in forecasting competitions')
 
 F('Motivation and scope of the machine-learning results', L(
     ('Why did ML lose in M3 and M4 and win in M5?',
@@ -1462,7 +1462,7 @@ F('Evidence before M4', L(
      ['NN3, for neural networks \\refCHN',
       'the tourism competition \\refAHSW'])), 'footnotesize')
 
-F('Reason 1: small data per series', L(
+F('Small samples per series', L(
     ('Training windows of one series',
      [Eq('N_{\\mathrm{win}} = n - L - H + 1'),
       '$n$: length; $L$: input length; $H$: horizon'.replace('; ', ', '),
@@ -1476,7 +1476,7 @@ F('Reason 1: small data per series', L(
      ['minimum lengths 13 (yearly), 16 (quarterly), 42 (monthly)',
       'minimum length 700 (hourly) \\refMGuide'])), 'footnotesize')
 
-F('Reason 2: local fitting and overfitting', L(
+F('Local fitting and overfitting', L(
     ('Error of a fitted forecast at a new point',
      [Eq('\\mathbb{E}(y - \\hat f)^2 = \\sigma^2 + \\left(f - \\mathbb{E}\\hat f\\right)^2 + \\mathrm{Var}(\\hat f)'),
       '$f$: best predictor',
@@ -1489,7 +1489,7 @@ F('Reason 2: local fitting and overfitting', L(
      ['SES has two',
       'a small bias costs less than a large variance'])), 'small')
 
-F('Reason 3: no cross-learning', L(
+F('Absence of cross-learning', L(
     ('Global model (Chapter 1)',
      [Eq('\\hat\\theta = \\arg\\min_\\theta \\sum_{i=1}^{N}\\sum_{t} L\\left(\\frac{y_{i,t+1:t+H}}{s_{i,t}}, f\\Big(\\frac{y_{i,t-L+1:t}}{s_{i,t}}; \\theta\\Big)\\right)'),
       '$s_{i,t}$: scale of series $i$ at origin $t$, the mean of the inputs',
@@ -1510,7 +1510,7 @@ F('Statistical and machine-learning methods', L(
     ('Chapter 3',
      ['global models, features and gradient boosting'])), 'footnotesize')
 
-recap('why machine learning once lost', [
+recap('early results of machine learning', [
     ('Local ML: many weights, few windows', []),
     ('Global ML: one model learns from all series', []),
     ('ARIMA still leads a simple global network', ['better architectures: Chapters 6--8']),
@@ -1521,7 +1521,7 @@ recap('why machine learning once lost', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('When does a benchmark row transfer?',
      ['the M4 row depends on the seasonal period',
       'it also depends on the optimiser and the measure',
@@ -1531,7 +1531,7 @@ F('The open question of the chapter', L(
       'an AI assistant speeds up the coding',
       'the human checks the specification'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List papers replicating the M4 benchmarks on hourly data.\'\'',
       'every DOI is checked on Crossref']),
@@ -1544,7 +1544,7 @@ F('What AI can contribute: the discovery loop', L(
      ['numbers come from the code',
       'references come from Crossref'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The specification, line by line',
      ['seasonality test, decomposition, reseasonalisation',
       'truncation of negative forecasts']),
@@ -1555,7 +1555,7 @@ F('What the human checks', L(
      ['official results and forecasts',
       'not numbers remembered by the assistant'])))
 
-F('Mini-case: checking an assistant\'s summary of M4', L(
+F('Exercise: verification of an AI assistant\'s summary of M4', L(
     ('Constructed example',
      ['``Holt is a strong benchmark on M4 Hourly and Comb improves on it.\'\'']),
     ('Official results, OWA on M4 Hourly',

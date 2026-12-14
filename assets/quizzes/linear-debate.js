@@ -56,7 +56,7 @@ window.AITS_DATA.quizzes['linear-debate'] = {
         {
             "correct": 3,
             "en": {
-                "title": "One function class",
+                "title": "The linear models as one function class",
                 "text": "Why can DLinear not represent a forecast that Linear cannot?",
                 "options": [
                     "Because DLinear has fewer parameters",
@@ -116,7 +116,7 @@ window.AITS_DATA.quizzes['linear-debate'] = {
         {
             "correct": 3,
             "en": {
-                "title": "Is RevIN a leak?",
+                "title": "RevIN and leakage",
                 "text": "The ETT test months are colder than the training year. Does RevIN use information from the test period it should not?",
                 "options": [
                     "Yes: it uses the mean of the test split",
@@ -146,7 +146,7 @@ window.AITS_DATA.quizzes['linear-debate'] = {
         {
             "correct": 2,
             "en": {
-                "title": "TSMixer: where channels interact",
+                "title": "TSMixer: channel interaction",
                 "text": "Which component of TSMixer lets the channels interact?",
                 "options": [
                     "The temporal projection head",
@@ -176,7 +176,7 @@ window.AITS_DATA.quizzes['linear-debate'] = {
         {
             "correct": 3,
             "en": {
-                "title": "TimesNet and its test batch",
+                "title": "Dependence of TimesNet on the test batch",
                 "text": "Why can the test MSE of TimesNet change with the test batch size?",
                 "options": [
                     "Because batch normalisation uses test statistics",
@@ -206,7 +206,7 @@ window.AITS_DATA.quizzes['linear-debate'] = {
         {
             "correct": 2,
             "en": {
-                "title": "Which windows are dropped",
+                "title": "Windows dropped by drop-last",
                 "text": "On ETTh1 at H = 336, why does dropping the last batch tend to lower the reported MSE?",
                 "options": [
                     "Because the dropped windows are chosen at random",
@@ -221,7 +221,7 @@ window.AITS_DATA.quizzes['linear-debate'] = {
         {
             "correct": 0,
             "en": {
-                "title": "Who found it",
+                "title": "Discovery of the drop-last bug",
                 "text": "Which benchmark study documented the drop-last trick in the test phase of several forecasting codes?",
                 "options": [
                     "TFB, Qiu et al. (2024), Proceedings of the VLDB Endowment",
@@ -296,7 +296,7 @@ window.AITS_DATA.quizzes['linear-debate'] = {
         {
             "correct": 3,
             "en": {
-                "title": "Not significant",
+                "title": "Non-significant differences",
                 "text": "DLinear minus OLS-N on ETTm2 at H = 720 gives p = 0.06 in a DM test. The correct reading is",
                 "options": [
                     "DLinear and OLS-N are equally accurate",

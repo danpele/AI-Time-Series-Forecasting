@@ -85,9 +85,9 @@
   <details><summary>Answer</summary><p>The link is U-shaped: heating in winter, cooling in summer, with the fitted minimum of the load near 20 °C; over all 681 days the correlation of the daily means is −0.60. Choose winter or summer to see the two branches with opposite slopes. The price is correlated with the load at 0.52 hour by hour, mostly through the daily cycle of both, and at 0.34 in daily means.</p></details>
 </section>
 <section class="blk" id="cov_ablation">
-  <h3>Which covariate carries the gain</h3>
+  <h3>Contribution of each covariate</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=45" target="_blank" rel="noopener"><img src="slides/aits_ch11_cov_ablation.jpg" alt="Slide 44: Which covariate carries the gain" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=45" target="_blank" rel="noopener"><img src="slides/aits_ch11_cov_ablation.jpg" alt="Slide 44: Contribution of each covariate" loading="lazy"></a>
       <figcaption>Slide 44</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ab-s">Score</label><select id="ab-s"><option value="mase" selected>MASE</option><option value="wql">WQL (nine quantile levels)</option><option value="q0">Scaled pinball loss, τ = 0.1</option><option value="q1">Scaled pinball loss, τ = 0.2</option><option value="q2">Scaled pinball loss, τ = 0.3</option><option value="q3">Scaled pinball loss, τ = 0.4</option><option value="q4">Scaled pinball loss, τ = 0.5</option><option value="q5">Scaled pinball loss, τ = 0.6</option><option value="q6">Scaled pinball loss, τ = 0.7</option><option value="q7">Scaled pinball loss, τ = 0.8</option><option value="q8">Scaled pinball loss, τ = 0.9</option></select></div><button class="btn play" id="ab-play" type="button"></button></div><div class="charts "><div class="chart" id="ab-c"></div></div><ul class="out" id="ab-out"></ul></div>
   </div>
@@ -95,9 +95,9 @@
   <details><summary>Answer</summary><p>Temperature: Chronos-3 base 0.423 with the holiday only, 0.312 with temperature and holiday; Chronos-2 0.442 and 0.369. The price adds little once temperature is in (0.320 and 0.360 with all three). The temperature over the 24 hours is the realised one, not a weather forecast issued before the origin, so the gain is an upper bound on what a real forecast would deliver.</p></details>
 </section>
 <section class="blk" id="cov_day">
-  <h3>One day with and without covariates</h3>
+  <h3>Example day with and without covariates</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=47" target="_blank" rel="noopener"><img src="slides/aits_ch11_cov_day.jpg" alt="Slide 46: One day with and without covariates" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter11_foundation_models_2026_generation.pdf#page=47" target="_blank" rel="noopener"><img src="slides/aits_ch11_cov_day.jpg" alt="Slide 46: Example day with and without covariates" loading="lazy"></a>
       <figcaption>Slide 46</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="dy-k">Model</label><select id="dy-k"><option value="c3_base" selected>Chronos-3 base</option><option value="c3_small">Chronos-3 small</option><option value="chronos2">Chronos-2</option><option value="ts_123m">Timestral 123M</option><option value="timesfm3">TimesFM-3</option><option value="t0gamma">t0-gamma</option><option value="tirex2">TiRex-2</option></select></div><div class="ctl"><label for="dy-o">Forecast origin: <b id="dy-o-v"></b></label><input type="range" id="dy-o" min="0" max="72" step="1" value="0"></div><button class="btn play" id="dy-play" type="button"></button></div><div class="charts "><div class="chart" id="dy-c"></div></div><ul class="out" id="dy-out"></ul></div>
   </div>

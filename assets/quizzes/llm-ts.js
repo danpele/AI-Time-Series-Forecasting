@@ -71,7 +71,7 @@ window.AITS_DATA.quizzes['llm-ts'] = {
         {
             "correct": 1,
             "en": {
-                "title": "Base or instruction-tuned",
+                "title": "Base and instruction-tuned models",
                 "text": "Why does LLMTime use base models rather than chat (instruction-tuned) models?",
                 "options": [
                     "Base models are always larger",
@@ -131,7 +131,7 @@ window.AITS_DATA.quizzes['llm-ts'] = {
         {
             "correct": 1,
             "en": {
-                "title": "Reading an ablation",
+                "title": "Interpretation of an ablation",
                 "text": "OFA has a lower MSE than DLinear on one horizon. What does this show about GPT-2?",
                 "options": [
                     "That GPT-2 has learned the physics of transformers",

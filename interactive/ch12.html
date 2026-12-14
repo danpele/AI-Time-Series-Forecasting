@@ -65,9 +65,9 @@
   <details><summary>Answer</summary><p>No. Geometric mean of the relative MASE: LLMTime with Qwen3-8B 0.897, Chronos-2 with the same history 0.668; relative WQL 0.830 and 0.621. Qwen3-8B has the lower MASE on 0 of 7 series; the DM test finds it significantly worse on 5 and significantly better on 0. It has a lower MASE than the seasonal naive forecast on 4 and than AutoETS on 4 of 7 series.</p></details>
 </section><h2 class="sec" id="s-llmtime_the_series_as_a_string_of_digits">LLMTime: the series as a string of digits</h2>
 <section class="blk" id="lt_example">
-  <h3>One LLMTime forecast of the Romanian load</h3>
+  <h3>LLMTime forecast of the Romanian load</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=28" target="_blank" rel="noopener"><img src="slides/aits_ch12_lt_example.jpg" alt="Slide 27: One LLMTime forecast of the Romanian load" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=28" target="_blank" rel="noopener"><img src="slides/aits_ch12_lt_example.jpg" alt="Slide 27: LLMTime forecast of the Romanian load" loading="lazy"></a>
       <figcaption>Slide 27</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="le-k">Language model</label><select id="le-k"><option value="q17">Qwen3-1.7B-Base</option><option value="q4">Qwen3-4B-Base</option><option value="q8" selected>Qwen3-8B-Base</option></select></div><div class="ctl"><label for="le-o">Forecast origin: <b id="le-o-v"></b></label><input type="range" id="le-o" min="0" max="72" step="1" value="67"></div><button class="btn play" id="le-play" type="button"></button></div><div class="charts "><div class="chart" id="le-c"></div></div><ul class="out" id="le-out"></ul></div>
   </div>
@@ -125,9 +125,9 @@
   <details><summary>Answer</summary><p>The flag helps on the 31 public holidays: MAE 592 MW without it, 368 MW with it (p < 0.001); on observances (p = 0.299) and ordinary days (p = 0.715) the difference is not separated from noise. Qwen3-8B forecasting the load directly has MAE 942 MW on holidays with the text and 930 without (p = 0.546); Chronos-3 with the translated text 641 against 633 (p = 0.664).</p></details>
 </section>
 <section class="blk" id="ctx_day">
-  <h3>One public holiday</h3>
+  <h3>Forecasts for a public holiday</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=71" target="_blank" rel="noopener"><img src="slides/aits_ch12_ctx_day.jpg" alt="Slide 70: One public holiday" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=71" target="_blank" rel="noopener"><img src="slides/aits_ch12_ctx_day.jpg" alt="Slide 70: Forecasts for a public holiday" loading="lazy"></a>
       <figcaption>Slide 70</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="cd-d">Test day</label><select id="cd-d"></select></div><div class="ctl"><label for="cd-k">Forecasts shown</label><select id="cd-k"><option value="slide" selected>As on the slide</option><option value="c2">Chronos-2: no flag, flag, planner flags</option><option value="c3">Chronos-3: without and with text</option><option value="llm">Qwen3-8B direct: without and with text</option></select></div><button class="btn play" id="cd-play" type="button"></button></div><div class="charts "><div class="chart" id="cd-c"></div></div><ul class="out" id="cd-out"></ul></div>
   </div>

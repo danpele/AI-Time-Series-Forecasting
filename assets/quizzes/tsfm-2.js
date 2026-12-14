@@ -131,7 +131,7 @@ window.AITS_DATA.quizzes['tsfm-2'] = {
         {
             "correct": 1,
             "en": {
-                "title": "Against the operator",
+                "title": "Comparison with the operator forecast",
                 "text": "Chronos-3 base with covariates reached MASE 0.320 and the TSO day-ahead forecast 0.302, with a DM p-value of 0.48. What is the right conclusion?",
                 "options": [
                     "The operator forecast is significantly better",
@@ -221,7 +221,7 @@ window.AITS_DATA.quizzes['tsfm-2'] = {
         {
             "correct": 0,
             "en": {
-                "title": "Reading a slope",
+                "title": "Interpretation of a slope",
                 "text": "A log-log fit of relative WQL on parameters has slope b = -0.05. By how much does WQL change for a model ten times larger?",
                 "options": [
                     "It is multiplied by 10^(-0.05), about 0.89",

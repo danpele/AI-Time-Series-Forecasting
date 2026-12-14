@@ -28,13 +28,13 @@ OWA (overall weighted average of sMAPE and MASE relative to Naive2) of the repli
 - **Explain** why local machine-learning models lost to statistical benchmarks and what changes when one model is trained across series.
 
 @plan
-- The M competitions as an empirical science of forecasting | Scale, design, error measures (sMAPE, MASE, OWA, WRMSSE) and main findings of M1 to M6.
+- The M competitions and empirical forecasting research | Scale, design, error measures (sMAPE, MASE, OWA, WRMSSE) and main findings of M1 to M6.
 - Exponential smoothing at scale | SES, Holt, the damped trend and Holt–Winters; ETS state space models, likelihood and selection by AICc.
 - ARIMA at scale | Seasonal ARIMA, unit-root tests for the differences and the stepwise search of Hyndman and Khandakar.
 - The Theta method | Theta lines, the M3 implementation, Theta as SES with drift, optimised and dynamic Theta models.
 - Forecast combinations | Optimal weights for two and many forecasts, the combination puzzle, the Comb benchmark and FFORMA.
 - Case study: the M4 benchmarks on M4 Hourly | Seasonality test, decomposition and benchmarks replicated, then run on the Romanian load.
-- Why machine learning once lost | Local and global networks on M4 Hourly: data per series, overfitting and cross-learning.
+- Early results of machine learning in forecasting competitions | Local and global networks on M4 Hourly: data per series, overfitting and cross-learning.
 - AI for scientific discovery | What an AI assistant can contribute to a replication, and what the human has to check.
 
 ## Today's question {h=a9d7cb06}
@@ -72,7 +72,7 @@ The transfer to new data uses the hourly electricity load of Romania from 1 Janu
 
 The code of the chapter is in the Quantlets folder Ch_02. It uses the Python package statsforecast, whose ETS and AutoARIMA are ports of the functions ets and auto.arima of the R package forecast, and the lecture notebook runs the same computations in Google Colab.
 
-# The M competitions as an empirical science of forecasting
+# The M competitions and empirical forecasting research
 The first section treats forecasting competitions as experiments. Theory ranks methods under assumed data-generating processes; a competition ranks them on held-out data from many real series, and its result is a distribution of errors rather than a theorem. The section describes the scale and the design of the M competitions, the error measures on which their rankings rest, and the findings that every later chapter of the course takes as its starting point.
 
 ## Motivation and scope of the M competitions {h=6ac459e5}
@@ -557,7 +557,7 @@ Either way, the weights depend on the second moments of the errors: $K(K+1)/2$ v
 
 The explanation is the estimation error of the weights. @SmithWallis2009 show that in finite samples this error can offset the gain of the optimal weights, and @ClaeskensEtAl2016 show that estimated weights are random variables, which makes the combined forecast biased and more variable than the theory of fixed weights assumes.
 
-## Estimated weights are random {h=3998e87c}
+## Sampling variability of estimated weights {h=52a52603}
 In practice the weight is estimated from $T$ past errors:
 
 $$ \hat w = \frac{\hat\sigma_2^2 - \hat\sigma_{12}}{\hat\sigma_1^2 + \hat\sigma_2^2 - 2\hat\sigma_{12}}, \qquad \hat\sigma_{12} = \frac1T\sum_{t=1}^{T} e_{1,t}e_{2,t}, $$
@@ -692,7 +692,7 @@ Holt and Damped differ. Their replicated forecasts are within 1% of the official
 
 The models are the same; the optima differ. The trend parameters come from a numerical search, and many official fits extrapolate a steep slope that the replication does not find. ETS and ARIMA, also optimised, are close in total: OWA 0.803 and 0.562 in the replication, 0.852 and 0.577 officially. A benchmark that depends on an optimiser is reproducible only together with its optimiser.
 
-## The same benchmarks on the Romanian load {h=dc8dea6b}
+## M4 benchmarks on the Romanian load {h=20e77400}
 The transfer uses the protocol of Chapter 1. Forecasts are issued at 12:00 for the 24 hours of the next day, so the targets lie 13 to 36 hours after the last observation, on 137 forecast days, one in five, from 1 January 2025 to 12 November 2026. Each method is refitted at every issue on the last 28 days, 672 hours, the length of a short M4 series.
 
 The methods are the seasonal naive forecasts with lags 24 and 168, the M4 benchmarks with $m = 24$ as the M4 rule prescribes for hourly data, the same benchmarks with $m = 168$, one week, and automatic ETS and ARIMA with $m = 24$. They are scored by MAE, sMAPE and MASE, the last scaled by the seasonal naive with $m = 24$ over the 364 days before the issue, and by the geometric mean of relative MAE against the lag-168 naive.
@@ -727,7 +727,7 @@ On the Romanian load, issued at 12:00 for the next day, no M4 benchmark beats th
 ## @end
 A benchmark transfers with its specification, not with its ranking. On M4 Hourly the published specification reproduces most of the row; on the Romanian load the same specification, applied with the issue time of a real day-ahead task, loses to the simplest seasonal baseline.
 
-# Why machine learning once lost
+# Early results of machine learning in forecasting competitions
 The machine-learning benchmarks of M4 were worse than Naive2, and in M3 a study of ten ML methods found them dominated by statistical ones. M5 was won by machine learning. This section uses one network architecture on M4 Hourly, fitted locally to each series or globally across series, to show that the difference lies in how the models were fitted, and states the reasons.
 
 ## Motivation and scope of the machine-learning results {h=1568f973}
@@ -751,7 +751,7 @@ The architecture is the same in all cases; only the data differ. A series of 700
 
 Earlier competitions had compared neural and statistical methods as well: the NN3 competition for neural networks and computational intelligence [@CroneHibonNikolopoulos2011] and the tourism forecasting competition [@AthanasopoulosEtAl2011]. In all of them the neural networks were fitted to each series separately.
 
-## Reason 1: small data per series {h=713b0a46}
+## Small samples per series {h=73e7ee70}
 A series of length $n$ provides
 
 $$ N_{\text{win}} = n - L - H + 1 $$ {#eq:nwin}
@@ -760,7 +760,7 @@ training windows of $L$ inputs and $H$ targets. With $n = 700$, $L = 168$ and $H
 
 The hourly series are long by M4 standards. The minimum lengths are 13 for yearly, 16 for quarterly and 42 for monthly series, against 700 for hourly ones (M4 Competitor's Guide, 2018). On the yearly and quarterly series of M4, a network fitted to one series has only a handful of windows to learn from.
 
-## Reason 2: local fitting and overfitting {h=cc74115c}
+## Local fitting and overfitting {h=ba7ef75c}
 The expected squared error of a fitted forecast $\hat f$ at a new point decomposes as
 
 $$ \mathbb{E}(y - \hat f)^2 = \sigma^2 + \big(f - \mathbb{E}\hat f\big)^2 + \text{Var}(\hat f), $$ {#eq:biasvar}
@@ -769,7 +769,7 @@ where $f$ is the best predictor and $\sigma^2$ the noise variance; the second te
 
 Averaging five random starts reduces the variance only partly, because all five networks are fitted to the same few windows. The statistical benchmarks have few parameters, SES two, and a small bias costs less than a large variance; the combination puzzle of Section 5 is the same trade-off.
 
-## Reason 3: no cross-learning {h=0eb10c66}
+## Absence of cross-learning {h=03a18c0e}
 A global model, introduced in Chapter 1, estimates one parameter vector from all series:
 
 $$ \hat\theta = \arg\min_\theta \sum_{i=1}^{N}\sum_t L\left(\frac{y_{i,t+1:t+H}}{s_{i,t}},\; f\Big(\frac{y_{i,t-L+1:t}}{s_{i,t}};\theta\Big)\right), $$ {#eq:global}
@@ -783,7 +783,7 @@ where $s_{i,t}$ is the scale of series $i$ at origin $t$, here the mean of the i
 
 After M5, the evidence points to local fitting, not to the method class. Machine learning wins when there are many related series and exogenous inputs, and when one model is trained on all of them. Chapter 3 develops global models, features and gradient boosting.
 
-## Recap: why machine learning once lost {h=db7d6303}
+## Recap: early results of machine learning {h=db7d6303}
 Local ML models have many weights and few windows. Global ML learns one model from all series, and the same network improves with every series added.
 
 ARIMA still leads a simple global network on M4 Hourly; better architectures are the subject of Chapters 6 to 8. The last section asks what an AI assistant can contribute to answering such questions.
@@ -794,22 +794,22 @@ The early losses of machine learning are explained by small data per series, hig
 # AI for scientific discovery
 The last section returns to the question of the chapter, when a benchmark row transfers to new data, and asks how an AI assistant can help answer it. The assistant speeds up the search of the literature and the coding of a specification; the human checks the specification, the scores and the reference values.
 
-## The open question of the chapter {h=e84b69d7}
+## Open research question {h=e036c560}
 A benchmark row is not a property of the methods alone. The M4 row depends on the seasonal period, on the optimiser that fits the trend models and on the measure; on the Romanian load, issued at 12:00 for the next day, no M4 benchmark beats the weekly seasonal naive. When a published row transfers to new data is therefore an open question for every new data set.
 
 An answer requires the exact specification, rerun under a fixed protocol. An AI assistant can write the code faster than a human; the human has to check that the code implements the specification and not a plausible variant of it.
 
-## What AI can contribute: the discovery loop {h=c837bc27}
+## AI assistants in the research process {h=9865daff}
 The assistant can contribute at every step of the loop. For the literature, it can list papers that replicate the M4 benchmarks on hourly data; every reference it returns is checked on Crossref, because a plausible but non-existent reference is a known failure. For hypotheses and code, it can translate the function Theta.classic of the M4 code into Python and write a test that Theta equals SES with drift on simulated series.
 
 For robustness, it can compare the settings of the R function ets in the forecast package with those of statsforecast, the kind of difference that separates the replicated from the official Holt results. In the report, the numbers come from the code and the references from Crossref, never from the assistant's memory.
 
-## What the human checks {h=467fde01}
+## Checks by the researcher {h=e397fb68}
 The human checks the specification line by line: the seasonality test, the decomposition, the reseasonalisation and the truncation of negative forecasts. Each is a place where a plausible implementation differs from the M4 code.
 
 The human also checks the scores, OWA computed from the mean sMAPE and the mean MASE, with the MASE scale computed on the training data with the period of the frequency, and the reference values, which must be the official results and forecasts, not numbers remembered by the assistant.
 
-## Mini-case: checking an assistant's summary of M4 {h=e8a787b1}
+## Exercise: verification of an AI assistant's summary of M4 {h=e25aa816}
 The mini-case is a constructed example: an assistant states that Holt is a strong benchmark on M4 Hourly and that Comb improves on it. The official results contradict both statements for the hourly series: Holt has OWA 2.749 and Comb 1.556, while Naive2 has 1.000 and the seasonal naive 0.627.
 
 The replication explains the error. The replicated Holt has OWA 1.045; the official Holt has explosive trends on 119 series. A summary that treats Holt as a method with one well-defined result ignores the optimiser, and a statement that is true on all 100,000 series is false on the hourly ones.

@@ -102,7 +102,7 @@ MSCA Digital Finance}
     \item \textbf{SNAP}: Supplemental Nutrition Assistance Program (US food stamps; SNAP days in the M5 calendar)
     \item \textbf{TCN}: Temporal Convolutional Network
     \item \textbf{UCI}: University of California, Irvine (Machine Learning Repository)
-    \item \textbf{WRMSSE}: Weighted Root Mean Squared Scaled Error (measure of the M5 competition)
+    \item \textbf{WRMSSE}: Weighted Root Mean Squared Scaled Error (M5 accuracy score)
     \item \textbf{WSPL}: Weighted Scaled Pinball Loss (M5 uncertainty competition)
 \end{itemize}
 \end{column}
@@ -267,7 +267,7 @@ Adding problem, sequences of 200 steps & the design of \refHS{} & long memory \\
 \section{Neural networks for sequences}
 %=============================================================================
 
-\begin{frame}{From feature tables to sequences}
+\begin{frame}{Feature tables and sequence models}
 \itemsize{\small}
 \begin{itemize}
     \item \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter3_machine_learning_global_models_boosting.pdf}{Chapter 3} turned the series into a table
@@ -1235,7 +1235,7 @@ Weights shared over time & yes & yes \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The task}
+\begin{frame}{The adding problem}
 \itemsize{\small}
 \begin{itemize}
     \item Input: a sequence of $T$ pairs
@@ -1990,7 +1990,7 @@ Forecast & median and quantiles of 200 sample paths \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Calibration and one customer}
+\begin{frame}{Calibration and the forecasts of one customer}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.48\textheight,keepaspectratio]{aits_ch6_elec_calib.pdf}
@@ -2056,7 +2056,7 @@ Forecast & median and quantiles of 200 sample paths \\
 \section{Deep models against the benchmarks on the Romanian load}
 %=============================================================================
 
-\begin{frame}{The test of this section}
+\begin{frame}{Claim and protocol of the load comparison}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.60\textwidth}
@@ -2530,7 +2530,7 @@ DeepAR & +26.6 & +1.99 & 0.047 & 0.329 & 0.089 \\
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item When does a sequence network beat boosted trees?
@@ -2552,7 +2552,7 @@ DeepAR & +26.6 & +1.99 & 0.047 & 0.329 & 0.089 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2576,7 +2576,7 @@ DeepAR & +26.6 & +1.99 & 0.047 & 0.329 & 0.089 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The published specification
@@ -2598,7 +2598,7 @@ DeepAR & +26.6 & +1.99 & 0.047 & 0.329 & 0.089 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: a claim from a single run}
+\begin{frame}{Exercise: a claim based on a single training run}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

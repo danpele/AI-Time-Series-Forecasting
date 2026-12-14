@@ -52,7 +52,7 @@
 </ul></nav>
 <main class="imain">
 <p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same model outputs. ETTh1 and ETTm2 are the hourly and the 15-minute electricity transformer temperature data; Linear, NLinear and DLinear are the linear models of Zeng et al. (2023), OLS-N the least-squares map on windows minus their last value, TSMixer the all-MLP mixer of Chen et al. (2023) and TimesNet the period-based model of Wu et al. (2023). The ▶ button moves one parameter of the figure step by step: the channel, the seed, the number of seeds, the forecast origin, the forecast step, the end of the input window, the test batch, the look-back window, the test batch size, the variable or the horizon of a Diebold–Mariano test.</p>
-<p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-the_long_horizon_benchmark">The long-horizon benchmark</a> · <a href="#s-ltsf_linear_linear_nlinear_and_dlinear">LTSF-Linear: Linear, NLinear and DLinear</a> · <a href="#s-least_squares_and_the_linear_family">Least squares and the linear family</a> · <a href="#s-normalisation_revin_and_distribution_shi">Normalisation: RevIN and distribution shift</a> · <a href="#s-tsmixer_mixing_time_and_channels">TSMixer: mixing time and channels</a> · <a href="#s-timesnet_periods_and_2d_variation">TimesNet: periods and 2D variation</a> · <a href="#s-benchmark_pathologies">Benchmark pathologies</a> · <a href="#s-case_study_one_table_for_chapters_7_to_9">Case study: one table for Chapters 7 to 9</a></p>
+<p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-the_long_horizon_benchmark">The long-horizon benchmark</a> · <a href="#s-ltsf_linear_linear_nlinear_and_dlinear">LTSF-Linear: Linear, NLinear and DLinear</a> · <a href="#s-least_squares_and_the_linear_family">Least squares and the linear family</a> · <a href="#s-normalisation_revin_and_distribution_shi">Normalisation: RevIN and distribution shift</a> · <a href="#s-tsmixer_mixing_time_and_channels">TSMixer: mixing time and channels</a> · <a href="#s-timesnet_periods_and_2d_variation">TimesNet: periods and 2D variation</a> · <a href="#s-benchmark_pathologies">Benchmark pathologies</a> · <a href="#s-case_study_joint_comparison_of_the_model">Case study: joint comparison of the models of Chapters 7 to 9</a></p>
 <h2 class="sec" id="s-today_s_question">Today's question</h2>
 <section class="blk" id="debate">
   <h3>A linear map against a Transformer on ETTm2</h3>
@@ -135,9 +135,9 @@
   <details><summary>Answer</summary><p>Test MSE, mean of the seeds: ETTh1 0.364 (0.361), 0.400 (0.404), 0.423 (0.420), 0.458 (0.463); ETTm2 0.167 (0.163), 0.221 (0.216), 0.282 (0.268), 0.445 (0.420), published in brackets; mean relative gap −0.1% and 3.9%. OLS-N at 720: 0.434 on ETTh1 and 0.367 on ETTm2.</p></details>
 </section><h2 class="sec" id="s-timesnet_periods_and_2d_variation">TimesNet: periods and 2D variation</h2>
 <section class="blk" id="fft">
-  <h3>Periods of one window and its 2D fold</h3>
+  <h3>Periods of a window and the 2D fold</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=59" target="_blank" rel="noopener"><img src="slides/aits_ch9_fft.jpg" alt="Slide 58: Periods of one window and its 2D fold" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=59" target="_blank" rel="noopener"><img src="slides/aits_ch9_fft.jpg" alt="Slide 58: Periods of a window and the 2D fold" loading="lazy"></a>
       <figcaption>Slide 58</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ff-s">End of the 96-hour window: <b id="ff-s-v"></b></label><input type="range" id="ff-s" min="11520" max="14400" step="1" value="12240"></div><button class="btn play" id="ff-play" type="button"></button></div><div class="charts "><div class="chart" id="ff-a"></div><div class="chart" id="ff-b"></div></div><ul class="out" id="ff-out"></ul></div>
   </div>
@@ -185,15 +185,15 @@
   <details><summary>Answer</summary><p>The codes inflate the training standard deviation of three variables, so their standardised errors shrink. DLinear at 96: 0.174 with the codes, 0.220 interpolated; published 0.176. Least squares at 96: 0.174 and 0.219. The codes (1, 30, 50 for wv, max. PAR, CO2) all lie in the training split.</p></details>
 </section>
 <section class="blk" id="seeds">
-  <h3>Seeds against the gaps between models</h3>
+  <h3>Seed variation and differences between models</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=81" target="_blank" rel="noopener"><img src="slides/aits_ch9_seeds.jpg" alt="Slide 80: Seeds against the gaps between models" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=81" target="_blank" rel="noopener"><img src="slides/aits_ch9_seeds.jpg" alt="Slide 80: Seed variation and differences between models" loading="lazy"></a>
       <figcaption>Slide 80</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="sd-k">Seeds shown (from 2021): <b id="sd-k-v"></b></label><input type="range" id="sd-k" min="1" max="5" step="1" value="5"></div><button class="btn play" id="sd-play" type="button"></button></div><div class="charts "><div class="chart" id="sd-a"></div><div class="chart" id="sd-b"></div></div><ul class="out" id="sd-out"></ul></div>
   </div>
   <div class="ask"><span class="ask-tag">Question for the room</span> Can one seed reverse the order of DLinear and NLinear?</div>
   <details><summary>Answer</summary><p>Yes, where the seed spread exceeds the gap. DLinear ranges over 0.090 on ETTh1 at 720 and NLinear over 0.003; on ETTm2 at 336 DLinear over 0.022. Report the mean and range over several seeds and test the differences.</p></details>
-</section><h2 class="sec" id="s-case_study_one_table_for_chapters_7_to_9">Case study: one table for Chapters 7 to 9</h2>
+</section><h2 class="sec" id="s-case_study_joint_comparison_of_the_model">Case study: joint comparison of the models of Chapters 7 to 9</h2>
 <section class="blk" id="ett_all">
   <h3>All models on the ETT benchmark</h3>
   <div class="pair">
@@ -205,9 +205,9 @@
   <details><summary>Answer</summary><p>ETTh1: olsn; ETTm2: tide. The Diebold–Mariano tests against OLS-N on the squared error of every test window (HAC with H − 1 lags, HLN correction) are recomputed for the horizon chosen; a negative t means a smaller loss than OLS-N, and most gaps are not separated from noise.</p></details>
 </section>
 <section class="blk" id="example">
-  <h3>Four forecasts of the oil temperature</h3>
+  <h3>Example forecasts of the oil temperature</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=94" target="_blank" rel="noopener"><img src="slides/aits_ch9_example.jpg" alt="Slide 93: Four forecasts of the oil temperature" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter9_linear_mixer_models_benchmark_debate.pdf#page=94" target="_blank" rel="noopener"><img src="slides/aits_ch9_example.jpg" alt="Slide 93: Example forecasts of the oil temperature" loading="lazy"></a>
       <figcaption>Slide 93</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ex-c">Channel</label><select id="ex-c"><option value="0">HUFL (high useful load)</option><option value="1">HULL (high useless load)</option><option value="2">MUFL (middle useful load)</option><option value="3">MULL (middle useless load)</option><option value="4">LUFL (low useful load)</option><option value="5">LULL (low useless load)</option><option value="6" selected>OT (oil temperature)</option></select></div><button class="btn play" id="ex-play" type="button"></button></div><div class="charts "><div class="chart" id="ex-p"></div></div><ul class="out" id="ex-out"></ul></div>
   </div>

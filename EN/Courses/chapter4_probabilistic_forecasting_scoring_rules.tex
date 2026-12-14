@@ -67,15 +67,15 @@ MSCA Digital Finance}
     \item \textbf{ECMWF}: European Centre for Medium-Range Weather Forecasts
     \item \textbf{ENTSO-E}: European Network of Transmission System Operators for Electricity
     \item \textbf{HAC}: Heteroskedasticity and Autocorrelation Consistent (standard errors)
-    \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
+    \item \textbf{ISE}: Fraunhofer Institute for Solar Energy Systems (publisher of Energy-Charts)
     \item \textbf{MAE}: Mean Absolute Error
     \item \textbf{MW}: Megawatt
     \item \textbf{PIT}: Probability Integral Transform
-    \item \textbf{SPL}: Scaled Pinball Loss (M5 uncertainty competition)
+    \item \textbf{SPL}: Scaled Pinball Loss
     \item \textbf{TSA}: Time Series Analysis (the prerequisite course)
     \item \textbf{WIS}: Weighted Interval Score (Bracher et al. 2021)
     \item \textbf{WQL}: Weighted Quantile Loss
@@ -235,7 +235,7 @@ Simulated forecasters, 10\,000 cases & the design of \refGBR{} & calibration \\
 \section{Probabilistic forecasts}
 %=============================================================================
 
-\begin{frame}{From a point to a distribution}
+\begin{frame}{Point and distributional forecasts}
 \itemsize{\small}
 \begin{itemize}
     \item \aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Courses/chapter1_forecasting_workflow_baselines_validation.pdf}{Chapters 1} to 3 forecast one number per target
@@ -346,7 +346,7 @@ q_\tau = F^{-1}(\tau) = \inf\{y : F(y) \ge \tau\}, \qquad 0 < \tau < 1
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Why a distribution: the newsvendor decision}
+\begin{frame}{The newsvendor decision and the predictive distribution}
 \itemsize{\small}
 \begin{itemize}
     \item Choose an amount $q$ before $Y$ is known
@@ -414,7 +414,7 @@ C(q) = c_u\, E(Y - q)^+ + c_o\, E(q - Y)^+, \qquad q^* = F^{-1}\!\left(\frac{c_u
 \section{Quantiles and the pinball loss}
 %=============================================================================
 
-\begin{frame}{The pinball loss and its expected value}
+\begin{frame}{Expected value of the pinball loss}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.5\textheight,keepaspectratio]{aits_ch4_pinball.pdf}
@@ -470,7 +470,7 @@ C(q) = c_u\, E(Y - q)^+ + c_o\, E(q - Y)^+, \qquad q^* = F^{-1}\!\left(\frac{c_u
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The pinball loss elicits the quantile}
+\begin{frame}{Elicitation of the quantile by the pinball loss}
 \itemsize{\small}
 \begin{itemize}
     \item Expected loss of the forecast $q$ when $Y \sim F$
@@ -578,7 +578,7 @@ g_i = \frac{\partial \rho_\tau(y_i - f_i)}{\partial f_i} = \mathbf{1}\{y_i < f_i
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Separate models can cross}
+\begin{frame}{Crossing of separately estimated quantiles}
 \itemsize{\small}
 \begin{itemize}
     \item Nothing ties the 19 models together
@@ -833,7 +833,7 @@ S(G, G) \le S(F, G) \quad \text{for all } F, G
 \end{itemize}
 \end{frame}
 
-\begin{frame}{An improper score: the linear score}
+\begin{frame}{The linear score as an improper score}
 \itemsize{\small}
 \begin{itemize}
     \item Definition
@@ -1199,7 +1199,7 @@ Hamill's & $N(\mu_t + \delta_t, \sigma_t^2)$, $(\delta_t, \sigma_t^2) = (\tfrac1
 \end{columns}
 \end{frame}
 
-\begin{frame}{Six probabilistic methods}
+\begin{frame}{Probabilistic methods of the comparison}
 \itemsize{\small}
 \begin{center}
 \footnotesize
@@ -1224,7 +1224,7 @@ Network, Student-$t$ output & the same network, outputs $(\mu, \sigma, \nu)$ \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Point forecast plus past errors}
+\begin{frame}{Quantiles from past errors of a point forecast}
 \itemsize{\small}
 \begin{itemize}
     \item Quantiles from the errors of a point model
@@ -1489,7 +1489,7 @@ Network, Student-$t$ output & the same network, outputs $(\mu, \sigma, \nu)$ \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Is the difference significant?}
+\begin{frame}{Significance of the score differences}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Loss differential of the daily mean CRPS
@@ -1784,7 +1784,7 @@ P(Y = y) = \frac{\Gamma(y + r)}{\Gamma(r)\, y!}\left(\frac{r}{r + \mu}\right)^{r
 \section{Sample paths and multivariate scores}
 %=============================================================================
 
-\begin{frame}{Why paths}
+\begin{frame}{Sample paths for functions of the day}
 \itemsize{\small}
 \begin{itemize}
     \item Many decisions depend on the whole day
@@ -1925,7 +1925,7 @@ P(Y = y) = \frac{\Gamma(y + r)}{\Gamma(r)\, y!}\left(\frac{r}{r + \mu}\right)^{r
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item Why are learned spreads too narrow?
@@ -1946,7 +1946,7 @@ P(Y = y) = \frac{\Gamma(y + r)}{\Gamma(r)\, y!}\left(\frac{r}{r + \mu}\right)^{r
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -1970,7 +1970,7 @@ P(Y = y) = \frac{\Gamma(y + r)}{\Gamma(r)\, y!}\left(\frac{r}{r + \mu}\right)^{r
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The scoring rule
@@ -1988,7 +1988,7 @@ P(Y = y) = \frac{\Gamma(y + r)}{\Gamma(r)\, y!}\left(\frac{r}{r + \mu}\right)^{r
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: checking an assistant's calibration claim}
+\begin{frame}{Exercise: verification of an AI assistant's calibration claim}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

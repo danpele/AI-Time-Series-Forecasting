@@ -146,7 +146,7 @@ window.AITS_DATA.quizzes['neural-seq'] = {
         {
             "correct": 1,
             "en": {
-                "title": "Counting weights",
+                "title": "Number of weights",
                 "text": "An LSTM layer and a recurrent layer have the same number of units n and inputs p. How do their numbers of weights compare?",
                 "options": [
                     "They are equal",

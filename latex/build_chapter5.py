@@ -620,7 +620,7 @@ F('Conformalized quantile regression', L(
     ('Abbreviation: CQR',
      ['the interval keeps the shape learned by the quantile model'])), 'small')
 
-F('Point forecast and quantile forecast as starting points', L(
+F('Conformal intervals from point and quantile forecasts', L(
     ('Two calibrated 90\\% intervals of the load',
      ['calibration on the same @{sp.ncald} days, pooled over the 24 hours']),
     ('Absolute residual around the pooled LightGBM',
@@ -667,7 +667,7 @@ recap('split conformal prediction', [
 # =============================================================================
 # 2. EXCHANGEABILITY AND ITS FAILURE
 # =============================================================================
-D.section('Exchangeability and its failure')
+D.section('Violations of exchangeability')
 
 pframe('Day-ahead electricity prices', [
     ('Question of this section',
@@ -710,7 +710,7 @@ F('The expert model of the day-ahead price', L(
      ['least squares on the last 364 days, refitted every day',
       'mean absolute error since 2021: @{cp.mae} EUR/MWh'])), 'footnotesize')
 
-chart('Forecast errors by year and their autocorrelation', 'aits_ch5_scores_year', 'AITS_ch5_drift', [
+chart('Forecast errors by year and error autocorrelation', 'aits_ch5_scores_year', 'AITS_ch5_drift', [
     ('Scores $s = |p - \\hat p|$ of the expert model',
      ['left: 0.9 quantile by year, the calibration year in amber',
       'right: autocorrelation of the daily mean score, 2021 to 2026'])],
@@ -762,7 +762,7 @@ thm('Coverage without exchangeability', 'Theorem (\\refBCRT, Theorem 2)', [
     ('The sum is the coverage gap',
      ['zero for exchangeable data, whatever the weights'])], 'footnotesize')
 
-F('Reading the coverage-gap bound', L(
+F('Interpretation of the coverage-gap bound', L(
     ('Total variation distance',
      [Eq('d_{\\mathrm{TV}}(P, Q) = \\sup_{A} |P(A) - Q(A)|'),
       'between 0 (same law) and 1 (disjoint supports)']),
@@ -828,7 +828,7 @@ qa([('Choice of the decay $\\rho$',
       'the scores carry less than 0.9 of the mass: the 90\\% quantile is infinite',
       'small $\\rho$: fast adaptation, unstable and wide intervals'])])
 
-recap('exchangeability and its failure', [
+recap('violations of exchangeability', [
     ('A fixed calibration set failed under drift',
      ['@{dr.call}\\% coverage instead of 90\\% on the prices']),
     ('Weighted distances bound the coverage gap',
@@ -1397,7 +1397,7 @@ interp('the German local coverage', [
      ['unconditional coverage: ACI @{de.ac.ku}, rolling window @{de.ro.ku}',
       'independence: ACI @{de.ac.ch}, PID @{de.pd.ch}'])], 'footnotesize')
 
-F('The two markets compared', table(
+F('Comparison of the two markets', table(
     'lrrrrrr',
     ' & \\multicolumn{3}{c}{\\textbf{Romania}} & \\multicolumn{3}{c}{\\textbf{Germany--Luxembourg}} \\\\\n\\textbf{Method} & \\textbf{Cov.} & \\textbf{Width} & \\textbf{Low} & \\textbf{Cov.} & \\textbf{Width} & \\textbf{Low}',
     ['Split conformal & @{ro.st.c} & @{ro.st.w} & @{ro.st.lmin} & @{de.st.c} & @{de.st.w} & @{de.st.lmin}',
@@ -1596,7 +1596,7 @@ recap('load and foundation-model quantiles', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('Which guarantee matters for a decision?',
      ['long-run coverage holds for ACI on any data',
       'its lowest 90-day coverage on the prices was @{cp.ac.lmin}\\%']),
@@ -1608,7 +1608,7 @@ F('The open question of the chapter', L(
      ['the same streams of scores for every method',
       'local and conditional coverage, width, tests of the misses'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List conformal methods with guarantees under distribution shift.\'\'',
       'every DOI and theorem number is checked against the source']),
@@ -1620,7 +1620,7 @@ F('What AI can contribute: the discovery loop', L(
     ('Report',
      ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The statement of each guarantee',
      ['marginal, conditional or long-run, and under which assumptions']),
     ('The information set',
@@ -1630,13 +1630,13 @@ F('What the human checks', L(
      ['coverage over time and by group, not one average',
       'width and interval score next to the coverage'])))
 
-chart('Mini-case: monthly coverage of ACI on the prices', 'aits_ch5_mini', 'AITS_ch5_compare', [
+chart('Exercise: monthly coverage of ACI on the prices', 'aits_ch5_mini', 'AITS_ch5_compare', [
     ('Constructed claim of an assistant',
      ['``ACI guarantees 90\\% coverage, so every month is covered at 90\\%\'\'',
       'check: coverage of the 90\\% interval in each of @{mi.n} months'])],
     h='0.48\\textheight')
 
-interp('the mini-case', [
+interp('the exercise', [
     ('The long-run coverage is as stated',
      ['@{mi.long}\\% over @{mi.T} days, bound on the gap @{mi.bound}']),
     ('The monthly coverage is not',

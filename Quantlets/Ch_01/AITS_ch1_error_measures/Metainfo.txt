@@ -2,7 +2,7 @@ Name of QuantLet: 'AITS_ch1_error_measures'
 
 Published in: 'AI for Time Series Forecasting (AITS)'
 
-Description: 'Error measures and their pathologies (Hyndman and Koehler 2006): APE and sAPE as functions of the forecast; rankings of four one-step forecasters of the FRED-MD series under ten summaries (scale-dependent, percentage, scaled, relative); arithmetic and geometric means of relative MAE (Davydenko and Fildes 2013); squared, absolute and pinball losses with the normal and Laplace laws of errors; mean, median and 0.9-quantile corrections of the seasonal naive load forecast under three losses (Gneiting 2011).'
+Description: 'Definitions and pathologies of error measures (Hyndman and Koehler 2006): APE and sAPE as functions of the forecast; rankings of four one-step forecasters of the FRED-MD series under ten summaries (scale-dependent, percentage, scaled, relative); arithmetic and geometric means of relative MAE (Davydenko and Fildes 2013); squared, absolute and pinball losses with the normal and Laplace laws of errors; mean, median and 0.9-quantile corrections of the seasonal naive load forecast under three losses (Gneiting 2011).'
 
 Keywords: 'MAPE, sMAPE, MASE, RMSSE, relative MAE, geometric mean, consistent scoring function, FRED-MD'
 

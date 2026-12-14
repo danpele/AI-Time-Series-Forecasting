@@ -85,9 +85,9 @@
   <details><summary>Answer</summary><p>So that no series dominates the mixture through its units: the load is in thousands of MW, the price in tens of EUR/MWh. After scaling, the weights alone decide the shape; on the slide they are 0.03, 0.68, 0.29, and the series with the largest weight sets most of the shape.</p></details>
 </section>
 <section class="blk" id="kernelsynth">
-  <h3>Four KernelSynth series</h3>
+  <h3>Examples of KernelSynth series</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=30" target="_blank" rel="noopener"><img src="slides/aits_ch10_kernelsynth.jpg" alt="Slide 29: Four KernelSynth series" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=30" target="_blank" rel="noopener"><img src="slides/aits_ch10_kernelsynth.jpg" alt="Slide 29: Examples of KernelSynth series" loading="lazy"></a>
       <figcaption>Slide 29</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="ks-d">Kernel draws</label><select id="ks-d"><option value="0" selected>Draws of the slide</option><option value="1">New draw 1</option><option value="2">New draw 2</option><option value="3">New draw 3</option><option value="4">New draw 4</option><option value="5">New draw 5</option><option value="6">New draw 6</option></select></div><button class="btn play" id="ks-play" type="button"></button></div><div class="charts "><div class="chart" id="ks-c"></div></div><ul class="out" id="ks-out"></ul></div>
   </div>
@@ -115,9 +115,9 @@
   <details><summary>Answer</summary><p>Largest relative WQL difference over 20 data sets: Chronos-Bolt small 0.4%, Chronos-Bolt base 0.8%, Chronos-T5 small 5.6%. Chronos-Bolt outputs its quantiles directly, so they are deterministic; Chronos-T5 samples 20 paths, so its quantiles depend on the random seed.</p></details>
 </section><h2 class="sec" id="s-the_zero_shot_protocol">The zero-shot protocol</h2>
 <section class="blk" id="playground">
-  <h3>The same forecast in the browser and in Python</h3>
+  <h3>Forecasts in the browser and in Python</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=73" target="_blank" rel="noopener"><img src="slides/aits_ch10_playground.jpg" alt="Slide 72: The same forecast in the browser and in Python" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=73" target="_blank" rel="noopener"><img src="slides/aits_ch10_playground.jpg" alt="Slide 72: Forecasts in the browser and in Python" loading="lazy"></a>
       <figcaption>Slide 72</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="pg-q">Quantile band</label><select id="pg-q"><option value="0" selected>10%–90%</option><option value="1">20%–80%</option><option value="2">30%–70%</option><option value="3">40%–60%</option></select></div><div class="ctl"><label for="pg-h">Hour of the day (readout): <b id="pg-h-v"></b></label><input type="range" id="pg-h" min="0" max="23" step="1" value="8"></div><button class="btn play" id="pg-play" type="button"></button></div><div class="charts "><div class="chart" id="pg-c"></div></div><ul class="out" id="pg-out"></ul></div>
   </div>
@@ -125,9 +125,9 @@
   <details><summary>Answer</summary><p>That the model, its weights and the preprocessing of the context are the same in both. It says nothing about accuracy over many days: on this day the MAE is 169.7 MW against 279.6 MW for the weekly seasonal naive forecast, and the 10%–90% band covers 0.833 of the 24 hours.</p></details>
 </section><h2 class="sec" id="s-case_study_zero_shot_models_against_the_">Case study: zero-shot models against the benchmarks of Chapter 2</h2>
 <section class="blk" id="series">
-  <h3>The seven series and their evaluation periods</h3>
+  <h3>Evaluation periods of the seven series</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=78" target="_blank" rel="noopener"><img src="slides/aits_ch10_series.jpg" alt="Slide 77: The seven series and their evaluation periods" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=78" target="_blank" rel="noopener"><img src="slides/aits_ch10_series.jpg" alt="Slide 77: Evaluation periods of the seven series" loading="lazy"></a>
       <figcaption>Slide 77</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="se-s">Series</label><select id="se-s"><option value="all" selected>All seven</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">US industrial production</option></select></div><button class="btn play" id="se-play" type="button"></button></div><div class="charts "><div class="chart" id="se-c"></div></div><ul class="out" id="se-out"></ul></div>
   </div>
@@ -155,9 +155,9 @@
   <details><summary>Answer</summary><p>Mostly. On the Romanian load the 10%–90% band of Chronos-Bolt base covers 0.84 of the values (nominal 0.80), with a relative WQL of 0.509; on M5 the band of Moirai 2.0 covers 0.72: sharp but too narrow.</p></details>
 </section>
 <section class="blk" id="fan">
-  <h3>Three zero-shot forecasts of the Romanian load</h3>
+  <h3>Zero-shot forecasts of the Romanian load</h3>
   <div class="pair">
-    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=88" target="_blank" rel="noopener"><img src="slides/aits_ch10_fan.jpg" alt="Slide 87: Three zero-shot forecasts of the Romanian load" loading="lazy"></a>
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter10_foundation_models_pretraining_zero_shot.pdf#page=88" target="_blank" rel="noopener"><img src="slides/aits_ch10_fan.jpg" alt="Slide 87: Zero-shot forecasts of the Romanian load" loading="lazy"></a>
       <figcaption>Slide 87</figcaption></figure>
     <div class="live"><div class="ctls"><div class="ctl"><label for="fa-o">Forecast origin (1 to 73): <b id="fa-o-v"></b></label><input type="range" id="fa-o" min="0" max="72" step="1" value="72"></div><button class="btn play" id="fa-play" type="button"></button></div><div class="charts "><div class="chart" id="fa-c"></div></div><ul class="out" id="fa-out"></ul></div>
   </div>

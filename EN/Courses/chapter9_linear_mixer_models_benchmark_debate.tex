@@ -77,7 +77,7 @@ MSCA Digital Finance}
     \item \textbf{ETTm2}: Electricity Transformer Temperature, 15-minute, transformer 2
     \item \textbf{FFT}: Fast Fourier Transform
     \item \textbf{HAC}: Heteroskedasticity and Autocorrelation Consistent (standard errors)
-    \item \textbf{HLN}: Harvey, Leybourne and Newbold (1997) small-sample correction of the Diebold-Mariano test
+    \item \textbf{HLN}: Harvey, Leybourne and Newbold (small-sample correction of the DM test)
     \item \textbf{IDEA}: International Digital Economy Academy, Shenzhen
     \item \textbf{IMS}: Iterated Multi-Step (forecasting strategy)
 \end{itemize}
@@ -398,7 +398,7 @@ z_{c,s} = \frac{y_{c,s} - \bar y_c}{s_c}, \qquad \bar y_c, s_c \text{ from the t
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Where the ETT data come from}
+\begin{frame}{Origin of the ETT data}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -455,7 +455,7 @@ z_{c,s} = \frac{y_{c,s} - \bar y_c}{s_c}, \qquad \bar y_c, s_c \text{ from the t
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The claim of 2023}
+\begin{frame}{The claim of Zeng et al. (2023)}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -517,7 +517,7 @@ z_{c,s} = \frac{y_{c,s} - \bar y_c}{s_c}, \qquad \bar y_c, s_c \text{ from the t
 \quantlet{AITS\_ch9\_linear}{\qlurl{AITS_ch9_linear}}
 \end{frame}
 
-\begin{frame}{What to read in the chart}
+\begin{frame}{Content of the replication chart}
 \itemsize{\small}
 \begin{itemize}
     \item Three models, two data sets, four horizons
@@ -846,7 +846,7 @@ $H$ & \textbf{Linear} & \textbf{Table 2} & \textbf{NLinear} & \textbf{Table 2} &
 \quantlet{AITS\_ch9\_linear}{\qlurl{AITS_ch9_linear}}
 \end{frame}
 
-\begin{frame}{One function class}
+\begin{frame}{The linear models as one function class}
 \itemsize{\small}
 \begin{itemize}
     \item NLinear is a linear map of the window
@@ -998,7 +998,7 @@ ETTm2 & 720 & 0.458 & 0.367 & 0.406 & 0.369 & 0.407 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Three normalisations of the window}
+\begin{frame}{Comparison of window normalisations}
 \itemsize{\small}
 \begin{itemize}
     \item NLinear: location only
@@ -1085,7 +1085,7 @@ ETTm2 & 720 & 0.458 & 0.367 & 0.406 & 0.369 & 0.407 \\
 \section{TSMixer: mixing time and channels}
 %=============================================================================
 
-\begin{frame}{From linear models to mixers}
+\begin{frame}{Linear models and mixer models}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -1141,7 +1141,7 @@ Z = U + \mathrm{Drop}\left(W_2\, \mathrm{Drop}\left(\mathrm{ReLU}\left(W_1 \math
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What each part contributes}
+\begin{frame}{Roles of time mixing and feature mixing}
 \itemsize{\small}
 \begin{itemize}
     \item Time mixing
@@ -1200,7 +1200,7 @@ Z = U + \mathrm{Drop}\left(W_2\, \mathrm{Drop}\left(\mathrm{ReLU}\left(W_1 \math
 \quantlet{AITS\_ch9\_tsmixer}{\qlurl{AITS_ch9_tsmixer}}
 \end{frame}
 
-\begin{frame}{TSMixer: the numbers}
+\begin{frame}{TSMixer: table of scores}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1290,7 +1290,7 @@ $H$ & \textbf{ETTh1, RevIN} & \textbf{ETTh1, none} & \textbf{ETTm2, RevIN} & \te
 \section{TimesNet: periods and 2D variation}
 %=============================================================================
 
-\begin{frame}{Periods of one window and its 2D fold}
+\begin{frame}{Periods of a window and the 2D fold}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.6\textheight,keepaspectratio]{aits_ch9_fft.pdf}
@@ -1462,7 +1462,7 @@ p_i = \left\lfloor T / f_i \right\rfloor, \qquad i = 1, \dots, k
 \quantlet{AITS\_ch9\_timesnet}{\qlurl{AITS_ch9_timesnet}}
 \end{frame}
 
-\begin{frame}{TimesNet: the numbers}
+\begin{frame}{TimesNet: table of scores}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1509,7 +1509,7 @@ p_i = \left\lfloor T / f_i \right\rfloor, \qquad i = 1, \dots, k
 \end{itemize}
 \end{frame}
 
-\begin{frame}{A forecast that depends on its test batch}
+\begin{frame}{Dependence of the forecast on the test batch}
 \itemsize{\small}
 \begin{itemize}
     \item The periods are chosen per batch
@@ -1581,7 +1581,7 @@ p_i = \left\lfloor T / f_i \right\rfloor, \qquad i = 1, \dots, k
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The window given to the baseline}
+\begin{frame}{Look-back window of the baseline}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1609,7 +1609,7 @@ ETTm2 & 720 & 0.454 & 0.554 & 0.411 & 0.397 & 0.428 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The drop-last bug: the mechanism}
+\begin{frame}{Mechanism of the drop-last bug}
 \itemsize{\small}
 \begin{itemize}
     \item A sequential test loader with batch size $B$
@@ -1633,7 +1633,7 @@ N_B = B \left\lfloor N / B \right\rfloor, \qquad \text{dropped: } N - N_B = N \b
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Where the bug was found}
+\begin{frame}{Discovery of the drop-last bug}
 \itemsize{\small}
 \begin{itemize}
     \item \refQiu, the TFB benchmark
@@ -1760,7 +1760,7 @@ N_B = B \left\lfloor N / B \right\rfloor, \qquad \text{dropped: } N - N_B = N \b
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Seeds against the gaps between models}
+\begin{frame}{Seed variation and differences between models}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.6\textheight,keepaspectratio]{aits_ch9_seeds.pdf}
@@ -1859,7 +1859,7 @@ N_B = B \left\lfloor N / B \right\rfloor, \qquad \text{dropped: } N - N_B = N \b
 
 
 %=============================================================================
-\section{Case study: one table for Chapters 7 to 9}
+\section{Case study: joint comparison of the models of Chapters 7 to 9}
 %=============================================================================
 
 \begin{frame}{All models on the ETT benchmark}
@@ -2037,7 +2037,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Four forecasts of the oil temperature}
+\begin{frame}{Example forecasts of the oil temperature}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.6\textheight,keepaspectratio]{aits_ch9_example.pdf}
@@ -2086,7 +2086,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item When does a nonlinear model beat least squares?
@@ -2108,7 +2108,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2132,7 +2132,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The published specification
@@ -2156,7 +2156,7 @@ Autoformer, ETTm2 & 10\,536\,967 & 50.3 & 10\,536\,967 & 185.3 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: a baseline with a short window}
+\begin{frame}{Exercise: a baseline with a short look-back window}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

@@ -26,7 +26,7 @@ window.AITS_DATA.quizzes['workflow'] = {
         {
             "correct": 2,
             "en": {
-                "title": "Recursive or direct?",
+                "title": "Recursive and direct strategies",
                 "text": "On the Romanian day-ahead load, the direct autoregressions have MAE 310 MW and the recursive model 342 MW, and the direct models are better at 19 of the 24 horizons. Which explanation is consistent with the theory of the chapter?",
                 "options": [
                     "The recursive forecast is always less efficient, whatever the model",
@@ -161,7 +161,7 @@ window.AITS_DATA.quizzes['workflow'] = {
         {
             "correct": 3,
             "en": {
-                "title": "When the aggregation reverses the comparison",
+                "title": "Reversal of a comparison by aggregation",
                 "text": "For the mean of the last 12 months against the naive forecast on FRED-MD, the arithmetic mean of the relative MAE is 1.011 and the geometric mean 0.909. Which method should be reported as more accurate across series, and why?",
                 "options": [
                     "The naive forecast, because the arithmetic mean is above 1",
@@ -206,7 +206,7 @@ window.AITS_DATA.quizzes['workflow'] = {
         {
             "correct": 0,
             "en": {
-                "title": "A consistent loss that does not pick its functional",
+                "title": "Functional elicited by a consistent loss",
                 "text": "On 16 344 load hours, the seasonal naive (lag 168) is corrected by the mean or by the median of its past eight errors at the same hour of the week. Under absolute loss, consistent for the median, the median correction loses 1.4% to the mean correction. The errors have skewness -0.08. Why?",
                 "options": [
                     "With nearly symmetric errors the mean and median estimate almost the same centre, and with only eight observations the sample median is the noisier estimator",
@@ -236,7 +236,7 @@ window.AITS_DATA.quizzes['workflow'] = {
         {
             "correct": 1,
             "en": {
-                "title": "When K-fold CV is valid",
+                "title": "Validity of K-fold CV",
                 "text": "Bergmeir, Hyndman and Koo (2018) show that K-fold cross-validation of an autoregression y_t = g(x_t, theta) + e_t on its embedded rows gives a consistent estimate of the prediction error. Under which condition?",
                 "options": [
                     "When the series is longer than 200 observations",
@@ -356,7 +356,7 @@ window.AITS_DATA.quizzes['workflow'] = {
         {
             "correct": 1,
             "en": {
-                "title": "Registered before fitting",
+                "title": "Pre-registration before fitting",
                 "text": "Which of the following belongs to the elements that the AITS backtest protocol registers before any model is fitted, rather than deciding on training data?",
                 "options": [
                     "The hyper-parameters of the model and the scaling of the features",

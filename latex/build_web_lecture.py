@@ -58,7 +58,7 @@ T = dict(html_lang='en', course=COURSE, chapter='Chapter', back='Course site', p
          ql='Quantlets', inter='Interactive page', toc='Contents', slide='Slide', pdf_slide='Slide {n} in the PDF', ask='Question for the room',
          answer='Answer', site='../index.html#chapters', ticket='Check yourself', back_link='Back',
          brief='In brief', synth='Section summary', bib='References',
-         intro='Introduction', goals='What you will be able to do', plan='Chapter plan', live='Interactive chart',
+         intro='Introduction', goals='Learning objectives', plan='Chapter plan', live='Interactive chart',
          thm=dict(defn='Definition', thm='Theorem', prop='Proposition', rmk='Remark'))
 
 COLORS = {'MainBlue': '#1A3A6E', 'AccentBlue': '#1A3A6E', 'IDAred': '#CD0000', 'Crimson': '#DC3545', 'Forest': '#2E7D32', 'Amber': '#B5853F',

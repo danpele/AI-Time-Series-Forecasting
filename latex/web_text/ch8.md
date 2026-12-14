@@ -31,7 +31,7 @@ Number of attention scores per layer and head against the look-back window $L$, 
 - **Replicate** a published long-horizon result with its exact specification and compare models with Diebold–Mariano tests on the same test windows.
 
 @plan
-- Attention and the Transformer: a refresher | Queries, keys and values, scaled dot-product and multi-head attention, positions, the encoder layer, normalisation and the cost of attention for different tokens.
+- Review of attention and the Transformer | Queries, keys and values, scaled dot-product and multi-head attention, positions, the encoder layer, normalisation and the cost of attention for different tokens.
 - Informer and Autoformer: attention for long sequences | Sparse queries and distilling in Informer, decomposition and auto-correlation in Autoformer, and the replication of Autoformer on ETTm2.
 - Temporal Fusion Transformer (TFT) | Inputs of three kinds, gating, variable selection, static context, interpretable attention, the quantile loss and the q-Risk measure.
 - Case study: TFT on the electricity data | The published electricity experiment replicated, compared with DeepAR and the models of Chapter 6, and the weights the network assigns.
@@ -41,12 +41,12 @@ Number of attention scores per layer and head against the look-back window $L$, 
 - Case study: the Transformers on the ETT benchmark | All models of the chapter and of Chapter 7 on the same test windows, paired tests and the cost of each model.
 - AI for scientific discovery | When channel interactions help, how an assistant can support the research and what the human checks.
 
-## Acronyms used in this material (1/2) {h=779bd453}
+## Acronyms used in this material (1/2) {h=a50f766e}
 The chapter combines the vocabulary of deep learning with that of electricity markets and forecast evaluation. The first part of the list contains the building blocks of the networks: batch normalisation (BN), the feed-forward network (FFN) inside each Transformer layer, the activation functions ELU (exponential linear unit) and GELU (Gaussian error linear unit), the gated linear unit (GLU) and the gated residual network (GRN) of the TFT, and the fast Fourier transform (FFT) on which the auto-correlation of Autoformer relies.
 
 The data names are the Electricity Transformer Temperature (ETT) data, with its hourly series of transformer 1 (ETTh1) and its 15-minute series of transformer 2 (ETTm2), and the electricity price forecasting (EPF) benchmark; ENTSO-E, the European Network of Transmission System Operators for Electricity, runs the transparency platform for European load, generation and price data. HUFL, the high useful load, is one of the six load channels of the ETT data. For forecast comparison the list contains the Diebold–Mariano (DM) test, its small-sample correction by Harvey, Leybourne and Newbold (HLN) and the heteroskedasticity and autocorrelation consistent (HAC) variance estimator. DNN denotes the deep neural network used as a price model by @LagoEtAl2021.
 
-## Acronyms used in this material (2/2) {h=472cd5d6}
+## Acronyms used in this material (2/2) {h=f2c62846}
 The second part lists the model names and the accuracy measures. LEAR, the lasso estimated autoregressive model, is the statistical benchmark of the price case study; LSTM is the long short-term memory network of Chapter 6, which the TFT uses for local processing; LN is layer normalisation, RevIN reversible instance normalisation and ReLU the rectified linear unit, the activation of the feed-forward sub-layer. TFT, PatchTST (patch time series Transformer), N-HiTS (neural hierarchical interpolation for time series) and TiDE (time-series dense encoder) are the architectures compared on the ETT data.
 
 The accuracy measures are the mean squared error (MSE) and the mean absolute error (MAE), and the normalised deviation (ND), the sum of absolute errors divided by the sum of absolute values, which reappears as a special case of the q-Risk of the TFT. The remaining entries name the oil temperature (OT), the target channel of the ETT data, the further load channels LUFL, LULL and MUFL, the International Conference on Learning Representations (ICLR), where PatchTST and iTransformer were published, the Conference on Neural Information Processing Systems (NeurIPS), where Autoformer appeared, and the University of California, Irvine (UCI) repository, which hosts the electricity consumption data.
@@ -86,10 +86,10 @@ The chart shows the daily mean of the oil temperature of the two transformers. T
 
 The splits put the test period in autumn and winter, after a training period that covers a full year. The level of the target therefore shifts between the parts: the mean oil temperature of ETTh1 is 17.1 degrees Celsius in the training part and 4.8 degrees in the test part, and that of ETTm2 26.9 and 14.4 degrees. Every series is standardised with the mean and standard deviation of its training part, so the test windows lie mostly below the training mean. This shift is one reason why the models of the chapter normalise each input window separately before forecasting.
 
-# Attention and the Transformer: a refresher
+# Review of attention and the Transformer
 This section states the attention mechanism and the layer of the Transformer in the form in which the forecasting models of the chapter use them. It starts from attention as a soft look-up in a table of keys and values, derives scaled dot-product attention and works it out by hand, then adds several heads, positions, the residual encoder layer and the two kinds of normalisation. It closes with the question that separates the forecasting Transformers from one another, what a token is, and with the cost that each choice of token implies.
 
-## What a forecasting Transformer attends to {h=0a00fec7}
+## Attention weights of a forecasting Transformer {h=27f7d712}
 The chart opens a trained PatchTST on ETTh1, with a look-back of $L = 336$ hours and a horizon of $H = 96$ hours. The left panel shows one test window of the oil temperature: the 336 input hours, which the model cuts into 42 overlapping patches of 16 hours, and the forecast of the next 96 hours next to the observed values. The right panel shows the attention matrix of the last encoder layer between the 42 patches, averaged over 512 test windows: row $i$ holds the weights with which query patch $i$ draws on every key patch $j$, and darker cells mean larger weights.
 
 In the example window the forecast continues the level of the last days and a regular daily oscillation, with a smaller amplitude than the observed peaks of the following days. The matrix does not show the pattern that one might expect from a series with a daily cycle, such as dark diagonals at a distance of three patches, which with a stride of 8 hours correspond to 24 hours. Instead the diagonal itself is light, the weights grow with the distance between query and key, and the column of the last key patch is darker than its neighbours. The structure that produces such a matrix, queries, keys and values, is the subject of the rest of this section; the next frame quantifies what the map shows.
@@ -108,7 +108,7 @@ The weights are positive and sum to one, so the output lies in the convex hull o
 
 The mechanism was introduced for machine translation by @BahdanauChoBengio2015. A recurrent encoder compressed a sentence into a single final state, which became a bottleneck for long sentences; their decoder instead computed, for each output word, a weighted mean of all encoder states, with weights from the similarity between the decoder state and each encoder state. In a forecasting model the same operation lets the representation of one time step draw directly on any other step of the window.
 
-## Where attention comes from {h=f68672e9}
+## Origins of attention {h=a9b16799}
 @BahdanauChoBengio2015 used an additive score, $s(\mathbf{q}, \mathbf{k}) = \mathbf{w}^\top \tanh(W_1 \mathbf{q} + W_2 \mathbf{k})$: a small network with one hidden layer of $\tanh$ units that takes the query and the key and returns a scalar. Attention sat on top of a recurrent encoder and decoder; it improved how the decoder used the encoder states, but the states themselves were still computed one step after another. The work was done in Montréal, with Yoshua Bengio among the authors.
 
 @VaswaniEtAl2017 removed the recurrence. In the Transformer the representation of each position is computed from the representations of all positions by attention alone, and the score is a scaled dot product, which for all pairs of positions is a single matrix product. This change made the whole sequence computable in parallel on graphics processors, and it is the form of attention in every model of this chapter.
@@ -143,7 +143,7 @@ Each head works in a subspace of width $d_k = d_v = d/m_H$; the $m_H$ outputs ar
 
 The reason for several heads is that one softmax averages. A single head that needs to draw on the value 24 hours back and on the value 168 hours back must split its weight between them and returns their mixture; two heads can each select one and pass both to the next layer. In a forecasting model the heads can follow different relations, such as the last day, the same hour a week earlier or another channel, although nothing in the training forces a head to specialise. The original model used $d = 512$ and $m_H = 8$ heads of width 64 (Section 3.2.2 of @VaswaniEtAl2017).
 
-## Positions: attention ignores the order {h=fa0f0deb}
+## Positional encoding and the order of the inputs {h=6efbbe55}
 Attention has no notion of order. If the rows of $X$ are permuted by a permutation matrix $P$, the queries, keys and values are permuted in the same way, the score matrix becomes $P\,QK^\top P^\top$, the softmax acts on its rows unchanged, and the output becomes $P \cdot \mathrm{Attention}(Q, K, V)$. The layer is permutation equivariant: it would treat a time series and the same values in shuffled order identically, apart from the order of its outputs. For a time series this is unacceptable, so the position of each token has to be written into the token itself.
 
 @VaswaniEtAl2017 (Section 3.5) add to each token a fixed vector of sines and cosines,
@@ -179,12 +179,12 @@ The figure is Figure 1 of @VaswaniEtAl2017: on the left the encoder, a stack of 
 
 Its decisive property was parallelism. A recurrent network must compute its states in order, while all positions of a Transformer layer are computed together by matrix products. In forecasting the roles translate directly: the encoder reads the window of past values, and the decoder emits the values of the horizon, either one step at a time as in translation, or, in most models of this chapter, all steps in one pass.
 
-## One of the authors {h=d6ec1b17}
+## Aidan Gomez, co-author of the Transformer {h=3d272513}
 Aidan N. Gomez, one of the eight authors of @VaswaniEtAl2017, was an undergraduate intern at Google Brain in 2017 and later co-founded the language-model company Cohere. The paper became the common root of large language models and of the forecasting Transformers alike.
 
 For this chapter the paper matters because its encoder layer is the layer of every model that follows. Informer, Autoformer, PatchTST and iTransformer keep its structure of attention, FFN, residual connections and normalisation; they differ in what a token is and in how the attention is computed. These two choices organise the rest of the chapter.
 
-## What is a token in a time series? {h=3ec60251}
+## Tokens of a time series {h=b65bf3a2}
 A sentence comes already divided into words; a multivariate time series has no natural unit, and every forecasting Transformer has to choose one. With time-step tokens, as in Informer and Autoformer, a token is the vector of all channels at one time step. Attention then relates time points, the number of tokens equals the look-back $L$, and the cost grows with $L^2$. One time step carries little information, and channels of different nature are mixed in one vector from the first layer on.
 
 Patch tokens, introduced for time series by PatchTST [@NieEtAl2023], take a segment of $P$ consecutive steps of one channel, much as the vision Transformer of @DosovitskiyEtAl2021 takes a square patch of pixels as a token. A token then holds a short local pattern, and the number of tokens falls roughly by the stride. Variate tokens, in iTransformer [@LiuEtAl2024], invert the roles: the whole window of one channel is a token, attention relates channels, and the number of tokens no longer depends on $L$. The TFT [@LimEtAl2021] builds mixed tokens: an LSTM processes the window and the horizon, and attention operates on its outputs, so each token already summarises its local neighbourhood. The choice of token sets both the cost and the inductive bias of the model.
@@ -303,7 +303,7 @@ The chart compares, on a log scale, the test MSE of the replicated Autoformer at
 
 The vertical axis is logarithmic, so equal vertical distances correspond to equal ratios of errors. The replicated line of Autoformer lies on its published line from 192 steps on, where the dashed line is hidden behind it, and slightly below it at 96 steps; it rises slowly from 96 to 720 steps. The published line of Informer lies above Autoformer at every horizon and rises steeply from 192 steps on. The distance between the two designs at long horizons is far larger than the distance between the replication and the published Autoformer, which the next frame quantifies.
 
-## Autoformer on ETTm2: the numbers {h=3dc96874}
+## Autoformer on ETTm2: table of scores {h=2340f81c}
 The replicated MSE of Autoformer on ETTm2 is 0.241, 0.282, 0.340 and 0.424 at 96, 192, 336 and 720 steps, against 0.255, 0.281, 0.339 and 0.422 in Table 1 of @WuEtAl2021; the MAE is 0.324, 0.341, 0.374 and 0.420, against 0.339, 0.340, 0.372 and 0.419. The largest absolute gap in MSE over the four horizons is 0.014, at 96 steps, where the replication is the more accurate; at the three longer horizons the two agree to within 0.002. Early stopping ended training after 4 epochs at the first three horizons and after 5 at 720 steps, within the budget of 10.
 
 Table 10 of @WuEtAl2021 reports a standard deviation of about 0.02 in MSE over repeated runs at $H = 96$. The gap of 0.014 is smaller than this spread, so the replicated and published results are consistent with each other as two runs of the same specification. Informer, reported in the same table, has an MSE of 0.365 at 96 steps, 0.533 at 192, 1.363 at 336 and 3.379 at 720: its error grows much faster with the horizon, while that of Autoformer grows by less than a factor of two over the same range.
@@ -476,7 +476,7 @@ The two markets are coupled through interconnectors, but the coupling is partial
 
 The covariates are informative but far from sufficient. The French load forecast has a correlation of 0.49 with the French price, and the French generation forecast 0.41. These correlations come from the daily and seasonal cycles that price and load share, and the remaining variation must come from the price history, the calendar and the non-linear effects that a model can learn.
 
-## Why Belgian prices are hard to forecast {h=758f9a61}
+## Difficulty of forecasting Belgian prices {h=19636011}
 Nuclear plants supply about half of Belgian electricity output, and several Belgian reactors were offline for long periods between 2014 and 2016. With less domestic supply, Belgian prices depended more on imports and at times rose above the French ones, a situation in which the Belgian spikes of the test years occur.
 
 The benchmark makes this harder to model. Its covariates are French only, also for the Belgian market, so a shortage of Belgian supply is not announced by any input; the model sees it only once it has appeared in the past prices. Belgian forecast errors are therefore expected to be larger than French ones for every model, and a comparison of models has to be made within each market.
@@ -511,12 +511,12 @@ Over both test years the interval between the 0.1 and 0.9 quantiles covers 81.1%
 
 In the week of the chart the coverage is only 68%, and the MAE of the TFT median is 15.36 EUR/MWh against 12.47 for LEAR: one week with spikes is far from the average behaviour of the year, and a calibration assessed over two years can coexist with long runs of misses. The P50 q-Risk of the TFT is 0.131 in France and 0.164 in Belgium, more than twice the 0.059 of the electricity data: relative to the size of the target, prices are much harder to forecast than the consumption of customers.
 
-## What the TFT selects on the prices {h=03ee8bef}
+## Variable selection of the TFT on the prices {h=de046e93}
 The table gives the mean selection weights of the two price fits over their test days. Among the past inputs the past price of the market receives 40.1%, followed by the French generation forecast with 18.8%, the hour with 15.1%, the French load forecast with 11.1%, public holidays with 8.3% and the day of the week with 6.6%. Among the known future inputs, where the price itself is not available, the generation forecast receives 30.0%, the hour 26.1%, the load forecast 14.9%, the day of the week 14.6% and holidays 14.3%. The generation forecast thus carries more weight than the load forecast in both parts of the model.
 
 The attention by lag is much flatter than on the electricity data. The mean weight at 24 hours is 1.30% and at 168 hours 1.37%, against a mean of 0.54% over all lags, and the largest weights fall at lags of 168, 167 and 24 hours. The model still finds the weekly and daily lags, but it spreads its attention over many positions instead of concentrating it, which is consistent with prices whose daily profile is less regular than that of consumption.
 
-## Which inputs and lags the TFT uses {h=70aff64b}
+## Inputs and lags used by the TFT {h=28b234e2}
 The left panel shows the mean selection weights on the prices as bars, separately for the past inputs and for the known future inputs, the numbers of the previous frame. The right panel shows the mean attention of the 24 decoder steps as a function of the lag between query and key, for the electricity data and for the prices.
 
 The contrast between the two curves is the main message of the chart. On the electricity data the attention is close to zero at most lags and has sharp peaks at multiples of 24 hours, the largest at 24 hours and another at 168 hours: the model reads the same hour on previous days and on the same day a week before. On the prices the curve is almost flat, with small bumps at the same lags. The same architecture with the same settings thus learns very different patterns of attention on the two data sets, and the patterns follow the regularity of the series.
@@ -529,7 +529,7 @@ The weights also depend on the fit. In the 2015 fit the past generation forecast
 ## Question for the room #3 {h=786313cc}
 A colleague reads the selection weights of the price model and observes that the French generation forecast receives more weight than the French load forecast. The colleague concludes that generation drives Belgian prices more than the load does. The question is whether the conclusion is justified.
 
-## Answer #3 {h=96265338}
+## Answer #3 {h=5b14b958}
 It is not. The weights describe what one network uses to fit the data, and the two forecasts are correlated, so weight can move between them without any change in the forecasts. A statement about what drives prices is a causal claim, and it requires a design that identifies the effect, not the internal weights of a predictive model; Chapter 14 treats such designs.
 
 What can be said concerns forecasting. Removing an input, refitting the model and comparing the forecasts on the same test days with a Diebold–Mariano test measures the value of that input for the forecast, given the other inputs.
@@ -593,7 +593,7 @@ The chart shows the test MSE of the replicated PatchTST/42 at the four horizons 
 
 On ETTm2 the two lines are almost indistinguishable at all horizons. On ETTh1 they coincide at 96 and 192 steps and separate at 336 steps, where the replicated error lies above the published one, before coming closer again at 720 steps. The next frame gives the numbers.
 
-## PatchTST: the numbers {h=c77df60e}
+## PatchTST: table of scores {h=5b160369}
 On ETTh1 the replicated MSE is 0.378, 0.413, 0.443 and 0.455 at the four horizons, against 0.375, 0.414, 0.431 and 0.449 in Table 3; on ETTm2 it is 0.169, 0.225, 0.276 and 0.365, against 0.165, 0.220, 0.278 and 0.367. The MAE follows the same pattern, for instance 0.400 against 0.399 on ETTh1 at 96 steps. Averaged over the four horizons, the replicated MSE exceeds the published one by 1.2% on ETTh1 and by 0.9% on ETTm2; the largest single gap is on ETTh1 at 336 steps.
 
 The size of the models differs by an order of magnitude between the data sets. At $H = 96$ the ETTh1 model has 81,728 weights and the ETTm2 model 921,184, a consequence of the widths $D = 16$ and $D = 128$ of the published settings, since both the encoder and the flatten head, with $H \times DN$ weights, scale with $D$. Training took 5.6 minutes on ETTh1 and 17.3 minutes on ETTm2 at this horizon.
@@ -623,7 +623,7 @@ PatchTST has a lower error with a longer window: its MSE is 0.394 at $L = 96$, 0
 
 The result is in line with the claim of @NieEtAl2023 and @ZengEtAl2023 that Transformers with point tokens do not gain from a longer window, and with the motivation of patching, which was designed so that a longer window can be used. iTransformer embeds the whole window of each channel by one linear map, so a longer window enlarges the embedding without giving attention more tokens to relate, and the evidence here shows no gain from it. The study uses one data set and one seed per point, so differences of about 0.01 are within noise, and only the overall pattern of the two curves should be read.
 
-## Patching and channel independence: an ablation {h=c7cfb7a3}
+## Ablation of patching and channel independence {h=756b396d}
 The ablation separates the two ideas of PatchTST on ETTh1 at $H = 96$, with $L = 336$ and the ETTh1 settings of the replication. The four variants cross patches against time-step tokens, and channel independence against mixed channels, in which one token holds the patch or the time step of all 7 channels. The published values come from Table 10 of @NieEtAl2023, the full version in the appendix of the ablation of Table 7.
 
 The replicated MSE is 0.378 for PatchTST, 0.370 for time-step tokens with channel independence, 0.421 for patches with mixed channels and 0.458 for time steps with mixed channels, against 0.375, 0.365, 0.416 and 0.455 published. Each variant is within 0.006 of its published value, and the order of the four is the same. The training times are 5.6, 91.8, 1.7 and 12.8 minutes respectively.
@@ -673,7 +673,7 @@ The chart shows the test MSE of the replicated iTransformer at the four horizons
 
 The errors of iTransformer, with its look-back of 96 steps, are higher than those of PatchTST with 336 steps at every horizon and on both data sets; whether that difference comes from the model or from the window is the question of the benchmark section.
 
-## iTransformer: the numbers {h=f686f960}
+## iTransformer: table of scores {h=9ebf2cbe}
 On ETTh1 the replicated MSE is 0.391, 0.448, 0.492 and 0.517 at the four horizons, against 0.386, 0.441, 0.487 and 0.503 published; on ETTm2 it is 0.185, 0.251, 0.314 and 0.412, against 0.180, 0.250, 0.311 and 0.412. Averaged over the horizons the replicated MSE exceeds the published one by 1.7% on ETTh1 and by 1.0% on ETTm2, a replication as close as that of PatchTST.
 
 The cost profile is the reverse of PatchTST's. On ETTh1 at $H = 96$ the model has 841,568 weights, ten times the 81,728 of PatchTST on the same data, yet it trains in 0.5 minutes. Its attention relates only 11 tokens, so each layer consists of a few small matrix products, while PatchTST computes attention over 42 patches for each of the 7 channels separately.
@@ -704,12 +704,12 @@ The chart collects the test MSE of the models of this chapter and of Chapter 7 b
 
 On both data sets the PatchTST line is the lowest at every horizon. On ETTh1 the gap to iTransformer widens with the horizon. On ETTm2 iTransformer, N-BEATS and N-HiTS lie close to one another up to 336 steps and separate at 720 steps, where N-HiTS has the highest error.
 
-## The ETT benchmark in one table {h=3eca146c}
+## Table of the ETT benchmark {h=a23142f4}
 The table gives the numbers behind the chart. On ETTh1 PatchTST has an MSE of 0.378, 0.413, 0.443 and 0.455 at the four horizons and iTransformer 0.391, 0.448, 0.492 and 0.517. On ETTm2 PatchTST has 0.169, 0.225, 0.276 and 0.365, iTransformer 0.185, 0.251, 0.314 and 0.412, Autoformer 0.241, 0.282, 0.340 and 0.424, and N-HiTS of Chapter 7 0.181, 0.265, 0.308 and 0.468. Autoformer and N-HiTS were run on ETTm2 only.
 
 The table answers how the models rank on these splits, but not whether the ranking is reliable: each cell is one training run, and two cells can differ by less than the variation between runs. The next frame tests the most important comparison.
 
-## Is PatchTST better than iTransformer? {h=377a3810}
+## Comparison of PatchTST and iTransformer {h=7ac794e2}
 The two models are compared with the Diebold–Mariano test on the same test windows. The loss of a window is its squared error averaged over the $H$ steps and the 7 channels, and the test is applied to the series of loss differentials, PatchTST minus iTransformer, across consecutive test windows. Consecutive windows share $H - 1$ of their $H$ target steps, so the differentials are strongly autocorrelated, and the variance of their mean is estimated by a HAC estimator with $H - 1$ lags, with the HLN correction for small samples. A negative statistic means that PatchTST has the smaller loss.
 
 All eight statistics are negative. On ETTh1 at 96 steps $t = -0.97$ with $p = 0.331$: the difference of 0.378 against 0.391 is not separated from noise by the test. In the other seven cells the $p$-values range from 0.001 to 0.024, so PatchTST has a significantly smaller loss at the 5% level; for instance on ETTm2 at 720 steps $t = -2.94$ with $p = 0.003$. The test compares the two models as published, with $L = 336$ for PatchTST and $L = 96$ for iTransformer, so it tests the combination of model and window, not the architecture alone.
@@ -724,7 +724,7 @@ The table lists the number of weights and the training time of each model at the
 
 The growth of PatchTST with the horizon comes from its flatten head, which has $H \times DN$ weights. On ETTm2, with $D = 128$ and $N = 42$, the head has $720 \cdot 128 \cdot 42 = 3{,}870{,}720$ weights at $H = 720$, most of the 4,276,432 of the model. In iTransformer the projection to the horizon has only $D \times H$ weights, so the model grows little with $H$. Autoformer does not grow at all: its decoder emits one value per channel at each of the $H$ placeholder positions through the same projection, so the horizon changes the length of the sequence, and with it the training time, but not the number of weights. The training time depends more on the number of tokens than on the number of weights: iTransformer, with 11 tokens, trains fastest even where it has more weights than PatchTST.
 
-## Reading the Transformer tables {h=22022b3d}
+## Interpretation of the Transformer tables {h=22022b3d}
 In 2023 @ZengEtAl2023 asked whether Transformers are effective for time series forecasting, and answered with a single linear layer from the look-back window to the horizon. On the long-horizon benchmarks this linear model matched or beat the Transformers of 2021, Informer and Autoformer among them. The result indicated that the reported gains of these models had been measured against weak baselines. Chapter 9 replicates this comparison.
 
 The Transformers published after 2022 incorporated the lesson: patches and channel independence, normalisation of each window by RevIN, and look-back windows long enough to be used, with models whose accuracy does not deteriorate as the window grows. What stays open is the strength of the evidence for the ranking among recent models. Most papers report one run with one seed, on one split of a few data sets, and the differences between the leading models are often of the size of the spread across seeds. A table cell is a single draw; a ranking requires several seeds, the same windows for every model and a test of each difference.
@@ -740,22 +740,22 @@ The benchmark brings the chapter's evidence together. The token designs of 2023 
 # AI for scientific discovery
 The chapter closes with an open question that its models leave unresolved, the value of interactions between channels, and with the place of AI assistants in research on it. The section states the question and the candidate explanations, describes how an assistant can help at each stage of the research, lists what the human has to check, and ends with a project idea and the key takeaways.
 
-## The open question of the chapter {h=9e5cc276}
+## Open research question {h=7c293ee6}
 When do interactions between channels help a forecast? The models of the chapter take opposite positions. PatchTST ignores the other channels entirely, iTransformer models nothing else in its attention, and the TFT uses covariates of another market that are known for the whole horizon. Each design is supported by published results on its own data sets, so the question cannot be answered by the architecture alone.
 
 Three candidate explanations can be tested. The first is the strength of the lagged cross-correlations: interactions can help only if other channels predict the target beyond its own past. The second is the length of the training set relative to the number of channels, which decides whether the interactions can be estimated without over-fitting. The third is whether future values of the other channels are known at the origin, as for a published load forecast, in which case they carry information that no past window contains. An answer requires the same protocol, window and training budget for each design, several seeds and data sets, and a test of each difference.
 
-## What AI can contribute: the discovery loop {h=156fd738}
+## AI assistants in the research process {h=05a2c591}
 An assistant can help at each stage of such a study. In the literature stage a prompt such as "List replications of PatchTST on ETT with their look-back" produces a candidate list, in which every digital object identifier (DOI) and arXiv number is checked on Crossref or arXiv, since invented references are a known failure of language models. In the hypothesis and code stage, "Add a channel-mixing layer after the patch encoder" produces a variant that tests the first candidate explanation, and "Write a check that the scaler uses training rows only" produces a guard against leakage of test information through the standardisation.
 
 In the robustness stage a prompt such as "Which settings of this benchmark favour long windows?" turns the assistant into a critic of the design, listing the choices that a sceptical reader would question. In the report the numbers come from the code and its output, never from the text of the assistant, which can state a plausible number that no experiment produced.
 
-## What the human checks {h=8ab750ee}
+## Checks by the researcher {h=1cfc73e0}
 Four things remain the responsibility of the researcher. The first is the published specification: layers, widths, windows and dropout are read from the paper and from the official script, and a difference between the two is reported, as for the dropout of PatchTST on ETTh1, 0.2 in the appendix and 0.3 in the script. The second is the data protocol: the splits, and standardisation statistics computed from the training part only.
 
 The third is the benchmark: a naive forecast and a tuned model scored on the same windows, without which no gain can be judged. The fourth is the interpretation of weights. Attention maps and selection weights show what a fitted model uses; they are not explanations of the data by themselves, and a claim about which input matters requires refitting without it and testing the difference.
 
-## Mini-case: different windows in one table {h=515417e2}
+## Exercise: different look-back windows in one table {h=7a543408}
 A constructed example shows a frequent error in comparisons produced with the help of an assistant. The assistant reports PatchTST and iTransformer on ETTh1 at $H = 96$ in one table, with an MSE of 0.378 for PatchTST and 0.391 for iTransformer, and concludes that PatchTST is the better architecture. The check of the settings shows that PatchTST used a look-back of 336 hours and iTransformer one of 96 hours, each as published.
 
 With $L = 96$ for both models, PatchTST has an MSE of 0.394 and iTransformer 0.391, and the order is reversed, by a margin too small to rank them. The ranking in the first table mixed the model with its window. A fair table states the look-back of every row, compares models at a common window or at the best window of each, and tests the differences.

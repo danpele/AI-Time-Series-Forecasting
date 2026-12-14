@@ -56,7 +56,7 @@ window.AITS_DATA.quizzes['practice'] = {
         {
             "correct": 3,
             "en": {
-                "title": "Why shrink the covariance",
+                "title": "Shrinkage of the covariance",
                 "text": "The tourism hierarchy has 555 series and windows of 96 months. Why does MinT use a shrinkage estimator of W?",
                 "options": [
                     "To make the forecasts non-negative",
@@ -251,7 +251,7 @@ window.AITS_DATA.quizzes['practice'] = {
         {
             "correct": 3,
             "en": {
-                "title": "What a battery schedule needs",
+                "title": "Inputs of a battery schedule",
                 "text": "A battery charges in the cheapest hours and discharges in the dearest. What property of the day-ahead forecast matters most?",
                 "options": [
                     "The mean level of the day",

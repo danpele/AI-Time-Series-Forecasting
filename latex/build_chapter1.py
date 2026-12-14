@@ -502,7 +502,7 @@ F('Reading and tools', L(
      ['Python Quantlets: \\href{' + QLURL + '}{Quantlets/Ch\\_01}',
       'lecture notebook: \\href{\\colaburl{notebooks/EN/chapter1_lecture_notebook.ipynb}}{open in Google Colab}'])))
 
-D.frame('Forecasting and its verification in history (1/2)', cols(
+D.frame('History of forecasting and forecast verification (1/2)', cols(
     L(('1859: the Royal Charter storm',
        ['a gale off Anglesey sinks the \\textit{Royal Charter}',
         'many other ships are lost in the same storm',
@@ -520,7 +520,7 @@ D.frame('Forecasting and its verification in history (1/2)', cols(
         'example of such an alternative: persistence'])),
     ph('fitzroy', 'Robert FitzRoy (1805--1865)', h='0.5\\textheight'), '0.62', '0.34'), 'footnotesize')
 
-D.frame('Forecasting and its verification in history (2/2)', cols(
+D.frame('History of forecasting and forecast verification (2/2)', cols(
     L(('1922: numerical weather prediction',
        ['\\refRich{} computes one six-hour step by hand',
         'the predicted pressure change is far larger than any observed one']),
@@ -989,7 +989,7 @@ recap('baselines', [
 # =============================================================================
 # 3. ERROR MEASURES AND THEIR PATHOLOGIES
 # =============================================================================
-D.section('Error measures and their pathologies')
+D.section('Definitions and pathologies of error measures')
 
 F('Role of error measures in forecast evaluation', L(
     ('Question: how are errors measured?',
@@ -1174,7 +1174,7 @@ interp('the rankings', [
     ('Choose the summary in advance',
      ['seven summaries and four forecasters leave room for choice after the fact'])], size='footnotesize')
 
-F('Relative measures and their aggregation', L(
+F('Aggregation of relative measures', L(
     ('Relative MAE of A against B',
      [Eq('\\mathrm{rel}_i = \\frac{\\mathrm{MAE}_{A,i}}{\\mathrm{MAE}_{B,i}}, \\qquad \\mathrm{GM} = \\exp\\Big(\\frac{1}{N}\\sum_{i=1}^{N}\\ln \\mathrm{rel}_i\\Big)'),
       'A: method, B: benchmark, $i$: series, $N$: number of series',
@@ -1632,7 +1632,7 @@ F('Definition of leakage', L(
      ['294 papers in 17 fields affected',
       'a taxonomy of eight types'])), 'small')
 
-F('Taxonomy of leakage and its time-series forms', table(
+F('Taxonomy of leakage in time series', table(
     TB + 'p{4.6cm}' + TB + 'p{6.9cm}', '\\textbf{Type} \\refKN & \\textbf{Time-series form}',
     ['No clean train--test split & test period used in development',
      'Pre-processing on train and test & full-sample scaling, detrending, decomposition, imputation',
@@ -1884,7 +1884,7 @@ recap('the backtest protocol', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('Open question: ML gains without leakage', L(
+F('Open research question: ML gains without leakage', L(
     ('How large are published ML gains?',
      ['measured under leakage-free evaluation',
       'leakage audits found flawed results in hundreds of papers \\refKN',
@@ -1895,7 +1895,7 @@ F('Open question: ML gains without leakage', L(
       'an AI assistant can speed up the coding',
       'the researcher checks every step'])))
 
-F('AI assistants in the research workflow', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List papers that forecast hourly electricity load with ML and report MAPE below 2\\%; give DOIs.\'\'',
       'every DOI is checked on Crossref (title, authors, year)']),
@@ -1908,7 +1908,7 @@ F('AI assistants in the research workflow', L(
      ['the assistant can write a first draft',
       'each claim, number and reference is then checked'])), 'footnotesize')
 
-F('Checks done by the researcher', L(
+F('Checks by the researcher', L(
     ('Time stamps of every input',
      ['\\texttt{center=True}, \\texttt{fit\\_transform} on the full frame',
       '\\texttt{shuffle=True}, backward-fill imputation']),

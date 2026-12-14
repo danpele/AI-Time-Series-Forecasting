@@ -381,7 +381,7 @@ F('A dense network for the whole horizon', L(
     ('Fully connected layer',
      [Eq('\\mathrm{FC}(\\mathbf{x}) = \\mathrm{ReLU}\\left(W \\mathbf{x} + \\mathbf{b}\\right), \\qquad \\mathrm{ReLU}(u) = \\max(u, 0)')])), 'small')
 
-F('Why dense networks again', L(
+F('Motivation for fully connected forecasters', L(
     ('Evidence before 2019',
      ['statistical methods ahead of most machine learning methods on M3 \\refMSAc',
       'M4: the winner combined exponential smoothing with an LSTM \\refSmyl']),
@@ -648,7 +648,7 @@ interp('the decomposition', [
     ('Interpretation needs care',
      ['the split depends on the order of the stacks and on the bases'])])
 
-F('What the decomposition identifies', L(
+F('Identification of trend and seasonality in N-BEATS-I', L(
     ('The bases restrict the shapes, not the split',
      ['a constant belongs to both bases: the level can sit in either stack',
       'a slow harmonic can mimic a trend over a short horizon']),
@@ -921,7 +921,7 @@ recap('N-HiTS', [
 # =============================================================================
 D.section('Case study: N-HiTS against N-BEATS on ETTm2')
 
-chart('The ETTm2 data and its splits', 'aits_ch7_ett_data', 'AITS_ch7_ett', [
+chart('Splits of the ETTm2 data', 'aits_ch7_ett_data', 'AITS_ch7_ett', [
     ('Oil temperature of transformer 2',
      ['daily means of the quarter-hours', 'the first 20 months of the file: @{e.first} to @{e.last}',
       '@{e.n} observations, 7 channels'])],
@@ -1317,9 +1317,9 @@ if HL:
 # =============================================================================
 # 10. READING LONG-HORIZON BENCHMARKS
 # =============================================================================
-D.section('Reading long-horizon benchmark tables')
+D.section('Interpretation of long-horizon benchmark tables')
 
-F('What a benchmark table compares', L(
+F('Content of a benchmark table', L(
     ('One number per model, data set and horizon',
      ['usually a single training run, one test split, no interval']),
     ('Hidden choices',
@@ -1329,7 +1329,7 @@ F('What a benchmark table compares', L(
      ['N-HiTS on ETTm2 at 96: test MSE of the 20 draws from @{et.nhits.96.tmin} to @{et.nhits.96.tmax}',
       'the gap to N-BEATS at 96 is smaller than this spread'])), 'small')
 
-F('A published ranking that does not reproduce', L(
+F('Reproduction of a published ranking', L(
     ('Table 1 of \\refChallu, ETTm2',
      ['N-HiTS ahead of N-BEATS at all four horizons',
       'MSE at 720: @{pub.nhits_nhits.720.mse} against @{pub.nhits_nbeats.720.mse}']),
@@ -1363,7 +1363,7 @@ qa([('A table shows model A ahead on 20 of 28 cells',
     ('A stronger design',
      ['seeds, tests per data set, a sign test over data sets, not over cells'])])
 
-recap('reading benchmarks', [
+recap('interpretation of benchmark tables', [
     ('A table cell is one draw of a noisy experiment', []),
     ('Fix protocol and budget before testing', []),
     ('Report seeds, intervals and tests', []),
@@ -1374,7 +1374,7 @@ recap('reading benchmarks', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('When does the basis of a network matter?',
      ['M4 Hourly: generic OWA @{m4.G.OWA}, interpretable @{m4.I.OWA}',
       'ETTm2: interpolated outputs ahead only at $H = 96$, behind at 192 to 720']),
@@ -1386,7 +1386,7 @@ F('The open question of the chapter', L(
      ['the same protocol and budget for each architecture',
       'several seeds and data sets, a test of each difference'])))
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``List replications of N-HiTS on ETT with their splits and look-back.\'\'',
       'every DOI and arXiv number is checked on Crossref or arXiv']),
@@ -1398,7 +1398,7 @@ F('What AI can contribute: the discovery loop', L(
     ('Report',
      ['numbers come from the code'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The published specification',
      ['layers, widths, kernels, factors, losses: read from the paper tables']),
     ('The data protocol',
@@ -1408,7 +1408,7 @@ F('What the human checks', L(
     ('The randomness and the search',
      ['seeds and draws reported with the chosen configuration'])))
 
-F('Mini-case: selecting on the test set', L(
+F('Exercise: model selection on the test set', L(
     ('Constructed example',
      ['an assistant runs the 20 N-HiTS draws at $H = 192$',
       'it reports the lowest test MSE: @{et.nhits.192.tmin}']),

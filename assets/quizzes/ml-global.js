@@ -26,7 +26,7 @@ window.AITS_DATA.quizzes['ml-global'] = {
         {
             "correct": 0,
             "en": {
-                "title": "Why the recursive model wins here",
+                "title": "Advantage of the recursive model on the load",
                 "text": "Recursive forecasts feed their own errors back into later inputs, yet on the load the recursive LightGBM has the lowest MAE. Which explanation does the chapter give?",
                 "options": [
                     "Most of its inputs are observed (the week-earlier lag y(T-168) always is), it is trained on every hour of the window, and the calendar features of each target hour enter every step",
@@ -116,7 +116,7 @@ window.AITS_DATA.quizzes['ml-global'] = {
         {
             "correct": 3,
             "en": {
-                "title": "A regression tree is piecewise constant",
+                "title": "Piecewise-constant regression trees",
                 "text": "A regression tree with squared loss predicts f(x) = sum_j w_j 1{x in R_j}. What is w_j, and what follows for forecasting?",
                 "options": [
                     "w_j is a slope estimated in leaf j, so the tree extrapolates linearly",
@@ -191,7 +191,7 @@ window.AITS_DATA.quizzes['ml-global'] = {
         {
             "correct": 0,
             "en": {
-                "title": "What LightGBM adds",
+                "title": "Additions of LightGBM to gradient boosting",
                 "text": "LightGBM uses the XGBoost objective. Which devices make its training faster?",
                 "options": [
                     "Histogram splits with at most 255 bins per feature, leaf-wise growth, gradient-based one-side sampling (GOSS) and exclusive feature bundling (EFB)",

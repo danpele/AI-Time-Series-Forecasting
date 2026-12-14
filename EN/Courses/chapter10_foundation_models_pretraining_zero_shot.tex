@@ -97,7 +97,7 @@ MSCA Digital Finance}
     \item \textbf{GIFT}: General Time Series Forecasting Model Evaluation (the GIFT-Eval benchmark)
     \item \textbf{GPT}: Generative Pre-trained Transformer (decoder-only language model)
     \item \textbf{HAC}: Heteroskedasticity and Autocorrelation Consistent (standard errors)
-    \item \textbf{HLN}: Harvey, Leybourne and Newbold (1997) small-sample correction of the Diebold-Mariano test
+    \item \textbf{HLN}: Harvey, Leybourne and Newbold (small-sample correction of the DM test)
 \end{itemize}
 \end{column}
 \end{columns}
@@ -333,7 +333,7 @@ Chronos Benchmark II: 20 data sets, 12\,280 series & \refAnsari, Hugging Face & 
 \section{Language models and time series}
 %=============================================================================
 
-\begin{frame}{Discrete symbols and their probabilities}
+\begin{frame}{Probabilities of discrete symbols}
 \itemsize{\small}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
@@ -435,7 +435,7 @@ p_\theta(z_1, \dots, z_T) = \prod_{t=1}^{T} p_\theta\left(z_t \mid z_1, \dots, z
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What changes for time series}
+\begin{frame}{Differences between text and time series}
 \itemsize{\small}
 \begin{itemize}
     \item No vocabulary
@@ -728,7 +728,7 @@ TimeGPT & public series, not itemised & over 100 billion data points \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Four KernelSynth series}
+\begin{frame}{Examples of KernelSynth series}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.56\textheight,keepaspectratio]{aits_ch10_kernelsynth.pdf}
@@ -766,7 +766,7 @@ TimeGPT & public series, not itemised & over 100 billion data points \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Pretraining data and test data can overlap}
+\begin{frame}{Overlap of pretraining and test data}
 \itemsize{\small}
 \begin{itemize}
     \item The zero-shot claim needs disjoint data
@@ -1557,7 +1557,7 @@ p\left(y_t \mid \hat{\boldsymbol\phi}\right) = \sum_{c=1}^{4} w_c\, p_c\left(y_t
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The models side by side}
+\begin{frame}{Comparison of the models}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1696,7 +1696,7 @@ r_{k, s} = \frac{S_{k, s}}{S_{\mathrm{snaive}, s}}, \qquad \overline{r}_k = \lef
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The same forecast in the browser and in Python}
+\begin{frame}{Forecasts in the browser and in Python}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.52\textheight,keepaspectratio]{aits_ch10_playground.pdf}
@@ -1774,7 +1774,7 @@ r_{k, s} = \frac{S_{k, s}}{S_{\mathrm{snaive}, s}}, \qquad \overline{r}_k = \lef
 \section{Case study: zero-shot models against the benchmarks of Chapter 2}
 %=============================================================================
 
-\begin{frame}{The seven series and their evaluation periods}
+\begin{frame}{Evaluation periods of the seven series}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.76\textheight,keepaspectratio]{aits_ch10_series.pdf}
@@ -1954,7 +1954,7 @@ INDPRO & AutoETS & +1.64 (0.106) & \ensuremath{-}0.98 (0.331) & +0.59 (0.555) \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Gains on the series the models did not see}
+\begin{frame}{Gains on series outside the pretraining corpora}
 \itemsize{\small}
 \begin{center}
 \scriptsize
@@ -1984,7 +1984,7 @@ model / combination, all seven series & 0.86 & 0.80 & 0.81 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Three zero-shot forecasts of the Romanian load}
+\begin{frame}{Zero-shot forecasts of the Romanian load}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.52\textheight,keepaspectratio]{aits_ch10_fan.pdf}
@@ -2248,7 +2248,7 @@ Repeat & 1.294 & 1.325 & 1.330 & 1.335 & 0.266 & 0.340 & 0.412 & 0.522 \\
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item How much of a zero-shot gain is memory?
@@ -2270,7 +2270,7 @@ Repeat & 1.294 & 1.325 & 1.330 & 1.335 & 0.266 & 0.340 & 0.412 & 0.522 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2294,7 +2294,7 @@ Repeat & 1.294 & 1.325 & 1.330 & 1.335 & 0.266 & 0.340 & 0.412 & 0.522 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The weights
@@ -2316,7 +2316,7 @@ Repeat & 1.294 & 1.325 & 1.330 & 1.335 & 0.266 & 0.340 & 0.412 & 0.522 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: a claim of a zero-shot win}
+\begin{frame}{Exercise: a claim of zero-shot superiority}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example

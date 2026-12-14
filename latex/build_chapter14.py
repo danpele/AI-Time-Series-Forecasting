@@ -385,7 +385,7 @@ interp('the opening chart', [
 # =============================================================================
 D.section('Hierarchical and grouped time series')
 
-F('Why coherence matters', L(
+F('Coherence of forecasts', L(
     ('Forecasts are used at several levels',
      ['a national total for policy, regions for local planning',
       'a store total for staffing, products for orders']),
@@ -421,7 +421,7 @@ TREE = r'''
 \end{tikzpicture}
 \end{center}
 '''
-F('A hierarchy and its summing matrix', TREE + L(
+F('Summing matrix of a hierarchy', TREE + L(
     ('$m$ bottom-level series, $n$ series in total',
      [Eq(r'\boldsymbol y_t = \boldsymbol S\, \boldsymbol b_t, \qquad \boldsymbol S = \begin{pmatrix} \boldsymbol C \\ \boldsymbol I_m \end{pmatrix}'),
       '$\\boldsymbol b_t \\in \\mathbb{R}^m$: bottom level, $\\boldsymbol y_t \\in \\mathbb{R}^n$: all series',
@@ -592,7 +592,7 @@ interp('the accuracy by horizon', [
       'Australia at $h = 1$: @{h.p.mint.0.0}\\%',
       'the other six levels gain at every horizon'])])
 
-F('What the published study reports', L(
+F('Published results', L(
     ('Findings of \\refWick on these data',
      ['MinT(Shrink) improves on the base forecasts at all levels',
       'bottom-up loses most at the aggregate levels',
@@ -650,7 +650,7 @@ recap('reconciliation of tourism forecasts', [
 # =============================================================================
 D.section('Intermittent demand')
 
-F('Demand that occurs on few days', L(
+F('Intermittent demand at the bottom of retail hierarchies', L(
     ('Bottom levels of retail hierarchies',
      ['one product in one store: many days without a sale']),
     ('M5, store CA\\_1, department FOODS\\_3',
@@ -755,7 +755,7 @@ F('Scaled errors for intermittent series', L(
       '$T$: days since the first sale, $H = 28$']),
     ('The scales never vanish', ['every product sold at least twice before the origin'])), 'footnotesize')
 
-F('Which point forecast for which score', L(
+F('Point forecasts and error measures', L(
     ('Optimal point forecasts (\\refGneitingQ)',
      ['absolute error: the median of the predictive distribution',
       'squared error: the mean']),
@@ -835,7 +835,7 @@ F('Log score of the count distributions', table(
       'lower is better, a proper scoring rule']),
     ('Over-dispersion matters most', ['Poisson is worst in every class'])), 'footnotesize')
 
-F('Why TSFMs cope with intermittent series', L(
+F('TSFMs on intermittent series', L(
     ('Scaling of the context',
      ['mean scaling of Chronos (Chapter 10) divides by the mean absolute value',
       'zeros stay exactly zero after scaling']),
@@ -930,7 +930,7 @@ F('The daily schedule as a linear programme', L(
     ('Realised profit of the schedule',
      ['$\\sum_h p_h (d_h - c_h)$ at the realised prices $p_h$'])), 'footnotesize')
 
-chart('One day of battery operation', 'aits_ch14_bat_day', 'AITS_ch14_battery', [
+chart('Battery operation on an example day', 'aits_ch14_bat_day', 'AITS_ch14_battery', [
     ('Romanian day-ahead price, @{b.exday}',
      ['the day with the largest price spread in the last month'])],
     h='0.56\\textheight')
@@ -1016,7 +1016,7 @@ recap('forecast value for decisions', [
 # =============================================================================
 D.section('Monitoring and drift')
 
-F('A deployed forecaster on changing data', L(
+F('Concept drift and a deployed price forecaster', L(
     ('Concept drift (\\refGama)',
      ['the joint distribution of inputs and target changes over time',
       'sudden, gradual, incremental or recurring']),
@@ -1102,7 +1102,7 @@ recap('monitoring and drift', [
 # =============================================================================
 D.section('Compute, energy and carbon cost')
 
-F('Why the cost of a forecast matters', L(
+F('Computational cost of forecasts', L(
     ('A forecaster runs many times',
      ['every series, every day, for years: @{c.fcyear} million forecasts per year for M5']),
     ('Cost has three parts',
@@ -1118,7 +1118,7 @@ chart('Energy of a year of forecasts', 'aits_ch14_cost_energy', 'AITS_ch14_cost'
      ['measured seconds per forecast (Chapter 13 and this chapter), power assumed @{c.w} W'])],
     h='0.62\\textheight')
 
-F('From run time to carbon', L(
+F('Carbon emissions from run time', L(
     ('Energy and emissions (\\refLacoste)',
      [Eq(r'E = t \times P, \qquad \mathrm{CO_2e} = E \times I'),
       '$t$: measured run time, $P$: average power, $I$: carbon intensity of the grid']),
@@ -1137,7 +1137,7 @@ interp('the energy chart', [
     ('TSB on M5: @{c.tsb.ms} ms per product',
      ['competitive with the foundation models in Section 4'])])
 
-F('Training cost in perspective', L(
+F('Training cost of small and large models', L(
     ('DeepAR of Chapter 6 on the M5 department',
      ['@{m.s.da} minutes of training: @{c.datr} Wh, @{c.dag} g CO$_2$e at the Romanian intensity']),
     ('Large models (\\refStrubell, \\refPatterson)',
@@ -1147,7 +1147,7 @@ F('Training cost in perspective', L(
       '@{c.bl2} t including equipment manufacturing and idle consumption']),
     ('Pretrained TSFMs move the cost to their makers', [])), 'small')
 
-pframe('Where forecasts are computed', [
+pframe('Data centres and the measurement of energy', [
     ('A data centre',
      ['servers, cooling and power supply', 'the cloud bill includes the energy']),
     ('Measuring a run',
@@ -1236,7 +1236,7 @@ recap('responsible use', [
 # =============================================================================
 D.section('AI for scientific discovery')
 
-F('The open question of the chapter', L(
+F('Open research question', L(
     ('Which loss should train a forecaster?',
      ['the forecaster is used for decisions',
       'accuracy and value agree on average, not for every model']),
@@ -1247,7 +1247,7 @@ F('The open question of the chapter', L(
      ['real costs of the decisions, not assumed ones',
       'tests of value differences on many origins'])), 'small')
 
-F('What AI can contribute: the discovery loop', L(
+F('AI assistants in the research process', L(
     ('Literature',
      ['prompt: ``Find papers that evaluate price forecasts by battery profit.\'\'',
       'every reference checked on its DOI']),
@@ -1257,7 +1257,7 @@ F('What AI can contribute: the discovery loop', L(
      ['prompt: ``Which assumption of this schedule favours one forecaster?\'\'']),
     ('Report', ['numbers come from the code, not from the assistant'])), 'footnotesize')
 
-F('What the human checks', L(
+F('Checks by the researcher', L(
     ('The constraints of the decision',
      ['power, energy, efficiency, cycles per day']),
     ('The information set',
@@ -1266,7 +1266,7 @@ F('What the human checks', L(
      ['$\\boldsymbol S \\boldsymbol G \\boldsymbol S = \\boldsymbol S$ holds, the forecasts add up']),
     ('The scores', ['the loss matches the decision'])), 'small')
 
-F('Mini-case: a schedule that sees the future', L(
+F('Exercise: look-ahead bias in a battery schedule', L(
     ('Constructed example',
      ['an assistant writes the battery code',
       'it uses the realised prices of day $D$ to rank the hours',

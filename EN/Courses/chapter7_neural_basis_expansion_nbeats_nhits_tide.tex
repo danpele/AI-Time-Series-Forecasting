@@ -329,7 +329,7 @@ Electricity load, Romania (hourly), from 1 January 2023 & Energy-Charts (Fraunho
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Why dense networks again}
+\begin{frame}{Motivation for fully connected forecasters}
 \itemsize{\small}
 \begin{itemize}
     \item Evidence before 2019
@@ -902,7 +902,7 @@ Electricity load, Romania (hourly), from 1 January 2023 & Energy-Charts (Fraunho
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the decomposition identifies}
+\begin{frame}{Identification of trend and seasonality in N-BEATS-I}
 \itemsize{\small}
 \begin{itemize}
     \item The bases restrict the shapes, not the split
@@ -1504,7 +1504,7 @@ LightGBM (\aitschlink{https://danpele.github.io/AI-Time-Series-Forecasting/EN/Co
 \section{Case study: N-HiTS against N-BEATS on ETTm2}
 %=============================================================================
 
-\begin{frame}{The ETTm2 data and its splits}
+\begin{frame}{Splits of the ETTm2 data}
 \itemsize{\footnotesize}
 \begin{center}
 \includegraphics[width=0.97\textwidth,height=0.48\textheight,keepaspectratio]{aits_ch7_ett_data.pdf}
@@ -2385,10 +2385,10 @@ TiDE & +56.2 & +7.00 & $<$0.001 & 0.000 & +52.7 \\
 
 
 %=============================================================================
-\section{Reading long-horizon benchmark tables}
+\section{Interpretation of long-horizon benchmark tables}
 %=============================================================================
 
-\begin{frame}{What a benchmark table compares}
+\begin{frame}{Content of a benchmark table}
 \itemsize{\small}
 \begin{itemize}
     \item One number per model, data set and horizon
@@ -2408,7 +2408,7 @@ TiDE & +56.2 & +7.00 & $<$0.001 & 0.000 & +52.7 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{A published ranking that does not reproduce}
+\begin{frame}{Reproduction of a published ranking}
 \itemsize{\small}
 \begin{itemize}
     \item Table 1 of \refChallu, ETTm2
@@ -2483,7 +2483,7 @@ TiDE & +56.2 & +7.00 & $<$0.001 & 0.000 & +52.7 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Recap: reading benchmarks}
+\begin{frame}{Recap: interpretation of benchmark tables}
 \itemsize{\small}
 \begin{itemize}
     \item A table cell is one draw of a noisy experiment
@@ -2498,7 +2498,7 @@ TiDE & +56.2 & +7.00 & $<$0.001 & 0.000 & +52.7 \\
 \section{AI for scientific discovery}
 %=============================================================================
 
-\begin{frame}{The open question of the chapter}
+\begin{frame}{Open research question}
 \itemsize{\small}
 \begin{itemize}
     \item When does the basis of a network matter?
@@ -2520,7 +2520,7 @@ TiDE & +56.2 & +7.00 & $<$0.001 & 0.000 & +52.7 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What AI can contribute: the discovery loop}
+\begin{frame}{AI assistants in the research process}
 \itemsize{\footnotesize}
 \begin{itemize}
     \item Literature
@@ -2544,7 +2544,7 @@ TiDE & +56.2 & +7.00 & $<$0.001 & 0.000 & +52.7 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the human checks}
+\begin{frame}{Checks by the researcher}
 \itemsize{\small}
 \begin{itemize}
     \item The published specification
@@ -2566,7 +2566,7 @@ TiDE & +56.2 & +7.00 & $<$0.001 & 0.000 & +52.7 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Mini-case: selecting on the test set}
+\begin{frame}{Exercise: model selection on the test set}
 \itemsize{\small}
 \begin{itemize}
     \item Constructed example
