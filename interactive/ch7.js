@@ -448,7 +448,7 @@ function drawLoadScores() {
   [['ls-a', 'mae', 'MAE (MW)', 150], ['ls-b', 'rmse', 'RMSE (MW)', 14]].forEach(([id, key, t, l], q) => {
     const v = LD.order.map(k => S[k][key]);
     plot(id, [{ type: 'bar', orientation: 'h', y, x: v, marker: { color: c }, text: v.map(z => nf(z, 0)), textposition: 'outside', cliponaxis: false, hovertemplate: '%{x:.1f} MW<extra></extra>' }],
-      lay({ showlegend: false, margin: { l: l, r: 30, t: 14, b: 44 }, xaxis: AX(t, { range: [0, 1.15 * Math.max(...v)] }), yaxis: AX('', { autorange: 'reversed', showticklabels: q === 0 }) }));
+      lay({ showlegend: false, margin: { l: l, r: 30, t: 14, b: 44 }, xaxis: AX(t, { range: [0, 1.15 * Math.max(...v)] }), yaxis: AX('', { autorange: 'reversed', showticklabels: q === 0, automargin: q === 0 }) }));
   });
   const nets = LD.order.slice(5), best = nets.reduce((a, k) => S[k].mae < S[a].mae ? k : a, nets[0]);
   out('ls-out', T.loadScores(mlab(e), r.days, { mae: LD.order.map(k => `${LD.names[k]} ${nf(S[k].mae, 0)}`).join(', '), rmse: LD.order.map(k => `${LD.names[k]} ${nf(S[k].rmse, 0)}`).join(', '),
