@@ -2,7 +2,7 @@
 
 How the materials of *AI for Time Series Forecasting* (AITS; master's and doctoral level, Bucharest University of Economic Studies) are built. The study programme, semester and ECTS are not set yet (TODO). The pipeline is copied from the ATS course (*Advanced Time Series Analysis and Forecasting*), which took it from TSA, SFM and MFM: same slide design, same generators, same data and notebook rules. AITS is **English only**: there are no Romanian decks, pages or strings. Run every command from the repository root. The chapter rules are in `tools/HOUSE_RULES.md`.
 
-This repository is local only (branch `main`, no remote). The future public repository is `danpele/AI-Time-Series-Forecasting`, with the site `https://danpele.github.io/AI-Time-Series-Forecasting/`; all Colab, raw-data, Quantlet and chapter links already point there.
+The public repository is `danpele/AI-Time-Series-Forecasting` (branch `main`), with the site `https://danpele.github.io/AI-Time-Series-Forecasting/` served by GitHub Pages from the repository root; all Colab, raw-data, Quantlet and chapter links point there.
 
 ## Layout
 
@@ -11,7 +11,7 @@ This repository is local only (branch `main`, no remote). The future public repo
 | `index.html` | Site shell (English only). Everything else comes from `assets/`. |
 | `assets/site.js`, `assets/site.css`, `assets/sidemenu.js` | Rendering and quiz engine (shared with the ATS, TSA, MFM and SFM sites). Reads `window.AITS_DATA`, `window.AITS_CONFIG`; the language is fixed to `en` and there is no language switch. |
 | `assets/config.js` | Google client ID (shared "MFM Quiz Login" client), Apps Script URLs, instructor e-mails. Values starting with `YOUR_` count as not configured (the quiz-score and attendance backends of AITS are still to be created). |
-| `assets/course-data.js` | Course facts, learning outcomes, chapters 1–14 with their links (all `SOON()` for now), project, AI policy, resources, bibliography. |
+| `assets/course-data.js` | Course facts, learning outcomes, chapters 1–14 with their links, project, AI policy, resources, bibliography. |
 | `assets/quizzes/<id>.js` | Quiz bank of one chapter (`window.AITS_DATA.quizzes['<id>']`, `draw: 20`), created with the chapter. |
 | `latex/preamble.tex` | Shared Beamer preamble: logos, `\quantlet`, `\aitsquantlet`, `\colaburl`, `\nb`, `\itemsize`, `\imgcredit`, `\imgcap`, `\ifsolutions`/`\solonly`/`\propsub`, the appendix and chapter-link macros. |
 | `latex/aits_chapters.py` | Chapter registry (TITLES and ids as in `assets/course-data.js`) and the file-naming scheme; chapter 0 is the pipeline smoke test only. |
