@@ -67,7 +67,7 @@ The main series is the hourly electricity load of Romania from 1 January 2023 to
 
 The macroeconomic examples use FRED-MD, the monthly US panel of @McCrackenNg2016, in its vintage of October 2026, and the real-time vintages of US industrial production from ALFRED. The Monte Carlo study of Section 4 simulates AR(3), MA(1) and seasonal AR(12) series with the design of @BergmeirHyndmanKoo2018. All sources are public and need no account or key.
 
-## Reading and tools {h=cd2e2ac1}
+## Reading and tools {h=c7941e39}
 Two surveys frame the chapter. @PetropoulosEtAl2022 review the forecasting process from problem definition to deployment, and @HewamalageAckermannBergmeir2023 list the pitfalls of forecast evaluation that the protocol of Section 6 is designed to avoid. @Tashman2000 remains the reference for out-of-sample tests of forecasting accuracy, including the rolling origin.
 
 Chapter 5 of @HyndmanAthanasopoulos2021, the forecaster's toolbox, covers the baselines and accuracy measures at textbook level. The code of the chapter is in the Quantlets folder Ch_01, and the lecture notebook runs the same computations in Google Colab.
@@ -774,7 +774,7 @@ $$ \bar y^{c}_t = \frac{1}{w}\sum_{j=-\lfloor w/2\rfloor}^{\lceil w/2\rceil - 1}
 
 uses $y_{t+1}, \dots$, values after the time to which it is attached. Used as a feature for the target at $t$, it contains the target and its successors. The trailing average $\frac{1}{w}\sum_{j=0}^{w-1} y_{t-j}$ smooths the same series with legitimate information only; in pandas the difference is the argument `center=True`.
 
-## Leakage as an information-set violation (2/2) {h=2ffa0ea3}
+## Leakage as an information-set violation (2/2) {h=55d42590}
 Model selection on the test set is a leak of choices rather than of data:
 
 $$ \hat m = \arg\min_m \mathrm{MAE}_{\mathrm{test}}(m) \;\Rightarrow\; \mathrm{MAE}_{\mathrm{test}}(\hat m) \text{ is biased downwards}, $$
@@ -842,7 +842,7 @@ Before any model is fitted, the following are registered: the target, its freque
 
 Everything else is decided on training data only: features, scaling, imputation, hyper-parameters and the choice of model, including the scales of MASE and RMSSE. The validation design is part of this group: the window type, the refit frequency and the gap, which covers both publication lags and the purging and embargo of overlapping targets.
 
-## The AITS backtest protocol (2/2) {h=679a6763}
+## The AITS backtest protocol (2/2) {h=db0db55b}
 The report gives per-horizon tables and averages over origins, relative errors against the baselines aggregated by geometric means, and the number of models tried. The number of models matters because selection among many candidates biases the best test error downwards, as Section 5 showed; a statistical comparison, with the Diebold–Mariano test and the model confidence set of Chapter 13, accounts for it.
 
 Foundation models add one rule. Before any zero-shot comparison, the overlap between the evaluation data and the pretraining data is checked, following Chapters 10 and 13; a zero-shot result on series the model has seen during pretraining is not out of sample.

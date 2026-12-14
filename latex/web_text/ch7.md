@@ -617,7 +617,7 @@ $$ \hat y_{L+t} = \mu + \sigma\, \frac{\hat{\tilde y}_{L+t} - \beta}{\gamma}. $$
 
 The operation is reversible instance normalisation (RevIN): an instance is one window, and the normalisation is undone at the output. Its purpose is to remove level shifts between training and test windows. A series whose level drifts, such as the oil temperature of ETT, presents the test windows at levels rarely seen in training; after RevIN every window has mean $\beta$ and scale $\gamma$, the network forecasts the shape, and the window supplies the level. The price is that the forecast cannot depart in level from the window unless the shape it predicts does so.
 
-## A linear model as a special case {h=872ce317}
+## A linear model as a special case {h=1a1a5b7c}
 Without hidden layers TiDE is linear. If every residual block is reduced to its skip connection, only the global residual $A\, \mathbf{y}_{1:L}$ and linear maps of the covariates remain, and the forecast is a linear function of the look-back and the covariates. The full network can thus be seen as this linear model plus nonlinear corrections from the dense layers.
 
 @DasEtAl2023 (Appendix A) give a theoretical reason why the linear part is a strong base. For a linear dynamical system, a linear map of a long enough look-back reaches the optimal forecast error as $L$ grows. In practice the dense layers model what the linear part misses, the nonlinear effects and the interactions with covariates, and a linear model of the look-back is the natural benchmark for any network of this family; Chapter 9 examines how often such baselines match deep models.
@@ -751,7 +751,7 @@ The difference has a plausible source in the structure of the experiment. Each p
 
 A ranking in one paper is one outcome of a noisy experiment. It becomes evidence about the architectures when it survives replication under the same protocol, with the spread over draws reported and the differences tested; this replication confirms it at the shortest horizon and does not confirm it at the three longer ones.
 
-## Rules for a fair comparison {h=def0d106}
+## Rules for a fair comparison {h=4e8b7416}
 Four rules follow. First, the same protocol for every model: splits, look-back, scaling and test windows fixed in advance. Second, the same search budget: the same number of configurations and seeds for each model, with the choice made on validation data only. Third, the uncertainty of the score is reported: the spread over seeds, and a test of the loss differentials such as the Diebold–Mariano test of Chapter 1.
 
 Fourth, the comparison spans several data sets, with a correction for multiple comparisons when many cells are tested, and includes simple baselines: a linear model of the look-back and a seasonal naive forecast. Chapter 9 shows how often such baselines match deep models. A claim that one architecture is better than another needs all four; a single table usually provides none of them explicitly.

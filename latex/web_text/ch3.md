@@ -372,7 +372,7 @@ where $\mathcal{V}$ is a set of validation targets that lie after the training t
 
 The validation block must follow the training block in time. A random split leaks information, because the lags of a validation row overlap with the targets of neighbouring training rows [@HewamalageAckermannBergmeir2023]; a gap between the blocks, as in Chapter 1, removes the overlap. Inside a backtest the validation block lies before each forecast origin, and the test period is never used to choose $M$.
 
-## Losses for forecasting {h=b75308f7}
+## Losses for forecasting {h=2955d91a}
 The loss determines what the model estimates. Squared loss leads to the conditional mean, absolute loss to the conditional median. For sales, which are counts with many zeros, the Tweedie loss [@JORgensen1987] with power $1 < p < 2$ is common:
 
 $$ \ell(y, \mu) = -\frac{y\, \mu^{1-p}}{1-p} + \frac{\mu^{2-p}}{2-p}, $$
@@ -456,7 +456,7 @@ The global LightGBM with the MASE scale is the most accurate model, with OWA 0.5
 
 Scaling decides the result. Without scaling, the same LightGBM has OWA 1.610, worse than Naive2, because the large series dominate the loss and the trees split on the level; with the window mean it has 0.521. The global LightGBM with the MASE scale beats ARIMA on 47.6% of the series, so its lower average error goes together with a loss to ARIMA on more than half of the series. It is trained on 283,948 rows from the 414 series.
 
-## Sources of the advantage of global models {h=fd20a475}
+## Sources of the advantage of global models {h=a93d027b}
 A global model has more rows per parameter: one model is estimated from all windows instead of 414 small samples. It can use patterns shared across series, here the daily and weekly cycles of hourly data of the same kind.
 
 The approach has limits [@HewamalageBergmeirBandara2022]. Heterogeneous groups need more memory or more features; a series identifier or separate models for clusters of similar series [@BandaraBergmeirSmyl2020] are the usual remedies, and a shared scaling hides differences in level that may matter. Global deep models such as DeepAR [@SalinasEtAl2020] are the subject of Chapter 6.
@@ -519,7 +519,7 @@ The M5 score weighs its 12 levels of aggregation equally, and the aggregate leve
 ## Forecasts of three products {h=7edec5b1}
 The chart shows the last 56 training days and the 28 evaluation days of three products: FOODS_3_120, the product with the largest dollar sales, FOODS_3_168, the product with the median dollar sales, and FOODS_3_262, an intermittent product. Each panel shows the sales, the forecast of the global Tweedie LightGBM and the forecast of ETS.
 
-## Interpretation of the product forecasts {h=31c2de24}
+## Interpretation of the product forecasts {h=1a56b26f}
 The global model forecasts a weekly pattern, which it learns from all products through the weekday feature. ETS forecasts a smoother path, because the weekly pattern is weak in a single noisy series.
 
 For the intermittent product both forecasts are a small mean. A point forecast cannot reproduce zeros and spikes; forecasting such series requires distributions of the sales, which are the subject of Chapter 4.

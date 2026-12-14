@@ -37,7 +37,7 @@ OWA (overall weighted average of sMAPE and MASE relative to Naive2) of the repli
 - Early results of machine learning in forecasting competitions | Local and global networks on M4 Hourly: data per series, overfitting and cross-learning.
 - AI for scientific discovery | What an AI assistant can contribute to a replication, and what the human has to check.
 
-## Today's question {h=a9d7cb06}
+## Today's question {h=46231d62}
 The question of the chapter is which forecast a new method has to beat. A benchmark in the sense used here is more than a method: it is a method together with a complete specification and a score obtained on public data, so that anyone can run it again and obtain the same numbers. It must also run without an analyst, because the comparison has to be made on thousands of series rather than on one.
 
 The answer is the set of benchmarks of the M competitions: exponential smoothing, ARIMA, the Theta method and their combinations. They were selected by decades of competition results rather than by theory, and their code has been published since M4. The quotation of @BatesGranger1969 at the top of the slide states the finding that runs through the whole chapter: a combination of forecasts can have a lower mean squared error than either of its members. Global machine-learning models, which use the same benchmarks as their reference, follow in Chapter 3.
@@ -730,7 +730,7 @@ A benchmark transfers with its specification, not with its ranking. On M4 Hourly
 # Early results of machine learning in forecasting competitions
 The machine-learning benchmarks of M4 were worse than Naive2, and in M3 a study of ten ML methods found them dominated by statistical ones. M5 was won by machine learning. This section uses one network architecture on M4 Hourly, fitted locally to each series or globally across series, to show that the difference lies in how the models were fitted, and states the reasons.
 
-## Motivation and scope of the machine-learning results {h=1568f973}
+## Motivation and scope of the machine-learning results {h=d657061d}
 Machine learning lost in M3 and M4 and won in M5. If the reason were the method class, the M5 result would be an exception; if it is the way the models were fitted, the M5 result is what one should expect once the fitting changes. The two explanations can be separated on the same data.
 
 The section fits one network architecture in two ways: locally, one network per series as the M4 MLP benchmark does with three lags, and globally, one network for many series. It then states three reasons for the early results and the link to Chapter 3.
@@ -778,13 +778,13 @@ where $s_{i,t}$ is the scale of series $i$ at origin $t$, here the mean of the i
 
 @MonteroMansoHyndman2021 show that a global model can match any set of local models in approximation, and @SemenoglouEtAl2021 and @JanuschowskiEtAl2020 report the empirical advantage of global models. The M4 winner [@Smyl2020] combined a global network with local states, and the M5 winners were global LightGBM models.
 
-## Statistical and machine-learning methods {h=aa6d7006}
+## Statistical and machine-learning methods {h=9c2b318f}
 @MakridakisSpiliotisAssimakopoulos2018a, Section 5, found it upsetting from a scientific point of view that a sophisticated method requiring academic expertise and computer time could be less accurate than a much simpler one. Their comparison, however, fitted every ML method to one series at a time.
 
 After M5, the evidence points to local fitting, not to the method class. Machine learning wins when there are many related series and exogenous inputs, and when one model is trained on all of them. Chapter 3 develops global models, features and gradient boosting.
 
-## Recap: early results of machine learning {h=db7d6303}
-Local ML models have many weights and few windows. Global ML learns one model from all series, and the same network improves with every series added.
+## Recap: early results of machine learning {h=e45d8f71}
+Local ML models have many weights and few windows. Global ML learns one model from all series.
 
 ARIMA still leads a simple global network on M4 Hourly; better architectures are the subject of Chapters 6 to 8. The last section asks what an AI assistant can contribute to answering such questions.
 
@@ -819,7 +819,7 @@ A project can replicate one row of M4 benchmarks with the exact specification fr
 
 A doctoral extension can design a test choosing between the periods 24 and 168, calibrated by simulation, or compare Theta with two seasonal periods against ARIMA and a global network. Both questions arise directly from the case study.
 
-## Key takeaways {h=73f2045f}
+## Key takeaways {h=28ea165b}
 The M competitions are the experiments of forecasting, scored by sMAPE, MASE and OWA, and in M5 by WRMSSE. ETS and ARIMA select one model per series by AICc; Theta and combinations need no selection; equal weights are hard to beat because estimated weights carry estimation error.
 
 A benchmark transfers with its specification: on the Romanian load, issued at 12:00, the weekly seasonal naive stays the best. Local machine learning lacked data per series; global models, which learn across series, are the subject of Chapter 3.

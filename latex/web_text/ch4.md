@@ -418,7 +418,7 @@ Coverage separates the methods clearly. The 90% intervals built from past errors
 
 The learned intervals are too narrow. The mean width of the 90% interval is 702 MW for quantile LightGBM against 1126 MW for LightGBM with past errors, and the interval score, which charges both width and misses, is 2277 MW against 1606 MW. The narrower interval is penalised more, because its misses are frequent and large. The cause is that these models learn their spread from training data they have already fitted, which the next frame examines.
 
-## In-sample and out-of-sample spread {h=af0f3b66}
+## In-sample and out-of-sample spread {h=6c479ab5}
 The first training window of the backtest has 8 496 rows. Quantile LightGBM for the levels 0.05 and 0.95, fitted on these rows and evaluated on the same rows, has a 90% coverage of 90.5% and a mean interval width of 565 MW. In sample the quantile models are calibrated, as the first-order condition of the pinball loss implies for the data over which it was minimised.
 
 The point model shows why this does not carry over. Its mean absolute error on its own training rows is 64 MW, and on the next 28 forecast days it is 354 MW. A flexible learner fits part of the training noise, so its in-sample residuals are much smaller than its out-of-sample errors, and quantiles learned from the training data describe the in-sample residuals. Past out-of-sample errors measure the relevant spread directly; Chapter 5 builds on this idea.
@@ -620,7 +620,7 @@ The mini-case is a constructed example. An assistant reports a 90% coverage of 9
 
 A second check uses a proper score. The interval score of quantile LightGBM is 2277 MW against 1606 MW for LightGBM with past errors, so the narrower intervals are worse once misses are charged. A claim of calibration needs an out-of-sample PIT or coverage, supported by a proper score.
 
-## Project idea {h=123b5968}
+## Project idea {h=9356b8b0}
 A project can calibrate learned quantiles with cross-fitted errors, with the conformal corrections of Chapter 5, or with both, on the load of several European countries from Energy-Charts, and compare them by CRPS, coverage and the Diebold–Mariano test.
 
 A doctoral extension can build a joint model of the 24 hours, with copulas or multivariate outputs, and score it by the energy and variogram scores against the whole-day paths of this chapter. The data are public: the Energy-Charts load and M5.

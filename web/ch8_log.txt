@@ -1,6 +1,5 @@
 [ch8] {'frames': 115, 'converted': 113, 'fallback': 2, 'text': 110, 'equations': 18, 'citations': 17, 'pdf_pages': 115, 'nav_frames': 115, 'live_blocks': 16}
   fallback p. 5 (Roadmap of the chapter): environment tikzpicture
   fallback p. 47 (The TFT architecture): environment tikzpicture
-  text out of date: frame p. 106 (Interpretation of the Transformer tables): stored h=22022b3d, current h=48d0b174
 equations: (8.1) softlookup, (8.2) sdpa, (8.3) multihead, (8.4) posenc, (8.5) encoder, (8.6) layernorm, (8.7) probsparse, (8.8) decomp, (8.9) wk, (8.10) autocorr, (8.11) tftforecast, (8.12) grn, (8.13) vsn, (8.14) imha, (8.15) ql, (8.16) qrisk, (8.17) npatch, (8.18) itrans
 cited: BaKirosHinton2016, BahdanauChoBengio2015, DauphinEtAl2017, DosovitskiyEtAl2021, IoffeSzegedy2015, KimEtAl2022, LagoEtAl2021, LiEtAl2019, LimEtAl2021, LiuEtAl2024, NieEtAl2023, SalinasEtAl2020, Trindade2015, VaswaniEtAl2017, WuEtAl2021, ZengEtAl2023, ZhouEtAl2021

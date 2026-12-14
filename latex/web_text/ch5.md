@@ -774,7 +774,7 @@ Calibration lowers the interval score. It falls from 1518 to 1462 MW for TimesFM
 
 The order of the three foundation models is unchanged by calibration. Chronos-2 remains first with 1197 MW, and the trained point forecast with conformal intervals scores 1309 MW. Calibration corrects the level and the hourly profile of each interval; the differences that remain reflect the quality of the underlying forecasts.
 
-## Comparison with the trained model {h=04bc8085}
+## Comparison with the trained model {h=c79996ae}
 The differences in interval score are tested against LightGBM + conformal with the Diebold–Mariano test of Chapter 1, applied to the daily interval score with a HAC variance with 6 lags. The mean difference is in MW, and a negative value favours the model named.
 
 The mean difference is $-112$ MW for Chronos-2, with $p = 0.061$; $-8$ MW for TiRex, with $p = 0.902$; $+153$ MW for TimesFM 2.5, with $p = 0.034$; and $-17$ MW for quantile LightGBM, with $p = 0.594$. TimesFM 2.5 is significantly worse than the trained model at the 5% level. The advantage of Chronos-2 is not separated from noise by this test at the 5% level, and neither are the small differences of TiRex and quantile LightGBM. The test does not establish that these three are equivalent to the trained model; with 590 daily scores it cannot distinguish their differences from sampling variation.

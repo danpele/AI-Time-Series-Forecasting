@@ -1,5 +1,4 @@
 [ch10] {'frames': 113, 'converted': 112, 'fallback': 1, 'text': 108, 'equations': 19, 'citations': 30, 'pdf_pages': 113, 'nav_frames': 113, 'live_blocks': 13}
   fallback p. 5 (Roadmap of the chapter): environment tikzpicture
-  text out of date: frame p. 107 (Project idea): stored h=90826117, current h=8cd7764f
 equations: (10.1) lm, (10.2) attn, (10.3) zeroshot, (10.4) scaling, (10.5) tsmixup, (10.6) kernelsynth, (10.7) meanscale, (10.8) quantise, (10.9) chronosloss, (10.10) boltloss, (10.11) gmrel, (10.12) tfmin, (10.13) tfmloss, (10.14) anyvariate, (10.15) mixture, (10.16) moment, (10.17) mase, (10.18) wql, (10.19) comb
 cited: AksuEtAl2024, AnsariEtAl2024, AnsariEtAl2025, AssimakopoulosNikolopoulos2000, BrownEtAl2020, DasEtAl2024, DieboldMariano1995, EkambaramEtAl2024, FiorucciEtAl2016, GarzaEtAl2023, GneitingRaftery2007, GoswamiEtAl2024, HarveyLeybourneNewbold1997, HyndmanEtAl2002, HyndmanKhandakar2008, HyndmanKoehler2006, KaplanEtAl2020, LiuEtAl2025, MakridakisEtAl2020, RaffelEtAl2020, RasulEtAl2023, Shannon1948, ShchurEtAl2025, SuEtAl2024, TheChronosBoltModelCard2024, TheTimesFMModelCard2025, TouvronEtAl2023, VaswaniEtAl2017, WooEtAl2024, ZhangEtAl2018
