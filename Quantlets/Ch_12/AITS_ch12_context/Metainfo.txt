@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch12_context'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Calendar text as context for the Romanian hourly load, 24 hours ahead from midnight, on the weekday public holidays, the weekday national observances (working days) and ordinary control days of 2024-2026: Chronos-2 without covariates, with the public-holiday flag of the calendar, and with the flag set by an open language model (Qwen3-8B) that reads only the calendar entry and calls a forecasting tool (with and without its reasoning block); direct forecasts of the language model from the last seven days with and without the calendar entry; Chronos-3 with and without the calendar entry, turned into statements by the translator prompts of the chronos-forecasting package run with Qwen3-8B; MAE and MASE by group of days, Diebold-Mariano tests.'
+
+Keywords: 'large language models, context-aided forecasting, text covariates, holidays, planner, tool calling, Chronos-2, Chronos-3, electricity load'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'Romanian hourly load, ENTSO-E transparency data through Energy-Charts (data/energy); Romanian public holidays (Labour Code, art. 139, through the holidays package) and national observances that are working days (Wikipedia, "Public holidays in Romania", revision 1317077720, CC BY-SA 4.0), saved in data/misc/ro_calendar_text.csv; Language models: open weights from the official Hugging Face repositories of Qwen, revisions fixed: Qwen3-1.7B-Base: Qwen/Qwen3-1.7B-Base at revision ea980cb0a6c2ae4b936e82123acc929f1cec04c1 (Apache 2.0); Qwen3-4B-Base: Qwen/Qwen3-4B-Base at revision 906bfd4b4dc7f14ee4320094d8b41684abff8539 (Apache 2.0); Qwen3-8B-Base: Qwen/Qwen3-8B-Base at revision 49e3418fbbbca6ecbdf9608b4d22e5a407081db4 (Apache 2.0); Qwen3-8B: Qwen/Qwen3-8B at revision b968826d9c46dd6066d109eabc6255188de91218 (Apache 2.0); GPT-2: openai-community/gpt2 at revision 607a30d783dfa663caf39e06633721c8d4cfcd7e (MIT); Chronos-2: amazon/chronos-2 at the revision of Chapter 11 (Apache 2.0); Chronos-3: amazon/chronos-3-base at revision 82143e8cca0640097599f53020829e66423e1f20 (Apache 2.0), text encoder as fixed in the checkpoint'
+
+Output: 'aits_ch12_ctx_mae.pdf, aits_ch12_ctx_day.pdf, aits_ch12_plan.pdf'

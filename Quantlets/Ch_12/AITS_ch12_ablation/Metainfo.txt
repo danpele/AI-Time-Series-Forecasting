@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch12_ablation'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'One Fits All (Zhou et al. 2023: frozen GPT-2 blocks between a patch embedding and a linear head) and the three ablations of Tan et al. (2024): the language model removed, replaced by one attention layer, replaced by one Transformer block; trained on ETTh1 with the protocol of Chapters 7-9 (12/4/4 months, standardised, every rolling test window), four horizons, three seeds; test MSE and MAE, paired tests over the test windows, parameters and training time, against DLinear and PatchTST of Chapters 8-9.'
+
+Keywords: 'large language models, One Fits All, GPT4TS, ablation, ETTh1, long-horizon forecasting, GPT-2'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'ETTh1 (Zhou et al. 2021), the first 14,400 rows, data/ett of the AITS repository; Language models: open weights from the official Hugging Face repositories of Qwen, revisions fixed: Qwen3-1.7B-Base: Qwen/Qwen3-1.7B-Base at revision ea980cb0a6c2ae4b936e82123acc929f1cec04c1 (Apache 2.0); Qwen3-4B-Base: Qwen/Qwen3-4B-Base at revision 906bfd4b4dc7f14ee4320094d8b41684abff8539 (Apache 2.0); Qwen3-8B-Base: Qwen/Qwen3-8B-Base at revision 49e3418fbbbca6ecbdf9608b4d22e5a407081db4 (Apache 2.0); Qwen3-8B: Qwen/Qwen3-8B at revision b968826d9c46dd6066d109eabc6255188de91218 (Apache 2.0); GPT-2: openai-community/gpt2 at revision 607a30d783dfa663caf39e06633721c8d4cfcd7e (MIT); Chronos-2: amazon/chronos-2 at the revision of Chapter 11 (Apache 2.0); Chronos-3: amazon/chronos-3-base at revision 82143e8cca0640097599f53020829e66423e1f20 (Apache 2.0), text encoder as fixed in the checkpoint'
+
+Output: 'aits_ch12_ofa_mse.pdf, aits_ch12_ofa_cost.pdf'

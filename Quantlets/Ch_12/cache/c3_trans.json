@@ -1,0 +1,2982 @@
+{
+ "freq": "h",
+ "prediction_length": 24,
+ "text_version": 1,
+ "items": {
+  "2024-01-01": {
+   "cutoff": "2023-12-31T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 96 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       96,
+       96
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      96
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-01-02": {
+   "cutoff": "2024-01-01T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-01-08": {
+   "cutoff": "2024-01-07T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-01-15": {
+   "cutoff": "2024-01-14T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-01-17": {
+   "cutoff": "2024-01-16T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-01-24": {
+   "cutoff": "2024-01-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-02-23": {
+   "cutoff": "2024-02-22T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-03-01": {
+   "cutoff": "2024-02-29T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-03-08": {
+   "cutoff": "2024-03-07T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-03-20": {
+   "cutoff": "2024-03-19T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-03-27": {
+   "cutoff": "2024-03-26T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-04-24": {
+   "cutoff": "2024-04-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-04-26": {
+   "cutoff": "2024-04-25T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-04-29": {
+   "cutoff": "2024-04-28T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-05-01": {
+   "cutoff": "2024-04-30T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-05-02": {
+   "cutoff": "2024-05-01T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 168 steps into the forecast window, lowest 0 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-05-03": {
+   "cutoff": "2024-05-02T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 96 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       96,
+       96
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      96
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-05-06": {
+   "cutoff": "2024-05-05T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 168 steps into the forecast window, lowest 0 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      0
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-05-09": {
+   "cutoff": "2024-05-08T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-05-10": {
+   "cutoff": "2024-05-09T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 168 steps into the forecast window, lowest 0 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      0
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-06-06": {
+   "cutoff": "2024-06-05T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-06-13": {
+   "cutoff": "2024-06-12T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-06-17": {
+   "cutoff": "2024-06-16T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-06-19": {
+   "cutoff": "2024-06-18T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-06-24": {
+   "cutoff": "2024-06-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-06-26": {
+   "cutoff": "2024-06-25T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       -1,
+       -1
+      ],
+      [
+       23,
+       23
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      23
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-07-22": {
+   "cutoff": "2024-07-21T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-07-29": {
+   "cutoff": "2024-07-28T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-08-08": {
+   "cutoff": "2024-08-07T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-08-15": {
+   "cutoff": "2024-08-14T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-10-18": {
+   "cutoff": "2024-10-17T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-10-25": {
+   "cutoff": "2024-10-24T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       -8192,
+       -8192
+      ],
+      [
+       -1176,
+       -1176
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      -8192
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-11-07": {
+   "cutoff": "2024-11-06T23:00:00",
+   "statements": []
+  },
+  "2024-11-14": {
+   "cutoff": "2024-11-13T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-11-21": {
+   "cutoff": "2024-11-20T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-11-28": {
+   "cutoff": "2024-11-27T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-12-18": {
+   "cutoff": "2024-12-17T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-12-19": {
+   "cutoff": "2024-12-18T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-12-25": {
+   "cutoff": "2024-12-24T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-12-26": {
+   "cutoff": "2024-12-25T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-12-30": {
+   "cutoff": "2024-12-29T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2024-12-31": {
+   "cutoff": "2024-12-30T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-01-01": {
+   "cutoff": "2024-12-31T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-01-02": {
+   "cutoff": "2025-01-01T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-01-06": {
+   "cutoff": "2025-01-05T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-01-07": {
+   "cutoff": "2025-01-06T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-01-08": {
+   "cutoff": "2025-01-07T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-01-15": {
+   "cutoff": "2025-01-14T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-01-17": {
+   "cutoff": "2025-01-16T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-01-24": {
+   "cutoff": "2025-01-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-02-17": {
+   "cutoff": "2025-02-16T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-02-24": {
+   "cutoff": "2025-02-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-03-20": {
+   "cutoff": "2025-03-19T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-03-27": {
+   "cutoff": "2025-03-26T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-04-11": {
+   "cutoff": "2025-04-10T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-04-14": {
+   "cutoff": "2025-04-13T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-04-18": {
+   "cutoff": "2025-04-17T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-04-21": {
+   "cutoff": "2025-04-20T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-04-24": {
+   "cutoff": "2025-04-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-05-01": {
+   "cutoff": "2025-04-30T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-05-02": {
+   "cutoff": "2025-05-01T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-05-09": {
+   "cutoff": "2025-05-08T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-05-22": {
+   "cutoff": "2025-05-21T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-05-29": {
+   "cutoff": "2025-05-28T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-06-02": {
+   "cutoff": "2025-06-01T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-06-09": {
+   "cutoff": "2025-06-08T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-06-19": {
+   "cutoff": "2025-06-18T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-06-26": {
+   "cutoff": "2025-06-25T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-07-22": {
+   "cutoff": "2025-07-21T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-07-29": {
+   "cutoff": "2025-07-28T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-08-08": {
+   "cutoff": "2025-08-07T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-08-15": {
+   "cutoff": "2025-08-14T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-11-07": {
+   "cutoff": "2025-11-06T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-11-14": {
+   "cutoff": "2025-11-13T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-11-21": {
+   "cutoff": "2025-11-20T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-11-24": {
+   "cutoff": "2025-11-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-11-28": {
+   "cutoff": "2025-11-27T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-12-01": {
+   "cutoff": "2025-11-30T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 steps into the forecast window, lowest 96 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       96,
+       96
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      96
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-12-08": {
+   "cutoff": "2025-12-07T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-12-18": {
+   "cutoff": "2025-12-17T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-12-19": {
+   "cutoff": "2025-12-18T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-12-25": {
+   "cutoff": "2025-12-24T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-12-26": {
+   "cutoff": "2025-12-25T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-12-30": {
+   "cutoff": "2025-12-29T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2025-12-31": {
+   "cutoff": "2025-12-30T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-01-01": {
+   "cutoff": "2025-12-31T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-01-02": {
+   "cutoff": "2026-01-01T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-01-06": {
+   "cutoff": "2026-01-05T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": 168,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-01-07": {
+   "cutoff": "2026-01-06T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-01-08": {
+   "cutoff": "2026-01-07T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-01-15": {
+   "cutoff": "2026-01-14T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 24 steps, peaking 0 steps into the forecast window, lowest 12 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       12,
+       12
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      12
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-02-17": {
+   "cutoff": "2026-02-16T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-02-24": {
+   "cutoff": "2026-02-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-03-20": {
+   "cutoff": "2026-03-19T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-03-27": {
+   "cutoff": "2026-03-26T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-04-03": {
+   "cutoff": "2026-04-02T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-04-06": {
+   "cutoff": "2026-04-05T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-04-10": {
+   "cutoff": "2026-04-09T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-04-13": {
+   "cutoff": "2026-04-12T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-04-24": {
+   "cutoff": "2026-04-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-05-01": {
+   "cutoff": "2026-04-30T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 steps into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-05-14": {
+   "cutoff": "2026-05-13T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-05-21": {
+   "cutoff": "2026-05-20T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 167 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       167,
+       167
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      167
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-05-25": {
+   "cutoff": "2026-05-24T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-06-01": {
+   "cutoff": "2026-05-31T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 steps into the forecast window, lowest 96 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       96,
+       96
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      96
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-06-19": {
+   "cutoff": "2026-06-18T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-06-26": {
+   "cutoff": "2026-06-25T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 24 steps, peaking 0 steps into the forecast window, lowest 12 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       -1,
+       -1
+      ],
+      [
+       12,
+       12
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      12
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-07-22": {
+   "cutoff": "2026-07-21T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-07-29": {
+   "cutoff": "2026-07-28T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 0 steps into the forecast window, lowest 168 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       168,
+       168
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      168
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-08-24": {
+   "cutoff": "2026-08-23T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 24 steps, peaking 0 steps into the forecast window, lowest 12 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       0,
+       0
+      ],
+      [
+       12,
+       12
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      12
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  },
+  "2026-08-31": {
+   "cutoff": "2026-08-30T23:00:00",
+   "statements": [
+    {
+     "sentence": "a regular cycle, repeating every 168 steps, peaking 1 step into the forecast window, lowest 95 steps into the forecast window.",
+     "type": "seasonality",
+     "variate": "target",
+     "episodes": [
+      [
+       1,
+       1
+      ],
+      [
+       95,
+       95
+      ]
+     ],
+     "period_steps": null,
+     "lows": [
+      95
+     ],
+     "value_hints": [],
+     "floor": null,
+     "ceiling": null
+    }
+   ]
+  }
+ },
+ "failures": {}
+}

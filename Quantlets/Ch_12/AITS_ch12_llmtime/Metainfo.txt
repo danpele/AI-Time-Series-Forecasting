@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch12_llmtime'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'LLMTime (Gruver et al. 2023) with three open base language models (Qwen3-1.7B, 4B and 8B Base) on the seven series of Chapter 10 at the rolling origins of Chapter 10: the series written as digits (scaling by an offset and the 0.99-quantile, three digits, comma separators, LLaMA settings of the authors' code), 20 sampled continuations per origin, quantiles of the samples; MASE, WQL and NLL per dimension against the statistical benchmarks of Chapter 2 and Chronos-2 with the same history; Diebold-Mariano tests with the HLN correction; seconds per forecast on one laptop.'
+
+Keywords: 'large language models, LLMTime, tokenisation, zero-shot forecasting, Qwen3, Chronos-2, Diebold-Mariano test'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'The seven series of Chapter 10 (Romanian load, German-Luxembourg price, ETTh1 OT, UCI electricity MT_002, Jena temperature, M5 FOODS_3, INDPRO) with the cached forecasts of Chapters 10 and 11 (Quantlets/Ch_10/cache, Quantlets/Ch_11/cache); Language models: open weights from the official Hugging Face repositories of Qwen, revisions fixed: Qwen3-1.7B-Base: Qwen/Qwen3-1.7B-Base at revision ea980cb0a6c2ae4b936e82123acc929f1cec04c1 (Apache 2.0); Qwen3-4B-Base: Qwen/Qwen3-4B-Base at revision 906bfd4b4dc7f14ee4320094d8b41684abff8539 (Apache 2.0); Qwen3-8B-Base: Qwen/Qwen3-8B-Base at revision 49e3418fbbbca6ecbdf9608b4d22e5a407081db4 (Apache 2.0); Qwen3-8B: Qwen/Qwen3-8B at revision b968826d9c46dd6066d109eabc6255188de91218 (Apache 2.0); GPT-2: openai-community/gpt2 at revision 607a30d783dfa663caf39e06633721c8d4cfcd7e (MIT); Chronos-2: amazon/chronos-2 at the revision of Chapter 11 (Apache 2.0); Chronos-3: amazon/chronos-3-base at revision 82143e8cca0640097599f53020829e66423e1f20 (Apache 2.0), text encoder as fixed in the checkpoint'
+
+Output: 'aits_ch12_lt_example.pdf, aits_ch12_lt_scores.pdf, aits_ch12_lt_size.pdf, aits_ch12_lt_cost.pdf'

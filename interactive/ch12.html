@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 12 · Large language models for time series</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch12.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch12_data.js?v=20261114a", "ch12_text.js?v=20261114a", "common.js?v=20261114a"], "ch12.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 12 · Large language models for time series</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch12.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_12" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data and the same forecasts. LLMTime writes a series as a string of digits and lets a large language model (LLM), here Qwen3 base models with 1.7, 4 and 8 billion parameters, continue it; it is compared with Chronos-2 given the same history and with seasonal naive, exponential smoothing (AutoETS), Theta and ARIMA (autoregressive integrated moving average) forecasts on the seven series of Chapter 10. One Fits All (OFA), a frozen GPT-2 (Generative Pre-trained Transformer 2) with trained input and output layers, is tested against three ablations on ETTh1 (Electricity Transformer Temperature, hourly). On the Romanian hourly load, Chronos-2 receives a calendar flag set from the public holidays or by an LLM planner, and an LLM forecasts the load directly with and without the calendar text; a tool-calling agent then chooses a forecaster for each series. MASE (mean absolute scaled error) scores the median forecast, WQL (weighted quantile loss) the nine quantile forecasts, MAE (mean absolute error) and MSE (mean squared error) the point forecasts; NLL is the negative log-likelihood per value. Diebold–Mariano (DM) tests use the Harvey–Leybourne–Newbold (HLN) correction. The ▶ button moves one parameter of the figure step by step: the series, the forecast origin, the horizon, the year, the test day, the group of days.</p>
+<p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-llmtime_the_series_as_a_string_of_digits">LLMTime: the series as a string of digits</a> · <a href="#s-reprogramming_a_frozen_language_model">Reprogramming a frozen language model</a> · <a href="#s-context_aided_forecasting">Context-aided forecasting</a> · <a href="#s-the_llm_as_planner_and_reasoner">The LLM as planner and reasoner</a> · <a href="#s-forecasting_agents_and_tools">Forecasting agents and tools</a></p>
+<h2 class="sec" id="s-today_s_question">Today's question</h2>
+<section class="blk" id="lt_scores">
+  <h3>LLMTime and Chronos-2 on seven series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch12_lt_scores.jpg" alt="Slide 9: LLMTime and Chronos-2 on seven series" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ls-s">Series</label><select id="ls-s"><option value="all" selected>All seven series (geometric mean)</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><button class="btn play" id="ls-play" type="button"></button></div><div class="charts "><div class="chart" id="ls-c"></div></div><ul class="out" id="ls-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the largest LLMTime model forecast the seven series better than Chronos-2 given the same history?</div>
+  <details><summary>Answer</summary><p>No. Geometric mean of the relative MASE: LLMTime with Qwen3-8B 0.897, Chronos-2 with the same history 0.668; relative WQL 0.830 and 0.621. Qwen3-8B has the lower MASE on 0 of 7 series; the DM test finds it significantly worse on 5 and significantly better on 0. It has a lower MASE than the seasonal naive forecast on 4 and than AutoETS on 4 of 7 series.</p></details>
+</section><h2 class="sec" id="s-llmtime_the_series_as_a_string_of_digits">LLMTime: the series as a string of digits</h2>
+<section class="blk" id="lt_example">
+  <h3>One LLMTime forecast of the Romanian load</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=28" target="_blank" rel="noopener"><img src="slides/aits_ch12_lt_example.jpg" alt="Slide 27: One LLMTime forecast of the Romanian load" loading="lazy"></a>
+      <figcaption>Slide 27</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="le-k">Language model</label><select id="le-k"><option value="q17">Qwen3-1.7B-Base</option><option value="q4">Qwen3-4B-Base</option><option value="q8" selected>Qwen3-8B-Base</option></select></div><div class="ctl"><label for="le-o">Forecast origin: <b id="le-o-v"></b></label><input type="range" id="le-o" min="0" max="72" step="1" value="67"></div><button class="btn play" id="le-play" type="button"></button></div><div class="charts "><div class="chart" id="le-c"></div></div><ul class="out" id="le-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How well calibrated is the band built from the sampled digit strings?</div>
+  <details><summary>Answer</summary><p>On 14 October 2026, the origin with the median MASE of Qwen3-8B, the MASE is 0.748 against 0.742 for Chronos-2, from 994 values written as 3,978 tokens. Over the 73 origins the 10%–90% band covers 63.7% of the hours, below the nominal 80%: the spread of the sampled continuations is narrower than the forecast error.</p></details>
+</section>
+<section class="blk" id="lt_size">
+  <h3>Size of the language model</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=33" target="_blank" rel="noopener"><img src="slides/aits_ch12_lt_size.jpg" alt="Slide 32: Size of the language model" loading="lazy"></a>
+      <figcaption>Slide 32</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lz-m">Score</label><select id="lz-m"><option value="wql" selected>Relative WQL</option><option value="mase">Relative MASE</option></select></div><div class="ctl"><label for="lz-s">Series</label><select id="lz-s"><option value="all" selected>All seven series (geometric mean)</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><button class="btn play" id="lz-play" type="button"></button></div><div class="charts "><div class="chart" id="lz-c"></div></div><ul class="out" id="lz-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does a larger language model forecast better?</div>
+  <details><summary>Answer</summary><p>A little. Relative WQL, geometric mean over the seven series: Qwen3-1.7B-Base 0.867, Qwen3-4B-Base 0.847, Qwen3-8B-Base 0.830; log–log slope −0.028, a factor 0.937 per tenfold size. Chronos-2 with the same history stays at 0.621. From 1.7B to 8B the NLL per value changes by at most 0.12 on the 7 series with both runs.</p></details>
+</section>
+<section class="blk" id="lt_cost">
+  <h3>Time and accuracy</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=35" target="_blank" rel="noopener"><img src="slides/aits_ch12_lt_cost.jpg" alt="Slide 34: Time and accuracy" loading="lazy"></a>
+      <figcaption>Slide 34</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lc-m">Score</label><select id="lc-m"><option value="wql" selected>Relative WQL</option><option value="mase">Relative MASE</option></select></div><div class="ctl"><label for="lc-s">Series</label><select id="lc-s"><option value="all" selected>All seven series (geometric mean)</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><button class="btn play" id="lc-play" type="button"></button></div><div class="charts "><div class="chart" id="lc-c"></div></div><ul class="out" id="lc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> What does one forecast of LLMTime cost compared with Chronos-2?</div>
+  <details><summary>Answer</summary><p>Qwen3-8B needs 13.6 seconds per forecast, Qwen3-1.7B 5.5, Chronos-2 with the same history 0.031 and AutoETS 0.037 on the same laptop: the 8B model is about 435 times slower than Chronos-2 and less accurate.</p></details>
+</section><h2 class="sec" id="s-reprogramming_a_frozen_language_model">Reprogramming a frozen language model</h2>
+<section class="blk" id="ofa_mse">
+  <h3>OFA and the ablations on ETTh1</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=52" target="_blank" rel="noopener"><img src="slides/aits_ch12_ofa_mse.jpg" alt="Slide 51: OFA and the ablations on ETTh1" loading="lazy"></a>
+      <figcaption>Slide 51</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="om-m">Score</label><select id="om-m"><option value="mse" selected>MSE</option><option value="mae">MAE</option></select></div><div class="ctl"><label for="om-h">Horizon in the readout</label><select id="om-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><div class="ctl"><label for="om-seed">Seeds</label><select id="om-seed"><option value="mean" selected>Mean over seeds</option></select></div><button class="btn play" id="om-play" type="button"></button></div><div class="charts "><div class="chart" id="om-c"></div></div><ul class="out" id="om-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the frozen GPT-2 make One Fits All more accurate than the same network without it?</div>
+  <details><summary>Answer</summary><p>In our runs an ablation has a lower mean MSE than OFA in 4 of 12 comparisons over 4 horizons: H = 96: OFA 0.386, without the LLM 0.382; H = 192: OFA 0.428, without the LLM 0.416; H = 336: OFA 0.459, without the LLM 0.442; H = 720: OFA 0.491, without the LLM 0.450. Tan et al. (2024) report the same pattern on ETTh1.</p></details>
+</section>
+<section class="blk" id="ofa_cost">
+  <h3>Parameters and training time</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=55" target="_blank" rel="noopener"><img src="slides/aits_ch12_ofa_cost.jpg" alt="Slide 54: Parameters and training time" loading="lazy"></a>
+      <figcaption>Slide 54</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="oc-h">Horizon</label><select id="oc-h"><option value="96" selected>H = 96</option><option value="192">H = 192</option><option value="336">H = 336</option><option value="720">H = 720</option></select></div><button class="btn play" id="oc-play" type="button"></button></div><div class="charts "><div class="chart" id="oc-c"></div></div><ul class="out" id="oc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> What does the frozen language model cost in training?</div>
+  <details><summary>Answer</summary><p>At H = 96 OFA has 85.0 million parameters, of which 3.92 million are trained, and needs 105 seconds per epoch; without the LLM the network has 3.11 million parameters and needs 1 seconds per epoch.</p></details>
+</section><h2 class="sec" id="s-context_aided_forecasting">Context-aided forecasting</h2>
+<section class="blk" id="ctx_mae">
+  <h3>Errors by group of days</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=68" target="_blank" rel="noopener"><img src="slides/aits_ch12_ctx_mae.jpg" alt="Slide 67: Errors by group of days" loading="lazy"></a>
+      <figcaption>Slide 67</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cm-s">Score</label><select id="cm-s"><option value="mae" selected>MAE (MW)</option><option value="mase">MASE</option></select></div><div class="ctl"><label for="cm-y">Target days</label><select id="cm-y"><option value="all" selected>All years</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div><button class="btn play" id="cm-play" type="button"></button></div><div class="charts "><div class="chart" id="cm-c"></div></div><ul class="out" id="cm-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Where does the calendar flag help Chronos-2, and does the calendar text help the direct forecast of the LLM?</div>
+  <details><summary>Answer</summary><p>The flag helps on the 31 public holidays: MAE 592 MW without it, 368 MW with it (p < 0.001); on observances (p = 0.299) and ordinary days (p = 0.715) the difference is not separated from noise. Qwen3-8B forecasting the load directly has MAE 942 MW on holidays with the text and 930 without (p = 0.546); Chronos-3 with the translated text 641 against 633 (p = 0.664).</p></details>
+</section>
+<section class="blk" id="ctx_day">
+  <h3>One public holiday</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=71" target="_blank" rel="noopener"><img src="slides/aits_ch12_ctx_day.jpg" alt="Slide 70: One public holiday" loading="lazy"></a>
+      <figcaption>Slide 70</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cd-d">Test day</label><select id="cd-d"></select></div><div class="ctl"><label for="cd-k">Forecasts shown</label><select id="cd-k"><option value="slide" selected>As on the slide</option><option value="c2">Chronos-2: no flag, flag, planner flags</option><option value="c3">Chronos-3: without and with text</option><option value="llm">Qwen3-8B direct: without and with text</option></select></div><button class="btn play" id="cd-play" type="button"></button></div><div class="charts "><div class="chart" id="cd-c"></div></div><ul class="out" id="cd-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is this day evidence that the flag helps?</div>
+  <details><summary>Answer</summary><p>It illustrates the mechanism: on 10 April 2026 (Good Friday) the MAE is 742 MW without the flag and 474 MW with it; Qwen3-8B direct 827 MW without and 831 MW with the text. It is the holiday with the median gain of the flag among the 31; the evidence is the test over all holidays. Step through the days to see observances, where the flag set by the planner raises the error.</p></details>
+</section><h2 class="sec" id="s-the_llm_as_planner_and_reasoner">The LLM as planner and reasoner</h2>
+<section class="blk" id="plan">
+  <h3>Decisions of the planner</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=100" target="_blank" rel="noopener"><img src="slides/aits_ch12_plan.jpg" alt="Slide 99: Decisions of the planner" loading="lazy"></a>
+      <figcaption>Slide 99</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="pl-g">Group of days</label><select id="pl-g"><option value="all" selected>All groups</option><option value="H">Public holidays</option><option value="O">Observances (working days)</option><option value="N">Ordinary days</option></select></div><div class="ctl"><label for="pl-m">Wrong decisions of</label><select id="pl-m"><option value="nothink" selected>Planner without reasoning</option><option value="think">Planner with reasoning</option></select></div><button class="btn play" id="pl-play" type="button"></button></div><div class="charts "><div class="chart" id="pl-c"></div></div><ul class="out" id="pl-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does reasoning make the planner's decisions more accurate?</div>
+  <details><summary>Answer</summary><p>Not on the days that matter. Correct non-working flags without reasoning: holidays 100.0%, observances 3.4%, ordinary days 100.0%; with reasoning 100.0%, 13.8% and 86.3%, at 11.1 seconds per decision instead of 1.1. Both planners treat most observances as days off; Chronos-2 fed with these flags has MAE 429 MW on observances against 175 MW with the correct flag (p < 0.001).</p></details>
+</section><h2 class="sec" id="s-forecasting_agents_and_tools">Forecasting agents and tools</h2>
+<section class="blk" id="agent">
+  <h3>Choices of the agent</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter12_large_language_models_time_series.pdf#page=110" target="_blank" rel="noopener"><img src="slides/aits_ch12_agent.jpg" alt="Slide 109: Choices of the agent" loading="lazy"></a>
+      <figcaption>Slide 109</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ag-s">Series in the readout (bold)</label><select id="ag-s"><option value="ro_load" selected>Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><div class="ctl"><label for="ag-v">Choices shown</label><select id="ag-v"><option value="both" selected>Without and with reasoning</option><option value="nothink">Without reasoning</option><option value="think">With reasoning</option></select></div><button class="btn play" id="ag-play" type="button"></button></div><div class="charts "><div class="chart" id="ag-c"></div></div><ul class="out" id="ag-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the agent choose a forecaster better than a fixed rule?</div>
+  <details><summary>Answer</summary><p>Geometric mean of the test MASE relative to the seasonal naive forecast: Chronos-2 on every series 0.689, lowest validation MASE 0.694, agent without reasoning 0.694, agent with reasoning 0.862; the best choice after the fact reaches 0.667. Without reasoning the agent picks the validation winner on 7 of 7 series after 23 backtests; with reasoning it runs 9 backtests and often answers before looking at the results.</p></details>
+</section>
+<p class="src foot">Data: the seven series of Chapter 10 (Romanian load and German-Luxembourg day-ahead price from ENTSO-E transparency data through Energy-Charts; ETTh1, Zhou et al. 2021; UCI electricity; Jena climate; M5 Walmart FOODS_3; US industrial production, FRED); Romanian public holidays (Labour Code, art. 139) and national observances. Models: Qwen3 base (Qwen team 2025), GPT-2 (Radford et al. 2019), Chronos-2 and Chronos-3 from the repositories of their authors, revisions fixed in the chapter code; published ablations of Tan et al. (2024).</p>
+</main>
+</body>
+</html>

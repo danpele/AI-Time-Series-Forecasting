@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch12_agent'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'A tool-calling forecasting agent: an open language model (Qwen3-8B) chooses, for each of the seven series of Chapter 10, a forecaster among the seasonal naive forecast, AutoETS, AutoTheta and Chronos-2, with tools that describe the series, backtest a model on ten validation origins before the test period and submit the choice (function-calling schemas, the format of MCP tools); the trace of every episode; the test MASE of the choices against always Chronos-2 and the lowest validation MASE.'
+
+Keywords: 'large language models, agents, tool calling, model selection, MCP, Chronos-2, forecasting pipeline'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Saturday, 12 December 2026'
+
+Datafile: 'The seven series of Chapter 10 (Romanian load, German-Luxembourg price, ETTh1 OT, UCI electricity MT_002, Jena temperature, M5 FOODS_3, INDPRO) with the cached forecasts of Chapters 10 and 11 (Quantlets/Ch_10/cache, Quantlets/Ch_11/cache); Language models: open weights from the official Hugging Face repositories of Qwen, revisions fixed: Qwen3-1.7B-Base: Qwen/Qwen3-1.7B-Base at revision ea980cb0a6c2ae4b936e82123acc929f1cec04c1 (Apache 2.0); Qwen3-4B-Base: Qwen/Qwen3-4B-Base at revision 906bfd4b4dc7f14ee4320094d8b41684abff8539 (Apache 2.0); Qwen3-8B-Base: Qwen/Qwen3-8B-Base at revision 49e3418fbbbca6ecbdf9608b4d22e5a407081db4 (Apache 2.0); Qwen3-8B: Qwen/Qwen3-8B at revision b968826d9c46dd6066d109eabc6255188de91218 (Apache 2.0); GPT-2: openai-community/gpt2 at revision 607a30d783dfa663caf39e06633721c8d4cfcd7e (MIT); Chronos-2: amazon/chronos-2 at the revision of Chapter 11 (Apache 2.0); Chronos-3: amazon/chronos-3-base at revision 82143e8cca0640097599f53020829e66423e1f20 (Apache 2.0), text encoder as fixed in the checkpoint'
+
+Output: 'aits_ch12_agent.pdf'
