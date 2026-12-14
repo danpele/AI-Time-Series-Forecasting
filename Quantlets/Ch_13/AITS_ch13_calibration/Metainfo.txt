@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch13_calibration'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Calibration, cost and repeatability of the fifteen forecasters of Chapters 10-12 on the seven series of Chapter 10: share of outcomes below each of the nine quantile forecasts, coverage of the 10%-90% band, mean absolute calibration error; seconds per forecast on one laptop against the accuracy; run-to-run variation of LLMTime (Qwen3-8B), with the 20 sampled paths of each origin split at random into two runs of 10 paths.'
+
+Keywords: 'calibration, probabilistic forecasting, quantiles, latency, run-to-run variation, LLMTime, foundation models'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'The seven series of Chapter 10 (Romanian load, German-Luxembourg price, ETTh1 OT, UCI electricity MT_002, Jena temperature, M5 FOODS_3, INDPRO) with the cached forecasts of Chapters 10, 11 and 12 (Quantlets/Ch_10/cache, Quantlets/Ch_11/cache, Quantlets/Ch_12/cache)'
+
+Output: 'aits_ch13_cmp_calib.pdf, aits_ch13_cmp_latency.pdf, aits_ch13_cmp_runs.pdf'

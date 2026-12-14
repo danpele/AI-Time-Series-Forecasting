@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch13_leaderboards'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Rank agreement of three public forecasting benchmarks from their raw results: fev-bench (100 tasks, skill score of the scaled quantile loss against the seasonal naive, clipped ratios, failed task = baseline), GIFT-Eval (97 configurations, geometric mean of CRPS relative to the seasonal naive) and BOOM (leaderboard values); Kendall tau of the rankings of the models present on two and on three benchmarks; four aggregation rules on the same fev-bench matrix (skill score, arithmetic mean of ratios, average rank, win rate); ranks of the 2026 models whose makers announced first place (TimesFM-3, Timestral, t0-gamma, Chronos-3) among all entries, pretrained zero-shot entries and entries without declared leakage.'
+
+Keywords: 'forecast evaluation, benchmarks, fev-bench, GIFT-Eval, BOOM, Kendall tau, aggregation, geometric mean, foundation models'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'Raw results of fev-bench (Shchur et al. 2025; github.com/autogluon/fev), GIFT-Eval (Aksu et al. 2024; huggingface.co/spaces/Salesforce/GIFT-Eval) and BOOM (Cohen et al. 2025; huggingface.co/spaces/Datadog/BOOM), saved on 11 December 2026 in data/benchmarks of the AITS repository (Apache 2.0)'
+
+Output: 'aits_ch13_lb_claims.pdf, aits_ch13_lb_agg.pdf, aits_ch13_lb_agree.pdf, aits_ch13_lb_bump.pdf'

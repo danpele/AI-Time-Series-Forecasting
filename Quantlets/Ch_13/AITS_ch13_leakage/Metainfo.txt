@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch13_leakage'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Contamination audit of fev-bench and GIFT-Eval: the test-data leakage declared by the submissions (GIFT-Eval flag per entry, fev-bench flag per task); every fev-bench entry that flags tasks is ranked again, together with all other entries, on the tasks it did not see in training; model types among the leading GIFT-Eval entries (agentic systems, fine-tuned and pretrained models).'
+
+Keywords: 'forecast evaluation, data leakage, contamination, pretraining overlap, foundation models, fev-bench, GIFT-Eval'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'Raw results of fev-bench (Shchur et al. 2025; github.com/autogluon/fev), GIFT-Eval (Aksu et al. 2024; huggingface.co/spaces/Salesforce/GIFT-Eval) and BOOM (Cohen et al. 2025; huggingface.co/spaces/Datadog/BOOM), saved on 11 December 2026 in data/benchmarks of the AITS repository (Apache 2.0)'
+
+Output: 'aits_ch13_lb_leak.pdf'

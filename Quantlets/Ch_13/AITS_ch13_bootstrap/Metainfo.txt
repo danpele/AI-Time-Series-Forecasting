@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch13_bootstrap'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Uncertainty of the fev-bench ranking: task bootstrap (2,000 resamples of the 100 tasks) of the skill score of the ten leading entries with results on all tasks, probability of rank 1 and 90% rank intervals; paired comparison of the leader with the next nine entries: 95% task-bootstrap interval of the difference of skill scores and a sign-flip test of the mean log-ratio difference, Holm-adjusted.'
+
+Keywords: 'forecast evaluation, bootstrap, leaderboard, rank uncertainty, randomisation test, Holm, fev-bench'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'Raw results of fev-bench (Shchur et al. 2025; github.com/autogluon/fev), GIFT-Eval (Aksu et al. 2024; huggingface.co/spaces/Salesforce/GIFT-Eval) and BOOM (Cohen et al. 2025; huggingface.co/spaces/Datadog/BOOM), saved on 11 December 2026 in data/benchmarks of the AITS repository (Apache 2.0)'
+
+Output: 'aits_ch13_lb_boot.pdf, aits_ch13_lb_gap.pdf'

@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch13_reproduce'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Re-computation of part of one fev-bench leaderboard row: Chronos-Bolt (base), zero-shot, on eight univariate tasks (five day-ahead electricity price markets, ERCOT monthly load, weekly hospital admissions, GEFCom 2014 hourly load) with the task definitions and the evaluation code of the benchmark (fev 0.8.0), on one laptop processor; SQL and MASE per task against the published results, skill score of the subset, inference time. The forecasts are cached; re-running them needs the packages fev 0.8.0 and chronos-forecasting.'
+
+Keywords: 'reproducibility, forecast evaluation, fev-bench, Chronos-Bolt, zero-shot forecasting, leaderboard'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'Raw results of fev-bench (Shchur et al. 2025; github.com/autogluon/fev), GIFT-Eval (Aksu et al. 2024; huggingface.co/spaces/Salesforce/GIFT-Eval) and BOOM (Cohen et al. 2025; huggingface.co/spaces/Datadog/BOOM), saved on 11 December 2026 in data/benchmarks of the AITS repository (Apache 2.0); Chronos-Bolt (base): amazon/chronos-bolt-base (Apache 2.0)'
+
+Output: 'aits_ch13_rep.pdf'

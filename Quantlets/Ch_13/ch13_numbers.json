@@ -1,0 +1,1156 @@
+{
+ "cmp": {
+  "models": {
+   "snaive": "Seasonal naive",
+   "ets": "AutoETS",
+   "theta": "AutoTheta",
+   "arima": "AutoARIMA",
+   "bolt": "Chronos-Bolt base",
+   "timesfm25": "TimesFM 2.5",
+   "moirai2": "Moirai 2.0 small",
+   "chronos2": "Chronos-2",
+   "timesfm3": "TimesFM-3",
+   "tirex2": "TiRex-2",
+   "t0gamma": "t0-gamma",
+   "c3_base": "Chronos-3 base",
+   "ts_209m": "Timestral 209M",
+   "toto_1b": "Toto 2.0 1B",
+   "llmtime": "LLMTime (Qwen3-8B)"
+  },
+  "board": {
+   "agg": {
+    "snaive": {
+     "mase": 1.0,
+     "sql": 1.0,
+     "p_rank1": 0.0,
+     "int90": [
+      1.0,
+      1.0
+     ],
+     "rank": 15
+    },
+    "ets": {
+     "mase": 1.004,
+     "sql": 0.96,
+     "p_rank1": 0.0,
+     "int90": [
+      0.757,
+      1.214
+     ],
+     "rank": 14
+    },
+    "theta": {
+     "mase": 0.833,
+     "sql": 0.96,
+     "p_rank1": 0.0,
+     "int90": [
+      0.786,
+      1.119
+     ],
+     "rank": 13
+    },
+    "arima": {
+     "mase": 0.844,
+     "sql": 0.805,
+     "p_rank1": 0.0,
+     "int90": [
+      0.714,
+      0.878
+     ],
+     "rank": 11
+    },
+    "bolt": {
+     "mase": 0.714,
+     "sql": 0.663,
+     "p_rank1": 0.0,
+     "int90": [
+      0.605,
+      0.719
+     ],
+     "rank": 10
+    },
+    "timesfm25": {
+     "mase": 0.664,
+     "sql": 0.612,
+     "p_rank1": 0.276,
+     "int90": [
+      0.519,
+      0.704
+     ],
+     "rank": 4
+    },
+    "moirai2": {
+     "mase": 0.669,
+     "sql": 0.628,
+     "p_rank1": 0.0,
+     "int90": [
+      0.562,
+      0.696
+     ],
+     "rank": 7
+    },
+    "chronos2": {
+     "mase": 0.689,
+     "sql": 0.634,
+     "p_rank1": 0.0,
+     "int90": [
+      0.563,
+      0.705
+     ],
+     "rank": 8
+    },
+    "timesfm3": {
+     "mase": 0.66,
+     "sql": 0.62,
+     "p_rank1": 0.0,
+     "int90": [
+      0.553,
+      0.688
+     ],
+     "rank": 6
+    },
+    "tirex2": {
+     "mase": 0.671,
+     "sql": 0.641,
+     "p_rank1": 0.0,
+     "int90": [
+      0.591,
+      0.69
+     ],
+     "rank": 9
+    },
+    "t0gamma": {
+     "mase": 0.644,
+     "sql": 0.597,
+     "p_rank1": 0.201,
+     "int90": [
+      0.532,
+      0.665
+     ],
+     "rank": 2
+    },
+    "c3_base": {
+     "mase": 0.638,
+     "sql": 0.619,
+     "p_rank1": 0.099,
+     "int90": [
+      0.553,
+      0.687
+     ],
+     "rank": 5
+    },
+    "ts_209m": {
+     "mase": 0.642,
+     "sql": 0.595,
+     "p_rank1": 0.424,
+     "int90": [
+      0.537,
+      0.658
+     ],
+     "rank": 1
+    },
+    "toto_1b": {
+     "mase": 0.65,
+     "sql": 0.608,
+     "p_rank1": 0.0,
+     "int90": [
+      0.54,
+      0.681
+     ],
+     "rank": 3
+    },
+    "llmtime": {
+     "mase": 0.897,
+     "sql": 0.828,
+     "p_rank1": 0.0,
+     "int90": [
+      0.688,
+      0.949
+     ],
+     "rank": 12
+    }
+   },
+   "rel": {
+    "mase": {
+     "ro_load": {
+      "snaive": 1.0,
+      "ets": 2.06,
+      "theta": 1.033,
+      "arima": 0.982,
+      "bolt": 0.542,
+      "timesfm25": 0.583,
+      "moirai2": 0.516,
+      "chronos2": 0.5,
+      "timesfm3": 0.53,
+      "tirex2": 0.552,
+      "t0gamma": 0.488,
+      "c3_base": 0.477,
+      "ts_209m": 0.5,
+      "toto_1b": 0.498,
+      "llmtime": 1.056
+     },
+     "de_price": {
+      "snaive": 1.0,
+      "ets": 1.275,
+      "theta": 0.797,
+      "arima": 0.835,
+      "bolt": 0.663,
+      "timesfm25": 0.663,
+      "moirai2": 0.624,
+      "chronos2": 0.662,
+      "timesfm3": 0.639,
+      "tirex2": 0.638,
+      "t0gamma": 0.609,
+      "c3_base": 0.615,
+      "ts_209m": 0.601,
+      "toto_1b": 0.626,
+      "llmtime": 0.979
+     },
+     "ett_ot": {
+      "snaive": 1.0,
+      "ets": 0.791,
+      "theta": 0.777,
+      "arima": 0.792,
+      "bolt": 0.73,
+      "timesfm25": 0.743,
+      "moirai2": 0.743,
+      "chronos2": 0.738,
+      "timesfm3": 0.739,
+      "tirex2": 0.723,
+      "t0gamma": 0.737,
+      "c3_base": 0.715,
+      "ts_209m": 0.729,
+      "toto_1b": 0.71,
+      "llmtime": 0.769
+     },
+     "uci_elec": {
+      "snaive": 1.0,
+      "ets": 0.864,
+      "theta": 0.963,
+      "arima": 0.976,
+      "bolt": 0.835,
+      "timesfm25": 0.757,
+      "moirai2": 0.765,
+      "chronos2": 0.808,
+      "timesfm3": 0.784,
+      "tirex2": 0.756,
+      "t0gamma": 0.734,
+      "c3_base": 0.787,
+      "ts_209m": 0.74,
+      "toto_1b": 0.737,
+      "llmtime": 1.009
+     },
+     "jena_temp": {
+      "snaive": 1.0,
+      "ets": 1.227,
+      "theta": 0.93,
+      "arima": 0.903,
+      "bolt": 0.732,
+      "timesfm25": 0.826,
+      "moirai2": 0.752,
+      "chronos2": 0.762,
+      "timesfm3": 0.753,
+      "tirex2": 0.738,
+      "t0gamma": 0.709,
+      "c3_base": 0.704,
+      "ts_209m": 0.703,
+      "toto_1b": 0.758,
+      "llmtime": 1.068
+     },
+     "m5_foods": {
+      "snaive": 1.0,
+      "ets": 0.879,
+      "theta": 0.881,
+      "arima": 0.906,
+      "bolt": 0.775,
+      "timesfm25": 0.698,
+      "moirai2": 0.746,
+      "chronos2": 0.734,
+      "timesfm3": 0.698,
+      "tirex2": 0.761,
+      "t0gamma": 0.697,
+      "c3_base": 0.673,
+      "ts_209m": 0.694,
+      "toto_1b": 0.704,
+      "llmtime": 0.915
+     },
+     "indpro": {
+      "snaive": 1.0,
+      "ets": 0.53,
+      "theta": 0.55,
+      "arima": 0.587,
+      "bolt": 0.764,
+      "timesfm25": 0.453,
+      "moirai2": 0.581,
+      "chronos2": 0.667,
+      "timesfm3": 0.526,
+      "tirex2": 0.567,
+      "t0gamma": 0.578,
+      "c3_base": 0.551,
+      "ts_209m": 0.569,
+      "toto_1b": 0.565,
+      "llmtime": 0.596
+     }
+    },
+    "sql": {
+     "ro_load": {
+      "snaive": 1.0,
+      "ets": 1.808,
+      "theta": 0.992,
+      "arima": 0.909,
+      "bolt": 0.506,
+      "timesfm25": 0.533,
+      "moirai2": 0.488,
+      "chronos2": 0.462,
+      "timesfm3": 0.491,
+      "tirex2": 0.508,
+      "t0gamma": 0.448,
+      "c3_base": 0.442,
+      "ts_209m": 0.464,
+      "toto_1b": 0.457,
+      "llmtime": 0.989
+     },
+     "de_price": {
+      "snaive": 1.0,
+      "ets": 1.259,
+      "theta": 1.371,
+      "arima": 0.82,
+      "bolt": 0.62,
+      "timesfm25": 0.624,
+      "moirai2": 0.588,
+      "chronos2": 0.609,
+      "timesfm3": 0.6,
+      "tirex2": 0.597,
+      "t0gamma": 0.562,
+      "c3_base": 0.57,
+      "ts_209m": 0.561,
+      "toto_1b": 0.574,
+      "llmtime": 0.915
+     },
+     "ett_ot": {
+      "snaive": 1.0,
+      "ets": 0.808,
+      "theta": 0.829,
+      "arima": 0.797,
+      "bolt": 0.734,
+      "timesfm25": 0.748,
+      "moirai2": 0.752,
+      "chronos2": 0.734,
+      "timesfm3": 0.735,
+      "tirex2": 0.723,
+      "t0gamma": 0.733,
+      "c3_base": 0.718,
+      "ts_209m": 0.729,
+      "toto_1b": 0.73,
+      "llmtime": 0.796
+     },
+     "uci_elec": {
+      "snaive": 1.0,
+      "ets": 0.809,
+      "theta": 1.074,
+      "arima": 0.931,
+      "bolt": 0.782,
+      "timesfm25": 0.696,
+      "moirai2": 0.707,
+      "chronos2": 0.748,
+      "timesfm3": 0.724,
+      "tirex2": 0.687,
+      "t0gamma": 0.69,
+      "c3_base": 0.794,
+      "ts_209m": 0.671,
+      "toto_1b": 0.692,
+      "llmtime": 0.942
+     },
+     "jena_temp": {
+      "snaive": 1.0,
+      "ets": 1.209,
+      "theta": 1.101,
+      "arima": 0.896,
+      "bolt": 0.742,
+      "timesfm25": 0.814,
+      "moirai2": 0.755,
+      "chronos2": 0.769,
+      "timesfm3": 0.75,
+      "tirex2": 0.734,
+      "t0gamma": 0.706,
+      "c3_base": 0.693,
+      "ts_209m": 0.694,
+      "toto_1b": 0.761,
+      "llmtime": 1.052
+     },
+     "m5_foods": {
+      "snaive": 1.0,
+      "ets": 0.816,
+      "theta": 1.077,
+      "arima": 0.801,
+      "bolt": 0.688,
+      "timesfm25": 0.629,
+      "moirai2": 0.668,
+      "chronos2": 0.66,
+      "timesfm3": 0.623,
+      "tirex2": 0.68,
+      "t0gamma": 0.618,
+      "c3_base": 0.593,
+      "ts_209m": 0.619,
+      "toto_1b": 0.632,
+      "llmtime": 0.823
+     },
+     "indpro": {
+      "snaive": 1.0,
+      "ets": 0.513,
+      "theta": 0.523,
+      "arima": 0.551,
+      "bolt": 0.613,
+      "timesfm25": 0.365,
+      "moirai2": 0.498,
+      "chronos2": 0.526,
+      "timesfm3": 0.482,
+      "tirex2": 0.589,
+      "t0gamma": 0.485,
+      "c3_base": 0.588,
+      "ts_209m": 0.486,
+      "toto_1b": 0.482,
+      "llmtime": 0.453
+     }
+    }
+   },
+   "leader": "Timestral 209M",
+   "leader_key": "ts_209m",
+   "second": "t0-gamma",
+   "best_by_series": {
+    "ro_load": "Chronos-3 base",
+    "de_price": "Timestral 209M",
+    "ett_ot": "Chronos-3 base",
+    "uci_elec": "Timestral 209M",
+    "jena_temp": "Chronos-3 base",
+    "m5_foods": "Chronos-3 base",
+    "indpro": "TimesFM 2.5"
+   },
+   "n_distinct_best": 3,
+   "n_origins": {
+    "ro_load": 73,
+    "de_price": 73,
+    "ett_ot": 60,
+    "uci_elec": 69,
+    "jena_temp": 69,
+    "m5_foods": 49,
+    "indpro": 60
+   }
+  },
+  "dm": {
+   "series": {
+    "ro_load": {
+     "best": "Chronos-3 base",
+     "best_key": "c3_base",
+     "second": "t0-gamma",
+     "second_t": 0.42,
+     "second_p": 0.677165310708191,
+     "second_p_holm": 0.677165310708191,
+     "n_not_sig": 4,
+     "not_sig": [
+      "Chronos-2",
+      "t0-gamma",
+      "Timestral 209M",
+      "Toto 2.0 1B"
+     ],
+     "lags": 1,
+     "T": 73
+    },
+    "de_price": {
+     "best": "Timestral 209M",
+     "best_key": "ts_209m",
+     "second": "t0-gamma",
+     "second_t": 0.12,
+     "second_p": 0.9085339398598922,
+     "second_p_holm": 1.0,
+     "n_not_sig": 9,
+     "not_sig": [
+      "Chronos-Bolt base",
+      "TimesFM 2.5",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Chronos-3 base",
+      "Toto 2.0 1B"
+     ],
+     "lags": 1,
+     "T": 73
+    },
+    "ett_ot": {
+     "best": "Chronos-3 base",
+     "best_key": "c3_base",
+     "second": "TiRex-2",
+     "second_t": 0.43,
+     "second_p": 0.6707999170499818,
+     "second_p_holm": 1.0,
+     "n_not_sig": 11,
+     "not_sig": [
+      "AutoARIMA",
+      "Chronos-Bolt base",
+      "TimesFM 2.5",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Timestral 209M",
+      "Toto 2.0 1B",
+      "LLMTime (Qwen3-8B)"
+     ],
+     "lags": 1,
+     "T": 60
+    },
+    "uci_elec": {
+     "best": "Timestral 209M",
+     "best_key": "ts_209m",
+     "second": "TiRex-2",
+     "second_t": 1.26,
+     "second_p": 0.21192013514470617,
+     "second_p_holm": 0.7853997112411073,
+     "n_not_sig": 7,
+     "not_sig": [
+      "Chronos-Bolt base",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Toto 2.0 1B"
+     ],
+     "lags": 1,
+     "T": 69
+    },
+    "jena_temp": {
+     "best": "Chronos-3 base",
+     "best_key": "c3_base",
+     "second": "Timestral 209M",
+     "second_t": 0.05,
+     "second_p": 0.9626986247902746,
+     "second_p_holm": 0.9962590295277405,
+     "n_not_sig": 5,
+     "not_sig": [
+      "Chronos-Bolt base",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Timestral 209M"
+     ],
+     "lags": 1,
+     "T": 69
+    },
+    "m5_foods": {
+     "best": "Chronos-3 base",
+     "best_key": "c3_base",
+     "second": "t0-gamma",
+     "second_t": 2.78,
+     "second_p": 0.007746525299301799,
+     "second_p_holm": 0.06971872769371619,
+     "n_not_sig": 9,
+     "not_sig": [
+      "Chronos-Bolt base",
+      "TimesFM 2.5",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Timestral 209M",
+      "Toto 2.0 1B"
+     ],
+     "lags": 4,
+     "T": 49
+    },
+    "indpro": {
+     "best": "TimesFM 2.5",
+     "best_key": "timesfm25",
+     "second": "LLMTime (Qwen3-8B)",
+     "second_t": 2.2,
+     "second_p": 0.031992176479018294,
+     "second_p_holm": 0.09905546504557736,
+     "n_not_sig": 8,
+     "not_sig": [
+      "Seasonal naive",
+      "Chronos-Bolt base",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "t0-gamma",
+      "Timestral 209M",
+      "Toto 2.0 1B",
+      "LLMTime (Qwen3-8B)"
+     ],
+     "lags": 12,
+     "T": 60
+    }
+   },
+   "n_cmp_per_series": 14,
+   "claim": {
+    "lead": "Timestral 209M",
+    "n_tests": 21,
+    "n_sig_raw": 4,
+    "n_sig_holm": 0,
+    "n_lead_better_sig": 0,
+    "n_lead_worse_sig": 0,
+    "n_lead_lower_mean": 13
+   }
+  },
+  "mcs": {
+   "series": {
+    "ro_load": {
+     "size": 5,
+     "set": [
+      "Chronos-2",
+      "t0-gamma",
+      "Chronos-3 base",
+      "Timestral 209M",
+      "Toto 2.0 1B"
+     ]
+    },
+    "de_price": {
+     "size": 10,
+     "set": [
+      "Chronos-Bolt base",
+      "TimesFM 2.5",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Chronos-3 base",
+      "Timestral 209M",
+      "Toto 2.0 1B"
+     ]
+    },
+    "ett_ot": {
+     "size": 12,
+     "set": [
+      "AutoARIMA",
+      "Chronos-Bolt base",
+      "TimesFM 2.5",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Chronos-3 base",
+      "Timestral 209M",
+      "Toto 2.0 1B",
+      "LLMTime (Qwen3-8B)"
+     ]
+    },
+    "uci_elec": {
+     "size": 10,
+     "set": [
+      "Chronos-Bolt base",
+      "TimesFM 2.5",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Chronos-3 base",
+      "Timestral 209M",
+      "Toto 2.0 1B"
+     ]
+    },
+    "jena_temp": {
+     "size": 8,
+     "set": [
+      "Chronos-Bolt base",
+      "Moirai 2.0 small",
+      "TimesFM-3",
+      "TiRex-2",
+      "t0-gamma",
+      "Chronos-3 base",
+      "Timestral 209M",
+      "Toto 2.0 1B"
+     ]
+    },
+    "m5_foods": {
+     "size": 9,
+     "set": [
+      "Chronos-Bolt base",
+      "TimesFM 2.5",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "t0-gamma",
+      "Chronos-3 base",
+      "Timestral 209M",
+      "Toto 2.0 1B"
+     ]
+    },
+    "indpro": {
+     "size": 9,
+     "set": [
+      "AutoETS",
+      "TimesFM 2.5",
+      "Moirai 2.0 small",
+      "Chronos-2",
+      "TimesFM-3",
+      "t0-gamma",
+      "Timestral 209M",
+      "Toto 2.0 1B",
+      "LLMTime (Qwen3-8B)"
+     ]
+    }
+   },
+   "alpha": 0.1,
+   "in_all": [
+    "t0-gamma",
+    "Timestral 209M",
+    "Toto 2.0 1B"
+   ],
+   "n_in": {
+    "Seasonal naive": 0,
+    "AutoETS": 1,
+    "AutoTheta": 0,
+    "AutoARIMA": 1,
+    "Chronos-Bolt base": 5,
+    "TimesFM 2.5": 5,
+    "Moirai 2.0 small": 6,
+    "Chronos-2": 6,
+    "TimesFM-3": 6,
+    "TiRex-2": 4,
+    "t0-gamma": 7,
+    "Chronos-3 base": 6,
+    "Timestral 209M": 7,
+    "Toto 2.0 1B": 7,
+    "LLMTime (Qwen3-8B)": 2
+   },
+   "mean_size": 9.0
+  },
+  "calib": {
+   "cov": {
+    "Seasonal naive": [
+     0.069,
+     0.127,
+     0.205,
+     0.325,
+     0.496,
+     0.658,
+     0.777,
+     0.86,
+     0.927
+    ],
+    "AutoETS": [
+     0.067,
+     0.163,
+     0.26,
+     0.376,
+     0.507,
+     0.638,
+     0.745,
+     0.836,
+     0.915
+    ],
+    "AutoTheta": [
+     0.046,
+     0.083,
+     0.128,
+     0.227,
+     0.493,
+     0.636,
+     0.805,
+     0.882,
+     0.942
+    ],
+    "AutoARIMA": [
+     0.082,
+     0.152,
+     0.239,
+     0.339,
+     0.466,
+     0.605,
+     0.722,
+     0.827,
+     0.913
+    ],
+    "Chronos-Bolt base": [
+     0.104,
+     0.206,
+     0.321,
+     0.433,
+     0.532,
+     0.63,
+     0.726,
+     0.824,
+     0.915
+    ],
+    "TimesFM 2.5": [
+     0.095,
+     0.193,
+     0.287,
+     0.393,
+     0.494,
+     0.598,
+     0.707,
+     0.815,
+     0.914
+    ],
+    "Moirai 2.0 small": [
+     0.112,
+     0.214,
+     0.316,
+     0.424,
+     0.525,
+     0.624,
+     0.72,
+     0.809,
+     0.903
+    ],
+    "Chronos-2": [
+     0.114,
+     0.213,
+     0.306,
+     0.394,
+     0.489,
+     0.581,
+     0.67,
+     0.767,
+     0.87
+    ],
+    "TimesFM-3": [
+     0.094,
+     0.18,
+     0.272,
+     0.374,
+     0.479,
+     0.58,
+     0.687,
+     0.791,
+     0.892
+    ],
+    "TiRex-2": [
+     0.091,
+     0.176,
+     0.265,
+     0.357,
+     0.469,
+     0.592,
+     0.699,
+     0.805,
+     0.904
+    ],
+    "t0-gamma": [
+     0.095,
+     0.185,
+     0.286,
+     0.385,
+     0.483,
+     0.582,
+     0.682,
+     0.782,
+     0.889
+    ],
+    "Chronos-3 base": [
+     0.07,
+     0.159,
+     0.249,
+     0.358,
+     0.467,
+     0.578,
+     0.692,
+     0.807,
+     0.915
+    ],
+    "Timestral 209M": [
+     0.093,
+     0.187,
+     0.287,
+     0.386,
+     0.486,
+     0.588,
+     0.687,
+     0.789,
+     0.896
+    ],
+    "Toto 2.0 1B": [
+     0.103,
+     0.191,
+     0.287,
+     0.39,
+     0.497,
+     0.596,
+     0.692,
+     0.799,
+     0.901
+    ],
+    "LLMTime (Qwen3-8B)": [
+     0.146,
+     0.223,
+     0.294,
+     0.368,
+     0.439,
+     0.515,
+     0.599,
+     0.688,
+     0.784
+    ]
+   },
+   "cov80": {
+    "Seasonal naive": 0.857,
+    "AutoETS": 0.848,
+    "AutoTheta": 0.895,
+    "AutoARIMA": 0.831,
+    "Chronos-Bolt base": 0.81,
+    "TimesFM 2.5": 0.82,
+    "Moirai 2.0 small": 0.791,
+    "Chronos-2": 0.756,
+    "TimesFM-3": 0.798,
+    "TiRex-2": 0.813,
+    "t0-gamma": 0.794,
+    "Chronos-3 base": 0.844,
+    "Timestral 209M": 0.803,
+    "Toto 2.0 1B": 0.798,
+    "LLMTime (Qwen3-8B)": 0.638
+   },
+   "cov80_series": {
+    "Seasonal naive": {
+     "ro_load": 0.846,
+     "de_price": 0.83,
+     "ett_ot": 0.817,
+     "uci_elec": 0.861,
+     "jena_temp": 0.81,
+     "m5_foods": 0.949,
+     "indpro": 0.96
+    },
+    "AutoETS": {
+     "ro_load": 0.83,
+     "de_price": 0.878,
+     "ett_ot": 0.877,
+     "uci_elec": 0.833,
+     "jena_temp": 0.706,
+     "m5_foods": 0.918,
+     "indpro": 0.986
+    },
+    "AutoTheta": {
+     "ro_load": 0.74,
+     "de_price": 0.982,
+     "ett_ot": 0.893,
+     "uci_elec": 0.946,
+     "jena_temp": 0.807,
+     "m5_foods": 0.991,
+     "indpro": 0.974
+    },
+    "AutoARIMA": {
+     "ro_load": 0.806,
+     "de_price": 0.815,
+     "ett_ot": 0.853,
+     "uci_elec": 0.831,
+     "jena_temp": 0.774,
+     "m5_foods": 0.851,
+     "indpro": 0.979
+    },
+    "Chronos-Bolt base": {
+     "ro_load": 0.837,
+     "de_price": 0.801,
+     "ett_ot": 0.792,
+     "uci_elec": 0.813,
+     "jena_temp": 0.752,
+     "m5_foods": 0.791,
+     "indpro": 0.974
+    },
+    "TimesFM 2.5": {
+     "ro_load": 0.836,
+     "de_price": 0.846,
+     "ett_ot": 0.799,
+     "uci_elec": 0.853,
+     "jena_temp": 0.754,
+     "m5_foods": 0.794,
+     "indpro": 0.879
+    },
+    "Moirai 2.0 small": {
+     "ro_load": 0.808,
+     "de_price": 0.791,
+     "ett_ot": 0.77,
+     "uci_elec": 0.838,
+     "jena_temp": 0.754,
+     "m5_foods": 0.723,
+     "indpro": 0.901
+    },
+    "Chronos-2": {
+     "ro_load": 0.751,
+     "de_price": 0.748,
+     "ett_ot": 0.769,
+     "uci_elec": 0.764,
+     "jena_temp": 0.726,
+     "m5_foods": 0.707,
+     "indpro": 0.904
+    },
+    "TimesFM-3": {
+     "ro_load": 0.821,
+     "de_price": 0.78,
+     "ett_ot": 0.78,
+     "uci_elec": 0.785,
+     "jena_temp": 0.753,
+     "m5_foods": 0.811,
+     "indpro": 0.928
+    },
+    "TiRex-2": {
+     "ro_load": 0.833,
+     "de_price": 0.779,
+     "ett_ot": 0.775,
+     "uci_elec": 0.835,
+     "jena_temp": 0.764,
+     "m5_foods": 0.807,
+     "indpro": 0.997
+    },
+    "t0-gamma": {
+     "ro_load": 0.783,
+     "de_price": 0.795,
+     "ett_ot": 0.772,
+     "uci_elec": 0.801,
+     "jena_temp": 0.778,
+     "m5_foods": 0.773,
+     "indpro": 0.931
+    },
+    "Chronos-3 base": {
+     "ro_load": 0.838,
+     "de_price": 0.844,
+     "ett_ot": 0.818,
+     "uci_elec": 0.877,
+     "jena_temp": 0.785,
+     "m5_foods": 0.841,
+     "indpro": 0.979
+    },
+    "Timestral 209M": {
+     "ro_load": 0.799,
+     "de_price": 0.807,
+     "ett_ot": 0.781,
+     "uci_elec": 0.821,
+     "jena_temp": 0.771,
+     "m5_foods": 0.786,
+     "indpro": 0.917
+    },
+    "Toto 2.0 1B": {
+     "ro_load": 0.832,
+     "de_price": 0.793,
+     "ett_ot": 0.773,
+     "uci_elec": 0.784,
+     "jena_temp": 0.754,
+     "m5_foods": 0.778,
+     "indpro": 0.949
+    },
+    "LLMTime (Qwen3-8B)": {
+     "ro_load": 0.637,
+     "de_price": 0.61,
+     "ett_ot": 0.602,
+     "uci_elec": 0.66,
+     "jena_temp": 0.615,
+     "m5_foods": 0.649,
+     "indpro": 0.762
+    }
+   },
+   "mace": {
+    "Seasonal naive": 0.055,
+    "AutoETS": 0.031,
+    "AutoTheta": 0.088,
+    "AutoARIMA": 0.032,
+    "Chronos-Bolt base": 0.021,
+    "TimesFM 2.5": 0.009,
+    "Moirai 2.0 small": 0.016,
+    "Chronos-2": 0.018,
+    "TimesFM-3": 0.017,
+    "TiRex-2": 0.018,
+    "t0-gamma": 0.015,
+    "Chronos-3 base": 0.028,
+    "Timestral 209M": 0.011,
+    "Toto 2.0 1B": 0.006,
+    "LLMTime (Qwen3-8B)": 0.065
+   },
+   "best_mace": "Toto 2.0 1B",
+   "worst_mace": "AutoTheta"
+  },
+  "latency": {
+   "Seasonal naive": 0.0003,
+   "AutoETS": 0.0338,
+   "AutoTheta": 0.0075,
+   "AutoARIMA": 0.2638,
+   "Chronos-Bolt base": 0.004,
+   "TimesFM 2.5": 0.1086,
+   "Moirai 2.0 small": 0.0259,
+   "Chronos-2": 0.0317,
+   "TimesFM-3": 0.0523,
+   "TiRex-2": 0.0204,
+   "t0-gamma": 0.0337,
+   "Chronos-3 base": 0.1523,
+   "Timestral 209M": 0.0504,
+   "Toto 2.0 1B": 0.1252,
+   "LLMTime (Qwen3-8B)": 14.0765
+  },
+  "latency_ratio_llm_c2": 444.0,
+  "runs": {
+   "series": {
+    "ro_load": {
+     "full": 0.963,
+     "p05": 0.959,
+     "p95": 1.022,
+     "mean_abs_diff": 0.03,
+     "rel_spread": 0.066,
+     "chronos2": 0.456,
+     "flip_share": 0.0
+    },
+    "de_price": {
+     "full": 1.062,
+     "p05": 1.054,
+     "p95": 1.11,
+     "mean_abs_diff": 0.027,
+     "rel_spread": 0.053,
+     "chronos2": 0.719,
+     "flip_share": 0.0
+    },
+    "ett_ot": {
+     "full": 0.661,
+     "p05": 0.657,
+     "p95": 0.689,
+     "mean_abs_diff": 0.015,
+     "rel_spread": 0.049,
+     "chronos2": 0.634,
+     "flip_share": 0.0
+    },
+    "uci_elec": {
+     "full": 1.191,
+     "p05": 1.196,
+     "p95": 1.239,
+     "mean_abs_diff": 0.02,
+     "rel_spread": 0.036,
+     "chronos2": 0.953,
+     "flip_share": 0.0
+    },
+    "jena_temp": {
+     "full": 1.112,
+     "p05": 1.093,
+     "p95": 1.17,
+     "mean_abs_diff": 0.037,
+     "rel_spread": 0.069,
+     "chronos2": 0.794,
+     "flip_share": 0.0
+    },
+    "m5_foods": {
+     "full": 0.832,
+     "p05": 0.835,
+     "p95": 0.861,
+     "mean_abs_diff": 0.012,
+     "rel_spread": 0.031,
+     "chronos2": 0.668,
+     "flip_share": 0.0
+    },
+    "indpro": {
+     "full": 0.383,
+     "p05": 0.367,
+     "p95": 0.413,
+     "mean_abs_diff": 0.022,
+     "rel_spread": 0.121,
+     "chronos2": 0.429,
+     "flip_share": 0.002
+    }
+   },
+   "n_splits": 500,
+   "max_rel_spread": 0.121,
+   "max_rel_spread_series": "INDPRO",
+   "n_flip_series": 1
+  }
+ }
+}

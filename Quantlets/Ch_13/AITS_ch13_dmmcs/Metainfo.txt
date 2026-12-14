@@ -1,0 +1,15 @@
+Name of QuantLet: 'AITS_ch13_dmmcs'
+
+Published in: 'AI for Time Series Forecasting (AITS)'
+
+Description: 'Statistical comparison of fifteen forecasters of Chapters 10-12 on the seven series of Chapter 10 (statistical benchmarks, foundation models of 2024-2026, LLMTime): MASE and scaled quantile loss per origin, geometric means relative to the seasonal naive with series-bootstrap intervals and the probability of rank 1; Diebold-Mariano tests with the HLN correction of every model against the best model of each series, Holm-adjusted; 90% model confidence sets (Hansen, Lunde and Nason 2011, T_max statistic, moving-block bootstrap); DM tests among the four 2026 models whose makers claim first place.'
+
+Keywords: 'Diebold-Mariano test, model confidence set, multiple testing, Holm, foundation models, forecast comparison'
+
+Author: 'Daniel Traian Pele'
+
+Submitted: 'Sunday, 13 December 2026'
+
+Datafile: 'The seven series of Chapter 10 (Romanian load, German-Luxembourg price, ETTh1 OT, UCI electricity MT_002, Jena temperature, M5 FOODS_3, INDPRO) with the cached forecasts of Chapters 10, 11 and 12 (Quantlets/Ch_10/cache, Quantlets/Ch_11/cache, Quantlets/Ch_12/cache)'
+
+Output: 'aits_ch13_cmp_board.pdf, aits_ch13_cmp_dm.pdf, aits_ch13_cmp_mcs.pdf'

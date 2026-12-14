@@ -462,5 +462,254 @@
   "top1": "EXAONE-Forecast-Agent",
   "top1_type": "agentic",
   "n_models": 196
+ },
+ "agg": {
+  "n_models": 65,
+  "n_tasks": 100,
+  "kendall_tau": {
+   "Skill score (geometric mean) | Arithmetic mean of ratios": 0.968,
+   "Skill score (geometric mean) | Average rank": 0.904,
+   "Skill score (geometric mean) | Win rate": 0.904,
+   "Arithmetic mean of ratios | Average rank": 0.897,
+   "Arithmetic mean of ratios | Win rate": 0.897,
+   "Average rank | Win rate": 1.0
+  },
+  "top1": {
+   "Skill score (geometric mean)": "Chronos-3 large",
+   "Arithmetic mean of ratios": "Chronos-3 large",
+   "Average rank": "Chronos-3 large",
+   "Win rate": "Chronos-3 large"
+  },
+  "top12": {
+   "Chronos-3 large": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "Chronos-3 base": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "Chronos-3 small": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "TimeRSI-1.5": [
+    4,
+    4,
+    6,
+    6
+   ],
+   "D-wabi": [
+    5,
+    7,
+    5,
+    5
+   ],
+   "ci-proto": [
+    6,
+    6,
+    11,
+    11
+   ],
+   "ChakraTS API": [
+    7,
+    5,
+    4,
+    4
+   ],
+   "TSFM-1-224M": [
+    8,
+    8,
+    10,
+    10
+   ],
+   "TimeRSI-1.0": [
+    9,
+    12,
+    17,
+    17
+   ],
+   "Chronos-3 mini": [
+    10,
+    9,
+    7,
+    7
+   ],
+   "TSFM-1-120M": [
+    11,
+    10,
+    12,
+    12
+   ],
+   "TimeH2O": [
+    12,
+    13,
+    8,
+    8
+   ]
+  },
+  "max_shift_top12": 8,
+  "am_max_ratio_task": "redset_15T",
+  "am_max_ratio": 28.5,
+  "n_distinct_top1": 1
+ },
+ "gap": {
+  "leader": "Chronos-3 large",
+  "n_tasks": 100,
+  "n_models": 65,
+  "models": {
+   "Chronos-3 base": {
+    "gap": 0.0038,
+    "ci95": [
+     0.0016,
+     0.0061
+    ],
+    "p": 0.0017,
+    "wins_leader": 69,
+    "p_holm": 0.0017
+   },
+   "Chronos-3 small": {
+    "gap": 0.0094,
+    "ci95": [
+     0.0058,
+     0.013
+    ],
+    "p": 0.0,
+    "wins_leader": 83,
+    "p_holm": 0.0
+   },
+   "TimeRSI-1.5": {
+    "gap": 0.0168,
+    "ci95": [
+     0.0082,
+     0.025
+    ],
+    "p": 0.0002,
+    "wins_leader": 79,
+    "p_holm": 0.0004
+   },
+   "D-wabi": {
+    "gap": 0.0192,
+    "ci95": [
+     0.012,
+     0.0272
+    ],
+    "p": 0.0,
+    "wins_leader": 80,
+    "p_holm": 0.0
+   },
+   "ci-proto": {
+    "gap": 0.0199,
+    "ci95": [
+     0.0103,
+     0.0293
+    ],
+    "p": 0.0,
+    "wins_leader": 83,
+    "p_holm": 0.0
+   },
+   "ChakraTS API": {
+    "gap": 0.0205,
+    "ci95": [
+     0.012,
+     0.0301
+    ],
+    "p": 0.0,
+    "wins_leader": 78,
+    "p_holm": 0.0
+   },
+   "TSFM-1-224M": {
+    "gap": 0.0214,
+    "ci95": [
+     0.0121,
+     0.0304
+    ],
+    "p": 0.0,
+    "wins_leader": 83,
+    "p_holm": 0.0
+   },
+   "TimeRSI-1.0": {
+    "gap": 0.0226,
+    "ci95": [
+     0.0111,
+     0.0333
+    ],
+    "p": 0.0,
+    "wins_leader": 83,
+    "p_holm": 0.0
+   },
+   "Chronos-3 mini": {
+    "gap": 0.0233,
+    "ci95": [
+     0.0171,
+     0.0303
+    ],
+    "p": 0.0,
+    "wins_leader": 88,
+    "p_holm": 0.0
+   }
+  },
+  "n_sig_holm": 9,
+  "n_cmp": 9
+ },
+ "claims": {
+  "models": {
+   "TimesFM-3": {
+    "fev_all": 25,
+    "fev_zs": 17,
+    "gift_all": 47,
+    "gift_pre": 17,
+    "gift_clean": 17,
+    "fev_skill": 0.4899,
+    "gift_crps": 0.4557,
+    "gift_leak": "No"
+   },
+   "Timestral 209M": {
+    "fev_all": 15,
+    "fev_zs": 10,
+    "gift_all": 29,
+    "gift_pre": 9,
+    "gift_clean": 9,
+    "fev_skill": 0.5039,
+    "gift_crps": 0.446,
+    "gift_leak": "No"
+   },
+   "t0-gamma": {
+    "fev_all": 22,
+    "fev_zs": 15,
+    "gift_all": 38,
+    "gift_pre": 14,
+    "gift_clean": 14,
+    "fev_skill": 0.4942,
+    "gift_crps": 0.452,
+    "gift_leak": "No"
+   },
+   "Chronos-3 large": {
+    "fev_all": 1,
+    "fev_zs": 1,
+    "gift_all": 9,
+    "gift_pre": 1,
+    "gift_clean": 1,
+    "fev_skill": 0.535,
+    "gift_crps": 0.4299,
+    "gift_leak": "No"
+   }
+  },
+  "n_fev": 70,
+  "n_fev_zs": 47,
+  "n_gift": 196,
+  "n_gift_pre": 117,
+  "n_gift_clean": 104,
+  "fev_top_zs": "Chronos-3 large",
+  "gift_top_pre": "Chronos-3 (Large)",
+  "gift_top_clean": "Chronos-3 (Large)",
+  "fev_top_all": "Chronos-3 large",
+  "gift_top_all": "EXAONE-Forecast-Agent"
  }
 }

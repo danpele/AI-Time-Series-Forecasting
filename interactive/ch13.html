@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 13 · Evaluating AI forecasters: benchmarks, leakage, contamination and statistical comparison</title>
+<link rel="icon" href="../logos/ida_square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261114a">
+<link rel="stylesheet" href="interactive.css?v=20261114a">
+<link rel="preload" as="script" href="ch13.js?v=20261114a">
+<script>
+(function (early, page, rest) {
+  'use strict';
+  let left = early.length, ok = true, parsed = document.readyState !== 'loading', started = false;
+  function add(src, k, done, ordered) {
+    const s = document.createElement('script');
+    s.src = k ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + k : src;
+    s.async = !ordered;
+    s.onload = () => done(true);
+    s.onerror = () => { s.remove(); if (k < 3) setTimeout(() => add(src, k + 1, done, ordered), 300 * (k + 1)); else done(false); };
+    document.head.appendChild(s);
+  }
+  function chain(list) { if (list.length) add(list[0], 0, () => chain(list.slice(1)), true); }
+  function go() {
+    if (started || left || !parsed) return;
+    started = true;
+    if (!ok || !window.AITSI) console.error('AITS: a script of the interactive charts did not load; the live charts are off.');
+    chain((ok && window.AITSI ? [page] : []).concat(rest));
+  }
+  early.forEach(src => add(src, 0, r => { ok = ok && r; left--; go(); }, false));
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; go(); });
+  go();
+})(["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js", "ch13_data.js?v=20261114a", "ch13_text.js?v=20261114a", "common.js?v=20261114a"], "ch13.js?v=20261114a", []);
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="https://www.ase.ro" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ase_logo.png" alt="ASE"></a>
+    <div class="header-title"><h1><a class="home-link" href="../index.html">AI for Time Series Forecasting</a></h1><p>Chapter 13 · Evaluating AI forecasters: benchmarks, leakage, contamination and statistical comparison</p></div>
+    <a href="https://www.theida.net/" target="_blank" rel="noopener"><img class="header-logo" src="../logos/ida_logo.png" alt="IDA"></a>
+  </div>
+</header>
+<nav><ul>
+  <li><a href="../index.html#chapters">← Course site</a></li>
+  <li><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf" target="_blank" rel="noopener">Lecture PDF</a></li>
+  <li><a href="../web/ch13.html">Web page</a></li>
+  <li><a href="https://github.com/danpele/AI-Time-Series-Forecasting/tree/main/Quantlets/Ch_13" target="_blank" rel="noopener">Quantlets</a></li>
+</ul></nav>
+<main class="imain">
+<p class="lead">The slide of the lecture is on the left, the same figure on the right, drawn in the browser from the same data. The first half uses the public results of three benchmarks saved on 11 December 2026: fev-bench (100 tasks, 70 entries), GIFT-Eval (97 dataset and horizon configurations, 196 entries) and BOOM (observability series). fev-bench ranks by a skill score, one minus the geometric mean over tasks of the error relative to the seasonal naive forecast, for SQL (scaled quantile loss) and MASE (mean absolute scaled error); GIFT-Eval by the geometric mean of CRPS (continuous ranked probability score, computed as weighted quantile loss) and MASE relative to the seasonal naive forecast. The second half compares fifteen forecasters of Chapters 10–12 (four statistical benchmarks, ten foundation models, LLMTime with a large language model) on the seven series of Chapter 10, from their saved forecasts: Diebold–Mariano (DM) tests with the Harvey–Leybourne–Newbold (HLN) correction, Holm adjustment, model confidence sets (MCS), calibration of the nine quantile forecasts and latency. The ▶ button moves one parameter of the figure step by step: the model, the number of tasks, the tasks left out, the series, the level of the confidence set, the number of sampled paths.</p>
+<p class="toc"><a href="#s-today_s_question">Today's question</a> · <a href="#s-aggregation_of_scores_across_tasks">Aggregation of scores across tasks</a> · <a href="#s-rank_agreement_across_benchmarks">Rank agreement across benchmarks</a> · <a href="#s-uncertainty_of_a_leaderboard">Uncertainty of a leaderboard</a> · <a href="#s-leakage_and_contamination">Leakage and contamination</a> · <a href="#s-statistical_comparison_of_forecasters">Statistical comparison of forecasters</a> · <a href="#s-calibration_cost_and_repeatability">Calibration, cost and repeatability</a></p>
+<h2 class="sec" id="s-today_s_question">Today's question</h2>
+<section class="blk" id="lb_claims">
+  <h3>Four claims of first place on two leaderboards</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=10" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_claims.jpg" alt="Slide 9: Four claims of first place on two leaderboards" loading="lazy"></a>
+      <figcaption>Slide 9</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cl-m">Score</label><select id="cl-m"><option value="sql" selected>Probabilistic: SQL on fev-bench, CRPS on GIFT-Eval</option><option value="mase">Point: MASE on both</option></select></div><div class="ctl"><label for="cl-k">Model in the readout (larger marker)</label><select id="cl-k"><option value="TimesFM-3" selected>TimesFM-3</option><option value="Timestral 209M">Timestral 209M</option><option value="t0-gamma">t0-gamma</option><option value="Chronos-3 large">Chronos-3 large</option></select></div><button class="btn play" id="cl-play" type="button"></button></div><div class="charts "><div class="chart" id="cl-c"></div></div><ul class="out" id="cl-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Four makers announced first place in 2026. How many of the four models are first on both leaderboards?</div>
+  <details><summary>Answer</summary><p>One. Chronos-3 large is first on fev-bench among all 70 entries and first among the 117 pretrained GIFT-Eval entries, but 9th among all 196 GIFT-Eval entries, behind entries led by the agentic system EXAONE-Forecast-Agent. TimesFM-3 is 25th on fev-bench and 47th on GIFT-Eval, Timestral 209M 15th and 29th, t0-gamma 22th and 38th.</p></details>
+</section><h2 class="sec" id="s-aggregation_of_scores_across_tasks">Aggregation of scores across tasks</h2>
+<section class="blk" id="lb_agg">
+  <h3>Ranks of the leading entries under four rules</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=24" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_agg.jpg" alt="Slide 23: Ranks of the leading entries under four rules" loading="lazy"></a>
+      <figcaption>Slide 23</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ag-x">Tasks with the largest ratio left out: <b id="ag-x-v"></b></label><input type="range" id="ag-x" min="0" max="10" step="1" value="0"></div><button class="btn play" id="ag-play" type="button"></button></div><div class="charts "><div class="chart" id="ag-c"></div></div><ul class="out" id="ag-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Does the aggregation rule change who is first?</div>
+  <details><summary>Answer</summary><p>Not the leader: Chronos-3 large is first under all four rules on the 65 entries with all 100 tasks. Below the top three the order moves: among the twelve leading entries the largest change is 8 places (TimeRSI-1.0: 9th by skill score, 17th by average rank). Kendall τ between the skill score and the arithmetic mean of ratios is 0.968, between the skill score and the average rank 0.904; average rank and win rate always agree (τ = 1), since the win rate is a linear function of the average rank. The arithmetic mean is pulled by single tasks: the largest ratio is 28.5 on redset_15T.</p></details>
+</section><h2 class="sec" id="s-rank_agreement_across_benchmarks">Rank agreement across benchmarks</h2>
+<section class="blk" id="lb_agree">
+  <h3>Ranks on fev-bench and on GIFT-Eval</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=33" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_agree.jpg" alt="Slide 32: Ranks on fev-bench and on GIFT-Eval" loading="lazy"></a>
+      <figcaption>Slide 32</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="ar-m">Score</label><select id="ar-m"><option value="sql" selected>Probabilistic: SQL on fev-bench, CRPS on GIFT-Eval</option><option value="mase">Point: MASE on both</option></select></div><div class="ctl"><label for="ar-n">Models included, best on fev-bench first: <b id="ar-n-v"></b></label><input type="range" id="ar-n" min="10" max="46" step="1" value="46"></div><button class="btn play" id="ar-play" type="button"></button></div><div class="charts "><div class="chart" id="ar-c"></div></div><ul class="out" id="ar-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Two benchmarks agree with Kendall τ close to 0.87. Does that make the ranking of two neighbouring models reliable?</div>
+  <details><summary>Answer</summary><p>No. τ = 0.867 over 46 models (p ≈ 2 × 10⁻¹⁷) says that the two benchmarks separate strong models from weak ones. Neighbouring models can still swap: Chronos-2 moves by 8 places (22th on fev-bench, 30th on GIFT-Eval). Moving ▶ to fewer models, the best ones on fev-bench, shows that the agreement is lower among the leaders.</p></details>
+</section>
+<section class="blk" id="lb_bump">
+  <h3>Ranks on three benchmarks</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=36" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_bump.jpg" alt="Slide 35: Ranks on three benchmarks" loading="lazy"></a>
+      <figcaption>Slide 35</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bp-m">Score</label><select id="bp-m"><option value="sql" selected>Probabilistic (SQL, CRPS)</option><option value="mase">Point (MASE)</option></select></div><div class="ctl"><label for="bp-k">Model highlighted</label><select id="bp-k"><option value="all" selected>All fourteen</option><option value="Seasonal naive">Seasonal naive</option><option value="AutoARIMA">AutoARIMA</option><option value="AutoETS">AutoETS</option><option value="AutoTheta">AutoTheta</option><option value="Chronos-Bolt">Chronos-Bolt</option><option value="Chronos-2">Chronos-2</option><option value="TimesFM-2.5">TimesFM-2.5</option><option value="Moirai-2">Moirai-2</option><option value="Toto 1.0">Toto 1.0</option><option value="Toto 2.0 4M">Toto 2.0 4M</option><option value="Toto 2.0 22M">Toto 2.0 22M</option><option value="Toto 2.0 313M">Toto 2.0 313M</option><option value="Toto 2.0 1B">Toto 2.0 1B</option><option value="Toto 2.0 2.5B">Toto 2.0 2.5B</option></select></div><button class="btn play" id="bp-play" type="button"></button></div><div class="charts "><div class="chart" id="bp-c"></div></div><ul class="out" id="bp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is BOOM, published by the makers of Toto, a neutral judge of Toto?</div>
+  <details><summary>Answer</summary><p>The data do not settle it, but they show the pattern to check: Toto 2.0 2.5B is first on GIFT-Eval and on BOOM and 4th on fev-bench; Chronos-2 is first on fev-bench, 4th on GIFT-Eval and 8th on BOOM. Kendall τ: fev-bench and GIFT-Eval 0.780, fev-bench and BOOM 0.670, GIFT-Eval and BOOM 0.802. Observability series are a domain on which Toto was trained; a domain benchmark rewards domain training.</p></details>
+</section><h2 class="sec" id="s-uncertainty_of_a_leaderboard">Uncertainty of a leaderboard</h2>
+<section class="blk" id="lb_boot">
+  <h3>Task bootstrap of the fev-bench ranking</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=43" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_boot.jpg" alt="Slide 42: Task bootstrap of the fev-bench ranking" loading="lazy"></a>
+      <figcaption>Slide 42</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="bt-n">Tasks drawn in each resample: <b id="bt-n-v"></b></label><input type="range" id="bt-n" min="10" max="100" step="10" value="100"></div><button class="btn play" id="bt-play" type="button"></button></div><div class="charts "><div class="chart" id="bt-c"></div></div><ul class="out" id="bt-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> The leader is ahead by less than half a point of skill. Is its first place an accident of the 100 tasks?</div>
+  <details><summary>Answer</summary><p>Not on these tasks: in 2,000 resamples of the 100 tasks Chronos-3 large is first with probability 1.000, although its lead over the second entry is 0.38 points of skill (skill score 0.5350). The lead is small but consistent across tasks. Ranks 4 to 10 are not separated: their 90% intervals overlap. With ▶, fewer tasks per resample widen every interval.</p></details>
+</section>
+<section class="blk" id="lb_gap">
+  <h3>Lead of the fev-bench leader over the next entries</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=46" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_gap.jpg" alt="Slide 45: Lead of the fev-bench leader over the next entries" loading="lazy"></a>
+      <figcaption>Slide 45</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="gp-n">Tasks used: <b id="gp-n-v"></b></label><input type="range" id="gp-n" min="20" max="100" step="10" value="100"></div><button class="btn play" id="gp-play" type="button"></button></div><div class="charts "><div class="chart" id="gp-c"></div></div><ul class="out" id="gp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Is the lead of Chronos-3 large over Chronos-3 base significant?</div>
+  <details><summary>Answer</summary><p>Yes, on the 100 tasks: lead 0.38 points, 95% task-bootstrap interval [0.16, 0.61], sign-flip p = 0.0017, Holm-adjusted 0.0017; the leader has the lower error on 69 of 100 tasks. All 9 comparisons are significant after Holm. The test is conditional on these 100 tasks; with fewer tasks (▶) the intervals widen and the comparison with Chronos-3 base is the first to lose significance.</p></details>
+</section>
+<section class="blk" id="rep">
+  <h3>Published and re-computed scores of one leaderboard row</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=50" target="_blank" rel="noopener"><img src="slides/aits_ch13_rep.jpg" alt="Slide 49: Published and re-computed scores of one leaderboard row" loading="lazy"></a>
+      <figcaption>Slide 49</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="rp-m">Score</label><select id="rp-m"><option value="sql" selected>SQL of Chronos-Bolt</option><option value="mase">MASE of Chronos-Bolt</option><option value="sn">MASE of the seasonal naive</option><option value="secs">Seconds of inference</option></select></div><div class="ctl"><label for="rp-t">Task in the readout</label><select id="rp-t"><option value="epf_be" selected>EPF Belgium</option><option value="epf_de">EPF Germany</option><option value="epf_fr">EPF France</option><option value="epf_np">EPF Nord Pool</option><option value="epf_pjm">EPF PJM</option><option value="ercot_1M">ERCOT monthly</option><option value="hospital_admissions_1W">Hospital weekly</option><option value="proenfo_gfc14">GEFCom 2014 load</option></select></div><button class="btn play" id="rp-play" type="button"></button></div><div class="charts "><div class="chart" id="rp-c"></div></div><ul class="out" id="rp-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Can one leaderboard row be reproduced on a laptop?</div>
+  <details><summary>Answer</summary><p>On 8 tasks with 368 forecasts, yes: the skill score of SQL on the subset is 37.8% re-computed against 37.6% published, MASE 23.8% and 23.8%. The mean absolute relative difference of the task SQL is 0.32%, the largest 2.2% on the GEFCom 2014 load. The seasonal naive MASE is identical to the published one, so the windows and the scaling are the same.</p></details>
+</section><h2 class="sec" id="s-leakage_and_contamination">Leakage and contamination</h2>
+<section class="blk" id="lb_leak">
+  <h3>Ranks with and without the tasks seen in training</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=57" target="_blank" rel="noopener"><img src="slides/aits_ch13_lb_leak.jpg" alt="Slide 56: Ranks with and without the tasks seen in training" loading="lazy"></a>
+      <figcaption>Slide 56</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lk-m">Score</label><select id="lk-m"><option value="sql" selected>SQL</option><option value="mase">MASE</option></select></div><div class="ctl"><label for="lk-r">Tasks removed</label><select id="lk-r"><option value="seen" selected>The tasks seen in training</option><option value="random">The same number of random tasks</option></select></div><div class="ctl"><label for="lk-k">Entry in the readout</label><select id="lk-k"><option value="moirai-2_0" selected>Moirai-2</option><option value="timesfm-2_5">TimesFM-2.5</option><option value="flowstate">FlowState</option><option value="toto-1_0">Toto 1.0</option></select></div><button class="btn play" id="lk-play" type="button"></button></div><div class="charts "><div class="chart" id="lk-c"></div></div><ul class="out" id="lk-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> TimesFM-2.5 declares that 10% of the fev-bench tasks were in its training data. What happens to its rank when they are removed?</div>
+  <details><summary>Answer</summary><p>It falls from 37 to 50 among the 70 entries (skill 0.4668 on all tasks, 0.4298 on its 90 unseen tasks). Moirai-2, which declares 28% of the tasks, moves from 56 to 55: the share of seen tasks alone does not predict the effect. The control with the same number of random tasks removed shows how much of a move is noise. On GIFT-Eval 19 of 196 entries declare test-data leakage.</p></details>
+</section><h2 class="sec" id="s-statistical_comparison_of_forecasters">Statistical comparison of forecasters</h2>
+<section class="blk" id="cmp_board">
+  <h3>Fifteen forecasters on the seven series of Chapter 10</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=73" target="_blank" rel="noopener"><img src="slides/aits_ch13_cmp_board.jpg" alt="Slide 72: Fifteen forecasters on the seven series of Chapter 10" loading="lazy"></a>
+      <figcaption>Slide 72</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cb-m">Score</label><select id="cb-m"><option value="sql" selected>SQL</option><option value="mase">MASE</option></select></div><div class="ctl"><label for="cb-x">Series left out</label><select id="cb-x"><option value="none" selected>None (all seven)</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><button class="btn play" id="cb-play" type="button"></button></div><div class="charts "><div class="chart" id="cb-c"></div></div><ul class="out" id="cb-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which of the fifteen forecasters is best on the seven series?</div>
+  <details><summary>Answer</summary><p>None is separated. By the geometric mean of the relative SQL Timestral 209M (0.595) leads t0-gamma (0.597) and Toto 2.0 1B (0.608); the probability of first place in 2,000 series-bootstrap resamples is Timestral 209M 0.424, TimesFM 2.5 0.276, t0-gamma 0.201, Chronos-3 base 0.099. The best model differs by series (3 different winners). AutoARIMA reaches 0.805, LLMTime 0.828. Leaving one series out with ▶ changes the leader.</p></details>
+</section>
+<section class="blk" id="cmp_dm">
+  <h3>Tests against the best model of each series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=76" target="_blank" rel="noopener"><img src="slides/aits_ch13_cmp_dm.jpg" alt="Slide 75: Tests against the best model of each series" loading="lazy"></a>
+      <figcaption>Slide 75</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cd-m">Loss</label><select id="cd-m"><option value="sql" selected>SQL per origin</option><option value="mase">MASE per origin</option></select></div><div class="ctl"><label for="cd-s">Series in the readout</label><select id="cd-s"><option value="ro_load" selected>Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><button class="btn play" id="cd-play" type="button"></button></div><div class="charts "><div class="chart" id="cd-c"></div></div><ul class="out" id="cd-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Timestral 209M has the lowest relative SQL among the four 2026 models that claim first place. Is it significantly better than the other three?</div>
+  <details><summary>Answer</summary><p>No. Over 21 DM tests (three rivals on seven series) 4 have p < 0.05 before adjustment and 0 after Holm; Timestral 209M has the lower mean loss in 13 of 21. Per series the best model is rarely separated from the next: on the Romanian load Chronos-3 base against t0-gamma gives t = 0.42, p = 0.677, and 4 of 14 rivals are not separated from it after Holm. Not significant means not separated from noise by this test, not equal.</p></details>
+</section>
+<section class="blk" id="cmp_mcs">
+  <h3>Model confidence sets by series</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=82" target="_blank" rel="noopener"><img src="slides/aits_ch13_cmp_mcs.jpg" alt="Slide 81: Model confidence sets by series" loading="lazy"></a>
+      <figcaption>Slide 81</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cm-m">Loss</label><select id="cm-m"><option value="sql" selected>SQL per origin</option><option value="mase">MASE per origin</option></select></div><div class="ctl"><label for="cm-a">Level α: <b id="cm-a-v"></b></label><input type="range" id="cm-a" min="0.01" max="0.5" step="0.01" value="0.1"></div><button class="btn play" id="cm-play" type="button"></button></div><div class="charts "><div class="chart" id="cm-c"></div></div><ul class="out" id="cm-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> How many models stay in the 90% model confidence set, and which are in every set?</div>
+  <details><summary>Answer</summary><p>On average 9.0 of 15 per series, from 5 on the Romanian load to 12 on ETTh1. In all seven sets: t0-gamma, Timestral 209M, Toto 2.0 1B. The set contains the best model with probability 90%; a large set means the data do not separate the models. A smaller α keeps more models in the set.</p></details>
+</section><h2 class="sec" id="s-calibration_cost_and_repeatability">Calibration, cost and repeatability</h2>
+<section class="blk" id="cmp_calib">
+  <h3>Calibration of the quantile forecasts</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=88" target="_blank" rel="noopener"><img src="slides/aits_ch13_cmp_calib.jpg" alt="Slide 87: Calibration of the quantile forecasts" loading="lazy"></a>
+      <figcaption>Slide 87</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="cc-s">Series</label><select id="cc-s"><option value="all" selected>Pooled over the seven series</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><div class="ctl"><label for="cc-g">Models shown</label><select id="cc-g"><option value="slide" selected>As on the slide</option><option value="stat">Statistical benchmarks</option><option value="fm25">Foundation models, 2024–2025</option><option value="fm26">Foundation models, 2026</option><option value="llm">LLMTime, Chronos-2, seasonal naive</option></select></div><button class="btn play" id="cc-play" type="button"></button></div><div class="charts "><div class="chart" id="cc-c"></div></div><ul class="out" id="cc-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Which forecaster has the best calibrated quantiles, and is LLMTime well calibrated?</div>
+  <details><summary>Answer</summary><p>Toto 2.0 1B has the lowest mean absolute calibration error, 0.006 (mean over the nine levels of |share below the quantile − τ|), TimesFM 2.5 0.009; AutoTheta has the highest, 0.088. LLMTime has 0.065: its 10%–90% interval covers 63.8% of the outcomes against the nominal 80% (Chronos-2 75.6%), so its sampled paths are too narrow.</p></details>
+</section>
+<section class="blk" id="cmp_latency">
+  <h3>Latency and accuracy</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=91" target="_blank" rel="noopener"><img src="slides/aits_ch13_cmp_latency.jpg" alt="Slide 90: Latency and accuracy" loading="lazy"></a>
+      <figcaption>Slide 90</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="lt-s">Series</label><select id="lt-s"><option value="med" selected>Median over the seven series</option><option value="ro_load">Romanian load</option><option value="de_price">German price</option><option value="ett_ot">ETTh1 OT</option><option value="uci_elec">UCI electricity</option><option value="jena_temp">Jena temperature</option><option value="m5_foods">M5 FOODS_3</option><option value="indpro">INDPRO</option></select></div><button class="btn play" id="lt-play" type="button"></button></div><div class="charts "><div class="chart" id="lt-c"></div></div><ul class="out" id="lt-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> What does the accuracy of LLMTime cost in time?</div>
+  <details><summary>Answer</summary><p>LLMTime needs 14.08 seconds per forecast (median over the seven series), Chronos-2 31.7 ms: about 444 times longer, for a relative SQL of 0.828 against 0.634. Timestral 209M, the most accurate on the board, needs 50.4 ms; the seasonal naive 0.3 ms.</p></details>
+</section>
+<section class="blk" id="cmp_runs">
+  <h3>Run-to-run variation of a sampled forecast</h3>
+  <div class="pair">
+    <figure class="slide"><a href="../pdfjs/web/viewer.html?file=../../EN/Courses/chapter13_evaluating_ai_forecasters.pdf#page=93" target="_blank" rel="noopener"><img src="slides/aits_ch13_cmp_runs.jpg" alt="Slide 92: Run-to-run variation of a sampled forecast" loading="lazy"></a>
+      <figcaption>Slide 92</figcaption></figure>
+    <div class="live"><div class="ctls"><div class="ctl"><label for="rn-k">Paths per run</label><select id="rn-k"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10" selected>10</option></select></div><button class="btn play" id="rn-play" type="button"></button></div><div class="charts "><div class="chart" id="rn-c"></div></div><ul class="out" id="rn-out"></ul></div>
+  </div>
+  <div class="ask"><span class="ask-tag">Question for the room</span> Two runs of LLMTime with the same prompt give different MASE. Can that change a conclusion?</div>
+  <details><summary>Answer</summary><p>Rarely on these series. With runs of 10 paths the 5%–95% range of the MASE over 500 random splits reaches 12.1% of the 20-path MASE (INDPRO); the two runs fall on different sides of Chronos-2 on 1 of 7 series (INDPRO, in 0.2% of the splits). With fewer paths per run (▶) the range widens; a sampled forecaster is evaluated over several runs.</p></details>
+</section>
+<p class="src foot">Data: fev-bench results (Shchur et al. 2025, github.com/autogluon/fev), GIFT-Eval results (Aksu et al. 2024, Salesforce GIFT-Eval space on Hugging Face), BOOM leaderboard (Cohen et al. 2025, Datadog BOOM space on Hugging Face), all saved on 11 December 2026; Chronos-Bolt (base) re-run with the fev 0.8.0 evaluation code; the seven series of Chapter 10 (Romanian load and German-Luxembourg day-ahead price from ENTSO-E transparency data through Energy-Charts; ETTh1, Zhou et al. 2021; UCI electricity; Jena climate; M5 Walmart FOODS_3; US industrial production, FRED) with the forecasts saved by the code of Chapters 10, 11 and 12.</p>
+</main>
+</body>
+</html>
